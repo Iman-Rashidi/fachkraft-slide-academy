@@ -1,0 +1,31 @@
+(function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory();else root.MafiaEstate142=factory();})(typeof globalThis!=="undefined"?globalThis:this,function(){
+"use strict";
+const BUILDINGS=[
+{id:"mansion",name:"Private Mansion",floors:["basement","ground","first","second","roof"],rooms:["main-gate","foyer","guest-lounge","meeting-room","dining-room","kitchen","boss-office","deputy-office","accounting-office","members-lounge","bedrooms","bathrooms","roof-terrace","utility-room","equipment-store"]},
+{id:"club",name:"Restaurant and Night Club",floors:["ground","upper"],rooms:["public-entrance","restaurant-hall","bar-lounge","dance-floor","kitchen","food-store","manager-office","staff-room","public-restrooms","private-event-room"]},
+{id:"garage",name:"Private Garage",floors:["ground"],rooms:["vehicle-bays","vehicle-display","maintenance-bay","wash-bay","staff-office","storage"]},
+{id:"office",name:"Commercial Office Front",floors:["ground","first"],rooms:["shopfront","customer-area","reception","open-office","meeting-office","staff-kitchen","records-room"]}
+];
+const ROOM_BUILDING={};BUILDINGS.forEach(b=>b.rooms.forEach(r=>ROOM_BUILDING[r]=b.id));
+const ACCESS={
+visitor:["public-entrance","restaurant-hall","bar-lounge","dance-floor","public-restrooms","shopfront","customer-area"],
+employee:["public-entrance","restaurant-hall","bar-lounge","dance-floor","kitchen","food-store","manager-office","staff-room","public-restrooms","private-event-room","shopfront","customer-area","reception","open-office","staff-kitchen"],
+member:["foyer","guest-lounge","meeting-room","dining-room","kitchen","members-lounge","bedrooms","bathrooms","roof-terrace","equipment-store","vehicle-display"],
+leadership:["foyer","guest-lounge","meeting-room","dining-room","kitchen","boss-office","deputy-office","accounting-office","members-lounge","bedrooms","bathrooms","roof-terrace","utility-room","equipment-store","staff-office","vehicle-bays","maintenance-bay","wash-bay","storage","reception","open-office","meeting-office","records-room"],
+garage:["vehicle-bays","vehicle-display","maintenance-bay","wash-bay","staff-office","storage"],
+admin:["main-gate","foyer","guest-lounge","meeting-room","dining-room","kitchen","boss-office","deputy-office","accounting-office","members-lounge","bedrooms","bathrooms","roof-terrace","utility-room","equipment-store","public-entrance","restaurant-hall","bar-lounge","dance-floor","food-store","manager-office","staff-room","private-event-room","vehicle-bays","vehicle-display","maintenance-bay","wash-bay","shopfront","customer-area","reception","open-office","meeting-office","staff-kitchen","records-room"]
+};
+function canEnter(person,room){if(!person||!ROOM_BUILDING[room])return false;return person.role==="admin"||(ACCESS[person.role]||[]).includes(room);}
+function createEstate(){return{buildings:BUILDINGS.map(b=>({...b,floors:b.floors.slice(),rooms:b.rooms.slice()})),exterior:["stone-mansion-facade","private-gated-driveway","landscaped-courtyard","fountain","night-lighting","restaurant-street-front","club-neon-signage","separate-service-yard","multi-bay-garage","staff-parking","visitor-parking","rear-garden","pedestrian-sidewalk"],style:{architecture:"modern-european-villa",palette:["charcoal-stone","dark-brick","bronze-metal","warm-interior-light"],timeLighting:true}};}
+function createRoster(){return{members:[],events:[]};}
+function addMember(roster,person){if(!roster||!person||!person.id||!["boss","deputy","member","employee","garage","visitor"].includes(person.role))return{ok:false,reason:"INVALID_MEMBER"};if(roster.members.some(x=>x.id===person.id))return{ok:false,reason:"ALREADY_EXISTS"};const p={id:person.id,displayName:person.displayName||"NPC",role:person.role,status:"active",assignedBuilding:person.assignedBuilding||null};roster.members.push(p);roster.events.push({type:"MEMBER_ADDED",personId:p.id});return{ok:true,person:p};}
+function assignRoom(person,room){if(!canEnter(person,room))return{ok:false,reason:"ACCESS_DENIED"};return{ok:true,room,building:ROOM_BUILDING[room]};}
+function createVehicleRegistry(){return{vehicles:[],events:[]};}
+function registerVehicle(registry,vehicle){if(!registry||!vehicle||!vehicle.id||!["sedan","luxury","suv","van","sports"].includes(vehicle.type))return{ok:false,reason:"INVALID_VEHICLE"};if(registry.vehicles.some(v=>v.id===vehicle.id))return{ok:false,reason:"DUPLICATE_VEHICLE"};const v={id:vehicle.id,type:vehicle.type,displayName:vehicle.displayName||vehicle.type,parkedAt:"vehicle-bays",condition:100};registry.vehicles.push(v);registry.events.push({type:"VEHICLE_REGISTERED",vehicleId:v.id});return{ok:true,vehicle:v};}
+function moveVehicle(registry,id,location){const v=registry&&registry.vehicles.find(x=>x.id===id);if(!v||!["vehicle-bays","vehicle-display","maintenance-bay","wash-bay"].includes(location))return{ok:false,reason:"INVALID_VEHICLE_OR_LOCATION"};v.parkedAt=location;return{ok:true,vehicle:v};}
+function createEventBoard(){return{events:[]};}
+function scheduleSocialEvent(board,event){if(!board||!event||!event.id||!["private-meeting","restaurant-night","music-event","staff-shift"].includes(event.type)||!event.startAt)return{ok:false,reason:"INVALID_EVENT"};if(board.events.some(e=>e.id===event.id))return{ok:false,reason:"DUPLICATE_EVENT"};const e={id:event.id,type:event.type,startAt:event.startAt,capacity:Number.isInteger(event.capacity)&&event.capacity>0?event.capacity:20,attendees:[],status:"scheduled"};board.events.push(e);return{ok:true,event:e};}
+function joinEvent(board,eventId,personId){const e=board&&board.events.find(x=>x.id===eventId);if(!e||e.status!=="scheduled")return{ok:false,reason:"EVENT_UNAVAILABLE"};if(e.attendees.includes(personId))return{ok:false,reason:"ALREADY_JOINED"};if(e.attendees.length>=e.capacity)return{ok:false,reason:"EVENT_FULL"};e.attendees.push(personId);return{ok:true};}
+function closeEvent(board,eventId){const e=board&&board.events.find(x=>x.id===eventId);if(!e)return{ok:false,reason:"EVENT_NOT_FOUND"};e.status="completed";return{ok:true};}
+return{BUILDINGS,ROOM_BUILDING,ACCESS,canEnter,createEstate,createRoster,addMember,assignRoom,createVehicleRegistry,registerVehicle,moveVehicle,createEventBoard,scheduleSocialEvent,joinEvent,closeEvent};
+});
