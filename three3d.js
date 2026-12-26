@@ -988,7 +988,7 @@ function trafficStopSignDecision130(car,ctx,fx,fz,dt){
  }
  var stopLine=TRAFFIC_LAWS130.stopLineOffset;
  if(nearest.distance>trafficStoppingDistance130(car.speed,
-   ctx.grip130==null?1:ctx.grip130))return null;
+   ctx.grip130==null?1:ctx.grip130))return false;
  if(nearest.distance>stopLine)
   return {id:nearest.id,distance:nearest.distance,stop:false};
  if(Math.abs(finiteOr(car.speed,0))>0.15)
