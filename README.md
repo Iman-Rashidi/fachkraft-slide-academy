@@ -1,4 +1,8 @@
-# Fachkraft Slide Academy v116 — cloud flat/HUD fix + building GLB system (local, not published)
+# Fachkraft Slide Academy v119 — cloud v118 fixes: Hbf findable, labels/HUD/text (local, not published)
+
+v119 fixes the cloud v118 audit: Hbf is now findable everywhere — 🚉 Hbf quick button and labeled big city map (minimap click opens the overview with Hbf/police/academy/supermarket/mall/hospital pins and distances, zoom inside the map), Hbf + police edge markers on the minimap when off-view, Hbf pin on the crime-observation city map, and Hbf/police as officer destinations. Police-car button now reads “Einsteigen (unerlaubt, +2 Sterne)” instead of “stehlen” (mechanic and wanted stars unchanged). Visible version labels unified to v119 (home, wardrobe, HUD, virtual life, crime/report dialogs; storage keys unchanged, save migrates v118/v117/v116/v115/v114). HUD: nav/target label visible again under the destination/Hbf buttons, toast/wanted restacked below it, minimap clickable, clear 2D (kein WebGL) / 3D WebGL mode badge in the HUD. Virtual-life hero portraits no longer cover the German text. Arrow keys + WASD move via one normalized keyboard vector and no longer scroll the page. Radio position uses bidi-safe “(x=…, z=…)” so RTL cannot flip the coordinates. Standalone `ihk-wohnung-3d.html` rebuilt v119 (contains personal face photo — share carefully). Tests pass locally; cloud WebGL and real-phone (S23 Ultra) visual confirmation still required after any authorised publish. Not published.
+
+## v118 (previous)
 
 v116 fixes the cloud v114 flat look: responsive crisp 2D fallback
 (desktop/cloud sees a whole street, phone portrait readable, DPR canvas);

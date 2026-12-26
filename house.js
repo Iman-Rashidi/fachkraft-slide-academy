@@ -454,7 +454,7 @@ function open(){
  const placed=FURN.filter(f=>h.placed[r.id].includes(f.id));
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="خانه افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>خانه من v118 · <span dir="ltr">Mein Haus</span></b>
+ <div class="gf-col-top"><b>خانه من v119 · <span dir="ltr">Mein Haus</span></b>
  <button class="gf-col-x" onclick="GameHouse.close()" aria-label="بستن">✕</button></div>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  <p class="wallet-balance">موجودی پول بازی: <b dir="ltr">${fmt(balance())}</b>

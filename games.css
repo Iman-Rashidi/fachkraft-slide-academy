@@ -621,3 +621,14 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .house-placed button{background:#fff;color:#222}
 .house-placed img{filter:brightness(1.12)}
 @media(max-width:560px){.house-decor img{height:54px}.house-decor figcaption{font-size:.52rem}.house-decor-remove{font-size:.55rem;padding:2px 5px}}
+
+/* ===== v119: virtual-life hero text never covered by portraits ===== */
+.life-hero-fig{width:236px;max-width:46%}
+.life-hero-fig .couple-pair{display:flex;gap:4px;justify-content:center}
+.life-hero-fig img{width:112px}
+.life-hero-tx{padding-inline-start:262px}
+.life-hero-tx p[dir=ltr]{text-align:left;unicode-bidi:isolate}
+@media(max-width:640px){
+ .life-hero-fig{position:relative;inset-inline-start:auto;width:100%;
+  max-width:100%;margin:0 auto}
+ .life-hero-tx{padding:12px 14px 16px}}
