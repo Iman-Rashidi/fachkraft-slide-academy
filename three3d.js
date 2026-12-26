@@ -4818,7 +4818,8 @@ function beginTheftSuspect(){
   if(!S||S.p.zone!=="city")return;
   var target=nearestCombatCitizen(5.5);
   if(!target){toast("برای سناریوی سرقت، NPC نزدیک محل لازم است · Kein NPC am Tatort");return;}
-  target.isSuspect=true;target.state="suspect";
+  target.isSuspect=true;target.state="suspect";target.stunT=999;
+  try{var ST=window.THREE;if(ST&&!target.suspectMarker){var sm=new ST.Mesh(new ST.TorusGeometry(0.34,0.035,8,24),new ST.MeshBasicMaterial({color:0xd43d3d,transparent:true,opacity:0.92}));sm.rotation.x=Math.PI/2;sm.position.y=0.06;target.g.add(sm);target.suspectMarker=sm;}}catch(e){}
   S.rpSuspect={target:target,freshTat:true,identityKnown:false,fleeing:true,cuffed:false,started:Date.now()};
   toast("🚨 سناریوی سرقت تازه آغاز شد: شاهد مستقیم، فرار و هویت نامعلوم. نزدیک متهم شو؛ دستبند فقط در همین سناریوی آموزشی فعال است.");
   companionSay("city",true);
@@ -5192,6 +5193,10 @@ function render3D(dt){
     elbRx=-(0.28+0.55*A.run)-Math.max(0,gait)*0.18*A.move;
     torsoX=0.028*(1-A.move)+A.move*(0.045+0.12*A.run)+landDip*1.4; /* natural slight forward posture */
   }
+  if(S.punchT>0){armRx=-1.55;elbRx=-0.05;torsoX=0.22;}
+  if(S.kickT>0){legRx=-1.05;kneeRx=0.95;torsoX=0.24;armLx=-0.55;armRx=-0.45;}
+  if(S.defendT>0){armLx=-1.10;armRx=-1.10;elbLx=-0.92;elbRx=-0.92;torsoX=0.18;}
+  if(S.cuffT>0){armLx=-0.72;armRx=-1.25;elbLx=-0.82;elbRx=-0.92;torsoX=0.24;}
   var nearArmory=p.zone==="apartment"&&Math.hypot(p.x-5.4,p.z+0.8)<2.4;
   if(ch.ak)ch.ak.visible=nearArmory||!!S.range||S.weaponT>0;if(ch.holster)ch.holster.visible=true;if(ch.cuffs)ch.cuffs.visible=true;
   if(ch.ak&&ch.ak.visible&&(!p.moving||S.weaponT>0)&&!p.sitting){armLx=-0.95;armRx=-0.75;elbLx=-0.45;elbRx=-0.85;torsoX=0.08;}
