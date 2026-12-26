@@ -1,5 +1,5 @@
 "use strict";
-/* Prüfungsfallen v83 — educational taxonomy, NOT official IHK classification.
+/* Prüfungsfallen v84 — educational taxonomy, NOT official IHK classification.
    Multi-span tap: learner taps suspected trap spans, then why + legal conditions
    + counterfactual. Separate scores: trap detection / legal reasoning / operator.
    Absolute words prompt review, never auto-wrong. Operator scoring from rubric. */
@@ -88,7 +88,7 @@ const GF=()=>window.GameFeedback;
 const fb=(ok,fa,milestone,item)=>{const g=GF();if(g)g.record("trap",ok,fa,{milestone:!!milestone,item});};
 const fbHtml=()=>{const g=GF();return g?g.score("trap")+g.banner("trap"):"";};
 
-function home(){V.trap=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 IHKTrapAnalyzer v83</h2>`+fbHtml()+`
+function home(){V.trap=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 IHKTrapAnalyzer v84</h2>`+fbHtml()+`
 <p><span class="mc-local">طبقه‌بندی آموزشی ما — رسمی IHK نیست · Educational taxonomy, not official IHK</span></p>
 <p>روی عبارت‌های مشکوک بزن، بعد چرا، شرایط قانونی و حالت خلاف واقع را ببین. نمره‌ها جدا: تشخیص دام / استدلال حقوقی / فعل سؤال.</p></div>`+
 TRAPS.map(t=>`<button class="mc-q" onclick="trapOpen('${t.id}')"><b dir="ltr">${esc(t.title)}</b><small class="fa-under" dir="rtl" lang="fa">${esc(t.titleFa)}</small><br><small>${esc(t.cat)} · NEEDS_LEGAL_REVIEW · اطمینان ${Math.round(t.confidence*100)}٪</small></button>`).join("")+"</div>";}

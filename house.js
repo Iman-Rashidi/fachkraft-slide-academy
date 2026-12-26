@@ -1,5 +1,5 @@
 "use strict";
-/* v83 officer house: realistic rooms cropped from the generated luxury
+/* v84 officer house: realistic rooms cropped from the generated luxury
    villa sheet, furniture/decorations bought with fictional game euro
    earned from XP/answers, room upgrades, placement and rest energy. */
 (function(){
@@ -24,13 +24,36 @@ const FURN=[
  {id:"dining",room:"kitchen",fa:"میز غذاخوری مرمر",de:"Marmor-Esstisch",img:"assets/house-furn-dining.webp",price:1300,need:150,comfort:5},
  {id:"chair",room:"office",fa:"صندلی مطالعه چرمی",de:"Leder-Bürostuhl",img:"assets/house-furn-chair.webp",price:650,need:50,comfort:4},
  {id:"bookshelf",room:"office",fa:"کتابخانه نورپردازی‌شده",de:"Beleuchtetes Bücherregal",img:"assets/house-furn-bookshelf.webp",price:1000,need:225,comfort:5},
- {id:"bathtub",room:"bedroom",fa:"وان مرمر لوکس",de:"Luxus-Marmorbadewanne",img:"assets/house-furn-bathtub.webp",price:2200,need:500,comfort:8}];
+ {id:"bathtub",room:"bedroom",fa:"وان مرمر لوکس",de:"Luxus-Marmorbadewanne",img:"assets/house-furn-bathtub.webp",price:2200,need:500,comfort:8},
+ /* v84 visible luxury tiers: lighting, decor and equipment per room.
+    Placed items appear inside the room scene; lighting items brighten it. */
+ {id:"led-strip",room:"living",cat:"lighting",tier:2,fa:"نورپردازی LED طلایی",de:"Goldene LED-Beleuchtung",img:"assets/house-furn-chandelier.webp",price:700,need:100,comfort:4,pos:[38,74,24]},
+ {id:"fireplace",room:"living",cat:"decor",tier:3,fa:"شومینه مرمر مشکی‌طلایی",de:"Schwarz-goldener Marmorkamin",img:"assets/house-living-3.webp",price:2600,need:400,comfort:8,pos:[6,10,26]},
+ {id:"aquarium",room:"living",cat:"decor",tier:4,fa:"آکواریوم دیواری سلطنتی",de:"Königliches Wallaquarium",img:"assets/house-living-4.webp",price:5200,need:750,comfort:12,pos:[66,34,28]},
+ {id:"projector",room:"living",cat:"equipment",tier:4,fa:"سینمای خانگی و پروژکتور",de:"Heimkino mit Projektor",img:"assets/house-furn-tv.webp",price:4800,need:700,comfort:10,pos:[40,58,24]},
+ {id:"gold-mirror",room:"bedroom",cat:"decor",tier:2,fa:"آینه قدی قاب‌طلایی",de:"Goldgerahmter Standspiegel",img:"assets/house-bedroom-2.webp",price:600,need:100,comfort:3,pos:[74,16,18]},
+ {id:"smart-light",room:"bedroom",cat:"lighting",tier:3,fa:"نور هوشمند خواب",de:"Smartes Schlaflicht",img:"assets/house-bedroom-3.webp",price:1500,need:300,comfort:6,pos:[8,66,22]},
+ {id:"sauna",room:"bedroom",cat:"equipment",tier:4,fa:"سونا و اسپای خصوصی",de:"Private Sauna & Spa",img:"assets/house-furn-bathtub.webp",price:6000,need:750,comfort:14,pos:[62,8,30]},
+ {id:"coffee",room:"kitchen",cat:"equipment",tier:2,fa:"دستگاه قهوه حرفه‌ای",de:"Profi-Kaffeemaschine",img:"assets/house-kitchen-2.webp",price:800,need:100,comfort:4,pos:[70,44,20]},
+ {id:"smart-kitchen",room:"kitchen",cat:"equipment",tier:3,fa:"آشپزخانه هوشمند مرمر",de:"Smarte Marmorküche",img:"assets/house-kitchen-3.webp",price:2800,need:400,comfort:9,pos:[8,12,28]},
+ {id:"pantry",room:"kitchen",cat:"decor",tier:4,fa:"انبار و ویترین سلطنتی",de:"Königliche Speisekammer-Vitrine",img:"assets/house-kitchen-4.webp",price:4500,need:650,comfort:10,pos:[64,10,28]},
+ {id:"gaming-desk",room:"office",cat:"equipment",tier:2,fa:"میز مطالعه و مانیتور بزرگ",de:"Schreibtisch mit Großmonitor",img:"assets/house-office-2.webp",price:1200,need:150,comfort:5,pos:[58,30,28]},
+ {id:"library-light",room:"office",cat:"lighting",tier:3,fa:"نور کتابخانه طلایی",de:"Goldenes Bibliothekslicht",img:"assets/house-furn-bookshelf.webp",price:1900,need:300,comfort:7,pos:[6,48,24]},
+ {id:"focus-pod",room:"office",cat:"equipment",tier:4,fa:"کابین تمرکز و مطالعه سلطنتی",de:"Königliche Fokus-Kabine",img:"assets/house-office-4.webp",price:5000,need:700,comfort:12,pos:[62,8,30]},
+ {id:"toolwall",room:"garage",cat:"equipment",tier:2,fa:"دیوار ابزار حرفه‌ای",de:"Profi-Werkzeugwand",img:"assets/house-garage-2.webp",price:900,need:100,comfort:4,pos:[6,52,24]},
+ {id:"car-lift",room:"garage",cat:"equipment",tier:3,fa:"بالابر و نور گاراژ لوکس",de:"Hebebühne & Luxus-Garagenlicht",img:"assets/house-garage-3.webp",price:3400,need:450,comfort:9,pos:[60,12,30]},
+ {id:"ev-charger",room:"garage",cat:"equipment",tier:4,fa:"شارژر سریع و گاراژ سلطنتی",de:"Schnelllader & Königsgarage",img:"assets/house-garage-4.webp",price:4800,need:700,comfort:11,pos:[8,10,26]}];
+const CATS={furniture:{fa:"مبلمان",de:"Möbel"},lighting:{fa:"نورپردازی",de:"Beleuchtung"},
+ decor:{fa:"دکور",de:"Deko"},equipment:{fa:"تجهیزات",de:"Ausstattung"}};
+function furnTier(f){return f.tier||(f.need>=500?4:f.need>=225?3:f.need>=50?2:1);}
+function furnCat(f){return CATS[f.cat]||CATS.furniture;}
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let h=null;try{h=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
 if(!h||h.version!==1)h={version:1,levels:{living:1,bedroom:1,kitchen:1,office:1,garage:1},owned:[],placed:{},lastRestDay:"",selected:"living",action:"stand",qIndex:0,qDone:{},meals:0};
 ROOMS.forEach(r=>{h.levels[r.id]=Math.max(1,Math.min(4,h.levels[r.id]||1));h.placed[r.id]=Array.isArray(h.placed[r.id])?h.placed[r.id]:[];});
 h.owned=Array.isArray(h.owned)?h.owned:[];h.action=h.action||"stand";h.qIndex=h.qIndex||0;h.qDone=h.qDone||{};h.meals=h.meals||0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(h));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(h));}catch(e){}
+ try{if(window.UnifiedSave)UnifiedSave.snapshot(false);}catch(e){}}
 save();
 function xp(){return window.CourseXP?window.CourseXP.state().total:0;}
 function balance(){return window.GameWallet?window.GameWallet.balance():0;}
@@ -40,6 +63,24 @@ function furn(id){return FURN.find(f=>f.id===id)||null;}
 function comfort(){return FURN.filter(f=>h.owned.includes(f.id)).reduce((a,f)=>a+f.comfort,0)+
  ROOMS.reduce((a,r)=>a+(h.levels[r.id]-1)*5,0);}
 function houseLevel(){return Math.round(ROOMS.reduce((a,r)=>a+h.levels[r.id],0)/ROOMS.length*10)/10;}
+/* v84 luxury score: room tiers + placed/owned equipment + comfort.
+   Answering questions earns XP/money, which unlocks and buys the tiers. */
+function luxuryScore(){return ROOMS.reduce((a,r)=>a+(h.levels[r.id]-1)*25,0)+comfort()*2+h.owned.length*6;}
+const LUX_TIERS=[{n:1,fa:"ساده",de:"Basic",at:0},{n:2,fa:"راحت",de:"Comfort",at:60},
+ {n:3,fa:"لوکس",de:"Luxury",at:160},{n:4,fa:"سلطنتی مشکی‌طلایی",de:"Royal Black Gold",at:300}];
+function luxuryTier(){const s=luxuryScore();let cur=LUX_TIERS[0];
+ LUX_TIERS.forEach(t=>{if(s>=t.at)cur=t;});
+ const next=LUX_TIERS.find(t=>t.at>s)||null;
+ return{score:s,cur,next,pct:next?Math.min(100,Math.round((s-cur.at)/(next.at-cur.at)*100)):100};}
+function luxuryHtml(){
+ const l=luxuryTier();
+ return `<section class="house-luxury" dir="rtl" aria-label="سطح لوکس خانه">
+ <b>🏰 سطح لوکس خانه: ${l.cur.fa} · <span dir="ltr">${l.cur.de}</span></b>
+ <span>امتیاز لوکس ${l.score} · آسایش ${comfort()} · وسایل ${h.owned.length}/${FURN.length}</span>
+ <div class="bar" role="progressbar" aria-valuenow="${l.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${l.pct}%"></i></div>
+ <small>${l.next?`تا سطح ${l.next.fa} (${l.next.de})، ${l.next.at-l.score} امتیاز دیگر: سؤال جواب بده، XP و پول بگیر، وسیله بخر و اتاق ارتقا بده.`
+ :"خانه سلطنتی کامل است! Fantastisch! 👑"}</small></section>`;
+}
 function toast(fa,de,ok){
  let el=document.getElementById("fbAllToast");
  if(!el){el=document.createElement("div");el.id="fbAllToast";document.body.appendChild(el);}
@@ -116,7 +157,13 @@ const STUDY_Q=[
  {de:"Erster Schritt bei Gefahr für Menschen?",fa:"اولین قدم هنگام خطر برای انسان‌ها؟",opts:[["Menschen schützen, Abstand, Hilfe rufen","حفاظت از مردم، فاصله، کمک خواستن"],["Zuerst filmen","اول فیلم گرفتن"],["Sofort zuschlagen","فوری زدن"]],ok:0,whyFa:"خطر ← مردم ← فاصله ← آرام‌سازی ← کمک ← گزارش.",whyDe:"Gefahr, Menschen, Abstand, deeskalieren, Hilfe, dokumentieren."},
  {de:"Darf ein Sicherheitsmitarbeiter Taschen mit Gewalt durchsuchen?",fa:"آیا مأمور امنیت می‌تواند کیف را با زور بگردد؟",opts:[["Ja, immer","بله همیشه"],["Nein, nur freiwillig oder Polizei","نه، فقط داوطلبانه یا پلیس"],["Ja, bei Jugendlichen","بله برای نوجوان"]],ok:1,whyFa:"جست‌وجوی اجباری حق پلیس است؛ فقط رضایت داوطلبانه.",whyDe:"Zwangsdurchsuchung ist Polizeirecht; nur freiwillig."},
  {de:"Was bedeutet Hausrecht?",fa:"Hausrecht یعنی چه؟",opts:[["Recht des Eigentümers, Zutritt zu regeln und Störer zu verweisen","حق مالک برای تنظیم ورود و بیرون‌کردن مزاحم"],["Recht auf Festnahme ohne Grund","بازداشت بدون دلیل"],["Recht auf Durchsuchung","حق جست‌وجو"]],ok:0,whyFa:"حق خانه: مالک/نماینده او ورود را تنظیم و مزاحم را اخراج می‌کند.",whyDe:"Eigentümer regelt Zutritt und verweist Störer."},
- {de:"Notrufnummer in Deutschland?",fa:"شماره اضطراری آلمان؟",opts:[["110 Polizei, 112 Feuerwehr/Rettung","۱۱۰ پلیس، ۱۱۲ آتش‌نشانی/امداد"],["999 für alles","۹۹۹ برای همه"],["Nur die Firma anrufen","فقط شرکت"]],ok:0,whyFa:"پلیس ۱۱۰، آتش‌نشانی و امداد ۱۱۲.",whyDe:"Polizei 110, Feuerwehr/Rettungsdienst 112."}];
+ {de:"Notrufnummer in Deutschland?",fa:"شماره اضطراری آلمان؟",opts:[["110 Polizei, 112 Feuerwehr/Rettung","۱۱۰ پلیس، ۱۱۲ آتش‌نشانی/امداد"],["999 für alles","۹۹۹ برای همه"],["Nur die Firma anrufen","فقط شرکت"]],ok:0,whyFa:"پلیس ۱۱۰، آتش‌نشانی و امداد ۱۱۲.",whyDe:"Polizei 110, Feuerwehr/Rettungsdienst 112."},
+ {de:"Ein Gast ist aggressiv. Beste erste Reaktion?",fa:"مهمان پرخاشگر است؛ بهترین واکنش اول؟",opts:[["Ruhig Abstand halten, deeskalieren, Hilfe holen","آرام فاصله بگیر، تنش‌زدایی کن، کمک بخواه"],["Laut zurückschreien","بلندتر داد بزن"],["Sofort festhalten","فوری نگهش دار"]],ok:0,whyFa:"رفتار حرفه‌ای: فاصله، آرامش، تنش‌زدایی، کمک و گزارش.",whyDe:"Abstand, Ruhe, Deeskalation, Hilfe, Bericht."},
+ {de:"Was gehört in einen Sicherheitsbericht?",fa:"در گزارش امنیتی چه باید باشد؟",opts:[["Wer, was, wann, wo, Maßnahmen","چه کسی، چه، کی، کجا، اقدام‌ها"],["Nur Meinungen","فقط نظر شخصی"],["Gar nichts Schriftliches","هیچ چیز کتبی"]],ok:0,whyFa:"گزارش: چه کسی/چه/کی/کجا/اقدام و نتیجه.",whyDe:"Wer, was, wann, wo, Maßnahmen, Ergebnis."},
+ {de:"Brutto 119 €, MwSt 19%. Netto?",fa:"برتو ۱۱۹ یورو، مالیات ۱۹٪؛ نتو چقدر؟",opts:[["100 €","۱۰۰ یورو"],["119 €","۱۱۹ یورو"],["90 €","۹۰ یورو"]],ok:0,whyFa:"Netto = Brutto ÷ 1,19 = 100 €.",whyDe:"Netto = Brutto / 1,19 = 100 €."},
+ {de:"Fluchtweg ist blockiert. Was tun?",fa:"راه فرار بسته شده؛ چه کار می‌کنی؟",opts:[["Freimachen/eskalieren, sichern, dokumentieren","باز کن/ارجاع بده، امن کن، ثبت کن"],["Ignorieren","نادیده بگیر"],["Nur ein Foto machen","فقط عکس بگیر"]],ok:0,whyFa:"راه فرار باید آزاد باشد: باز کردن، ارجاع، تأمین مسیر جایگزین و ثبت.",whyDe:"Fluchtweg freimachen, eskalieren, sichern, dokumentieren."},
+ {de:"Kunde beschwert sich laut. Professionell ist:",fa:"مشتری بلند شکایت می‌کند؛ رفتار حرفه‌ای؟",opts:[["Zuhören, Verständnis zeigen, Lösung anbieten","گوش بده، همدلی کن، راه‌حل بده"],["Kollegen sofort verurteilen","همکار را فوری محکوم کن"],["Weggehen ohne Wort","بدون حرف برو"]],ok:0,whyFa:"گفت‌وگوی مشتری: گوش دادن، همدلی بدون پذیرش تقصیر، راه‌حل.",whyDe:"Zuhören, Empathie ohne Schuldanerkenntnis, Lösung."},
+ {de:"EMA plus Interventionsdienst bedeutet:",fa:"EMA به‌همراه خدمت مداخله یعنی؟",opts:[["Alarm melden und vor Ort eingreifen","اعلام هشدار و مداخله در محل"],["Nur Kamera ohne Reaktion","فقط دوربین بدون واکنش"],["Nur ein Schild","فقط یک تابلو"]],ok:0,whyFa:"ترکیب مکانیک + EMA + مداخله، حفاظت کامل‌تر می‌دهد.",whyDe:"Mechanik + EMA + Intervention = besserer Schutz."}];
 function officerImg(){
  const prof=window.ProfileAvatar?ProfileAvatar.state():null;
  const stage=window.ProfileAvatar?ProfileAvatar.stageFor(prof?prof.li:0):0;
@@ -141,10 +188,16 @@ function act(kind){
  return kind;
 }
 function studyAnswer(i){
- const q=STUDY_Q[h.qIndex%STUDY_Q.length],ok=i===q.ok;
- if(window.fbAll)fbAll("house-study-recht",ok,q.whyFa,{de:q.de,domainId:"recht"},false,"مطالعه در خانه");
- h.qDone[h.qIndex%STUDY_Q.length]=ok?"ok":"wrong";
- h.action="study";save();open();return ok;
+ const idx=h.qIndex%STUDY_Q.length,q=STUDY_Q[idx],ok=i===q.ok;
+ h.qRewarded=h.qRewarded||{};
+ if(ok&&h.qRewarded[idx]){h.action="study";save();open();
+  toast("جایزه این سؤال را قبلاً گرفتی؛ سؤال بعدی را جواب بده","Belohnung schon erhalten",false);return true;}
+ const r=window.fbAll?fbAll("house-study",ok,q.whyFa,{de:q.de},false,"مطالعه در خانه"):null;
+ if(ok)h.qRewarded[idx]=1;
+ h.qDone[idx]=ok?"ok":"wrong";h.action="study";save();open();
+ if(ok)toast(`جواب درست! +${r&&r.courseXp?r.courseXp:10} XP و پول بازی گرفتی؛ برای خانه لوکس خرج کن`,
+  "Richtig! XP und Spielgeld erhalten",true);
+ return ok;
 }
 function nextQuestion(){h.qIndex=(h.qIndex+1)%STUDY_Q.length;h.action="study";save();open();}
 function sceneHtml(r,lvl){
@@ -157,7 +210,16 @@ function sceneHtml(r,lvl){
   garage:[["car","🚗 کنار ماشین بایست","Zum Auto gehen","left:10%;bottom:16%"]]}[r.id]||[];
  const car=window.GameWallet?GameWallet.state().equipped.car:null;
  const carItem=car&&window.GameWallet?GameWallet.ITEMS.find(i=>i.id===car):null;
- return `<div class="house-scene" role="group" aria-label="حضور در ${esc(r.fa)} · Anwesenheit im Raum">
+ const placedHere=FURN.filter(f=>h.placed[r.id].includes(f.id));
+ const lightCount=placedHere.filter(f=>f.cat==="lighting").length;
+ const glow=Math.min(0.55,0.12+(lvl-1)*0.10+lightCount*0.16);
+ return `<div class="house-scene tier-${lvl}" role="group" aria-label="حضور در ${esc(r.fa)} · Anwesenheit im Raum">
+ <span class="house-glow" style="opacity:${glow.toFixed(2)}" aria-hidden="true"></span>
+ ${placedHere.map((f,i)=>{const pos=f.pos||[8+(i%3)*30,10+Math.floor(i/3)*26,22];
+  return `<figure class="house-decor tier-${furnTier(f)}" style="left:${pos[0]}%;bottom:${pos[1]}%;width:${pos[2]}%">
+  <img src="${f.img}" alt="${esc(f.fa)} · ${esc(f.de)}" draggable="false">
+  <figcaption>${esc(f.fa)}<small dir="ltr">${esc(f.de)} · Stufe ${furnTier(f)}</small></figcaption></figure>`;}).join("")}
+ <span class="house-tier-badge">${LEVELS[lvl-1].fa} · <span dir="ltr">${LEVELS[lvl-1].de} · Stufe ${lvl}</span></span>
  <img class="house-scene-bg" src="assets/house-${r.id}-${lvl}.webp" alt="${esc(r.fa)} · ${esc(r.de)}" draggable="false">
  ${r.id==="garage"&&carItem?`<img class="house-scene-car" src="${carItem.img}" alt="${esc(carItem.fa)}">`:""}
  <figure class="house-char act-${a}" aria-label="افسر ${esc(o.rankFa)} با لباس درجه فعلی">
@@ -198,8 +260,9 @@ function studyHtml(){
 }
 function summaryHtml(){
  return `<section class="wallet-panel house-panel" dir="rtl" aria-label="خانه افسر">
- <h3>خانه من · <span dir="ltr">Mein Haus v83</span></h3>
+ <h3>خانه من · <span dir="ltr">Mein Haus v84</span></h3>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
+ ${luxuryHtml()}
  <p>سطح خانه: <b>${houseLevel()} از ۴</b> · آسایش: <b>${comfort()}</b> ·
  وسایل خریده‌شده: <b>${h.owned.length} از ${FURN.length}</b></p>
  <p>با جواب درست، XP و پول بازی بگیر؛ وسایل جدید خانه بخر، اتاق‌ها را ارتقا بده و در خانه انرژی شارژ کن.</p>
@@ -213,12 +276,13 @@ function open(){
  const placed=FURN.filter(f=>h.placed[r.id].includes(f.id));
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="خانه افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>خانه من v83 · <span dir="ltr">Mein Haus</span></b>
+ <div class="gf-col-top"><b>خانه من v84 · <span dir="ltr">Mein Haus</span></b>
  <button class="gf-col-x" onclick="GameHouse.close()" aria-label="بستن">✕</button></div>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  <p class="wallet-balance">موجودی پول بازی: <b dir="ltr">${fmt(balance())}</b>
  <small>XP تو ${xp()}/۱۰۰۰ · سطح خانه ${houseLevel()}/۴ · آسایش ${comfort()} · هر جواب درست XP و پول بازی می‌دهد</small></p>
  ${window.GameWallet?GameWallet.energyHtml():""}
+ ${luxuryHtml()}
  <div class="wallet-actions">
  <button class="gf-col-btn" onclick="GameHouse.rest()">استراحت در خانه · انرژی بگیر</button>
  <button class="gf-col-btn" onclick="GameHouse.close();GameWallet.open()">بازار امنیتی</button></div>
@@ -247,6 +311,7 @@ function open(){
   ${photo(f.img,f.fa,f.de)}
   <b dir="ltr">${esc(f.de)}</b><span>${esc(f.fa)}</span>
   <small>اتاق: ${esc(room(f.room).fa)} · <span dir="ltr">${esc(room(f.room).de)}</span> · آسایش +${f.comfort}</small>
+  <small class="house-tier-chip">سطح ${furnTier(f)} · ${furnCat(f).fa} · <span dir="ltr">Stufe ${furnTier(f)} · ${furnCat(f).de}</span></small>
   <span class="shop-price" dir="ltr">${fmt(f.price)}</span>
   <small>${owned?(isPlaced?"در اتاق گذاشته شده":"داری، در اتاق نیست"):locked?f.need+" XP لازم است":afford?"قابل خرید":"پول کافی نیست"}</small>
   <button onclick="GameHouse.buyFurn('${f.id}')">${owned?(isPlaced?"بردار از اتاق":"بگذار در اتاق"):"بخر و در خانه بگذار"}</button>
@@ -257,6 +322,6 @@ function open(){
 }
 function close(){const el=document.getElementById("houseGame");if(el)el.innerHTML="";}
 window.GameHouse={open,close,select,upgrade,buyFurn,togglePlace,rest,summaryHtml,act,studyAnswer,nextQuestion,sceneHtml,studyHtml,ACTIONS,STUDY_Q,
- comfort,houseLevel,state:()=>JSON.parse(JSON.stringify(h)),ROOMS,LEVELS,FURN};
+ comfort,houseLevel,luxuryScore,luxuryTier,luxuryHtml,furnTier,furnCat,CATS,state:()=>JSON.parse(JSON.stringify(h)),ROOMS,LEVELS,FURN};
 window.openHouse=open;
 })();

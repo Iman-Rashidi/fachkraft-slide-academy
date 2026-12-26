@@ -1,11 +1,12 @@
-/* Unified save v83 — one current version, one automatic backup snapshot.
+/* Unified save v84 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v83";
-var SNAP_KEY="ihk-unified-save-v83";
+var VERSION="v84";
+var SNAP_KEY="ihk-unified-save-v84";
+var OLD_SNAP_KEY="ihk-unified-save-v83"; /* v84: migrate the v83 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -31,7 +32,7 @@ function storage(){try{return window.localStorage;}catch(e){return null;}}
 function parse(v){try{return JSON.parse(v||"null");}catch(e){return null;}}
 function readSnapshot(){
  var ls=storage();if(!ls)return null;
- var snap=parse(ls.getItem(SNAP_KEY));
+ var snap=parse(ls.getItem(SNAP_KEY))||parse(ls.getItem(OLD_SNAP_KEY));
  return snap&&snap.entries&&typeof snap.entries==="object"?snap:null;
 }
 function restoreMissing(){

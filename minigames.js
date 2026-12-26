@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-games v83: safe target range (targets only, no people) and
+/* Mini-games v84: safe target range (targets only, no people) and
    driving course with the bought/equipped car. Touch controls, energy
    cost, XP + fictional euro rewards, Persian/German. */
 (function(){
@@ -78,22 +78,30 @@ function reward(scope,score,max,fa,de){
 function startShoot(){
  if(!needEnergy(10,"بازی هدف اختیاری","optionales Zielspiel"))return;
  wallet().useEnergy(10);
- shoot={left:10,hits:0,shots:0,score:0,done:false,aimX:50,aimY:50,marker:null,recoil:false};
- renderShoot("هدف را لمس کن · Ziel antippen");
+ shoot={left:10,hits:0,shots:0,score:0,done:false,aimX:50,aimY:42,marker:null,recoil:false,
+  tx:50,ty:38,flash:false,shell:false,lock:false};
+ renderShoot("نشانه را روی هدف بکش؛ لمس یا کلیک = شلیک دقیق همان نقطه · Zielen ziehen, Tippen schießt genau dorthin");
+}
+function shootHandStyle(){
+ /* hand + pistol at bottom-right rotate/lean toward the exact aim point */
+ const dx=shoot.aimX-86,dy=shoot.aimY-88;
+ const ang=Math.atan2(dy,dx)*180/Math.PI;
+ return `transform:rotate(${ang.toFixed(1)}deg) translate(${((shoot.aimX-50)*.12).toFixed(1)}px,${((shoot.aimY-50)*.08).toFixed(1)}px)`;
 }
 function renderShoot(msg){
- const x=8+Math.random()*76,y=8+Math.random()*68;
+ const x=shoot.tx,y=shoot.ty;
  $app().innerHTML=`${head("بازی هدف اختیاری","Optionales Zielspiel")}
  <div class="mini-score" dir="rtl"><span>هدف باقی‌مانده ${shoot.left}</span>
  <span>اصابت ${shoot.hits}</span><span>شلیک ${shoot.shots}</span><span>امتیاز حلقه‌ها ${shoot.score}</span><span>انرژی ${energy()}/۱۰۰</span></div>
  <p dir="rtl">${esc(msg||"")} · فقط هدف‌ها، بدون آدم · Nur Ziele, keine Menschen</p>
  <div class="shoot-range ${shoot.recoil?"recoil":""}" dir="ltr"
-  onclick="MiniGames.shootMiss(event)" onpointermove="MiniGames.aimMove(event,this)"
+  onpointerdown="MiniGames.shootAt(event,this)" onpointermove="MiniGames.aimMove(event,this)"
   role="application" aria-label="بازی هدف اختیاری، فقط هدف‌ها">
   <img class="shoot-bg" src="assets/shooting-range.webp" alt="" draggable="false">
-  <button class="shoot-target" style="left:${x}%;top:${y}%" aria-label="هدف"
-   onclick="MiniGames.shootHit(event)"><span></span></button>
+  <span class="shoot-target" style="left:${x}%;top:${y}%" aria-hidden="true"><span></span></span>
   <span class="shoot-crosshair" style="left:${shoot.aimX}%;top:${shoot.aimY}%"></span>
+  <span class="shoot-hand" style="${shootHandStyle()}" aria-hidden="true"><i class="shoot-pistol"></i>${shoot.flash?'<i class="shoot-flash"></i>':""}</span>
+  ${shoot.shell?'<span class="shoot-shell" aria-hidden="true"></span>':""}
   ${window.CharacterActions?CharacterActions.shootingPoseHtml("shoot",shoot.recoil):""}
   ${shoot.marker?`<span class="hit-marker" style="left:${shoot.marker.x}%;top:${shoot.marker.y}%">+${shoot.marker.points}</span>`:""}
  </div>
@@ -104,15 +112,47 @@ function shotSound(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(window.ArcadeAudio&&window.ArcadeAudio.muted)return;
   const ctx=shotSound.ctx||(shotSound.ctx=new AC());
-  const t=ctx.currentTime,dur=.22,buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
-  const d=buf.getChannelData(0);
-  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);
-  const src=ctx.createBufferSource();src.buffer=buf;
-  const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(4200,t);
-  f.frequency.exponentialRampToValueAtTime(420,t+dur);
-  const g=ctx.createGain();g.gain.setValueAtTime(.5,t);
-  g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);
+  if(ctx.state==="suspended")ctx.resume();
+  if(!shotSound.master){
+   const comp=ctx.createDynamicsCompressor();
+   comp.threshold.value=-14;comp.ratio.value=12;comp.connect(ctx.destination);
+   const verb=ctx.createConvolver(),len=Math.floor(ctx.sampleRate*.42);
+   const ir=ctx.createBuffer(2,len,ctx.sampleRate);
+   for(let ch=0;ch<2;ch++){const dd=ir.getChannelData(ch);
+    for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+   verb.buffer=ir;
+   const vg=ctx.createGain();vg.gain.value=.38;verb.connect(vg);vg.connect(comp);
+   shotSound.master={comp,verb};
+  }
+  const t=ctx.currentTime,master=shotSound.master.comp,verb=shotSound.master.verb;
+  const noiseAt=(at,f0,f1,dur,vol,type,wet)=>{
+   const buf=ctx.createBuffer(1,Math.max(1,Math.floor(ctx.sampleRate*dur)),ctx.sampleRate);
+   const d=buf.getChannelData(0);
+   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.35);
+   const src=ctx.createBufferSource();src.buffer=buf;
+   const f=ctx.createBiquadFilter();f.type=type||"lowpass";
+   f.frequency.setValueAtTime(f0,at);f.frequency.exponentialRampToValueAtTime(Math.max(40,f1),at+dur);
+   const g=ctx.createGain();g.gain.setValueAtTime(vol,at);
+   g.gain.exponentialRampToValueAtTime(.001,at+dur);
+   src.connect(f);f.connect(g);g.connect(master);
+   if(wet){const wg=ctx.createGain();wg.gain.value=wet;g.connect(wg);wg.connect(verb);}
+   src.start(at);
+  };
+  const toneAt=(at,f0,f1,dur,vol,type)=>{
+   const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||"sine";
+   o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),at+dur);
+   g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);
+   o.connect(g);g.connect(master);o.start(at);o.stop(at+dur+.02);
+  };
+  /* realistic pistol: crack + blast + thump + indoor reverb + slide + shell tink */
+  noiseAt(t,9000,5000,.035,.85,"highpass",.25);
+  noiseAt(t,4200,260,.20,.95,"lowpass",.55);
+  toneAt(t,165,42,.22,.65);
+  noiseAt(t+.012,1800,700,.09,.35,"bandpass",.4);
+  noiseAt(t+.07,3100,1700,.045,.28,"bandpass",.15);
+  noiseAt(t+.13,2600,1400,.045,.20,"bandpass",.15);
+  toneAt(t+.42,5200+Math.random()*900,4300,.07,.10,"triangle");
+  toneAt(t+.55,6100+Math.random()*700,5000,.05,.06,"triangle");
  }catch(e){}
 }
 function aimMove(ev,el){
@@ -122,33 +162,38 @@ function aimMove(ev,el){
  shoot.aimY=Math.max(0,Math.min(100,(ev.clientY-r.top)/r.height*100));
  const c=el.querySelector(".shoot-crosshair");
  if(c){c.style.left=shoot.aimX+"%";c.style.top=shoot.aimY+"%";}
+ const hand=el.querySelector(".shoot-hand");
+ if(hand)hand.style.cssText=shootHandStyle(); /* hand + weapon follow the aim */
 }
-function ringPoints(ev,btn){
- try{
-  const r=btn.getBoundingClientRect();
-  const dx=ev.clientX-(r.left+r.width/2),dy=ev.clientY-(r.top+r.height/2);
-  const dist=Math.sqrt(dx*dx+dy*dy)/(r.width/2);
-  return dist<=.18?10:dist<=.38?8:dist<=.62?6:dist<=.85?4:2;
- }catch(e){return 6;}
+function ringPointsAt(px,py,el){
+ const r=el.getBoundingClientRect();
+ const tx=r.left+shoot.tx/100*r.width,ty=r.top+shoot.ty/100*r.height;
+ const dist=Math.hypot(px-tx,py-ty)/43; /* target radius 43px */
+ return dist<=.18?10:dist<=.38?8:dist<=.62?6:dist<=.85?4:dist<=1?2:0;
 }
-function shootHit(ev){
- if(ev)ev.stopPropagation();
- if(!shoot||shoot.done)return;
- const pts=ringPoints(ev,ev.currentTarget||ev.target);
- shoot.hits++;shoot.shots++;shoot.left--;shoot.score+=pts;shoot.recoil=true;
- shoot.marker={x:shoot.aimX,y:shoot.aimY,points:pts};
- shotSound();if(window.ArcadeAudio)window.ArcadeAudio.ding();
- if(shoot.left<=0)return finishShoot();
- renderShoot("اصابت! RICHTIG · Treffer! امتیاز حلقه +"+pts);
+function shootAt(ev,el){
+ /* v84: click/tap shoots exactly at the aim point under the finger/mouse */
+ if(!shoot||shoot.done||shoot.lock)return;
+ el=el||ev.currentTarget;
+ aimMove(ev,el);
+ const pts=ringPointsAt(ev.clientX,ev.clientY,el);
+ shoot.shots++;shoot.left--;shoot.recoil=true;shoot.flash=true;shoot.shell=true;shoot.lock=true;
+ if(pts){shoot.hits++;shoot.score+=pts;
+  shoot.marker={x:shoot.aimX,y:shoot.aimY,points:pts};}
+ else shoot.marker=null;
+ shotSound();
+ if(window.ArcadeAudio){if(pts)window.ArcadeAudio.ding();else window.ArcadeAudio.crowdOh();}
+ renderShoot(pts?"اصابت! RICHTIG · Treffer! امتیاز حلقه +"+pts:"خطا رفت؛ هدف بعدی · Daneben, nächstes Ziel");
+ setTimeout(()=>{
+  if(!shoot||shoot.done)return;
+  shoot.flash=false;shoot.shell=false;shoot.recoil=false;shoot.lock=false;shoot.marker=null;
+  if(shoot.left<=0)return finishShoot();
+  shoot.tx=14+Math.random()*66;shoot.ty=14+Math.random()*52;
+  renderShoot("نشانه را روی هدف بکش؛ لمس = شلیک دقیق همان نقطه");
+ },520);
 }
-function shootMiss(ev){
- if(!shoot||shoot.done)return;
- if(ev&&ev.target&&ev.target.closest&&ev.target.closest(".shoot-target"))return;
- shoot.shots++;shoot.left--;shoot.recoil=true;shoot.marker=null;
- shotSound();if(window.ArcadeAudio)window.ArcadeAudio.crowdOh();
- if(shoot.left<=0)return finishShoot();
- renderShoot("خطا رفت؛ هدف بعدی · Daneben, nächstes Ziel");
-}
+function shootHit(ev){if(ev)ev.stopPropagation();const el=ev&&ev.target?ev.target.closest(".shoot-range"):null;if(el)shootAt(ev,el);}
+function shootMiss(ev){const el=ev&&ev.currentTarget?ev.currentTarget:null;if(el)shootAt(ev,el);}
 function finishShoot(){
  shoot.done=true;
  const r=reward("games",Math.round(shoot.score/10),10,"بازی هدف اختیاری","Optionales Zielspiel");
@@ -492,7 +537,7 @@ function finishDrive(){
  <button class="act" onclick="MiniGames.startDrive()">دوباره رانندگی · Nochmal</button>
  <button class="ghost" onclick="MiniGames.home()">مینی‌گیم‌ها</button></div>`;
 }
-window.MiniGames={home,startShoot,shootHit,shootMiss,aimMove,shotSound,
+window.MiniGames={home,startShoot,shootAt,shootHit,shootMiss,aimMove,shotSound,
  startArchery,archeryAim,archeryDraw,archeryRelease,ownedBow,startDrive,steer,
  driveTouchStart,driveTouchEnd,ownedCar,engineStart,gasDown,gasUp,brakeDown,brakeUp,updateDriveDom,state:()=>({shoot,drive,archery})};
 window.openMiniGames=home;
