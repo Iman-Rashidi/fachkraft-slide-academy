@@ -998,7 +998,7 @@ function trafficStopSignDecision130(car,ctx,fx,fz,dt){
   return {id:nearest.id,distance:nearest.distance,stop:true};
  car.stopSignPassed130=nearest.id;
  car.stopSignApproach130=null;
- return null;
+ return false;
 }
 function trafficStep(car,dt,ctx){
   ctx=ctx||{};dt=Math.max(0,Math.min(0.05,finiteOr(dt,0.016)));
