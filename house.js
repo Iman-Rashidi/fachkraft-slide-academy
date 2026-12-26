@@ -437,7 +437,7 @@ function studyHtml(){
 }
 function summaryHtml(){
  return `<section class="wallet-panel house-panel" dir="rtl" aria-label="خانه افسر">
- <h3>✨ ویلای افسر · <span dir="ltr">Officer Villa v127</span></h3>
+ <h3>✨ ویلای افسر · <span dir="ltr">Officer Villa v128</span></h3>
  ${window.Participants?window.Participants.coupleHtml("خانه، اتاق اسلحه و اتاق تیراندازی","Haus, Waffenkammer & Schießraum",true):""}
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  ${luxuryHtml()}
@@ -454,7 +454,7 @@ function open(){
  const placed=FURN.filter(f=>h.placed[r.id].includes(f.id));
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="خانه افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>ویلای افسر v127 · <span dir="ltr">Officer Villa</span></b>
+ <div class="gf-col-top"><b>ویلای افسر v128 · <span dir="ltr">Officer Villa</span></b>
  <button class="gf-col-x" onclick="GameHouse.close()" aria-label="بستن">✕</button></div>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  <p class="wallet-balance">موجودی پول بازی: <b dir="ltr">${fmt(balance())}</b>

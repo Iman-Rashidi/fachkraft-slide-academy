@@ -184,7 +184,7 @@ function render(){
  }).join("")||'<p>هنوز گزارشی ثبت نشده است. · Noch kein Bericht gespeichert.</p>';
  document.getElementById("incidentReport").innerHTML=
  '<div class="rep-back"><div class="rep-box" dir="rtl" role="dialog" aria-label="ماکرونویسی و ثبت گزارش">'+
- '<div class="rep-top"><b>🧾 ماکرونویسی و ثبت گزارش v127<br><small dir="ltr">Makro-Schreiben & Ereignisbericht</small></b>'+
+ '<div class="rep-top"><b>🧾 ماکرونویسی و ثبت گزارش v128<br><small dir="ltr">Makro-Schreiben & Ereignisbericht</small></b>'+
  '<button onclick="IncidentReport.close()" aria-label="بستن">✕ بستن · Zu</button></div>'+
  '<p class="rep-intro">قالب را انتخاب کن، 5W و شرح واقعه را کامل کن، جمله‌های آماده را با یک لمس وارد کن و گزارش را ثبت کن. گزارش کامل ۷۰+ امتیاز، <b>+۱۰ XP و ۲۰۰ € پول بازی</b> می‌دهد (هر قالب روزی یک بار).<br><span dir="ltr">Vorlage wählen, 5W und Sachverhalt ausfüllen, Makros einfügen und Bericht registrieren.</span></p>'+
  (S.msg?'<p class="rep-msg" role="status">'+esc(S.msg)+'</p>':"")+

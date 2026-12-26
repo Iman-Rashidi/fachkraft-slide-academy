@@ -152,7 +152,8 @@ var INTERACTS=[
  {id:"post127",fa:"اداره پست شهر طلا · نامه، بسته و تمبر",de:"Postamt Goldstadt · Briefe, Pakete und Briefmarken",x:70,z:24.8,r:2.5},
  {id:"mechanic127",fa:"تعمیرگاه مکانیکی شهر طلا · تعمیر ماشین و سرویس",de:"Autowerkstatt Goldstadt · Reparatur und Service",x:44,z:-11,r:2.6},
  {id:"carshop127",fa:"فروشگاه ماشین شهر طلا · ماشین خانوادگی و برقی",de:"Autohaus Goldstadt · Familien- und Elektroautos",x:92,z:-4,r:2.6},
- {id:"bikeshop127",fa:"فروشگاه دوچرخه شهر طلا · دوچرخه و کلاه ایمنی",de:"Fahrradladen Goldstadt · Fahrräder und Helme",x:47,z:16.5,r:2.5}
+ {id:"bikeshop127",fa:"فروشگاه دوچرخه شهر طلا · دوچرخه و کلاه ایمنی",de:"Fahrradladen Goldstadt · Fahrräder und Helme",x:47,z:16.5,r:2.5},
+ {id:"mafia127",fa:"🕵️ انبار دون ویتو · مشاهده امن، حفاظت شاهد و گزارش به پلیس",de:"🕵️ Lager von Don Vito · sicher beobachten, Zeugen schützen, Polizei melden",x:70,z:9.4,r:2.8}
 ];
 
 /* =====================================================================
@@ -170,7 +171,7 @@ var INTERACTS=[
    weapon shop 77, home door 60, academy interior x=106, prison x=120.
    ===================================================================== */
 var CITY_BOUNDS={minX:28,maxX:98,minZ:-32,maxZ:34};
-/* v127: the living city has one official in-game name everywhere. */
+/* v128: the living city has one official in-game name everywhere. */
 var CITY_NAME126={fa:"شهر طلا",de:"Goldstadt",icon:"🏙️✨",
  labelFa:"شهر طلا · Goldstadt",labelDe:"Goldstadt · شهر طلا"};
 function cityName126(lang){return lang==="de"?CITY_NAME126.labelDe:CITY_NAME126.labelFa;}
@@ -484,7 +485,7 @@ var CITIZEN_ROSTER=[
  {id:"hans",name:"Hans",fa:"هانس",jobFa:"بازنشسته",jobDe:"Rentner",personality:"friendly",home:"houses",work:"park"},
  {id:"greta",name:"Greta",fa:"گرتا",jobFa:"کتابدار",jobDe:"Bibliothekarin",personality:"shy",home:"apartments",work:"academy"}];
 
-/* v127: 48 named citizens (was 22). Female set is the single source for
+/* v128: 48 named citizens (was 22). Female set is the single source for
    3D + 2D silhouettes; spawns are spread along sidewalk route segments
    (not stacked on waypoints) and far citizens are culled from drawing
    so the bigger crowd stays phone-friendly. */
@@ -508,7 +509,7 @@ var CITIZEN_CULL125=78; /* metres: beyond this, do not draw the citizen */
    Father Matthias, citizen ageing. Pure + deterministic + testable.
    Fictional citizens only; registry/ceremony documents are simulation. */
 var OFFICER_HOME127={fa:"ویلای افسر",de:"Officer Villa",icon:"✨🏠",labelFa:"ویلای افسر · Officer Villa",labelDe:"Officer Villa · ویلای افسر"};
-var GOLDEN_HOUSE126=OFFICER_HOME127; /* v127 compatibility alias: player home */
+var GOLDEN_HOUSE126=OFFICER_HOME127; /* v128 compatibility alias: player home */
 var PRIEST126={id:"father-matthias",name:"Father Matthias",fa:"پدر ماتیاس",
  de:"Pfarrer Matthias",roleFa:"کشیش کلیسای شهر طلا",roleDe:"Pfarrer der Goldstadt-Kirche",
  clothingFa:"ردای مشکی کشیشی (Talar)، یقهٔ سفید (Kollar)، استولای طلایی-سفید (Stola) و صلیب",
@@ -1131,7 +1132,8 @@ var MAP_PINS119=[
  {id:"carshop",icon:"🚗",fa:"فروشگاه ماشین",de:"Autohaus",x:92,z:-4},
  {id:"bikeshop",icon:"🚲",fa:"فروشگاه دوچرخه",de:"Fahrradladen",x:47,z:16.5},
  {id:"cinema",icon:"🎬",fa:"سینما",de:"Kino",x:68,z:-20},
- {id:"disco",icon:"🪩",fa:"دیسکو",de:"Disco",x:80,z:-20}];
+ {id:"disco",icon:"🪩",fa:"دیسکو",de:"Disco",x:80,z:-20},
+ {id:"mafia",icon:"🕵️",fa:"مافیا · انبار دون ویتو",de:"Mafia · Lager von Don Vito",x:70,z:9.4}];
 function mapPin119(id){for(var i=0;i<MAP_PINS119.length;i++)
   if(MAP_PINS119[i].id===id)return MAP_PINS119[i];return null;}
 /* clamp an off-view minimap marker onto the circle edge so Hbf etc.
@@ -1299,7 +1301,7 @@ function mapLabelLayout121(labels,W,H){
   return out;}
 /* Map pin id -> destination id (hospital pin had no DESTS entry, so
    its route card silently kept the old destination in v121). */
-var PIN_DEST121={hospital:"living-hospital",rathaus:"living-rathaus",kirche:"living-kirche",rotlicht:"living-rotlicht",bank:"bank127",amusement:"amusement127",school:"school127",university:"university127",market:"market127",army:"army127",refugee:"refugee127",taxi:"taxi127",harbor:"living-harbor",airport:"living-airport",fire:"living-fire",cleaning:"cleaning127",stadium:"stadium127",restaurant:"restaurant127",cemetery:"cemetery127",mosque:"mosque127",cinema:"living-cinema",disco:"living-disco",jobcenter:"jobcenter127",library:"library127",museum:"museum127",post:"post127",mechanic:"mechanic127",carshop:"carshop127",bikeshop:"bikeshop127"};
+var PIN_DEST121={hospital:"living-hospital",rathaus:"living-rathaus",kirche:"living-kirche",rotlicht:"living-rotlicht",bank:"bank127",amusement:"amusement127",school:"school127",university:"university127",market:"market127",army:"army127",refugee:"refugee127",taxi:"taxi127",harbor:"living-harbor",airport:"living-airport",fire:"living-fire",cleaning:"cleaning127",stadium:"stadium127",restaurant:"restaurant127",cemetery:"cemetery127",mosque:"mosque127",cinema:"living-cinema",disco:"living-disco",jobcenter:"jobcenter127",library:"library127",museum:"museum127",post:"post127",mechanic:"mechanic127",carshop:"carshop127",bikeshop:"bikeshop127",mafia:"mafia127"};
 function pinDestId121(id){return PIN_DEST121[id]||id;}
 /* Route card model: only the REMAINING legs with remaining metres
    (v121 listed full legs, so steps disagreed with the total), the
@@ -1819,7 +1821,7 @@ var ROTLICHT_MISSIONS126=[
   whyFa:"Fluchtweg همیشه آزاد، در هر مکانی.",whyDe:"Fluchtwege immer frei, überall."}];
 function rotlichtMission126(id){for(var i=0;i<ROTLICHT_MISSIONS126.length;i++)
   if(ROTLICHT_MISSIONS126[i].id===id)return ROTLICHT_MISSIONS126[i];return null;}
-/* v127 Golden House: licensed adults-only venue with exactly six adult
+/* v128 Golden House: licensed adults-only venue with exactly six adult
    workers. Exterior/security and worker-welfare focus only; no explicit
    content, no services/prices, consent and privacy are explicit. Regular
    health checks are with Dr. Sara Lindner at Goldstadt hospital. */
@@ -1873,7 +1875,7 @@ function goldenHouseSupplies127(){
   fa:"بهداشت خانه طلایی: کاندوم و وسایل سلامت سالم، پلمب‌شده و در تاریخ؛ کنترل موجودی با دکتر سارا لیندنر",
   de:"Golden-House-Hygiene: Kondome und Gesundheitsmaterial intakt, versiegelt und haltbar; Bestandskontrolle mit Dr. Sara Lindner"};}
 
-/* ===== v127 Goldstadt economy, institutions, people and places =====
+/* ===== v128 Goldstadt economy, institutions, people and places =====
    Fictional simulation. Tax is a simple 19% game rule on monthly income;
    real German income tax/VAT rules are different and are not modelled. */
 var TAX_RATE127=0.19;
@@ -2195,7 +2197,7 @@ function stadiumSummary127(){return {club:STADIUM127.club.name,players:STADIUM12
  de:"Goldstadt FC mit "+STADIUM127.club.players.length+" Spielern; Kapitän Nummer 9 Rayan Rashidi"};}
 
 
-/* v127 morale + crime factors: social conditions, not stereotypes.
+/* v128 morale + crime factors: social conditions, not stereotypes.
    Protective factors lower risk; neglect/darkness/low opportunity raise it. */
 var MORALE_FACTORS127=[
  {id:"jobs",icon:"💼",fa:"کار و درآمد",de:"Arbeit und Einkommen",weight:18},
@@ -2242,7 +2244,7 @@ function moraleCrime127(cityDay,cityMinutes){
   de:"Bürgermoral "+avg+"%; Kriminalitätsrisiko "+risk+"% ("+level+"); Arbeit, Wohnen, Schule, Sport, Reinigung, Licht und Vertrauen senken das Risiko"};}
 
 
-/* v127 fictional organised-crime investigation: educational police/prosecutor
+/* v128 fictional organised-crime investigation: educational police/prosecutor
    case. The player never joins, helps or learns criminal methods. */
 var MAFIA127={id:"don-vito-network",fa:"شبکه دون ویتو",de:"Netzwerk von Don Vito",
  boss:{id:"don-vito",name:"Don Vito Moretti",fa:"دون ویتو مورتی",age:61,roleFa:"رئیس شبکه",roleDe:"Boss des Netzwerks",
@@ -2296,15 +2298,24 @@ var MAFIA127={id:"don-vito-network",fa:"شبکه دون ویتو",de:"Netzwerk v
          ["قیمت بیشتری بخواه","Mehr Geld verlangen",0]],
    whyFa:"رد رشوه و گزارش فوری، نگهبان و شهر را محافظت می‌کند.",
    whyDe:"Ablehnung und sofortige Meldung schützen Sicherheit und Stadt."}]};
+var MAFIA_DEST128={id:"mafia127",fa:"🕵️ مافیا · انبار دون ویتو",de:"🕵️ Mafia · Lager von Don Vito",zone:"city",x:70,z:9.4};
 function mafiaSummary127(){return {boss:MAFIA127.boss.name,members:MAFIA127.members.length,
  underInvestigation:MAFIA127.members.filter(function(m){return m.status==="under-investigation";}).length,
  observed:MAFIA127.members.filter(function(m){return m.status==="observed";}).length,
  missions:MAFIA127.missions.length,playerCanJoin:false,
  fa:"دون ویتو مورتی، رئیس شبکه؛ ۱۵ عضو در پرونده آموزشی پلیس/دادستانی",
  de:"Don Vito Moretti, Boss des Netzwerks; 15 Mitglieder im Trainingsfall von Polizei/Staatsanwaltschaft"};}
+/* v128 HUD lines: Stadtkasse and mayor each get their own short line so
+   neither is clipped by the narrow HUD column (cloud v128 defect). */
+function hudBudgetLines128(balance,morale,risk,fireFa,firePct){
+  var lines=["🏛️ Stadtkasse "+money127(balance),
+    "👑 شهردار: رایان رشیدی · Bürgermeister Rayan Rashidi",
+    "مالیات ۱۹٪ · روحیه "+morale+"٪ · خطر جرم "+risk+"٪"];
+  if(fireFa)lines.push("🔥 آتش در "+fireFa+" "+firePct+"٪");
+  return lines;}
 
 
-/* v127 city cemetery and respectful funerals */
+/* v128 city cemetery and respectful funerals */
 var CEMETERY127={id:"cemetery127",fa:"گورستان شهر طلا",de:"Friedhof Goldstadt",x:34,z:24.8,
  priest:{icon:"⛪",fa:"پدر ماتیاس",name:"Father Matthias",roleFa:"کشیش مراسم خاکسپاری و دلداری خانواده",roleDe:"Pfarrer für Trauerfeier und Trost"},
  undertaker:{icon:"🕊️",fa:"آقای اشنایدر، مسئول مراسم خاکسپاری",name:"Herr Schneider, Bestatter",roleFa:"تابوت، گل، مسیر تشییع و هماهنگی خانواده",roleDe:"Sarg, Blumen, Trauerzug und Familienkoordination"},
@@ -2335,7 +2346,7 @@ function cemeterySummary127(){return {graves:CEMETERY127.graves.length,
  de:"Friedhof Goldstadt mit Kapelle, Gräbern, Blumen und würdevoller Bestattung"};}
 
 
-/* v127 mosque, cinema and disco details (market is MARKET127) */
+/* v128 mosque, cinema and disco details (market is MARKET127) */
 var MOSQUE127={id:"mosque127",fa:"مسجد شهر طلا",de:"Moschee Goldstadt",x:53,z:24.8,
  imam:{icon:"🕌",fa:"امام کریمی",name:"Imam Karimi",roleFa:"امام جماعت و راهنمای جامعه",roleDe:"Imam und Gemeindeleiter",
   lineFa:"در مسجد شهر طلا همه با احترام، آرامش و همسایگی خوب پذیرفته می‌شوند",
@@ -2364,7 +2375,7 @@ var DISCO127={fa:"دیسکوی شهر طلا",de:"Disco Goldstadt",x:80,z:-20,
  safetyDe:"Nur Erwachsene, Türkontrolle, kostenloses Wasser, freie Notausgänge, sichere gelbe Taxis und keine Gewalt"};
 
 
-/* v127 extremist individuals: behaviour-based security training.
+/* v128 extremist individuals: behaviour-based security training.
    Never profile by religion, nationality or appearance. */
 var EXTREMIST127={
  fa:"افراد افراطی و مأموریت‌های امنیتی",de:"Extremistische Einzelpersonen und Sicherheitsmissionen",
@@ -2418,7 +2429,7 @@ function extremistSummary127(){return {individuals:EXTREMIST127.individuals.leng
  de:"6 fiktive extremistische Einzelpersonen mit gefährlichem Verhalten und 4 verhaltensbasierte Sicherheitsmissionen"};}
 
 
-/* v127 Jobcenter: work, training, benefits and rights */
+/* v128 Jobcenter: work, training, benefits and rights */
 var JOBCENTER127={id:"jobcenter127",fa:"جاب‌سنتر شهر طلا",de:"Jobcenter Goldstadt",x:58,z:-19.4,
  caseworker:{icon:"💼",fa:"خانم اشمیت، مسئول پرونده",name:"Frau Schmidt, Fallmanagerin",
   roleFa:"کاریابی، آموزش حرفه‌ای و قرارهای جاب‌سنتر",roleDe:"Arbeitsvermittlung, Ausbildung und Jobcenter-Termine",
@@ -2440,7 +2451,7 @@ var JOBCENTER127={id:"jobcenter127",fa:"جاب‌سنتر شهر طلا",de:"Job
  rightsDe:"Deine Rechte: Termin mit Dolmetscher bei Bedarf, schriftlicher Bescheid, Widerspruchsfrist, Ausbildungshilfe und respektvolle Behandlung ohne Diskriminierung"};
 
 
-/* v127 refugee citizenship registry: granted, rejected, pending, appeal */
+/* v128 refugee citizenship registry: granted, rejected, pending, appeal */
 var CITIZENSHIP127={
  fa:"ثبت تابعیت پناهندگان شهر طلا",de:"Einbürgerungsregister Goldstadt",
  officeFa:"اداره تابعیت شهرداری شهر طلا؛ شهردار رایان رشیدی، مسئول پرونده خانم وبر",
@@ -2478,7 +2489,7 @@ function citizenshipSummary127(){
   de:"Einbürgerungsregister: 2 bewilligt, 2 vorläufig abgelehnt mit Widerspruchsrecht, 2 in Prüfung"};}
 
 
-/* v127 library, museum, post office */
+/* v128 library, museum, post office */
 var LIBRARY127={fa:"کتابخانه شهر طلا",de:"Stadtbibliothek Goldstadt",x:44,z:-19.4,
  librarian:{icon:"📚",fa:"گرتا، کتابدار",name:"Greta, Bibliothekarin",roleFa:"امانت کتاب و بخش کودکان",roleDe:"Ausleihe und Kinderbereich"},
  sections:[
@@ -2506,7 +2517,7 @@ var POST127={fa:"اداره پست شهر طلا",de:"Postamt Goldstadt",x:70,z:
   {icon:"📬",fa:"صندوق پستی",de:"Postfach",price:4,energy:2}]};
 
 
-/* v127 mechanic repair shop */
+/* v128 mechanic repair shop */
 var MECHANIC127={fa:"تعمیرگاه مکانیکی شهر طلا",de:"Autowerkstatt Goldstadt",x:44,z:-11,
  mechanic:{icon:"🔧",fa:"استاد حسن، مکانیک ارشد",name:"Meister Hassan, Kfz-Meister",
   roleFa:"تعمیر ماشین، ترمز، لاستیک و موتور",roleDe:"Auto, Bremsen, Reifen und Motor reparieren",
@@ -2523,7 +2534,7 @@ var MECHANIC127={fa:"تعمیرگاه مکانیکی شهر طلا",de:"Autowerk
  safetyDe:"Vor Reparatur schriftlichen Preis verlangen, Altteil zeigen lassen, Rechnung aufbewahren; unsicheres Auto nicht fahren"};
 
 
-/* v127 car and bicycle shops */
+/* v128 car and bicycle shops */
 var CARSHOP127={fa:"فروشگاه ماشین شهر طلا",de:"Autohaus Goldstadt",x:92,z:-4,
  seller:{icon:"🚗",fa:"آقای وبر، فروشنده ماشین",name:"Herr Weber, Autoverkäufer",roleFa:"ماشین خانوادگی، برقی و تست رانندگی",roleDe:"Familienautos, Elektroautos und Probefahrt"},
  cars:[
@@ -3161,7 +3172,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
 }
 
 if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121,normalizeLabel122:normalizeLabel122,dedupeLabels122:dedupeLabels122,dedupeCards122:dedupeCards122,bidiLabel122:bidiLabel122,destKey122:destKey122,CITIZEN_FEMALE125:CITIZEN_FEMALE125,citizenIsFemale125:citizenIsFemale125,citizenSpawn125:citizenSpawn125,CITIZEN_CULL125:CITIZEN_CULL125,CITY_NAME126:CITY_NAME126,cityName126:cityName126,GOLDEN_HOUSE126:GOLDEN_HOUSE126,PRIEST126:PRIEST126,CEREMONY_VENUES126:CEREMONY_VENUES126,CITIZEN_AGES126:CITIZEN_AGES126,familyDefault126:familyDefault126,sanitizeFamily126:sanitizeFamily126,populationStats126:populationStats126,eligibleSingles126:eligibleSingles126,nextCouple126:nextCouple126,marry126:marry126,advanceFamilies126:advanceFamilies126,familySummary126:familySummary126,registry126:registry126,registryEntry126:registryEntry126,ceremonyText126:ceremonyText126,citizenAge126:citizenAge126,childAge126:childAge126,childStage126:childStage126,childScale126:childScale126,spouseOf126:spouseOf126,childrenOf126:childrenOf126,CITY_DAY_REAL_SECONDS126:CITY_DAY_REAL_SECONDS126,CITY_MINUTES_PER_REAL_SECOND126:CITY_MINUTES_PER_REAL_SECOND126,cityClockStep126:cityClockStep126,trafficLightFor126:trafficLightFor126,ROTLICHT_MISSIONS126:ROTLICHT_MISSIONS126,rotlichtMission126:rotlichtMission126,OFFICER_HOME127:OFFICER_HOME127,DOCTOR_SARA127:DOCTOR_SARA127,GOLDEN_HOUSE127:GOLDEN_HOUSE127,GOLDEN_HOUSE_WORKERS127:GOLDEN_HOUSE_WORKERS127,goldenHouseWorker127:goldenHouseWorker127,goldenHouseHealth127:goldenHouseHealth127,goldenHouseSummary127:goldenHouseSummary127,GOLDEN_HOUSE_SUPPLIES127:GOLDEN_HOUSE_SUPPLIES127,goldenHouseSupplies127:goldenHouseSupplies127,
-TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127};return;}
+TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,MAFIA_DEST128:MAFIA_DEST128,hudBudgetLines128:hudBudgetLines128,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -3786,7 +3797,7 @@ function loadCityRp(){
   if(!d.reputation||typeof d.reputation!=="object")d.reputation={citizens:0,employer:0,police:0};
   if(!d.storyDone||typeof d.storyDone!=="object")d.storyDone={};
   d.families126=sanitizeFamily126(d.families126); /* v126 families/registry */
-  d.budget127=sanitizeCityBudget127(d.budget127); /* v127 Stadtkasse */
+  d.budget127=sanitizeCityBudget127(d.budget127); /* v128 Stadtkasse */
   d.bank127=(d.bank127&&typeof d.bank127==="object")?d.bank127:{savings:500,vote:""};
   try{var today126=berlinDay();
     if(d.families126.lastDate&&d.families126.lastDate!==today126){
@@ -4000,7 +4011,7 @@ function enterCityBuilding(b){
     companionSay("city",true);return;} /* v118 police station */
   var place127={bank:"bank127",school:"school127",university:"university127",
     army:"army127","refugee-home":"refugee127",stadium:"stadium127"}[b.id];
-  if(place127){openPlace127(place127);return;} /* v127 */
+  if(place127){openPlace127(place127);return;} /* v128 */
   if(b.enterable){
     doorSound(true);
     teleport("city",b.x,b.z+b.d/2-1.6);
@@ -4386,7 +4397,7 @@ function openWardrobeEquipment(){
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
   var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v127</h3>"+
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v128</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
    "<div class='t3d-ward-figures' aria-hidden='true'>"+
@@ -4434,7 +4445,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v127</b><span class="t3d-city-name126">'+CITY_NAME126.icon+' '+CITY_NAME126.labelFa+'</span><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v128</b><span class="t3d-city-name126">'+CITY_NAME126.icon+' '+CITY_NAME126.labelFa+'</span><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-pop126"></span><span class="t3d-budget127"></span><span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-mode119">🗺️ دوبعدی/سه‌بعدی · 2D/3D</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -4765,7 +4776,7 @@ function saveFamilies126(){ensureFamilies126();saveCityRp();refreshHudStats();
   if(S.rebuildChildren126)S.rebuildChildren126();}
 function esc126(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-/* ===== v127 city services runtime ===== */
+/* ===== v128 city services runtime ===== */
 function cityDay127(){return ensureFamilies126().day||0;}
 function ensureCityBudget127(){
   if(!S.cityRp)S.cityRp=loadCityRp();
@@ -5980,7 +5991,8 @@ function act(){
   if(it.id==="gericht-case"){openCaseProfile();return;}
   if(["bank127","amusement127","school127","university127","market127","army127",
       "refugee127","taxi127","cleaning127","stadium127","restaurant127","fire127",
-      "harbor127","airport127","cemetery127","mosque127","jobcenter127","library127","museum127","post127","mechanic127","carshop127","bikeshop127"].indexOf(it.id)>=0){openPlace127(it.id);return;} /* v127 city services */
+      "harbor127","airport127","cemetery127","mosque127","jobcenter127","library127","museum127","post127","mechanic127","carshop127","bikeshop127"].indexOf(it.id)>=0){openPlace127(it.id);return;} /* v128 city services */
+  if(it.id==="mafia127"){openMafia127();return;} /* v128 mafia panel at warehouse */
   if(it.id.indexOf("living-")===0){openLivingDistrict(it.id.slice(7));return;} /* v118 living districts */
   if(it.id.indexOf("police-car-")===0){stealPoliceCar(parseInt(it.id.slice(11),10));return;}
   if(it.id==="car"){
@@ -7458,7 +7470,7 @@ function init3D(){
           sign2(d.x,4.55,d.z-0.4,"🔞 6 MITARBEITENDE · ۶ کارگر بزرگسال",5.4);
           GOLDEN_HOUSE_WORKERS127.forEach(function(w,wi){
             var wx=d.x-3.0+wi*1.2,wz=d.z+0.9+(wi%2)*0.55;
-            var wg=fig118(wx,wz,w.color,true,null);wg.name="v127-golden-worker-"+w.id;
+            var wg=fig118(wx,wz,w.color,true,null);wg.name="v128-golden-worker-"+w.id;
             sign2(wx,3.05,wz,w.name+" · "+w.age,2.2);});
           sign2(d.x,5.25,d.z-0.4,"🩺 Gesundheitscheck: Dr. Sara Lindner",5.2);
           pbox(d.x+3.65,0.85,d.z+0.75,0.85,1.7,0.55,0xf4f6f8,0.65,0.15);
@@ -7494,12 +7506,12 @@ function init3D(){
       pbox(84,5.1,-29,4.6,0.22,0.3,0xf2c14e,0.7,0.2);
       pbox(86,3.6,-29,0.7,0.7,0.7,0x8a6a42,0.9,0); /* suspended crate */
       pcyl(86,4.5,-29,0.03,1.1,0x232830);
-      /* ===== v127 Goldstadt services, people and places (3D) ===== */
+      /* ===== v128 Goldstadt services, people and places (3D) ===== */
       (function v127City(){
         var dyn={boats:[],planes:[],fireFlames:[]};
-        if(S.cityLife)S.cityLife.v127=dyn;
+        if(S.cityLife)S.cityLife.v128=dyn;
         function person127(x,z,color,female,name){
-          var g=fig118(x,z,color,female,null);g.name="v127-"+name;
+          var g=fig118(x,z,color,female,null);g.name="v128-"+name;
           if(name)sign2(x,3.05,z,name,3.2);return g;
         }
         function tree127(x,z,s){
@@ -7566,7 +7578,7 @@ function init3D(){
         dyn.carousel=carousel;
         sign2(52,5.4,16.5,"🎡 PARK & RUMMEL · پارک و شهربازی",6.0);
         /* Sea, harbor, boats and ships */
-        pbox(84,0.02,-32.5,34,0.08,7,0x1d6fa5,0.35,0.15).name="v127-sea";
+        pbox(84,0.02,-32.5,34,0.08,7,0x1d6fa5,0.35,0.15).name="v128-sea";
         for(var wave=0;wave<10;wave++)glowBox(70+wave*3.1,0.12,-31.2-(wave%3),1.7,0.05,0.18,0xbfe9ff,0.55);
         pbox(84,0.35,-28.6,32,0.7,1.4,0x8a929c,0.9,0);
         for(var bol=0;bol<9;bol++)pcyl(70+bol*3.5,0.85,-28.4,0.12,0.55,0x232830);
@@ -7593,7 +7605,7 @@ function init3D(){
           dyn.boats.push({g:g,baseY:0.25,phase:i*1.3});
         });
         /* Airport runway, tower and flying planes */
-        pbox(89,0.05,24.2,15,0.1,3.2,0x2c2f33,0.95,0).name="v127-runway";
+        pbox(89,0.05,24.2,15,0.1,3.2,0x2c2f33,0.95,0).name="v128-runway";
         for(var rw=0;rw<7;rw++)pbox(83+rw*2,0.12,24.2,1.1,0.03,0.22,0xffffff,0.8,0);
         for(var rl=0;rl<8;rl++){glowBox(82.5+rl*1.9,0.18,22.55,0.18,0.18,0.18,0xffe9a8,1.1);
           glowBox(82.5+rl*1.9,0.18,25.85,0.18,0.18,0.18,0xffe9a8,1.1);}
@@ -7614,7 +7626,7 @@ function init3D(){
         person127(31.8,-8.2,0x2e4a2e,false,"General Markus Wolf · ژنرال مارکوس ولف");
         ARMY127.soldiers.slice(1,8).forEach(function(sold,i){
           var g=fig118(33.2+i*0.95,-7.4,0x3d5a3d,!!sold.female,0x2e4a2e);
-          g.name="v127-soldier-"+sold.name;
+          g.name="v128-soldier-"+sold.name;
           if(i<4)sign2(33.2+i*0.95,3.0,-7.4,sold.rankDe+" "+sold.name,2.8);
         });
         car127(38.5,-6.8,0x3d5a3d,"Logistik · لجستیک ارتش",0);
@@ -7653,7 +7665,7 @@ function init3D(){
         brush.position.set(1.9,0.35,0);cleanTruck.add(brush);
         dyn.cleanTruck=cleanTruck;dyn.cleanBrush=brush;
         /* Stadium and Goldstadt FC */
-        pbox(92,0.06,21,8.6,0.12,5.6,0x2e9e57,0.95,0).name="v127-stadium-pitch";
+        pbox(92,0.06,21,8.6,0.12,5.6,0x2e9e57,0.95,0).name="v128-stadium-pitch";
         pbox(92,0.14,21,0.14,0.03,5.2,0xffffff,0.8,0);
         var circle=new T.Mesh(new T.TorusGeometry(1.05,0.035,8,36),pbr(0xffffff,0.8,0));
         circle.rotation.x=Math.PI/2;circle.position.set(92,0.16,21);scene.add(circle);
@@ -7679,7 +7691,7 @@ function init3D(){
         glowBox(36.8,2.25,-0.4,0.9,0.22,0.5,0x2255ff,1.5);
         FIRE_STATION127.crew.forEach(function(c,i){
           var g=fig118(32.2+i*0.95,0.7,0x2b2b2b,!!c.female,0xf2c14e);
-          g.name="v127-firefighter-"+c.id;
+          g.name="v128-firefighter-"+c.id;
           if(i<3)sign2(32.2+i*0.95,3.05,0.7,"🧑‍🚒 "+c.name,2.8);
         });
         /* Dynamic random fire: flames, smoke, truck, crew, hose */
@@ -7727,7 +7739,7 @@ function init3D(){
         sign2(70,4.45,10.1,"🕵️ Don Vito · پرونده پلیس",4.8);
         person127(68.6,9.4,0x14181d,false,"Don Vito Moretti · دون ویتو");
         MAFIA127.members.slice(1,7).forEach(function(m,i){
-          var g=fig118(69.6+i*0.85,9.0,0x232830,false,null);g.name="v127-mafia-"+m.id;});
+          var g=fig118(69.6+i*0.85,9.0,0x232830,false,null);g.name="v128-mafia-"+m.id;});
         /* Cemetery, chapel, graves, funeral */
         pbox(34,0.04,27.8,9,0.08,6.4,0x5f8f6a,0.95,0);
         pbox(31.2,1.45,29.2,3.4,2.9,2.8,0xe8e0d0,0.9,0.02);
@@ -9028,7 +9040,8 @@ var DESTS=[
  {id:"post127",fa:"اداره پست شهر طلا",de:"Postamt Goldstadt",zone:"city",x:70,z:24.8},
  {id:"mechanic127",fa:"تعمیرگاه مکانیکی شهر طلا",de:"Autowerkstatt Goldstadt",zone:"city",x:44,z:-11},
  {id:"carshop127",fa:"فروشگاه ماشین شهر طلا",de:"Autohaus Goldstadt",zone:"city",x:92,z:-4},
- {id:"bikeshop127",fa:"فروشگاه دوچرخه شهر طلا",de:"Fahrradladen Goldstadt",zone:"city",x:47,z:16.5}];
+ {id:"bikeshop127",fa:"فروشگاه دوچرخه شهر طلا",de:"Fahrradladen Goldstadt",zone:"city",x:47,z:16.5},
+ MAFIA_DEST128];
 /* v107 navigation destinations: every district building is a real,
    walkable destination (door coordinates from the registry). */
 CITY_BUILDINGS.forEach(function(b){
@@ -9192,13 +9205,14 @@ function drawMinimap(){
        pass (priority), unplaceable labels hidden, never stacked */
     mapLabels120.forEach(function(l){
       l.w=Math.min(150,Math.max(44,c.measureText(l.text).width+16));});
+    var mq128=mp(70,9.4);mapLabels120.push({id:"mafia128",text:"🕵️ مافیا · Don Vito",x:mq128.x,y:mq128.y-20,priority:8,w:150}); /* v128 mafia always labelled */
     var ni0=navInfo(),dq0=mp(ni0.target.x,ni0.target.z);
     mapLabels120.push({id:"dest",text:"🧭 "+ni0.target.fa,x:dq0.x,
       y:dq0.y-18,priority:10,
       w:Math.min(170,Math.max(60,c.measureText("🧭 "+ni0.target.fa).width+16))});
     mapLabelLayout121(dedupeLabels122(mapLabels120),W,H).forEach(function(l){ /* v122 no duplicate destination/building label */
       if(l.hidden)return;
-      c.fillStyle=l.id==="dest"?"rgba(123,29,18,.92)":"rgba(8,12,18,.78)";
+      c.fillStyle=l.id==="dest"?"rgba(123,29,18,.92)":(l.id==="mafia128"?"rgba(60,10,24,.95)":"rgba(8,12,18,.78)");
       c.fillRect(l.x-l.w/2,l.y-9,l.w,18);
       c.strokeStyle="rgba(255,215,94,.8)";c.lineWidth=1;
       c.strokeRect(l.x-l.w/2,l.y-9,l.w,18);
@@ -9227,9 +9241,9 @@ function drawMinimap(){
     c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(pq2.x-13,pq2.y-10,26,20);
     c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";
     c.fillText("⛓️ زندان",pq2.x,pq2.y+4);
-    /* v127: no fixed Hbf box duplicating the building/destination label; edge marker below stays */
+    /* v128: no fixed Hbf box duplicating the building/destination label; edge marker below stays */
     /* v119 Hbf + police stay findable: edge marker when off-view */
-    [["🚉 Hbf",92,17.1,"#c0392b"],["🚔 Polizei",34,-19.4,"#2f4d7d"]].forEach(function(mk){
+    [["🚉 Hbf",92,17.1,"#c0392b"],["🚔 Polizei",34,-19.4,"#2f4d7d"],["🕵️ Mafia",70,9.4,"#5c1622"]].forEach(function(mk){
       var q=mp(mk[1],mk[2]),em=edgeMarker119(q.x,q.y,W,H,30);
       if(!em.edge)return;
       c.save();c.translate(em.x,em.y);c.rotate(em.angle);
@@ -9237,7 +9251,7 @@ function drawMinimap(){
       c.closePath();c.fill();c.restore();
       c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
       c.fillText(mk[0],Math.max(34,Math.min(W-34,em.x)),Math.max(16,Math.min(H-8,em.y+16)));});
-    /* v127: no fixed Gericht box duplicating its label */
+    /* v128: no fixed Gericht box duplicating its label */
     LIVING118.forEach(function(d){var q=mp(d.x,d.z);
       c.fillStyle="#c9a227";c.beginPath();c.arc(q.x,q.y,7,0,7);c.fill();
       c.fillStyle="#14100c";c.font="bold 10px sans-serif";c.fillText(d.icon,q.x,q.y+3);});
@@ -9338,8 +9352,8 @@ function drawMinimap(){
 function animateCityLife(dt){
   if(!S||!S.cityLife)return;
   var L=S.cityLife;L.t+=dt;
-  if(L.v127){ /* v127 dynamic city */
-    var dyn127=L.v127;
+  if(L.v128){ /* v128 dynamic city */
+    var dyn127=L.v128;
     if(dyn127.ferris)dyn127.ferris.rotation.z+=dt*0.28;
     if(dyn127.carousel)dyn127.carousel.rotation.y+=dt*0.65;
     dyn127.boats.forEach(function(b){
@@ -10169,7 +10183,7 @@ function render2D(){
           "#"+w.skin.toString(16).padStart(6,"0"),
           "#"+w.hair.toString(16).padStart(6,"0"),true,
           Math.hypot(d.x-p.x,d.z-p.z)<12?w.fa+" · "+w.age:null);});});
-    /* ===== v127 2D/cloud Goldstadt services ===== */
+    /* ===== v128 2D/cloud Goldstadt services ===== */
     (function v1272D(){
       function near127(x,z,r){return Math.hypot(x-p.x,z-p.z)<(r||17);}
       function lab127(text,x,z){if(near127(x,z,19))labelPill118(text,ox+x*scale,oy+z*scale-scale*0.9);}
@@ -10486,17 +10500,14 @@ function refreshHudStats(){
   var pop126=S.ov.querySelector(".t3d-pop126");
   if(pop126&&S.cityRp){var ps126=populationStats126(ensureFamilies126());
     pop126.textContent="👨‍👩‍👧 جمعیت شهر طلا: "+ps126.population+
-      " نفر · "+ps126.families+" خانواده · "+ps126.children+
-      " کودک · Bevölkerung: "+ps126.population;}
+      " نفر · "+ps126.families+" خانواده · "+ps126.children+" کودک";}
   var bud127=S.ov.querySelector(".t3d-budget127");
   if(bud127&&S.cityRp){var bb127=cityBudgetSummary127(ensureCityBudget127());
     var mm127=moraleCrime127(cityDay127(),S.cityRp.minutes);
     var ff127=fireEvent127(cityDay127(),S.cityRp.minutes);
-    bud127.textContent="🏛️ صندوق شهر "+money127(bb127.balance)+
-      " · مالیات ۱۹٪ · شهردار رایان رشیدی · روحیه "+mm127.morale+
-      "٪ · خطر جرم "+mm127.crimeRisk+"٪"+
-      (ff127.active?" · 🔥 آتش در "+ff127.locationFa+" "+ff127.progress+"٪":"")+
-      " · Stadtkasse "+money127(bb127.balance);}
+    bud127.innerHTML=hudBudgetLines128(bb127.balance,mm127.morale,
+      mm127.crimeRisk,ff127.active?ff127.locationFa:null,ff127.progress)
+      .map(function(x){return "<span class='t3d-hud-line128'>"+esc126(x)+"</span>";}).join("");}
   if(S.wanted&&S.wanted.phase==="prison")updatePrisonPanel(); /* v126 never stale */
   /* v121: open panels/cards/dialogs show the same fresh balance */
   S.ov.querySelectorAll("[data-balance121]").forEach(function(n){
@@ -11223,7 +11234,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v127 · شهر طلا · Goldstadt · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v128 · شهر طلا · Goldstadt · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;

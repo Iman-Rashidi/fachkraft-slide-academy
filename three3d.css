@@ -721,7 +721,7 @@
 .t3d-priest126{border:2px solid #f5d76e;border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,20,26,.95),rgba(40,32,12,.9))}
 .t3d-rotlicht126{border:2px solid #ff4d6d;border-radius:14px;padding:10px;margin:10px 0;background:rgba(60,10,24,.45)}
 
-/* v127 Golden House six adult workers + Dr. Sara Lindner health checks */
+/* v128 Golden House six adult workers + Dr. Sara Lindner health checks */
 .t3d-golden127{border-color:#c9a227;background:linear-gradient(180deg,rgba(45,28,4,.72),rgba(60,10,24,.45))}
 .t3d-workers127{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .t3d-worker127{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid rgba(245,215,110,.65);border-radius:12px;padding:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
@@ -736,7 +736,7 @@
 
 .t3d-price127{display:inline-block;border:1px solid #f5d76e;border-radius:999px;padding:6px 12px;background:rgba(201,162,39,.16);color:#ffe58a}
 
-/* v127 Goldstadt services: budget, bank, mayor, morale, mafia, places */
+/* v128 Goldstadt services: budget, bank, mayor, morale, mafia, places */
 .t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{border:2px solid rgba(245,215,110,.75);border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,24,32,.88),rgba(45,34,8,.72));line-height:1.55;overflow-wrap:anywhere}
 .t3d-fire127{border-color:rgba(255,123,0,.85);background:linear-gradient(180deg,rgba(70,18,4,.72),rgba(30,12,4,.88))}
 .t3d-mafia127,.t3d-extremist127{border-color:rgba(255,77,109,.75);background:linear-gradient(180deg,rgba(35,10,18,.88),rgba(18,18,24,.92))}
@@ -752,4 +752,48 @@
 @media (max-width:560px){
  .t3d-grid127{grid-template-columns:1fr}
  .t3d-card127,.t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{padding:9px}
+}
+
+/* ===== v128 cloud fixes: mafia visible, HUD Stadtkasse/mayor not clipped,
+   top buttons clear of minimap/map labels ===== */
+.t3d-hud{max-width:min(36vw,230px);box-sizing:border-box;overflow:visible}
+.t3d-hud b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.t3d-hud .t3d-budget127{border:0;padding:0;margin:2px 0;background:none;
+ color:#ffe58a;font-weight:800;line-height:1.45;overflow:visible}
+.t3d-hud-line128{display:block;white-space:normal;overflow-wrap:anywhere}
+.t3d-hud .t3d-pop126,.t3d-hud .t3d-stats,.t3d-hud .t3d-zone,
+.t3d-hud .t3d-mode119{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.t3d-minimap{width:64px;height:64px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:7}
+.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 76px);
+ left:calc(50% - 66px);transform:translateX(-50%);max-width:32vw;z-index:8}
+.t3d-hbf-btn{top:calc(env(safe-area-inset-top,0px) + 76px);
+ left:calc(50% + 66px);transform:translateX(-50%);max-width:32vw;z-index:8}
+.t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 108px);
+ max-width:min(58vw,360px);z-index:7}
+.t3d-toast{top:calc(env(safe-area-inset-top,0px) + 152px);z-index:11}
+.t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 196px);z-index:11}
+.t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 232px);left:8px;z-index:8}
+.t3d-quickbar button{max-width:30vw}
+.t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 76px);right:8px;left:auto;z-index:8}
+.t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 108px);right:8px;left:auto;z-index:8}
+.t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 140px);right:8px;left:auto;z-index:8}
+.t3d-panel{z-index:30}
+@media (max-width:480px){
+ .t3d-hud{max-width:40vw;font-size:10px}
+ .t3d-minimap{width:56px;height:56px}
+ .t3d-dest-btn,.t3d-hbf-btn{top:calc(env(safe-area-inset-top,0px) + 68px);max-width:30vw}
+ .t3d-dest-btn{left:calc(50% - 56px)}
+ .t3d-hbf-btn{left:calc(50% + 56px)}
+ .t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 98px);max-width:64vw}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 142px)}
+ .t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 184px)}
+ .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 238px)}
+ .t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 68px)}
+ .t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 100px)}
+ .t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 132px)}
+}
+@media (max-height:500px){
+ .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 206px)}
+ .t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 92px)}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 128px)}
 }

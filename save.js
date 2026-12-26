@@ -1,15 +1,15 @@
-/* Unified save v127 — one current version, one automatic backup snapshot.
+/* Unified save v128 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v127";
+var VERSION="v128";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v127";
-var OLD_SNAP_KEY="ihk-unified-save-v126"; /* v127: migrate v126 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v128";
+var OLD_SNAP_KEY="ihk-unified-save-v127"; /* v128: migrate v126 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -139,7 +139,7 @@ function status(){
 }
 function exportBackup(){
  snapshot(true);
- var entries=collect(); /* v127: checksum over exactly the exported entries */
+ var entries=collect(); /* v128: checksum over exactly the exported entries */
  return JSON.stringify({app:"fachkraft-slide-academy",version:VERSION,schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),checksum:checksum(JSON.stringify(entries)),entries:entries},null,2);
 }
 function importBackup(text){
@@ -173,7 +173,7 @@ function importBackup(text){
  }
 }
 function importFile(input){
- /* v127: one import path for every browser/cloud file picker —
+ /* v128: one import path for every browser/cloud file picker —
     accept .json by extension as well as MIME type, read via
     FileReader when File.text() is missing (older WebViews), reset the
     input so picking the same file again after a failure still fires,
@@ -199,15 +199,15 @@ function importFile(input){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v127.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v128.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();
  var bits=["XP "+s.xp+"/1000"];
  if(s.money!==null)bits.push(s.money.toLocaleString("de-DE")+" €");
  if(s.energy!==null)bits.push("⚡"+s.energy+"%");
- if(s.zone)bits.push(s.zone==="city"?"Goldstadt":"Wohnung") /* v127: bits line is one LTR isolate, Persian zone word would flip */;
- /* v127: save card follows the chosen UI language (German-first in
+ if(s.zone)bits.push(s.zone==="city"?"Goldstadt":"Wohnung") /* v128: bits line is one LTR isolate, Persian zone word would flip */;
+ /* v128: save card follows the chosen UI language (German-first in
     Deutsch mode, Persian-first otherwise); both languages stay visible. */
  var de=false;try{var ui=parse(storage()&&storage().getItem("fachkraft-slide-academy-v1"));de=!!(ui&&ui.lang==="de");}catch(e){}
  var expLbl=de?'⬇ <span dir="ltr" lang="de">Backup exportieren</span> · پشتیبان‌گیری':'⬇ پشتیبان‌گیری · <span dir="ltr" lang="de">Backup exportieren</span>';
@@ -219,7 +219,7 @@ function html(){
   +'<p class="sub"><bdi dir="ltr">'+bits.join(" · ")+'</bdi></p>'
   +(s.lastError?'<p class="sub" role="alert" style="color:#ffb3b3"><b>⚠ خطای ذخیره · <span dir="ltr" lang="de">Save error</span>:</b> <bdi dir="ltr">'+s.lastError+'</bdi></p>':'')
   +'<p class="sub">XP یادگیری از سرگرمی جداست؛ رتبه بازی قبولی IHK نیست. · <span dir="ltr">Learning XP is separate from fun rewards; game rank is not IHK exam readiness. Content: NEEDS_LEGAL_REVIEW, not official IHK.</span></p>'
-  /* v127: import is a real button-looking label; the native file input
+  /* v128: import is a real button-looking label; the native file input
      (English "Choose file / No file chosen") is visually hidden so it
      can no longer stretch, wrap over, or cover the export button. */
   +'<p class="save-actions"><button type="button" class="save-export" onclick="UnifiedSave.downloadBackup()">'+expLbl+'</button>'

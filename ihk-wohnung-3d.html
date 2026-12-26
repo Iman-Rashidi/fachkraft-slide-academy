@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>شهر طلا · Goldstadt · IHK Security Life v127</title><meta name="theme-color" content="#0b0f14">
+<title>شهر طلا · Goldstadt · IHK Security Life v128</title><meta name="theme-color" content="#0b0f14">
 <style>
 /* IHK Security Life Sim v107 — third-person 3D prototype UI (phone-first) */
 .t3d-overlay{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none;font-family:inherit}
@@ -726,7 +726,7 @@
 .t3d-priest126{border:2px solid #f5d76e;border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,20,26,.95),rgba(40,32,12,.9))}
 .t3d-rotlicht126{border:2px solid #ff4d6d;border-radius:14px;padding:10px;margin:10px 0;background:rgba(60,10,24,.45)}
 
-/* v127 Golden House six adult workers + Dr. Sara Lindner health checks */
+/* v128 Golden House six adult workers + Dr. Sara Lindner health checks */
 .t3d-golden127{border-color:#c9a227;background:linear-gradient(180deg,rgba(45,28,4,.72),rgba(60,10,24,.45))}
 .t3d-workers127{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .t3d-worker127{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid rgba(245,215,110,.65);border-radius:12px;padding:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
@@ -741,7 +741,7 @@
 
 .t3d-price127{display:inline-block;border:1px solid #f5d76e;border-radius:999px;padding:6px 12px;background:rgba(201,162,39,.16);color:#ffe58a}
 
-/* v127 Goldstadt services: budget, bank, mayor, morale, mafia, places */
+/* v128 Goldstadt services: budget, bank, mayor, morale, mafia, places */
 .t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{border:2px solid rgba(245,215,110,.75);border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,24,32,.88),rgba(45,34,8,.72));line-height:1.55;overflow-wrap:anywhere}
 .t3d-fire127{border-color:rgba(255,123,0,.85);background:linear-gradient(180deg,rgba(70,18,4,.72),rgba(30,12,4,.88))}
 .t3d-mafia127,.t3d-extremist127{border-color:rgba(255,77,109,.75);background:linear-gradient(180deg,rgba(35,10,18,.88),rgba(18,18,24,.92))}
@@ -759,23 +759,67 @@
  .t3d-card127,.t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{padding:9px}
 }
 
+
+/* ===== v128 cloud fixes: mafia visible, HUD Stadtkasse/mayor not clipped,
+   top buttons clear of minimap/map labels ===== */
+.t3d-hud{max-width:min(36vw,230px);box-sizing:border-box;overflow:visible}
+.t3d-hud b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.t3d-hud .t3d-budget127{border:0;padding:0;margin:2px 0;background:none;
+ color:#ffe58a;font-weight:800;line-height:1.45;overflow:visible}
+.t3d-hud-line128{display:block;white-space:normal;overflow-wrap:anywhere}
+.t3d-hud .t3d-pop126,.t3d-hud .t3d-stats,.t3d-hud .t3d-zone,
+.t3d-hud .t3d-mode119{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.t3d-minimap{width:64px;height:64px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:7}
+.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 76px);
+ left:calc(50% - 66px);transform:translateX(-50%);max-width:32vw;z-index:8}
+.t3d-hbf-btn{top:calc(env(safe-area-inset-top,0px) + 76px);
+ left:calc(50% + 66px);transform:translateX(-50%);max-width:32vw;z-index:8}
+.t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 108px);
+ max-width:min(58vw,360px);z-index:7}
+.t3d-toast{top:calc(env(safe-area-inset-top,0px) + 152px);z-index:11}
+.t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 196px);z-index:11}
+.t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 232px);left:8px;z-index:8}
+.t3d-quickbar button{max-width:30vw}
+.t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 76px);right:8px;left:auto;z-index:8}
+.t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 108px);right:8px;left:auto;z-index:8}
+.t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 140px);right:8px;left:auto;z-index:8}
+.t3d-panel{z-index:30}
+@media (max-width:480px){
+ .t3d-hud{max-width:40vw;font-size:10px}
+ .t3d-minimap{width:56px;height:56px}
+ .t3d-dest-btn,.t3d-hbf-btn{top:calc(env(safe-area-inset-top,0px) + 68px);max-width:30vw}
+ .t3d-dest-btn{left:calc(50% - 56px)}
+ .t3d-hbf-btn{left:calc(50% + 56px)}
+ .t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 98px);max-width:64vw}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 142px)}
+ .t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 184px)}
+ .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 238px)}
+ .t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 68px)}
+ .t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 100px)}
+ .t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 132px)}
+}
+@media (max-height:500px){
+ .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 206px)}
+ .t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 92px)}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 128px)}
+}
 </style></head><body>
 <script>
 window.FACE='data:image/jpeg;base64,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';
 </script>
 <script>
-/* Unified save v127 — one current version, one automatic backup snapshot.
+/* Unified save v128 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v127";
+var VERSION="v128";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v127";
-var OLD_SNAP_KEY="ihk-unified-save-v126"; /* v127: migrate v126 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v128";
+var OLD_SNAP_KEY="ihk-unified-save-v126"; /* v128: migrate v126 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -905,7 +949,7 @@ function status(){
 }
 function exportBackup(){
  snapshot(true);
- var entries=collect(); /* v127: checksum over exactly the exported entries */
+ var entries=collect(); /* v128: checksum over exactly the exported entries */
  return JSON.stringify({app:"fachkraft-slide-academy",version:VERSION,schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),checksum:checksum(JSON.stringify(entries)),entries:entries},null,2);
 }
 function importBackup(text){
@@ -939,7 +983,7 @@ function importBackup(text){
  }
 }
 function importFile(input){
- /* v127: one import path for every browser/cloud file picker —
+ /* v128: one import path for every browser/cloud file picker —
     accept .json by extension as well as MIME type, read via
     FileReader when File.text() is missing (older WebViews), reset the
     input so picking the same file again after a failure still fires,
@@ -965,15 +1009,15 @@ function importFile(input){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v127.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v128.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();
  var bits=["XP "+s.xp+"/1000"];
  if(s.money!==null)bits.push(s.money.toLocaleString("de-DE")+" €");
  if(s.energy!==null)bits.push("⚡"+s.energy+"%");
- if(s.zone)bits.push(s.zone==="city"?"Goldstadt":"Wohnung") /* v127: bits line is one LTR isolate, Persian zone word would flip */;
- /* v127: save card follows the chosen UI language (German-first in
+ if(s.zone)bits.push(s.zone==="city"?"Goldstadt":"Wohnung") /* v128: bits line is one LTR isolate, Persian zone word would flip */;
+ /* v128: save card follows the chosen UI language (German-first in
     Deutsch mode, Persian-first otherwise); both languages stay visible. */
  var de=false;try{var ui=parse(storage()&&storage().getItem("fachkraft-slide-academy-v1"));de=!!(ui&&ui.lang==="de");}catch(e){}
  var expLbl=de?'⬇ <span dir="ltr" lang="de">Backup exportieren</span> · پشتیبان‌گیری':'⬇ پشتیبان‌گیری · <span dir="ltr" lang="de">Backup exportieren</span>';
@@ -985,7 +1029,7 @@ function html(){
   +'<p class="sub"><bdi dir="ltr">'+bits.join(" · ")+'</bdi></p>'
   +(s.lastError?'<p class="sub" role="alert" style="color:#ffb3b3"><b>⚠ خطای ذخیره · <span dir="ltr" lang="de">Save error</span>:</b> <bdi dir="ltr">'+s.lastError+'</bdi></p>':'')
   +'<p class="sub">XP یادگیری از سرگرمی جداست؛ رتبه بازی قبولی IHK نیست. · <span dir="ltr">Learning XP is separate from fun rewards; game rank is not IHK exam readiness. Content: NEEDS_LEGAL_REVIEW, not official IHK.</span></p>'
-  /* v127: import is a real button-looking label; the native file input
+  /* v128: import is a real button-looking label; the native file input
      (English "Choose file / No file chosen") is visually hidden so it
      can no longer stretch, wrap over, or cover the export button. */
   +'<p class="save-actions"><button type="button" class="save-export" onclick="UnifiedSave.downloadBackup()">'+expLbl+'</button>'
@@ -2980,7 +3024,8 @@ var INTERACTS=[
  {id:"post127",fa:"اداره پست شهر طلا · نامه، بسته و تمبر",de:"Postamt Goldstadt · Briefe, Pakete und Briefmarken",x:70,z:24.8,r:2.5},
  {id:"mechanic127",fa:"تعمیرگاه مکانیکی شهر طلا · تعمیر ماشین و سرویس",de:"Autowerkstatt Goldstadt · Reparatur und Service",x:44,z:-11,r:2.6},
  {id:"carshop127",fa:"فروشگاه ماشین شهر طلا · ماشین خانوادگی و برقی",de:"Autohaus Goldstadt · Familien- und Elektroautos",x:92,z:-4,r:2.6},
- {id:"bikeshop127",fa:"فروشگاه دوچرخه شهر طلا · دوچرخه و کلاه ایمنی",de:"Fahrradladen Goldstadt · Fahrräder und Helme",x:47,z:16.5,r:2.5}
+ {id:"bikeshop127",fa:"فروشگاه دوچرخه شهر طلا · دوچرخه و کلاه ایمنی",de:"Fahrradladen Goldstadt · Fahrräder und Helme",x:47,z:16.5,r:2.5},
+ {id:"mafia127",fa:"🕵️ انبار دون ویتو · مشاهده امن، حفاظت شاهد و گزارش به پلیس",de:"🕵️ Lager von Don Vito · sicher beobachten, Zeugen schützen, Polizei melden",x:70,z:9.4,r:2.8}
 ];
 
 /* =====================================================================
@@ -2998,7 +3043,7 @@ var INTERACTS=[
    weapon shop 77, home door 60, academy interior x=106, prison x=120.
    ===================================================================== */
 var CITY_BOUNDS={minX:28,maxX:98,minZ:-32,maxZ:34};
-/* v127: the living city has one official in-game name everywhere. */
+/* v128: the living city has one official in-game name everywhere. */
 var CITY_NAME126={fa:"شهر طلا",de:"Goldstadt",icon:"🏙️✨",
  labelFa:"شهر طلا · Goldstadt",labelDe:"Goldstadt · شهر طلا"};
 function cityName126(lang){return lang==="de"?CITY_NAME126.labelDe:CITY_NAME126.labelFa;}
@@ -3312,7 +3357,7 @@ var CITIZEN_ROSTER=[
  {id:"hans",name:"Hans",fa:"هانس",jobFa:"بازنشسته",jobDe:"Rentner",personality:"friendly",home:"houses",work:"park"},
  {id:"greta",name:"Greta",fa:"گرتا",jobFa:"کتابدار",jobDe:"Bibliothekarin",personality:"shy",home:"apartments",work:"academy"}];
 
-/* v127: 48 named citizens (was 22). Female set is the single source for
+/* v128: 48 named citizens (was 22). Female set is the single source for
    3D + 2D silhouettes; spawns are spread along sidewalk route segments
    (not stacked on waypoints) and far citizens are culled from drawing
    so the bigger crowd stays phone-friendly. */
@@ -3336,7 +3381,7 @@ var CITIZEN_CULL125=78; /* metres: beyond this, do not draw the citizen */
    Father Matthias, citizen ageing. Pure + deterministic + testable.
    Fictional citizens only; registry/ceremony documents are simulation. */
 var OFFICER_HOME127={fa:"ویلای افسر",de:"Officer Villa",icon:"✨🏠",labelFa:"ویلای افسر · Officer Villa",labelDe:"Officer Villa · ویلای افسر"};
-var GOLDEN_HOUSE126=OFFICER_HOME127; /* v127 compatibility alias: player home */
+var GOLDEN_HOUSE126=OFFICER_HOME127; /* v128 compatibility alias: player home */
 var PRIEST126={id:"father-matthias",name:"Father Matthias",fa:"پدر ماتیاس",
  de:"Pfarrer Matthias",roleFa:"کشیش کلیسای شهر طلا",roleDe:"Pfarrer der Goldstadt-Kirche",
  clothingFa:"ردای مشکی کشیشی (Talar)، یقهٔ سفید (Kollar)، استولای طلایی-سفید (Stola) و صلیب",
@@ -3959,7 +4004,8 @@ var MAP_PINS119=[
  {id:"carshop",icon:"🚗",fa:"فروشگاه ماشین",de:"Autohaus",x:92,z:-4},
  {id:"bikeshop",icon:"🚲",fa:"فروشگاه دوچرخه",de:"Fahrradladen",x:47,z:16.5},
  {id:"cinema",icon:"🎬",fa:"سینما",de:"Kino",x:68,z:-20},
- {id:"disco",icon:"🪩",fa:"دیسکو",de:"Disco",x:80,z:-20}];
+ {id:"disco",icon:"🪩",fa:"دیسکو",de:"Disco",x:80,z:-20},
+ {id:"mafia",icon:"🕵️",fa:"مافیا · انبار دون ویتو",de:"Mafia · Lager von Don Vito",x:70,z:9.4}];
 function mapPin119(id){for(var i=0;i<MAP_PINS119.length;i++)
   if(MAP_PINS119[i].id===id)return MAP_PINS119[i];return null;}
 /* clamp an off-view minimap marker onto the circle edge so Hbf etc.
@@ -4127,7 +4173,7 @@ function mapLabelLayout121(labels,W,H){
   return out;}
 /* Map pin id -> destination id (hospital pin had no DESTS entry, so
    its route card silently kept the old destination in v121). */
-var PIN_DEST121={hospital:"living-hospital",rathaus:"living-rathaus",kirche:"living-kirche",rotlicht:"living-rotlicht",bank:"bank127",amusement:"amusement127",school:"school127",university:"university127",market:"market127",army:"army127",refugee:"refugee127",taxi:"taxi127",harbor:"living-harbor",airport:"living-airport",fire:"living-fire",cleaning:"cleaning127",stadium:"stadium127",restaurant:"restaurant127",cemetery:"cemetery127",mosque:"mosque127",cinema:"living-cinema",disco:"living-disco",jobcenter:"jobcenter127",library:"library127",museum:"museum127",post:"post127",mechanic:"mechanic127",carshop:"carshop127",bikeshop:"bikeshop127"};
+var PIN_DEST121={hospital:"living-hospital",rathaus:"living-rathaus",kirche:"living-kirche",rotlicht:"living-rotlicht",bank:"bank127",amusement:"amusement127",school:"school127",university:"university127",market:"market127",army:"army127",refugee:"refugee127",taxi:"taxi127",harbor:"living-harbor",airport:"living-airport",fire:"living-fire",cleaning:"cleaning127",stadium:"stadium127",restaurant:"restaurant127",cemetery:"cemetery127",mosque:"mosque127",cinema:"living-cinema",disco:"living-disco",jobcenter:"jobcenter127",library:"library127",museum:"museum127",post:"post127",mechanic:"mechanic127",carshop:"carshop127",bikeshop:"bikeshop127",mafia:"mafia127"};
 function pinDestId121(id){return PIN_DEST121[id]||id;}
 /* Route card model: only the REMAINING legs with remaining metres
    (v121 listed full legs, so steps disagreed with the total), the
@@ -4647,7 +4693,7 @@ var ROTLICHT_MISSIONS126=[
   whyFa:"Fluchtweg همیشه آزاد، در هر مکانی.",whyDe:"Fluchtwege immer frei, überall."}];
 function rotlichtMission126(id){for(var i=0;i<ROTLICHT_MISSIONS126.length;i++)
   if(ROTLICHT_MISSIONS126[i].id===id)return ROTLICHT_MISSIONS126[i];return null;}
-/* v127 Golden House: licensed adults-only venue with exactly six adult
+/* v128 Golden House: licensed adults-only venue with exactly six adult
    workers. Exterior/security and worker-welfare focus only; no explicit
    content, no services/prices, consent and privacy are explicit. Regular
    health checks are with Dr. Sara Lindner at Goldstadt hospital. */
@@ -4701,7 +4747,7 @@ function goldenHouseSupplies127(){
   fa:"بهداشت خانه طلایی: کاندوم و وسایل سلامت سالم، پلمب‌شده و در تاریخ؛ کنترل موجودی با دکتر سارا لیندنر",
   de:"Golden-House-Hygiene: Kondome und Gesundheitsmaterial intakt, versiegelt und haltbar; Bestandskontrolle mit Dr. Sara Lindner"};}
 
-/* ===== v127 Goldstadt economy, institutions, people and places =====
+/* ===== v128 Goldstadt economy, institutions, people and places =====
    Fictional simulation. Tax is a simple 19% game rule on monthly income;
    real German income tax/VAT rules are different and are not modelled. */
 var TAX_RATE127=0.19;
@@ -5023,7 +5069,7 @@ function stadiumSummary127(){return {club:STADIUM127.club.name,players:STADIUM12
  de:"Goldstadt FC mit "+STADIUM127.club.players.length+" Spielern; Kapitän Nummer 9 Rayan Rashidi"};}
 
 
-/* v127 morale + crime factors: social conditions, not stereotypes.
+/* v128 morale + crime factors: social conditions, not stereotypes.
    Protective factors lower risk; neglect/darkness/low opportunity raise it. */
 var MORALE_FACTORS127=[
  {id:"jobs",icon:"💼",fa:"کار و درآمد",de:"Arbeit und Einkommen",weight:18},
@@ -5070,7 +5116,7 @@ function moraleCrime127(cityDay,cityMinutes){
   de:"Bürgermoral "+avg+"%; Kriminalitätsrisiko "+risk+"% ("+level+"); Arbeit, Wohnen, Schule, Sport, Reinigung, Licht und Vertrauen senken das Risiko"};}
 
 
-/* v127 fictional organised-crime investigation: educational police/prosecutor
+/* v128 fictional organised-crime investigation: educational police/prosecutor
    case. The player never joins, helps or learns criminal methods. */
 var MAFIA127={id:"don-vito-network",fa:"شبکه دون ویتو",de:"Netzwerk von Don Vito",
  boss:{id:"don-vito",name:"Don Vito Moretti",fa:"دون ویتو مورتی",age:61,roleFa:"رئیس شبکه",roleDe:"Boss des Netzwerks",
@@ -5124,15 +5170,24 @@ var MAFIA127={id:"don-vito-network",fa:"شبکه دون ویتو",de:"Netzwerk v
          ["قیمت بیشتری بخواه","Mehr Geld verlangen",0]],
    whyFa:"رد رشوه و گزارش فوری، نگهبان و شهر را محافظت می‌کند.",
    whyDe:"Ablehnung und sofortige Meldung schützen Sicherheit und Stadt."}]};
+var MAFIA_DEST128={id:"mafia127",fa:"🕵️ مافیا · انبار دون ویتو",de:"🕵️ Mafia · Lager von Don Vito",zone:"city",x:70,z:9.4};
 function mafiaSummary127(){return {boss:MAFIA127.boss.name,members:MAFIA127.members.length,
  underInvestigation:MAFIA127.members.filter(function(m){return m.status==="under-investigation";}).length,
  observed:MAFIA127.members.filter(function(m){return m.status==="observed";}).length,
  missions:MAFIA127.missions.length,playerCanJoin:false,
  fa:"دون ویتو مورتی، رئیس شبکه؛ ۱۵ عضو در پرونده آموزشی پلیس/دادستانی",
  de:"Don Vito Moretti, Boss des Netzwerks; 15 Mitglieder im Trainingsfall von Polizei/Staatsanwaltschaft"};}
+/* v128 HUD lines: Stadtkasse and mayor each get their own short line so
+   neither is clipped by the narrow HUD column (cloud v128 defect). */
+function hudBudgetLines128(balance,morale,risk,fireFa,firePct){
+  var lines=["🏛️ Stadtkasse "+money127(balance),
+    "👑 شهردار: رایان رشیدی · Bürgermeister Rayan Rashidi",
+    "مالیات ۱۹٪ · روحیه "+morale+"٪ · خطر جرم "+risk+"٪"];
+  if(fireFa)lines.push("🔥 آتش در "+fireFa+" "+firePct+"٪");
+  return lines;}
 
 
-/* v127 city cemetery and respectful funerals */
+/* v128 city cemetery and respectful funerals */
 var CEMETERY127={id:"cemetery127",fa:"گورستان شهر طلا",de:"Friedhof Goldstadt",x:34,z:24.8,
  priest:{icon:"⛪",fa:"پدر ماتیاس",name:"Father Matthias",roleFa:"کشیش مراسم خاکسپاری و دلداری خانواده",roleDe:"Pfarrer für Trauerfeier und Trost"},
  undertaker:{icon:"🕊️",fa:"آقای اشنایدر، مسئول مراسم خاکسپاری",name:"Herr Schneider, Bestatter",roleFa:"تابوت، گل، مسیر تشییع و هماهنگی خانواده",roleDe:"Sarg, Blumen, Trauerzug und Familienkoordination"},
@@ -5163,7 +5218,7 @@ function cemeterySummary127(){return {graves:CEMETERY127.graves.length,
  de:"Friedhof Goldstadt mit Kapelle, Gräbern, Blumen und würdevoller Bestattung"};}
 
 
-/* v127 mosque, cinema and disco details (market is MARKET127) */
+/* v128 mosque, cinema and disco details (market is MARKET127) */
 var MOSQUE127={id:"mosque127",fa:"مسجد شهر طلا",de:"Moschee Goldstadt",x:53,z:24.8,
  imam:{icon:"🕌",fa:"امام کریمی",name:"Imam Karimi",roleFa:"امام جماعت و راهنمای جامعه",roleDe:"Imam und Gemeindeleiter",
   lineFa:"در مسجد شهر طلا همه با احترام، آرامش و همسایگی خوب پذیرفته می‌شوند",
@@ -5192,7 +5247,7 @@ var DISCO127={fa:"دیسکوی شهر طلا",de:"Disco Goldstadt",x:80,z:-20,
  safetyDe:"Nur Erwachsene, Türkontrolle, kostenloses Wasser, freie Notausgänge, sichere gelbe Taxis und keine Gewalt"};
 
 
-/* v127 extremist individuals: behaviour-based security training.
+/* v128 extremist individuals: behaviour-based security training.
    Never profile by religion, nationality or appearance. */
 var EXTREMIST127={
  fa:"افراد افراطی و مأموریت‌های امنیتی",de:"Extremistische Einzelpersonen und Sicherheitsmissionen",
@@ -5246,7 +5301,7 @@ function extremistSummary127(){return {individuals:EXTREMIST127.individuals.leng
  de:"6 fiktive extremistische Einzelpersonen mit gefährlichem Verhalten und 4 verhaltensbasierte Sicherheitsmissionen"};}
 
 
-/* v127 Jobcenter: work, training, benefits and rights */
+/* v128 Jobcenter: work, training, benefits and rights */
 var JOBCENTER127={id:"jobcenter127",fa:"جاب‌سنتر شهر طلا",de:"Jobcenter Goldstadt",x:58,z:-19.4,
  caseworker:{icon:"💼",fa:"خانم اشمیت، مسئول پرونده",name:"Frau Schmidt, Fallmanagerin",
   roleFa:"کاریابی، آموزش حرفه‌ای و قرارهای جاب‌سنتر",roleDe:"Arbeitsvermittlung, Ausbildung und Jobcenter-Termine",
@@ -5268,7 +5323,7 @@ var JOBCENTER127={id:"jobcenter127",fa:"جاب‌سنتر شهر طلا",de:"Job
  rightsDe:"Deine Rechte: Termin mit Dolmetscher bei Bedarf, schriftlicher Bescheid, Widerspruchsfrist, Ausbildungshilfe und respektvolle Behandlung ohne Diskriminierung"};
 
 
-/* v127 refugee citizenship registry: granted, rejected, pending, appeal */
+/* v128 refugee citizenship registry: granted, rejected, pending, appeal */
 var CITIZENSHIP127={
  fa:"ثبت تابعیت پناهندگان شهر طلا",de:"Einbürgerungsregister Goldstadt",
  officeFa:"اداره تابعیت شهرداری شهر طلا؛ شهردار رایان رشیدی، مسئول پرونده خانم وبر",
@@ -5306,7 +5361,7 @@ function citizenshipSummary127(){
   de:"Einbürgerungsregister: 2 bewilligt, 2 vorläufig abgelehnt mit Widerspruchsrecht, 2 in Prüfung"};}
 
 
-/* v127 library, museum, post office */
+/* v128 library, museum, post office */
 var LIBRARY127={fa:"کتابخانه شهر طلا",de:"Stadtbibliothek Goldstadt",x:44,z:-19.4,
  librarian:{icon:"📚",fa:"گرتا، کتابدار",name:"Greta, Bibliothekarin",roleFa:"امانت کتاب و بخش کودکان",roleDe:"Ausleihe und Kinderbereich"},
  sections:[
@@ -5334,7 +5389,7 @@ var POST127={fa:"اداره پست شهر طلا",de:"Postamt Goldstadt",x:70,z:
   {icon:"📬",fa:"صندوق پستی",de:"Postfach",price:4,energy:2}]};
 
 
-/* v127 mechanic repair shop */
+/* v128 mechanic repair shop */
 var MECHANIC127={fa:"تعمیرگاه مکانیکی شهر طلا",de:"Autowerkstatt Goldstadt",x:44,z:-11,
  mechanic:{icon:"🔧",fa:"استاد حسن، مکانیک ارشد",name:"Meister Hassan, Kfz-Meister",
   roleFa:"تعمیر ماشین، ترمز، لاستیک و موتور",roleDe:"Auto, Bremsen, Reifen und Motor reparieren",
@@ -5351,7 +5406,7 @@ var MECHANIC127={fa:"تعمیرگاه مکانیکی شهر طلا",de:"Autowerk
  safetyDe:"Vor Reparatur schriftlichen Preis verlangen, Altteil zeigen lassen, Rechnung aufbewahren; unsicheres Auto nicht fahren"};
 
 
-/* v127 car and bicycle shops */
+/* v128 car and bicycle shops */
 var CARSHOP127={fa:"فروشگاه ماشین شهر طلا",de:"Autohaus Goldstadt",x:92,z:-4,
  seller:{icon:"🚗",fa:"آقای وبر، فروشنده ماشین",name:"Herr Weber, Autoverkäufer",roleFa:"ماشین خانوادگی، برقی و تست رانندگی",roleDe:"Familienautos, Elektroautos und Probefahrt"},
  cars:[
@@ -5989,7 +6044,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
 }
 
 if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121,normalizeLabel122:normalizeLabel122,dedupeLabels122:dedupeLabels122,dedupeCards122:dedupeCards122,bidiLabel122:bidiLabel122,destKey122:destKey122,CITIZEN_FEMALE125:CITIZEN_FEMALE125,citizenIsFemale125:citizenIsFemale125,citizenSpawn125:citizenSpawn125,CITIZEN_CULL125:CITIZEN_CULL125,CITY_NAME126:CITY_NAME126,cityName126:cityName126,GOLDEN_HOUSE126:GOLDEN_HOUSE126,PRIEST126:PRIEST126,CEREMONY_VENUES126:CEREMONY_VENUES126,CITIZEN_AGES126:CITIZEN_AGES126,familyDefault126:familyDefault126,sanitizeFamily126:sanitizeFamily126,populationStats126:populationStats126,eligibleSingles126:eligibleSingles126,nextCouple126:nextCouple126,marry126:marry126,advanceFamilies126:advanceFamilies126,familySummary126:familySummary126,registry126:registry126,registryEntry126:registryEntry126,ceremonyText126:ceremonyText126,citizenAge126:citizenAge126,childAge126:childAge126,childStage126:childStage126,childScale126:childScale126,spouseOf126:spouseOf126,childrenOf126:childrenOf126,CITY_DAY_REAL_SECONDS126:CITY_DAY_REAL_SECONDS126,CITY_MINUTES_PER_REAL_SECOND126:CITY_MINUTES_PER_REAL_SECOND126,cityClockStep126:cityClockStep126,trafficLightFor126:trafficLightFor126,ROTLICHT_MISSIONS126:ROTLICHT_MISSIONS126,rotlichtMission126:rotlichtMission126,OFFICER_HOME127:OFFICER_HOME127,DOCTOR_SARA127:DOCTOR_SARA127,GOLDEN_HOUSE127:GOLDEN_HOUSE127,GOLDEN_HOUSE_WORKERS127:GOLDEN_HOUSE_WORKERS127,goldenHouseWorker127:goldenHouseWorker127,goldenHouseHealth127:goldenHouseHealth127,goldenHouseSummary127:goldenHouseSummary127,GOLDEN_HOUSE_SUPPLIES127:GOLDEN_HOUSE_SUPPLIES127,goldenHouseSupplies127:goldenHouseSupplies127,
-TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127};return;}
+TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,MAFIA_DEST128:MAFIA_DEST128,hudBudgetLines128:hudBudgetLines128,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -6614,7 +6669,7 @@ function loadCityRp(){
   if(!d.reputation||typeof d.reputation!=="object")d.reputation={citizens:0,employer:0,police:0};
   if(!d.storyDone||typeof d.storyDone!=="object")d.storyDone={};
   d.families126=sanitizeFamily126(d.families126); /* v126 families/registry */
-  d.budget127=sanitizeCityBudget127(d.budget127); /* v127 Stadtkasse */
+  d.budget127=sanitizeCityBudget127(d.budget127); /* v128 Stadtkasse */
   d.bank127=(d.bank127&&typeof d.bank127==="object")?d.bank127:{savings:500,vote:""};
   try{var today126=berlinDay();
     if(d.families126.lastDate&&d.families126.lastDate!==today126){
@@ -6828,7 +6883,7 @@ function enterCityBuilding(b){
     companionSay("city",true);return;} /* v118 police station */
   var place127={bank:"bank127",school:"school127",university:"university127",
     army:"army127","refugee-home":"refugee127",stadium:"stadium127"}[b.id];
-  if(place127){openPlace127(place127);return;} /* v127 */
+  if(place127){openPlace127(place127);return;} /* v128 */
   if(b.enterable){
     doorSound(true);
     teleport("city",b.x,b.z+b.d/2-1.6);
@@ -7214,7 +7269,7 @@ function openWardrobeEquipment(){
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
   var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v127</h3>"+
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v128</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
    "<div class='t3d-ward-figures' aria-hidden='true'>"+
@@ -7262,7 +7317,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v127</b><span class="t3d-city-name126">'+CITY_NAME126.icon+' '+CITY_NAME126.labelFa+'</span><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v128</b><span class="t3d-city-name126">'+CITY_NAME126.icon+' '+CITY_NAME126.labelFa+'</span><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-pop126"></span><span class="t3d-budget127"></span><span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-mode119">🗺️ دوبعدی/سه‌بعدی · 2D/3D</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -7593,7 +7648,7 @@ function saveFamilies126(){ensureFamilies126();saveCityRp();refreshHudStats();
   if(S.rebuildChildren126)S.rebuildChildren126();}
 function esc126(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-/* ===== v127 city services runtime ===== */
+/* ===== v128 city services runtime ===== */
 function cityDay127(){return ensureFamilies126().day||0;}
 function ensureCityBudget127(){
   if(!S.cityRp)S.cityRp=loadCityRp();
@@ -8808,7 +8863,8 @@ function act(){
   if(it.id==="gericht-case"){openCaseProfile();return;}
   if(["bank127","amusement127","school127","university127","market127","army127",
       "refugee127","taxi127","cleaning127","stadium127","restaurant127","fire127",
-      "harbor127","airport127","cemetery127","mosque127","jobcenter127","library127","museum127","post127","mechanic127","carshop127","bikeshop127"].indexOf(it.id)>=0){openPlace127(it.id);return;} /* v127 city services */
+      "harbor127","airport127","cemetery127","mosque127","jobcenter127","library127","museum127","post127","mechanic127","carshop127","bikeshop127"].indexOf(it.id)>=0){openPlace127(it.id);return;} /* v128 city services */
+  if(it.id==="mafia127"){openMafia127();return;} /* v128 mafia panel at warehouse */
   if(it.id.indexOf("living-")===0){openLivingDistrict(it.id.slice(7));return;} /* v118 living districts */
   if(it.id.indexOf("police-car-")===0){stealPoliceCar(parseInt(it.id.slice(11),10));return;}
   if(it.id==="car"){
@@ -10286,7 +10342,7 @@ function init3D(){
           sign2(d.x,4.55,d.z-0.4,"🔞 6 MITARBEITENDE · ۶ کارگر بزرگسال",5.4);
           GOLDEN_HOUSE_WORKERS127.forEach(function(w,wi){
             var wx=d.x-3.0+wi*1.2,wz=d.z+0.9+(wi%2)*0.55;
-            var wg=fig118(wx,wz,w.color,true,null);wg.name="v127-golden-worker-"+w.id;
+            var wg=fig118(wx,wz,w.color,true,null);wg.name="v128-golden-worker-"+w.id;
             sign2(wx,3.05,wz,w.name+" · "+w.age,2.2);});
           sign2(d.x,5.25,d.z-0.4,"🩺 Gesundheitscheck: Dr. Sara Lindner",5.2);
           pbox(d.x+3.65,0.85,d.z+0.75,0.85,1.7,0.55,0xf4f6f8,0.65,0.15);
@@ -10322,12 +10378,12 @@ function init3D(){
       pbox(84,5.1,-29,4.6,0.22,0.3,0xf2c14e,0.7,0.2);
       pbox(86,3.6,-29,0.7,0.7,0.7,0x8a6a42,0.9,0); /* suspended crate */
       pcyl(86,4.5,-29,0.03,1.1,0x232830);
-      /* ===== v127 Goldstadt services, people and places (3D) ===== */
+      /* ===== v128 Goldstadt services, people and places (3D) ===== */
       (function v127City(){
         var dyn={boats:[],planes:[],fireFlames:[]};
-        if(S.cityLife)S.cityLife.v127=dyn;
+        if(S.cityLife)S.cityLife.v128=dyn;
         function person127(x,z,color,female,name){
-          var g=fig118(x,z,color,female,null);g.name="v127-"+name;
+          var g=fig118(x,z,color,female,null);g.name="v128-"+name;
           if(name)sign2(x,3.05,z,name,3.2);return g;
         }
         function tree127(x,z,s){
@@ -10394,7 +10450,7 @@ function init3D(){
         dyn.carousel=carousel;
         sign2(52,5.4,16.5,"🎡 PARK & RUMMEL · پارک و شهربازی",6.0);
         /* Sea, harbor, boats and ships */
-        pbox(84,0.02,-32.5,34,0.08,7,0x1d6fa5,0.35,0.15).name="v127-sea";
+        pbox(84,0.02,-32.5,34,0.08,7,0x1d6fa5,0.35,0.15).name="v128-sea";
         for(var wave=0;wave<10;wave++)glowBox(70+wave*3.1,0.12,-31.2-(wave%3),1.7,0.05,0.18,0xbfe9ff,0.55);
         pbox(84,0.35,-28.6,32,0.7,1.4,0x8a929c,0.9,0);
         for(var bol=0;bol<9;bol++)pcyl(70+bol*3.5,0.85,-28.4,0.12,0.55,0x232830);
@@ -10421,7 +10477,7 @@ function init3D(){
           dyn.boats.push({g:g,baseY:0.25,phase:i*1.3});
         });
         /* Airport runway, tower and flying planes */
-        pbox(89,0.05,24.2,15,0.1,3.2,0x2c2f33,0.95,0).name="v127-runway";
+        pbox(89,0.05,24.2,15,0.1,3.2,0x2c2f33,0.95,0).name="v128-runway";
         for(var rw=0;rw<7;rw++)pbox(83+rw*2,0.12,24.2,1.1,0.03,0.22,0xffffff,0.8,0);
         for(var rl=0;rl<8;rl++){glowBox(82.5+rl*1.9,0.18,22.55,0.18,0.18,0.18,0xffe9a8,1.1);
           glowBox(82.5+rl*1.9,0.18,25.85,0.18,0.18,0.18,0xffe9a8,1.1);}
@@ -10442,7 +10498,7 @@ function init3D(){
         person127(31.8,-8.2,0x2e4a2e,false,"General Markus Wolf · ژنرال مارکوس ولف");
         ARMY127.soldiers.slice(1,8).forEach(function(sold,i){
           var g=fig118(33.2+i*0.95,-7.4,0x3d5a3d,!!sold.female,0x2e4a2e);
-          g.name="v127-soldier-"+sold.name;
+          g.name="v128-soldier-"+sold.name;
           if(i<4)sign2(33.2+i*0.95,3.0,-7.4,sold.rankDe+" "+sold.name,2.8);
         });
         car127(38.5,-6.8,0x3d5a3d,"Logistik · لجستیک ارتش",0);
@@ -10481,7 +10537,7 @@ function init3D(){
         brush.position.set(1.9,0.35,0);cleanTruck.add(brush);
         dyn.cleanTruck=cleanTruck;dyn.cleanBrush=brush;
         /* Stadium and Goldstadt FC */
-        pbox(92,0.06,21,8.6,0.12,5.6,0x2e9e57,0.95,0).name="v127-stadium-pitch";
+        pbox(92,0.06,21,8.6,0.12,5.6,0x2e9e57,0.95,0).name="v128-stadium-pitch";
         pbox(92,0.14,21,0.14,0.03,5.2,0xffffff,0.8,0);
         var circle=new T.Mesh(new T.TorusGeometry(1.05,0.035,8,36),pbr(0xffffff,0.8,0));
         circle.rotation.x=Math.PI/2;circle.position.set(92,0.16,21);scene.add(circle);
@@ -10507,7 +10563,7 @@ function init3D(){
         glowBox(36.8,2.25,-0.4,0.9,0.22,0.5,0x2255ff,1.5);
         FIRE_STATION127.crew.forEach(function(c,i){
           var g=fig118(32.2+i*0.95,0.7,0x2b2b2b,!!c.female,0xf2c14e);
-          g.name="v127-firefighter-"+c.id;
+          g.name="v128-firefighter-"+c.id;
           if(i<3)sign2(32.2+i*0.95,3.05,0.7,"🧑‍🚒 "+c.name,2.8);
         });
         /* Dynamic random fire: flames, smoke, truck, crew, hose */
@@ -10555,7 +10611,7 @@ function init3D(){
         sign2(70,4.45,10.1,"🕵️ Don Vito · پرونده پلیس",4.8);
         person127(68.6,9.4,0x14181d,false,"Don Vito Moretti · دون ویتو");
         MAFIA127.members.slice(1,7).forEach(function(m,i){
-          var g=fig118(69.6+i*0.85,9.0,0x232830,false,null);g.name="v127-mafia-"+m.id;});
+          var g=fig118(69.6+i*0.85,9.0,0x232830,false,null);g.name="v128-mafia-"+m.id;});
         /* Cemetery, chapel, graves, funeral */
         pbox(34,0.04,27.8,9,0.08,6.4,0x5f8f6a,0.95,0);
         pbox(31.2,1.45,29.2,3.4,2.9,2.8,0xe8e0d0,0.9,0.02);
@@ -11856,7 +11912,8 @@ var DESTS=[
  {id:"post127",fa:"اداره پست شهر طلا",de:"Postamt Goldstadt",zone:"city",x:70,z:24.8},
  {id:"mechanic127",fa:"تعمیرگاه مکانیکی شهر طلا",de:"Autowerkstatt Goldstadt",zone:"city",x:44,z:-11},
  {id:"carshop127",fa:"فروشگاه ماشین شهر طلا",de:"Autohaus Goldstadt",zone:"city",x:92,z:-4},
- {id:"bikeshop127",fa:"فروشگاه دوچرخه شهر طلا",de:"Fahrradladen Goldstadt",zone:"city",x:47,z:16.5}];
+ {id:"bikeshop127",fa:"فروشگاه دوچرخه شهر طلا",de:"Fahrradladen Goldstadt",zone:"city",x:47,z:16.5},
+ MAFIA_DEST128];
 /* v107 navigation destinations: every district building is a real,
    walkable destination (door coordinates from the registry). */
 CITY_BUILDINGS.forEach(function(b){
@@ -12020,13 +12077,14 @@ function drawMinimap(){
        pass (priority), unplaceable labels hidden, never stacked */
     mapLabels120.forEach(function(l){
       l.w=Math.min(150,Math.max(44,c.measureText(l.text).width+16));});
+    var mq128=mp(70,9.4);mapLabels120.push({id:"mafia128",text:"🕵️ مافیا · Don Vito",x:mq128.x,y:mq128.y-20,priority:8,w:150}); /* v128 mafia always labelled */
     var ni0=navInfo(),dq0=mp(ni0.target.x,ni0.target.z);
     mapLabels120.push({id:"dest",text:"🧭 "+ni0.target.fa,x:dq0.x,
       y:dq0.y-18,priority:10,
       w:Math.min(170,Math.max(60,c.measureText("🧭 "+ni0.target.fa).width+16))});
     mapLabelLayout121(dedupeLabels122(mapLabels120),W,H).forEach(function(l){ /* v122 no duplicate destination/building label */
       if(l.hidden)return;
-      c.fillStyle=l.id==="dest"?"rgba(123,29,18,.92)":"rgba(8,12,18,.78)";
+      c.fillStyle=l.id==="dest"?"rgba(123,29,18,.92)":(l.id==="mafia128"?"rgba(60,10,24,.95)":"rgba(8,12,18,.78)");
       c.fillRect(l.x-l.w/2,l.y-9,l.w,18);
       c.strokeStyle="rgba(255,215,94,.8)";c.lineWidth=1;
       c.strokeRect(l.x-l.w/2,l.y-9,l.w,18);
@@ -12055,9 +12113,9 @@ function drawMinimap(){
     c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(pq2.x-13,pq2.y-10,26,20);
     c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";
     c.fillText("⛓️ زندان",pq2.x,pq2.y+4);
-    /* v127: no fixed Hbf box duplicating the building/destination label; edge marker below stays */
+    /* v128: no fixed Hbf box duplicating the building/destination label; edge marker below stays */
     /* v119 Hbf + police stay findable: edge marker when off-view */
-    [["🚉 Hbf",92,17.1,"#c0392b"],["🚔 Polizei",34,-19.4,"#2f4d7d"]].forEach(function(mk){
+    [["🚉 Hbf",92,17.1,"#c0392b"],["🚔 Polizei",34,-19.4,"#2f4d7d"],["🕵️ Mafia",70,9.4,"#5c1622"]].forEach(function(mk){
       var q=mp(mk[1],mk[2]),em=edgeMarker119(q.x,q.y,W,H,30);
       if(!em.edge)return;
       c.save();c.translate(em.x,em.y);c.rotate(em.angle);
@@ -12065,7 +12123,7 @@ function drawMinimap(){
       c.closePath();c.fill();c.restore();
       c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
       c.fillText(mk[0],Math.max(34,Math.min(W-34,em.x)),Math.max(16,Math.min(H-8,em.y+16)));});
-    /* v127: no fixed Gericht box duplicating its label */
+    /* v128: no fixed Gericht box duplicating its label */
     LIVING118.forEach(function(d){var q=mp(d.x,d.z);
       c.fillStyle="#c9a227";c.beginPath();c.arc(q.x,q.y,7,0,7);c.fill();
       c.fillStyle="#14100c";c.font="bold 10px sans-serif";c.fillText(d.icon,q.x,q.y+3);});
@@ -12166,8 +12224,8 @@ function drawMinimap(){
 function animateCityLife(dt){
   if(!S||!S.cityLife)return;
   var L=S.cityLife;L.t+=dt;
-  if(L.v127){ /* v127 dynamic city */
-    var dyn127=L.v127;
+  if(L.v128){ /* v128 dynamic city */
+    var dyn127=L.v128;
     if(dyn127.ferris)dyn127.ferris.rotation.z+=dt*0.28;
     if(dyn127.carousel)dyn127.carousel.rotation.y+=dt*0.65;
     dyn127.boats.forEach(function(b){
@@ -12997,7 +13055,7 @@ function render2D(){
           "#"+w.skin.toString(16).padStart(6,"0"),
           "#"+w.hair.toString(16).padStart(6,"0"),true,
           Math.hypot(d.x-p.x,d.z-p.z)<12?w.fa+" · "+w.age:null);});});
-    /* ===== v127 2D/cloud Goldstadt services ===== */
+    /* ===== v128 2D/cloud Goldstadt services ===== */
     (function v1272D(){
       function near127(x,z,r){return Math.hypot(x-p.x,z-p.z)<(r||17);}
       function lab127(text,x,z){if(near127(x,z,19))labelPill118(text,ox+x*scale,oy+z*scale-scale*0.9);}
@@ -13314,17 +13372,14 @@ function refreshHudStats(){
   var pop126=S.ov.querySelector(".t3d-pop126");
   if(pop126&&S.cityRp){var ps126=populationStats126(ensureFamilies126());
     pop126.textContent="👨‍👩‍👧 جمعیت شهر طلا: "+ps126.population+
-      " نفر · "+ps126.families+" خانواده · "+ps126.children+
-      " کودک · Bevölkerung: "+ps126.population;}
+      " نفر · "+ps126.families+" خانواده · "+ps126.children+" کودک";}
   var bud127=S.ov.querySelector(".t3d-budget127");
   if(bud127&&S.cityRp){var bb127=cityBudgetSummary127(ensureCityBudget127());
     var mm127=moraleCrime127(cityDay127(),S.cityRp.minutes);
     var ff127=fireEvent127(cityDay127(),S.cityRp.minutes);
-    bud127.textContent="🏛️ صندوق شهر "+money127(bb127.balance)+
-      " · مالیات ۱۹٪ · شهردار رایان رشیدی · روحیه "+mm127.morale+
-      "٪ · خطر جرم "+mm127.crimeRisk+"٪"+
-      (ff127.active?" · 🔥 آتش در "+ff127.locationFa+" "+ff127.progress+"٪":"")+
-      " · Stadtkasse "+money127(bb127.balance);}
+    bud127.innerHTML=hudBudgetLines128(bb127.balance,mm127.morale,
+      mm127.crimeRisk,ff127.active?ff127.locationFa:null,ff127.progress)
+      .map(function(x){return "<span class='t3d-hud-line128'>"+esc126(x)+"</span>";}).join("");}
   if(S.wanted&&S.wanted.phase==="prison")updatePrisonPanel(); /* v126 never stale */
   /* v121: open panels/cards/dialogs show the same fresh balance */
   S.ov.querySelectorAll("[data-balance121]").forEach(function(n){
@@ -14051,7 +14106,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v127 · شهر طلا · Goldstadt · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v128 · شهر طلا · Goldstadt · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;
