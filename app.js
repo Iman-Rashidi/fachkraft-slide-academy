@@ -57,6 +57,7 @@ function renderModules(){
   <p>${t("همه ۱۵ مرحله برای کنترل و تست باز است؛ بدون قفل. ۱۵ مرحله امتحانی: Umgang mit Menschen و پرونده‌های مارکوس، کوین، تیمو، لنا، دکتر آرنولد، سوفیا، لوکاس، ویکتور، هانا و دنیس. نوار تنش را زیر ۲۰٪ بیاور؛ Herr Weber هر انتخاب را تحلیل می‌کند و در پایان نوشتن آلمانی با نمره و پاسخ مدل TOP می‌گیری.","Alle 15 Level sind für Kontrolle/Test freigeschaltet; keine Sperre. 15 Prüfungslevel: Umgang mit Menschen plus Marcus, Kevin, Timo, Lena, Dr. Arnold, Sophia, Lukas, Viktor, Hannah und Dennis. Spannung unter 20 % bringen; Herr Weber analysiert jede Entscheidung, danach deutsches Schreiben mit Punkten und TOP-Modellantwort.")}</p>
   <div class="home-game-actions"><button class="act home-game-main" onclick="openGame()">${t("🎮 GAME · ورود به بازی و همه سناریوها","🎮 GAME · Spiel und alle Szenarien öffnen")}</button>
   <button class="act home-mission-main" onclick="openMission()">${t("⭐ MISSION 01 · Streifendienst","⭐ MISSION 01 · Streifendienst")}</button>
+  <button class="act home-mission-main" onclick="openTechnik()">${t("🛠 TECHNIK · Kamera / Schranke / Alarm / Konzept","🛠 TECHNIK · Kamera / Schranke / Alarm / Konzept")}</button>
   <button class="act home-mission-main" onclick="openBiz()">${t("💼 BUSINESS · Objektschutz / Veranstaltung / Verkauf","💼 BUSINESS · Objektschutz / Veranstaltung / Verkauf")}</button></div></div>
   <div class="card voice-test"><b>${t("تست صدا","Stimmtest")}</b>
   <div class="voice"><button type="button" class="ghost" onclick="testVoice('fa')">🔊 تست فارسی</button>
