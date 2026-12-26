@@ -227,3 +227,13 @@ NEEDS_REVIEW, full paragraph URLs) + `engine_ihk_hokm_v3.sql`
 (private hands all 4, server hint/evaluation/XP locks, idempotency)
 + `IHKHokmTable.tsx`. Dev only, designed/tested locally, not executed
 in production. Cache/versioned files v51; v50 sections preserved.
+
+## Update v52 — IHK HOKM mockup polish
+Visual match to the latest mockup: emerald oval table with gold rim, Team
+tricks badge top-left, trump badge top-right, avatar seats with hidden card
+backs, IHK deck at left, central scenario card (suit/rank, scenario image,
+German question + Persian), three large green/red/blue answer buttons with
+German + Persian (colours rotate per card and never reveal the correct
+answer), Wortschatz notebook, Tipp bottom-left and Weiter bottom-right in
+the thumb zone, readable fan hand, real stored XP (no fake totals). Logic,
+v50 sections and stored XP key preserved. Cache/versioned files v52.

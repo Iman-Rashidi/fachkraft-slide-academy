@@ -1,5 +1,5 @@
 "use strict";
-/* IHK HOKM – Das Sicherheitskartenspiel v51
+/* IHK HOKM – Das Sicherheitskartenspiel v52
    Real Iranian Hokm, offline MVP: you + AI teammate vs 2 AI opponents.
    Multiplayer with real friends later via Supabase (server private hands);
    offline questions are cached in the bundle, online answers stay private.
@@ -89,12 +89,27 @@ function buildDeck(){const d=[];SUITS.forEach(s=>RANKS.forEach((r,i)=>{const e=D
  d.push({id:s.id+"-"+r,suit:s.id,sym:s.sym,red:s.red,rank:r,value:i+2,term:e[0],qDe:e[1],qFa:e[2],correct:e[3],explainFa:e[4],
   deep:i>=9,special:!!SPECIAL_WRONGS[s.id+"-"+r],wrongs:SPECIAL_WRONGS[s.id+"-"+r]||null,
   type:i>=9?"deep":(i%2===0?"cloze":"mcq"),review:"NEEDS_REVIEW",source:s.source});}));return d;}
-function optionsFor(card){let wrongs=card.wrongs;
- if(!wrongs){const same=buildDeck().filter(c=>c.suit===card.suit&&c.id!==card.id);
-  const idx=RANKS.indexOf(card.rank);wrongs=[same[(idx+3)%12].correct,same[(idx+7)%12].correct];}
- const opts=[{text:card.correct,ok:true}].concat(wrongs.map(w=>({text:w,ok:false})));
+const SPECIAL_WRONGS_FA={
+"spades-K":["بله، توهین همیشه حمله است و زدن مجاز است.","بله، ولی فقط یک ضربه سبک."],
+"spades-A":["بله، کالا در کیف همیشه سرقت است؛ بازداشت فوری.","بله، ولی فقط اگر کالا گران باشد."],
+"hearts-A":["تلفن را بگیر و مهمان را با زور بیرون بکش.","هیچ کاری نکن؛ نگهبانی هرگز حق صاحب مکان ندارد."],
+"diamonds-Q":["بله، ماده ۱۲۷ بازرسی را هم اجازه می‌دهد.","بله، اگر شاهدان نگاه کنند."],
+"diamonds-A":["نه، نشان دادن کارت یعنی هرگز ماده ۱۲۷ نیست.","فقط اگر هر دو شرط با هم باشند."],
+"clubs-K":["اختیارات کامل پلیس مثل یک مأمور دولتی.","هیچ حقی ندارد، حتی دفاع مشروع هم نه."],
+"clubs-A":["اول دوربین بخر، تحلیل بعداً.","فقط نیروی بیشتر؛ فناوری مهم نیست."]};
+function optionsFor(card){let wrongs;
+ if(card.wrongs){const fa=SPECIAL_WRONGS_FA[card.id]||[];
+  wrongs=card.wrongs.map((w,i)=>({text:w,fa:fa[i]||"ترجمه: این گزینه را با دقت بررسی کن.",ok:false}));}
+ else{const same=buildDeck().filter(c=>c.suit===card.suit&&c.id!==card.id);
+  const idx=RANKS.indexOf(card.rank);
+  wrongs=[same[(idx+3)%12],same[(idx+7)%12]].map(c=>({text:c.correct,fa:c.explainFa,ok:false}));}
+ const opts=[{text:card.correct,fa:card.explainFa,ok:true}].concat(wrongs);
  const seed=[...card.id].reduce((a,c)=>a+c.charCodeAt(0),0);
- return opts.map((o,i)=>[((seed*(i+3))%7),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}
+ const shuffled=opts.map((o,i)=>[((seed*(i+3))%7),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ /* Choice colours rotate by card seed: green/red/blue never reveal the answer. */
+ const cols=["green","red","blue"],rot=seed%3;
+ shuffled.forEach((o,i)=>o.color=cols[(i+rot)%3]);
+ return shuffled;}
 function shuffle(a,rng){a=a.slice();rng=rng||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function deal(handSize,rng){const deck=shuffle(buildDeck(),rng);const hands=[[],[],[],[]];
  for(let n=0;n<handSize;n++)for(let p=0;p<4;p++)hands[p].push(deck[n*4+p]);
@@ -125,7 +140,7 @@ const PLAYERS=[{name:"تو",fa:"شما",bot:false,skill:1},{name:"Sara 🤖",fa:
 let G=null;
 const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const delay=ms=>new Promise(r=>setTimeout(r,reduced()?0:ms));
-function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v51 · Das Sicherheitskartenspiel</h2>
+function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v52 · Das Sicherheitskartenspiel</h2>
 <p dir="rtl">حکم ایرانی واقعی: تو + هم‌تیمی هوش مصنوعی در برابر دو رقیب هوش مصنوعی (آفلاین). بازی با دوستان واقعی بعداً با Supabase می‌آید؛ دست‌های دیگران پنهان است. بدون تایمر و بدون جریمه.</p>
 <p dir="rtl">⭐ XP دانشی تو: <b>${T.xp}</b> · دورها: ${T.rounds} · برد تیم تو: ${T.wins}</p></div>`;}
 function home(){G=null;wrap().innerHTML=head()+`
@@ -171,11 +186,15 @@ function scoreBoard(){
  <p dir="rtl">حکم: <b dir="ltr">${G.trump?suitLabel(G.trump):"—"}</b> · دست ${G.trickNo}/${G.handSize}</p>`;}
 function backs(n){return `<div class="hk-backs">${Array.from({length:Math.min(n,7)},()=>'<span class="hk-back"></span>').join("")}</div>`;}
 function table(){
- const seat=(p,cls)=>`<div class="hk-seat ${cls}"><span class="who ${G.turn===p&&G.phase==="play"?"turn":""}">${esc(PLAYERS[p].name)} · ${G.hands[p].length} 🂠${G.hakem===p?" · حاکم":""}</span>${p!==0?backs(G.hands[p].length):""}</div>`;
+ const avatar=p=>`<span class="hk-avatar a${p}" aria-hidden="true">${["🧑","👩","🧔","👱‍♀️"][p]}</span>`;
+ const seat=(p,cls)=>`<div class="hk-seat ${cls}">${avatar(p)}<span class="who ${G.turn===p&&G.phase==="play"?"turn":""}">${esc(PLAYERS[p].name)} · ${G.hands[p].length} 🂠${G.hakem===p?" · حاکم":""}</span>${p!==0?backs(G.hands[p].length):""}</div>`;
  const played=G.trick.map(pl=>`<div class="hk-played p${pl.player} ${pl.card.red?"":""}" style="${pl.card.red?"color:#b51f2d":""}">
    <b>${pl.card.rank} ${pl.card.sym}</b><small dir="ltr">${esc(pl.card.term)}</small>
    <span class="pow ${pl.correct?"ok":"bad"}">${pl.correct?"قدرت "+pl.card.value:"قدرت ۱"}</span></div>`).join("");
- return `<div class="hk-table">${G.trump?`<span class="hk-trump" dir="ltr">Trumpf ${esc(suitLabel(G.trump))}</span>`:""}
+ const tw=[G.tricksWon[0]+G.tricksWon[2],G.tricksWon[1]+G.tricksWon[3]];
+ return `<div class="hk-table"><span class="hk-badge team" dir="ltr">🏆 Team A<br><b>${tw[0]}</b> / ${targetTricks(G.handSize)} Hands · Team B ${tw[1]}</span>
+ <span class="hk-badge trump" dir="ltr">Hokm: ${G.trump?esc(suitLabel(G.trump)):"—"}</span>
+ <span class="hk-deck" aria-hidden="true"><i>IHK</i></span>
  ${seat(2,"top")}${seat(1,"right")}${seat(3,"left")}${seat(0,"bottom")}
  <div class="hk-center"><div class="hk-trick">${played||'<p style="color:#fff;text-align:center;line-height:1.8" dir="rtl">میز خالی است؛<br>کارت اول را بزن.</p>'}</div></div></div>`;}
 function handHtml(){
@@ -186,15 +205,22 @@ function handHtml(){
  <div class="hk-hand" dir="ltr">${show.map(c=>`<button class="hk-card ${c.red?"red":""} ${legal.includes(c.id)?"legal":(G.phase==="play"&&G.turn===0?"illegal":"")} ${G.pending&&G.pending.id===c.id?"sel":""}"
   onclick="hokmPlay('${c.id}')" aria-label="${c.rank} ${esc(c.term)}"><b>${c.rank}</b> <span class="suit">${c.sym}</span>
   <small>${esc(c.term)}</small><small>${c.deep?"⭐ ویژه":""}</small></button>`).join("")}</div>`;}
+const GLOSS={Diebstahl:"سرقت",Absicht:"قصد",Eigentum:"مالکیت",Strafrecht:"حقوق کیفری",Notwehr:"دفاع مشروع",Angriff:"حمله",Hausrecht:"حق صاحب مکان",Festnahme:"بازداشت",Flucht:"فرار",Identität:"هویت",Durchsuchung:"بازرسی",Polizei:"پلیس",Sicherheit:"امنیت",Mitarbeiter:"کارمند/نگهبان",Besucher:"بازدیدکننده",Gast:"مهمان",Vertrag:"قرارداد",Besitz:"تصرف",Schaden:"خسارت",Gefahr:"خطر",Abstand:"فاصله",Frage:"سؤال",Antwort:"پاسخ",Hinweis:"راهنما",Wachbuch:"دفتر نگهبانی",Notausgang:"خروجی اضطراری",Uniform:"یونیفرم",Aufgabe:"وظیفه"};
+const SUIT_IMG={spades:"assets/theft.webp",hearts:"assets/customer-greeting.webp",diamonds:"assets/arrest-127.webp",clubs:"assets/reception-forced.webp"};
+function wortschatz(c){const text=c.term+" "+c.qDe+" "+c.correct;const found=Object.keys(GLOSS).filter(w=>text.includes(w)).slice(0,4);
+ const rows=found.length?found.map(w=>[w,GLOSS[w]]):[[c.term,"اصطلاح این کارت"],["Frage","سؤال"],["Antwort","پاسخ"]];
+ return `<aside class="hk-note" dir="ltr"><h3>📓 Wortschatz</h3>${rows.map(r=>`<p><b>${esc(r[0])}</b> – <span dir="rtl">${esc(r[1])}</span></p>`).join("")}</aside>`;}
 function questionHtml(){
  if(!G.pending)return"";
  const c=G.pending;const opts=optionsFor(c);
  const cloze=c.type==="cloze";
- return `<div class="hk-q" dir="rtl"><b>${c.rank} ${c.sym} · ${esc(c.term)} ${c.deep?"· ⭐ کارت ویژه عمیق":cloze?"· جای خالی سریع":"· سؤال سریع"}</b>
- <p class="de">${cloze?esc(c.qDe)+" ______":esc(c.qDe)}</p><p class="fa">${esc(c.qFa)}</p>
- ${G.hintUsed?`<p class="fa">💡 راهنما: به «${esc(c.term)}» فکر کن؛ توضیح فارسی بعد از دست می‌آید. XP این کارت +۵ می‌شود.</p>`:
- `<button class="hk-btn ghost" onclick="hokmHint()">💡 راهنما (XP از ۱۰ به ۵)</button>`}
- ${opts.map((o,i)=>`<button class="hk-opt" onclick="hokmAnswer(${i})">${i+1}. ${esc(o.text)}</button>`).join("")}
+ return `<div class="hk-q" dir="rtl"><div class="hk-scenario">
+ <div class="hk-scenario-head" dir="ltr"><b class="${c.red?"red":""}">${c.sym} ${c.rank}</b><span>${esc(c.term)} ${c.deep?"· ⭐ Spezial":cloze?"· Lücke":"· Schnellfrage"}</span></div>
+ <img class="hk-scenario-img" src="${SUIT_IMG[c.suit]}" alt="" loading="lazy">
+ <p class="de">${cloze?esc(c.qDe)+" ______":esc(c.qDe)}</p><p class="fa">${esc(c.qFa)}</p></div>
+ ${wortschatz(c)}
+ ${G.hintUsed?`<p class="fa hk-hint">💡 Tipp: به «${esc(c.term)}» فکر کن؛ توضیح فارسی بعد از دست می‌آید. XP این کارت +۵ می‌شود.</p>`:""}
+ <div class="hk-opts">${opts.map((o,i)=>`<button class="hk-opt ${o.color}" onclick="hokmAnswer(${i})"><span dir="ltr">${esc(o.text)}</span><small dir="rtl">${esc(o.fa)}</small></button>`).join("")}</div>
  <p class="fa">بدون تایمر؛ اشتباه جریمه ندارد، فقط قدرت این کارت در همین دست ۱ می‌شود.</p></div>`;}
 function render(){
  let h=head()+scoreBoard()+table();
@@ -207,13 +233,16 @@ function render(){
  }else if(G.phase==="play"||G.phase==="question"){
   h+=questionHtml()+handHtml();
  }else if(G.phase==="trickDone"){
-  h+=`<div class="hk-actions"><button class="hk-btn gold" onclick="hokmNextTrick()">دست بعدی ←</button></div>`+handHtml();
+  h+=handHtml();
  }else if(G.phase==="roundDone"){
   h+=`<div class="hk-actions"><button class="hk-btn gold" onclick="hokmStart('${G.mode}',${G.handSize})">دور بعدی (حاکم بعدی)</button>
   <button class="hk-btn ghost" onclick="hokmHome()">منوی حکم</button></div>`;
  }
- h+=`<div class="hk-actions"><button class="hk-btn ghost" onclick="hokmHome()">🂡 منوی حکم</button>
- <button class="hk-btn ghost" onclick="gamesHome()">🎲 بازی‌های کوچک</button></div></div>`;
+ const weiter=G.phase==="trickDone"?`<button class="hk-btn weiter" onclick="hokmNextTrick()">Weiter →<small>دست بعدی</small></button>`
+  :G.phase==="roundDone"?`<button class="hk-btn weiter" onclick="hokmStart('${G.mode}',${G.handSize})">Weiter →<small>دور بعدی</small></button>`
+  :`<button class="hk-btn weiter" disabled>Weiter →<small>${G.phase==="question"?"اول پاسخ بده":"کارت بزن"}</small></button>`;
+ h+=`<div class="hk-bottombar"><button class="hk-btn tipp" ${G.phase==="question"&&!G.hintUsed?"":'disabled'} onclick="hokmHint()">💡 Tipp<small>راهنمایی${G.phase==="question"?" (XP ۵)":""}</small></button>
+ <button class="hk-btn ghost hk-menu" onclick="hokmHome()">🂡 منو</button>${weiter}</div></div>`;
  wrap().innerHTML=h;
  const o=document.getElementById("gameOverlay");if(o&&G.phase==="question")o.scrollTop=o.scrollHeight;
 }
