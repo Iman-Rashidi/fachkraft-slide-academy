@@ -130,6 +130,79 @@ function svg(size){
   ${topMedal?`<img class="avatar-photo-medal" src="${topMedal.img}" alt="${topMedal.fa}" loading="lazy">`:""}
  </span>`;
 }
+
+const POSITIONS=[
+ {de:"Auszubildender Sicherheit",fa:"کارآموز امنیت"},
+ {de:"Sicherheitsmitarbeiter",fa:"مأمور امنیت"},
+ {de:"Schichtleiter Sicherheit",fa:"سرپرست شیفت امنیت"},
+ {de:"Objektleiter Sicherheit",fa:"مدیر حفاظت ساختمان"},
+ {de:"Einsatzleiter",fa:"فرمانده عملیات"},
+ {de:"Sicherheitskoordinator",fa:"هماهنگ‌کننده امنیت"},
+ {de:"Sicherheitsmanager",fa:"مدیر امنیت"},
+ {de:"Leiter Objektschutz",fa:"رئیس حفاظت اماکن"},
+ {de:"Leiter Einsatzplanung",fa:"رئیس برنامه‌ریزی عملیات"},
+ {de:"Sicherheitsdirektor",fa:"مدیرکل امنیت"},
+ {de:"Regionaler Sicherheitsdirektor",fa:"مدیرکل امنیت منطقه"},
+ {de:"Direktor Konzern-Sicherheit",fa:"مدیر امنیت سازمان"},
+ {de:"Stellvertretender Generaldirektor Sicherheit",fa:"معاون مدیرکل امنیت"},
+ {de:"Generaldirektor Sicherheit",fa:"مدیرکل ارشد امنیت"}];
+function idCardHtml(s){
+ s=s||state();
+ const stage=stageFor(prof.uniform==null?s.li:Math.min(prof.uniform,s.li));
+ const pos=POSITIONS[s.li]||POSITIONS[0];
+ const energy=window.GameWallet&&GameWallet.energy?GameWallet.energy().energy:80;
+ const earned=s.medals.slice(0,4);
+ const nextMedal=MEDALS.slice(0,4).find(m=>s.g.points<m.need);
+ const qr=Array.from({length:81},(_,i)=>`<i class="${((i*17+s.li*13)%7)<3?"on":""}"></i>`).join("");
+ const medalHtml=earned.length?earned.map(m=>`<span class="id-medal">${medalImg(m,38)}<small>${m.fa.split(" · ")[0]}</small></span>`).join("")
+  :`<span class="id-medal locked-medal">${medalImg(MEDALS[0],38)}<small>مدال برنز با ۲۵۰ XP</small></span>`;
+ return `<section class="officer-id-wrap" aria-label="کارت شناسایی افسر · Dienstausweis">
+ <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v68</span></h3>
+ <p class="id-hint">کارت را با دست بکش تا ۳۶۰ درجه بچرخد و پشت آن دیده شود · <span dir="ltr">Karte ziehen: 360° drehen</span></p>
+ <div class="officer-id-scene" data-angle="0" role="img" aria-label="کارت شناسایی بازی Iman Rashidi، ${s.level.name}، ${s.g.points} XP"
+  onpointerdown="ProfileAvatar.idRotateStart(event,this)" onpointermove="ProfileAvatar.idRotateMove(event,this)"
+  onpointerup="ProfileAvatar.idRotateEnd(event,this)" onpointercancel="ProfileAvatar.idRotateEnd(event,this)">
+  <div class="officer-id-card">
+   <div class="officer-id-face officer-id-front">
+    <div class="id-top"><span class="id-crest">♛</span><span><b dir="ltr">IDK ACADEMY</b><small>کارت شناسایی افسر · <span dir="ltr">OFFICER ID CARD</span></small></span><span class="id-chip" aria-hidden="true"></span></div>
+    <div class="id-main">
+     <figure class="id-photo"><img src="assets/officer-stage-${stage}.webp" alt="عکس Iman Rashidi با لباس ${s.level.fa}" loading="lazy"><figcaption dir="ltr">${s.level.name}</figcaption></figure>
+     <div class="id-fields">
+      <div><small>نام · Vorname</small><b dir="ltr">Iman</b></div>
+      <div><small>نام خانوادگی · Nachname</small><b dir="ltr">Rashidi</b></div>
+      <div><small>درجه · Rang</small><b><span dir="ltr">${s.level.name}</span> · ${s.level.fa}</b></div>
+      <div><small>رسته · Fachbereich</small><b>حفاظت و امنیت · <span dir="ltr">Schutz &amp; Sicherheit</span></b></div>
+      <div><small>سمت / پوزیشن · Position</small><b>${pos.fa} · <span dir="ltr">${pos.de}</span></b></div>
+      <div class="id-stats"><span>لول <b>${s.li+1}/۱۴</b><small dir="ltr">Level ${s.li+1}/14</small></span><span>XP <b>${s.g.points}/۱۰۰۰</b><small dir="ltr">${s.g.points} / 1000 XP</small></span><span>انرژی <b>${energy}/۱۰۰</b><small dir="ltr">Energie ${energy}/100</small></span></div>
+     </div>
+    </div>
+    <div class="id-medals" aria-label="مدال‌های گرفته‌شده">${medalHtml}<span class="id-salary">حقوق بازی<b>${s.level.salary.toLocaleString("de-DE")} €</b><small dir="ltr">Spiel-Gehalt / Monat</small></span></div>
+    <div class="id-bottom"><span class="id-barcode" aria-hidden="true"></span><span dir="ltr">GAME-ID · IDK-${String(s.li+1).padStart(2,"0")}-${s.g.points}</span><span class="id-holo" aria-hidden="true">IDK</span></div>
+   </div>
+   <div class="officer-id-face officer-id-back">
+    <div class="id-top"><span class="id-crest">♛</span><span><b dir="ltr">IDK ACADEMY</b><small>پشت کارت · <span dir="ltr">Kartenrückseite</span></small></span></div>
+    <div class="id-back-grid"><div class="id-qr" aria-label="QR تزئینی بازی">${qr}</div>
+     <div><b dir="ltr">Iman Rashidi</b><p>${s.level.fa} · <span dir="ltr">${s.level.name}</span><br>${pos.fa}<br><span dir="ltr">${pos.de}</span></p>
+     <p>مدال بعدی: <b>${nextMedal?nextMedal.fa:"همه مدال‌ها گرفته شد"}</b><br>تاج ${s.g.crowns} · ستاره ${s.g.stars} · جواب درست ${s.g.correct}</p></div>
+     ${medalImg(nextMedal||MEDALS[3],76)}</div>
+    <p class="id-note">این کارت فقط کارت بازی و آموزشی است؛ سند رسمی، درجه نظامی یا مدرک IHK نیست و اطلاعات شخصی واقعی ندارد.<br><span dir="ltr">Nur Spiel- und Lernkarte, kein amtlicher Ausweis und keine IHK-Urkunde.</span></p>
+    <div class="id-bottom"><span class="id-barcode" aria-hidden="true"></span><span dir="ltr">IDK ACADEMY · SCHUTZ &amp; SICHERHEIT</span></div>
+   </div>
+  </div><span class="shop-360" dir="ltr">360°</span>
+ </div>
+ <button class="act" type="button" onclick="ProfileAvatar.idFlip(this)">چرخاندن کارت · <span dir="ltr">Karte umdrehen</span></button>
+ </section>`;
+}
+function idSetAngle(scene,angle){
+ angle=((angle%360)+360)%360;scene.dataset.angle=angle;
+ const card=scene.querySelector(".officer-id-card");
+ if(card)card.style.transform=`rotateY(${angle}deg)`;
+ scene.style.setProperty("--id-shine",`${15+angle/3.6}%`);
+}
+function idRotateStart(ev,scene){scene.dataset.drag="1";scene.dataset.x=ev.clientX;scene.setPointerCapture&&scene.setPointerCapture(ev.pointerId);}
+function idRotateMove(ev,scene){if(scene.dataset.drag!=="1")return;const dx=ev.clientX-Number(scene.dataset.x||ev.clientX);scene.dataset.x=ev.clientX;idSetAngle(scene,Number(scene.dataset.angle||0)+dx*1.5);}
+function idRotateEnd(ev,scene){scene.dataset.drag="0";}
+function idFlip(btn){const wrap=btn.closest(".officer-id-wrap");const scene=wrap&&wrap.querySelector(".officer-id-scene");if(scene)idSetAngle(scene,Number(scene.dataset.angle||0)+180);}
 function motivationHtml(s){
  s=s||state();const pts=s.g.points;
  const lvlPct=s.next?Math.min(100,Math.round((pts-s.level.need)/(s.next.need-s.level.need)*100)):100;
@@ -169,7 +242,7 @@ function homeHtml(){
  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
  <p>${s.next?`🔓 بازشدن بعدی · Nächste Stufe: <b dir="ltr">${s.next.name}</b> (${s.next.fa}) — ${s.next.need-s.g.points} XP دیگر · ${pct}٪ · یونیفرم قوی‌تر و حقوق بازی ${s.next.salary.toLocaleString("de-DE")} €`:"👑 ژنرال تمام شدی! بالاترین رتبه داخلی بازی · General erreicht"}</p>
  <p><small>درجه‌ها فقط رتبه داخلی بازی‌اند، نه درجه نظامی یا مدرک رسمی IHK.</small></p>
- ${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}<div class="medal-row">${s.medals.length?s.medals.map(m=>`<span class="medal-chip">${medalImg(m,46)}<small>${m.fa}</small></span>`).join(""):`<span class="medal-chip locked-medal">${medalImg(MEDALS[0],54)}<small>با ۲۵۰ XP مدال برنز بگیر</small></span>`}</div>
+ ${idCardHtml(s)}${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}<div class="medal-row">${s.medals.length?s.medals.map(m=>`<span class="medal-chip">${medalImg(m,46)}<small>${m.fa}</small></span>`).join(""):`<span class="medal-chip locked-medal">${medalImg(MEDALS[0],54)}<small>با ۲۵۰ XP مدال برنز بگیر</small></span>`}</div>
  <button class="act" onclick="ProfileAvatar.open()">👤 پروفایل و تغییر ظاهر · Profil</button>${window.Missions?window.Missions.summaryHtml():""}</div></div>`;
 }
 function optBtn(kind,val,label,unlocked,need){
@@ -200,7 +273,7 @@ function open(){
  <p style="text-align:center"><b dir="ltr">${s.level.name}</b> · ${s.level.fa}<br>
  XP کل دوره <b>${s.g.points}/۱۰۰۰</b> · 💶 حقوق بازی ${s.level.salary.toLocaleString("de-DE")} €/ماه (خیالی) · 👑 تاج ${s.g.crowns} · ⭐ ستاره ${s.g.stars} · جواب درست ${s.g.correct} · − ${s.g.minuses}<br>
  <small>درجه‌ها (گروهبان تا ژنرال تمام) فقط رتبه داخلی بازی‌اند، نه درجه نظامی رسمی و نه مدرک یا عنوان IHK. با XP، ستاره، تاج و مأموریت باز می‌شوند. سرعت نمره دانش نیست؛ اشتباه XP کم نمی‌کند و جریمه ندارد.</small></p>
- ${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}${ladderHtml(s)}
+ ${idCardHtml(s)}${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}${ladderHtml(s)}
  ${window.Participants?window.Participants.profileHtml():""}${window.DomainMastery?window.DomainMastery.html():""}${window.Missions?window.Missions.html():""}<h3>${gearMedal(34)} مدال‌ها و نشان‌ها</h3><div class="medal-row">${MEDALS.map(m=>`<span class="medal-chip ${m.test(s.g)?"":"locked-medal"}">${medalImg(m,58)}<small>${m.fa}</small></span>`).join("")}</div>
  <div class="gf-col-actions"><button onclick="ProfileAvatar.close()">بستن</button></div>
  </div></div>`;
@@ -228,7 +301,7 @@ function checkUnlock(){
   </div></div>`;
  }
 }
-window.ProfileAvatar={homeHtml,motivationHtml,open,close,choose,svg,photo:svg,stageFor,medalImg,state,checkUnlock,LEVELS,MEDALS};
+window.ProfileAvatar={homeHtml,motivationHtml,idCardHtml,idRotateStart,idRotateMove,idRotateEnd,idFlip,open,close,choose,svg,photo:svg,stageFor,medalImg,state,checkUnlock,LEVELS,MEDALS,POSITIONS};
 const origRecord=window.fbAll;
 window.fbAll=function(scope,ok,fa,item,milestone,label){
  const r=origRecord(scope,ok,fa,item,milestone,label);checkUnlock();return r;};
@@ -854,6 +927,11 @@ function claimSalary(monthKey){
  if(document.getElementById("walletShop")&&document.getElementById("walletShop").innerHTML)open(activeCat);
  return amount;
 }
+function spend(amount,fa,de){
+ amount=Math.max(0,Math.round(amount||0));
+ if(w.balance<amount)return false;
+ w.balance-=amount;w.spentTotal+=amount;addTx(-amount,fa,de);save();return true;
+}
 function itemById(id){return ITEMS.find(i=>i.id===id)||null;}
 function isOwned(id){return w.owned.includes(id);}
 function slotOf(item){return item.slot||item.cat;}
@@ -935,6 +1013,7 @@ function summaryHtml(){
  ${energyHtml()}${equippedHtml()}${garageHtml()}
  <div class="wallet-actions">
  <button class="gf-col-btn" onclick="GameWallet.open()">فروشگاه بازی · Shop</button>
+ <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v68 · Mein Haus</button>
  <button class="gf-col-btn" onclick="GameWallet.claimRest()">استراحت رایگان +۵۰ انرژی</button>
  <button class="gf-col-btn" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
  ${canSalary?"💶 حقوق ماهانه بازی +"+fmt(salaryAmount()):"✅ حقوق این ماه گرفته شد"}</button></div>
@@ -1050,7 +1129,7 @@ function open(cat){
 }
 function close(){const el=document.getElementById("walletShop");if(el)el.innerHTML="";}
 init();
-window.GameWallet={open,close,buy,equip,earn,claimSalary,claimRest,summaryHtml,equippedHtml,garageHtml,
+window.GameWallet={open,close,buy,equip,earn,spend,claimSalary,claimRest,summaryHtml,equippedHtml,garageHtml,
  energyHtml,energy:energyState,addEnergy,useEnergy,detail,rotateStart,rotateMove,rotateEnd,
  balance:()=>w.balance,state:()=>JSON.parse(JSON.stringify(w)),ITEMS,CATS,
  salaryAmount,fmt};

@@ -501,3 +501,36 @@ crosshair movement, recoil animation, hit marker and ring scoring
 archery mode plus Sportbogen shop item: hold to draw with power meter,
 move aim, release for animated arrow flight with weak-draw drop, ring
 score 10/8/6/4/2, XP/euro rewards, 10 energy per round.
+
+## v66 — Officer house, furniture and room upgrades
+Realistic house with exterior photo and five rooms (living room, bedroom,
+kitchen/dining, home office, garage), each in four upgrade levels
+(Basic/Comfort/Luxury/Royal Black Gold) cropped from the generated luxury
+villa interior sheet (assets/house-exterior.webp,
+assets/house-living/bedroom/kitchen/office/garage-1..4.webp). Furniture
+and decorations (leather sofa, cinema TV, crystal chandelier, comfort bed,
+plant, marble dining table, leather office chair, illuminated bookshelf,
+marble bathtub; assets/house-furn-*.webp cropped from the generated
+furniture sheet) are bought with fictional game euro earned from XP and
+correct answers, placed/removed in their room, and raise house comfort.
+Room upgrades cost game euro and need XP (level 2: 1,200 €/100 XP,
+level 3: 4,500 €/400 XP, level 4: 12,000 €/750 XP). Resting at home once
+per Berlin day refills energy based on bedroom level and comfort.
+Persian/German labels throughout, realistic photos with drag/swipe 360°
+rotateY view, house entry on home and in the wallet panel. Cache v66.
+
+## v67 — Chic officer ID card
+Home and profile show a realistic black-gold/emerald officer ID card
+(Dienstausweis) with the current realistic stage photo, first name Iman,
+last name Rashidi, current internal game rank, branch
+Schutz & Sicherheit / حفاظت و امنیت, position by rank, level, XP/1000,
+earned realistic medals, fictional monthly game salary and energy.
+Persian/German labels throughout. Decorative barcode, hologram, chip and
+QR-like pattern only; no real personal data and clearly labelled a game/
+learning card, not an official ID, military rank or IHK certificate.
+Drag/swipe rotates the card 360° with moving shine to a designed back
+(next medal, crowns/stars/correct answers); flip button included. Cache v67.
+
+## v68 — Interactive house presence
+Animated officer character with clear face and current rank clothes/uniform inside realistic rooms. Tap bed to lie/sleep and charge energy, desk computer to sit and answer IHK study questions (German with Persian underneath, +10 XP/money for correct), sofa to sit, kitchen to eat/drink for energy, garage to stand by the bought car and drive. Walk animation between rooms, sit/lie/type/eat animations, speech bubble Persian/German. Cache v68.
+Presence style inspired by city/house role-play games in general; all code and assets are original/generated for this app, no copied game code or assets.
