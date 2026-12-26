@@ -1,5 +1,5 @@
 "use strict";
-/* IHK NARD – Das Einsatz-Brettspiel v53
+/* IHK NARD – Das Einsatz-Brettspiel v55
    Streamlined 12-point Persian backgammon trainer: 7 white security-action
    checkers (you) vs 7 black risk/incident checkers (AI). Bar + bear-off,
    two dice, doubles = 4 moves + 1 free-hint token (moves are NOT replaced).
@@ -20,7 +20,7 @@ const DOMAINS=[
  {id:"recht",de:"Recht",fa:"حقوق و پاراگراف‌ها"},
  {id:"wiso",de:"WiSo",fa:"اقتصاد و اجتماع"},
  {id:"konzept",de:"Konzept",fa:"طرح امنیتی"},
- {id:"kunde",de:"Kundengespräch",fa:"گفت‌وگو با مشتری"}];
+ {id:"kunde",de:"Kundengespräch",short:"Kunde",fa:"گفت‌وگو با مشتری"}];
 /* point index 0..11 -> IHK domain */
 const POINT_DOMAIN=[0,1,2,3,4,0,1,2,3,4,0,1];
 function initialBoard(){
@@ -176,7 +176,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const wrap=()=>document.getElementById("gameWrap");
 const reduced=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const delay=ms=>new Promise(r=>setTimeout(r,reduced()?Math.min(ms,120):ms));
-let G=null,qCursor={};
+let G=null,qCursor={},gameSeq=0,watchdogTimer=null;
 function audio(){return window.ArcadeAudio||null;}
 function soundBar(){
  const a=audio();if(!a)return"";
@@ -189,13 +189,14 @@ window.nardMusic=function(){const a=audio();if(a){a.unlock();a.setMusic(!a.music
 window.nardVolume=function(){const a=audio();if(!a)return;a.unlock();
  const steps=[.35,.7,1];const i=steps.findIndex(v=>Math.abs(v-a.volume)<.01);
  a.setVolume(steps[(i+1)%steps.length]);render();};
-function head(){
+function head(compact){
+ if(compact)return `<div class="nd-head nd-head-compact" dir="rtl"><h2>🎲 IHK NARD · تخته‌نرد</h2><span>⭐ ${T.xp} XP ${soundBar()}</span></div>`;
  return `<div class="nd-head" dir="rtl"><h2>🎲 IHK NARD · تخته‌نرد امنیتی</h2>
  <p dir="ltr"><b>Das Einsatz-Brettspiel</b> · Weiß = Sicherheitsaktionen · Schwarz = Risiken</p>
  <p>⭐ Wissens-XP تو: <b>${T.xp}</b> · دورها: ${T.rounds} · بردها: ${T.wins} ${soundBar()}</p></div>`;
 }
 function arcadeChoice(){
- G=null;if(typeof openGame==="function")openGame();
+ gameSeq++;stopWatchdog();G=null;if(typeof openGame==="function")openGame();
  wrap().innerHTML=head()+`<div class="nd-msg" dir="rtl"><b>Arcade را انتخاب کن:</b>
  دو بازی ایرانی، هر دو با سؤال‌های IHK و بدون تایمر.</div>
  <div class="nd-actions">
@@ -205,7 +206,7 @@ function arcadeChoice(){
 }
 window.openArcadeChoice=arcadeChoice;
 function home(){
- G=null;if(typeof openGame==="function"&&!wrap())openGame();
+ gameSeq++;stopWatchdog();G=null;if(typeof openGame==="function"&&!wrap())openGame();
  wrap().innerHTML=head()+`
  <div class="nd-msg" dir="rtl"><b>قانون ساده:</b> تو مهره‌های <b>سفید</b> (اقدام‌های امنیتی) هستی و از خانه ۱ به ۱۲ می‌روی و خارج می‌کنی؛ ربات مهره‌های <b>سیاه</b> (خطرها) را برعکس می‌برد. هر خانه یک حوزه IHK است: رفتار، حقوق، WiSo، طرح امنیتی، گفت‌وگو با مشتری.
  <br>🎲 دو تاس در <b>کاسه</b> تکان می‌خورند و روی تخته می‌ریزند. جفت (دو تاس برابر) = <b>۴ حرکت</b> + یک <b>توکن راهنمای رایگان</b>.
@@ -219,10 +220,11 @@ window.nardHome=home;
 window.openNard=function(){if(typeof openGame==="function")openGame();home();};
 window.nardStart=function(){
  const a=audio();if(a){a.unlock();a.startMusic();}
- G={b:initialBoard(),turn:"w",dice:[],rolled:[],phase:"roll",selected:null,
+ const seq=++gameSeq;
+ G={seq,b:initialBoard(),turn:"w",dice:[],rolled:[],phase:"roll",selected:null,
   pending:null,hintUsed:false,freeHints:0,xp:0,msg:"نوبت توست؛ تاس‌ها را در کاسه تکان بده و بریز.",
-  explain:"",rolling:null,lastRoll:null};
- render();
+  explain:"",rolling:null,lastRoll:null,botRunning:false,progressAt:Date.now(),recoveries:0};
+ startWatchdog(seq);render();
 };
 function pips(n){
  const map={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -230,7 +232,7 @@ function pips(n){
   `<i class="${map[n].includes(i)?"on":""}"></i>`).join("")}</span>`;
 }
 function bowlHtml(){
- if(G.phase==="rolling"){
+ if(G.phase==="rolling"&&G.rolling){
   const faces=G.rolling.faces;
   return `<div class="nd-bowl-zone ${G.rolling.stage}" aria-live="polite">
    <div class="nd-bowl"><span class="nd-bowl-dice">${pips(faces[0])}${pips(faces[1])}</span></div>
@@ -257,9 +259,9 @@ function pointHtml(i,top){
  const target=G.selected!==null&&moves.some(m=>m.from===G.selected&&m.to===i);
  const cls=["nd-point",top?"top":"bottom",(i%2)?"gold":"emerald",
   selectable?"selectable":"",target?"target":"",G.selected===i?"selected":""].join(" ");
- return `<button class="${cls}" onclick="nardPoint(${i})" aria-label="خانه ${i+1} ${esc(dom.de)}">
+ return `<button class="${cls}" data-point="${i+1}" data-domain="${dom.id}" onclick="nardPoint(${i})" aria-label="خانه ${i+1} ${esc(dom.de)}" title="${esc(dom.de)}">
   <span class="nd-tri"></span>${checkerStack(v)}
-  <span class="nd-pt-label"><b>${i+1}</b><small dir="ltr">${esc(dom.de)}</small></span></button>`;
+  <span class="nd-pt-label"><b>${i+1}</b><small dir="ltr">${esc(dom.short||dom.de)}</small></span></button>`;
 }
 function boardHtml(){
  const top=[0,1,2,3,4,5],bottom=[11,10,9,8,7,6];
@@ -289,7 +291,7 @@ function questionHtml(){
  if(!G.pending)return"";
  const q=G.pending.q;
  return `<div class="nd-q" dir="rtl">
- <div class="nd-q-head" dir="ltr"><b>${G.pending.move.hit?"⚔️ Hit · Legal/Trap Challenge":"📚 "+esc(q.domainDe)}</b>
+ <div class="nd-q-head" dir="ltr"><b>${G.pending.move.hit?"⚔️ Recht · Legal/Trap Challenge":"📚 Modul: "+esc(q.domainDe)}</b><span dir="rtl">${esc(q.domainFa)}${q.pointLabel?" · "+esc(q.pointLabel):""}</span>
  <span>${esc(q.term)} · +${G.pending.move.hit?15:(G.hintUsed&&!G.pending.freeHint?5:10)} XP</span></div>
  <p class="de" dir="ltr">${esc(q.qDe)}
  <button class="nd-mini" onclick="nardSpeak()" aria-label="تلفظ آلمانی">🔊</button></p>
@@ -301,7 +303,8 @@ function questionHtml(){
 }
 function render(){
  if(!G){home();return;}
- let h=head()+scoreHtml()+boardHtml()+bowlHtml();
+ G.progressAt=Date.now();
+ let h=head(true)+scoreHtml()+boardHtml()+bowlHtml();
  if(G.msg)h+=`<div class="nd-msg" dir="rtl">${esc(G.msg)}</div>`;
  if(G.explain)h+=`<div class="nd-msg nd-explain" dir="rtl">📖 ${G.explain}</div>`;
  h+=questionHtml();
@@ -319,50 +322,66 @@ function render(){
  if(o&&(G.phase==="question"))o.scrollTop=o.scrollHeight;
 }
 function pickQuestion(move){
- let raw,domainDe;
+ let raw,domainDe,domainFa,domainId,pointLabel;
  if(move.hit){
+  /* Hit challenge is always and only Recht, whatever point was landed on. */
   const i=(qCursor.trap=(qCursor.trap||0)+1)%TRAP.length;
-  raw=TRAP[i];domainDe="Recht · Trap";
+  raw=TRAP[i];domainDe="Recht";domainFa="حقوق و پاراگراف‌ها";domainId="recht";
+  pointLabel=move.to==="off"?"Bear-off":"خانه "+(move.to+1);
  }else{
-  const dom=DOMAINS[POINT_DOMAIN[move.to==="off"?move.from:move.to]];
+  /* Strict module rule: question bank = landed point's domain only.
+     Bear-off has no landed point, so its home/source point domain is used. */
+  const point=move.to==="off"?move.from:move.to;
+  const dom=DOMAINS[POINT_DOMAIN[point]];
   const bank=Q[dom.id];const i=(qCursor[dom.id]=(qCursor[dom.id]||0)+1)%bank.length;
-  raw=bank[i];domainDe=dom.de;
+  raw=bank[i];domainDe=dom.de;domainFa=dom.fa;domainId=dom.id;
+  pointLabel=move.to==="off"?"Bear-off از خانه "+(point+1):"خانه "+(point+1);
  }
  const opts=[{de:raw[3],fa:raw[4],ok:true},{de:raw[5],fa:raw[6],ok:false},
   {de:raw[7],fa:raw[8],ok:false}];
  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
   [opts[i],opts[j]]=[opts[j],opts[i]];}
  return {term:raw[0],qDe:raw[1],qFa:raw[2],options:opts,hintFa:raw[9],
-  explainFa:raw[10],correctDe:raw[3],domainDe};
+  explainFa:raw[10],correctDe:raw[3],domainDe,domainFa,domainId,pointLabel};
 }
-async function animateRoll(player){
+async function animateRoll(player,seq){
+ seq=seq||G.seq;
  const rolled=rollDice();
  const a=audio();const total=reduced()?250:1500;
  G.phase="rolling";G.rolling={stage:"shake",faces:[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]};
  render();
- if(a){a.unlock();a.diceRattle(total);}
- if(navigator.vibrate&&!reduced())navigator.vibrate([40,60,40,60,80]);
- const shakeMs=total*.58,t0=Date.now();
- while(Date.now()-t0<shakeMs){
-  G.rolling.faces=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
-  render();await delay(110);
- }
- G.rolling.stage="pour";render();
- const t1=Date.now();
- while(Date.now()-t1<total-shakeMs){
-  G.rolling.faces=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
-  render();await delay(130);
- }
+ try{
+  if(a){a.unlock();a.diceRattle(total);}
+  if(navigator.vibrate&&!reduced())navigator.vibrate([40,60,40,60,80]);
+  const shakeMs=total*.58,t0=Date.now();
+  while(Date.now()-t0<shakeMs){
+   if(!G||G.seq!==seq)return rolled;
+   G.rolling.faces=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+   render();await delay(110);
+  }
+  if(!G||G.seq!==seq)return rolled;
+  G.rolling.stage="pour";render();
+  const t1=Date.now();
+  while(Date.now()-t1<total-shakeMs){
+   if(!G||G.seq!==seq)return rolled;
+   G.rolling.faces=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];
+   render();await delay(130);
+  }
+ }catch(e){/* animation/audio failure must never block the turn */}
+ if(!G||G.seq!==seq)return rolled;
  G.rolling=null;G.rolled=rolled;G.dice=diceMoves(rolled);
+ G.phase=player==="w"?"move":"ai";
  if(rolled[0]===rolled[1]&&player==="w")G.freeHints++;
+ render();
  return rolled;
 }
 window.nardRoll=async function(){
  if(!G||G.phase!=="roll"||G.turn!=="w")return;
- G.explain="";const rolled=await animateRoll("w");
+ const seq=G.seq;G.explain="";const rolled=await animateRoll("w",seq);
+ if(!G||G.seq!==seq)return;
  const moves=legalMoves(G.b,"w",G.dice);
  if(!moves.length){G.msg=`تاس ${rolled.join("+")} آمد ولی حرکت قانونی نداری؛ نوبت ربات است.`;
-  G.phase="ai";render();await delay(900);return aiTurn();}
+  G.phase="ai";render();await delay(900);if(!G||G.seq!==seq)return;return aiTurn(seq);}
  G.phase="move";G.selected=null;
  G.msg=(G.b.barW?"مهره‌ات در Bar است؛ اول باید واردش کنی. ":"")+
   "یک مهره سفید روشن را بزن، بعد خانه مقصد روشن را انتخاب کن.";
@@ -407,6 +426,7 @@ window.nardSpeak=function(){
 function spendDie(die){const i=G.dice.indexOf(die);if(i>=0)G.dice.splice(i,1);}
 window.nardAnswer=async function(idx){
  if(!G||G.phase!=="question")return;
+ const seq=G.seq;G.phase="answering";
  const {move,q,freeHint}=G.pending;const ok=q.options[idx].ok;
  spendDie(move.die);G.pending=null;G.selected=null;
  if(ok){
@@ -422,7 +442,8 @@ window.nardAnswer=async function(idx){
  if(winner(G.b)==="w")return finish("w");
  if(!G.dice.length||!legalMoves(G.b,"w",G.dice).length){
   if(G.dice.length)G.msg+=" حرکت قانونی دیگری نداری؛ نوبت ربات است.";
-  G.phase="ai";render();await delay(1000);return aiTurn();
+  G.phase="ai";render();await delay(1000);
+  if(!G||G.seq!==seq)return;return aiTurn(seq);
  }
  G.phase="move";render();
 };
@@ -432,30 +453,74 @@ function aiChoose(moves){
   (m.from===-1?50:0)+Math.random()*8;
  return moves.slice().sort((a,b)=>score(b)-score(a))[0];
 }
-async function aiTurn(){
- if(!G||winner(G.b))return;
- G.turn="b";G.selected=null;G.msg="نوبت ربات است؛ کاسه را تکان می‌دهد…";render();
- await delay(500);
- const rolled=await animateRoll("b");
- G.msg=`ربات تاس ${rolled.join("+")} آورد${rolled[0]===rolled[1]?" (جفت، ۴ حرکت)":""}.`;
- render();await delay(700);
- while(G.dice.length){
-  const moves=legalMoves(G.b,"b",G.dice);
-  if(!moves.length){G.msg="ربات حرکت قانونی ندارد.";break;}
-  const m=aiChoose(moves);spendDie(m.die);
-  const correct=Math.random()<(m.hit?.62:.78);
-  if(correct){G.b=applyMove(G.b,"b",m);
-   G.msg=m.hit?"ربات مهره سفیدت را زد و به Bar فرستاد! ⚔️":
-    m.to==="off"?"ربات یک مهره خارج کرد.":"ربات حرکت کرد.";}
-  else G.msg="ربات سؤال را اشتباه جواب داد؛ حرکتش لغو شد. 🎉";
-  render();await delay(850);
-  if(winner(G.b)==="b")return finish("b");
+async function aiTurn(seq){
+ seq=seq||(G&&G.seq);
+ if(!G||G.seq!==seq||winner(G.b)||G.botRunning)return;
+ G.botRunning=true;
+ try{
+  G.turn="b";G.selected=null;G.phase="ai";
+  G.msg="نوبت ربات است؛ کاسه را تکان می‌دهد…";render();
+  await delay(450);if(!G||G.seq!==seq)return;
+  const rolled=await animateRoll("b",seq);
+  if(!G||G.seq!==seq)return;
+  G.phase="ai";
+  G.msg=`ربات تاس ${rolled.join("+")} آورد${rolled[0]===rolled[1]?" (جفت، ۴ حرکت)":""}.`;
+  render();await delay(650);if(!G||G.seq!==seq)return;
+  let guard=0;
+  while(G.dice.length&&guard++<8){
+   const moves=legalMoves(G.b,"b",G.dice);
+   if(!moves.length){G.msg="ربات حرکت قانونی ندارد.";G.dice=[];break;}
+   const m=aiChoose(moves);spendDie(m.die);
+   const correct=Math.random()<(m.hit?.62:.78);
+   if(correct){G.b=applyMove(G.b,"b",m);
+    G.msg=m.hit?"ربات مهره سفیدت را زد و به Bar فرستاد! ⚔️":
+     m.to==="off"?"ربات یک مهره خارج کرد.":"ربات حرکت کرد.";}
+   else G.msg="ربات سؤال را اشتباه جواب داد؛ حرکتش لغو شد. 🎉";
+   render();await delay(800);if(!G||G.seq!==seq)return;
+   if(winner(G.b)==="b"){finish("b");return;}
+  }
+  G.turn="w";G.dice=[];G.rolled=[];G.phase="roll";
+  G.msg="نوبت توست؛ کاسه را تکان بده و تاس بریز. 🎲";render();
+ }catch(e){
+  /* Watchdog/recovery: never leave the bowl or bot turn stuck. */
+  if(G&&G.seq===seq&&!winner(G.b)){
+   G.rolling=null;G.dice=[];G.rolled=[];G.turn="w";G.phase="roll";
+   G.msg="نوبت ربات تمام شد؛ نوبت توست، کاسه را تکان بده. 🎲";render();
+  }
+ }finally{
+  if(G&&G.seq===seq)G.botRunning=false;
  }
- G.turn="w";G.dice=[];G.rolled=[];G.phase="roll";
- G.msg="نوبت توست؛ کاسه را تکان بده و تاس بریز. 🎲";render();
 }
+/* Watchdog: if a timer/animation was throttled or interrupted (tab switch,
+   audio error, double tap), force the bot turn to completion. */
+function startWatchdog(seq){
+ stopWatchdog();
+ watchdogTimer=setInterval(()=>{
+  if(!G||G.seq!==seq){stopWatchdog();return;}
+  const stuck=(G.phase==="ai"||G.phase==="rolling")&&G.turn==="b"&&
+   Date.now()-(G.progressAt||0)>7000;
+  if(!stuck)return;
+  G.recoveries=(G.recoveries||0)+1;
+  /* Invalidate any hung bot/animation async loop so it cannot mutate
+     the recovered state later, then watchdog the new sequence. */
+  const newSeq=++gameSeq;G.seq=newSeq;G.botRunning=false;startWatchdog(newSeq);seq=newSeq;
+  G.rolling=null;
+  if(!G.rolled.length){aiTurn(seq);return;}
+  let guard=0;
+  while(G.dice.length&&guard++<8){
+   const moves=legalMoves(G.b,"b",G.dice);
+   if(!moves.length){G.dice=[];break;}
+   const m=aiChoose(moves);spendDie(m.die);
+   if(Math.random()<.78)G.b=applyMove(G.b,"b",m);
+  }
+  if(winner(G.b)==="b"){finish("b");return;}
+  G.turn="w";G.dice=[];G.rolled=[];G.phase="roll";
+  G.msg="نوبت ربات تمام شد؛ نوبت توست، کاسه را تکان بده. 🎲";render();
+ },1000);
+}
+function stopWatchdog(){if(watchdogTimer){clearInterval(watchdogTimer);watchdogTimer=null;}}
 function finish(w){
- G.phase="done";T.rounds++;
+ stopWatchdog();G.phase="done";T.rounds++;
  if(w==="w"){T.wins++;G.xp+=20;T.xp+=20;
   G.msg="🏆 بردی! هر ۷ مهره سفید خارج شد؛ +۲۰ XP جایزه برد.";
   const a=audio();if(a)a.winJingle();
@@ -463,4 +528,6 @@ function finish(w){
  }else G.msg="ربات هر ۷ مهره سیاه را خارج کرد. دور بعدی را امتحان کن؛ دانشی که گرفتی ماند. 💪";
  saveT();render();
 }
+window.__nardTest={LOGIC,Q,TRAP,pickQuestion,get G(){return G;},
+ set G(v){G=v;},aiTurn,animateRoll,startWatchdog,stopWatchdog};
 })();

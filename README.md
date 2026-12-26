@@ -281,3 +281,19 @@ one-line score/trump strip, shorter table with partner and trump badge fully
 visible, question/answers in the viewport (hand hidden during the question,
 Wortschatz collapsed), sticky bottom controls clear of content.
 Cache/versioned files v54.
+
+## Update v55 — NARD bot bowl/turn + strict module questions + phone fit
+Bot turn is token-guarded with a watchdog: the bot shakes the bowl, dice
+pour/settle visibly (white, no fade-out), the bot moves automatically and
+the turn returns to the user; throttled/interrupted timers or audio errors
+recover instead of leaving the bowl stuck, and stale async loops cannot
+mutate a recovered/new game. Questions are strictly module-bound: a normal
+move asks only from the landed point's IHK module
+(Verhalten/Recht/WiSo/Konzept/Kundengespräch; bear-off uses its home/source
+point), labelled with module + point in German and Persian; a hit move is
+always and only a Recht legal/trap challenge. Phone layout compacted from
+the user's screenshot: one-line head/score, shorter board (top not clipped,
+Kundengespräch shown as Kunde on points, full name in label/question),
+smaller bowl/dice clear of the status text, and bottom controls are static
+after the question instead of sticky over it. Hokm v54 preserved.
+Cache/versioned files v55.
