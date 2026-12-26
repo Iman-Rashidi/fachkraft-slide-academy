@@ -42,7 +42,7 @@ window.installApp=async()=>{if(installPrompt){installPrompt.prompt();await insta
 function setLang(l){state.lang=l;save();render();}
 $("#langFa").onclick=()=>setLang("fa"); $("#langDe").onclick=()=>setLang("de");
 
-function moduleUnlocked(i){return i===0||state.done.includes(MODULES[i-1].id);}
+function moduleUnlocked(i){return true;} /* v24: all 5 modules open, no lock label */
 function render(){
   document.documentElement.lang=fa()?"fa":"de"; document.documentElement.dir=fa()?"rtl":"ltr";
   $("#langFa").classList.toggle("on",fa()); $("#langDe").classList.toggle("on",!fa());
@@ -52,7 +52,7 @@ function render(){
 }
 function renderModules(){
   $("#app").innerHTML=`<h1>${t("آموزش اسلایدی فاخ‌کرفت","Fachkraft Slide Academy")}</h1>
-  <p class="sub">${t("فقط آموزش: اسلاید، توضیح فارسی/آلمانی، صدا و سؤال. ماژول‌ها به ترتیب باز می‌شوند.","Nur Lernen: Folien, Erklärung Persisch/Deutsch, Stimme und Fragen. Module öffnen sich der Reihe nach.")}</p>
+  <p class="sub">${t("فقط آموزش: اسلاید، توضیح فارسی/آلمانی، صدا و سؤال. همه ۵ ماژول، فصل‌ها و امتحان‌های نهایی باز است؛ بدون قفل.","Nur Lernen: Folien, Erklärung Persisch/Deutsch, Stimme und Fragen. Alle 5 Module, Kapitel und Finalprüfungen sind offen; keine Sperre.")}</p>
   <div class="card game-card"><b>${t("🎮 بخش جدا · بازی داستانی فاخ‌کرفت","🎮 Umgang mit Menschen · Deeskalation-Spiel")}</b>
   <p>${t("همه ۱۵ مرحله برای کنترل و تست باز است؛ بدون قفل. ۱۵ مرحله امتحانی: Umgang mit Menschen و پرونده‌های مارکوس، کوین، تیمو، لنا، دکتر آرنولد، سوفیا، لوکاس، ویکتور، هانا و دنیس. نوار تنش را زیر ۲۰٪ بیاور؛ Herr Weber هر انتخاب را تحلیل می‌کند و در پایان نوشتن آلمانی با نمره و پاسخ مدل TOP می‌گیری.","Alle 15 Level sind für Kontrolle/Test freigeschaltet; keine Sperre. 15 Prüfungslevel: Umgang mit Menschen plus Marcus, Kevin, Timo, Lena, Dr. Arnold, Sophia, Lukas, Viktor, Hannah und Dennis. Spannung unter 20 % bringen; Herr Weber analysiert jede Entscheidung, danach deutsches Schreiben mit Punkten und TOP-Modellantwort.")}</p>
   <div class="home-game-actions"><button class="act home-game-main" onclick="openGame()">${t("🎮 GAME · ورود به بازی و همه سناریوها","🎮 GAME · Spiel und alle Szenarien öffnen")}</button>
@@ -68,17 +68,17 @@ function renderModules(){
   <p class="sub">${t("اگر دکمه نصب نیامد: کروم ⋮ ← نصب برنامه؛ آیفون Safari ← اشتراک‌گذاری ← افزودن به صفحه اصلی.","Falls kein Installationsdialog: Chrome ⋮ → App installieren; iPhone Safari → Teilen → Zum Home-Bildschirm.")}</p></div>
 `+
   MODULES.map((m,i)=>{
-    const done=state.done.includes(m.id), un=moduleUnlocked(i), started=(state.max[m.id]||0)>0;
-    return `<button class="mod" ${un?"":"disabled"} onclick="openMenu(${i})"><span class="ic">${i+1}</span>
+    const done=state.done.includes(m.id), started=(state.max[m.id]||0)>0;
+    return `<button class="mod" onclick="openMenu(${i})"><span class="ic">${i+1}</span>
     <span class="tx"><b>${i+1}. ${esc(t(m.titleFa,m.titleDe))}</b><small>${esc(fa()?m.titleDe:m.titleFa)} · ${esc(t(m.metaFa,m.metaDe))}</small></span>
-    <span class="badge ${done?"done":""}">${done?t("تمام شد ✓","Completed ✓"):!un?t("قفل","Locked"):started?t("ادامه","Continue"):t("شروع","Start")}</span></button>`;
+    <span class="badge ${done?"done":""}">${done?t("تمام شد ✓","Completed ✓"):started?t("باز · ادامه","Open · Continue"):t("باز · شروع","Open · Start")}</span></button>`;
   }).join("");
 }
 window.openMenu=i=>{view={name:"menu",mi:i};render();};
 function chapterStarts(m){const s=buildSlides(m);const starts=[];m.chapters.forEach((c,ci)=>starts.push(s.findIndex(x=>x.chapter===ci)));return{slides:s,starts};}
 function renderMenu(){
   const m=MODULES[view.mi],{slides,starts}=chapterStarts(m),max=state.max[m.id]||0;
-  const item=(label,idx,icon)=>`<button class="chap" ${idx<=max?"":"disabled"} onclick="goSlide(${idx})"><span class="st">${idx<max?"✓":idx===max?"▶":"—"}</span><b>${esc(label)}</b><span>${icon}</span></button>`;
+  const item=(label,idx,icon)=>`<button class="chap" onclick="goSlide(${idx})"><span class="st">${idx<max?"✓":"▶"}</span><b>${esc(label)}</b><span>${icon||t("باز","Open")}</span></button>`; /* v24: every chapter/final open */
   let h=`<h1>${esc(t(m.titleFa,m.titleDe))}</h1><p class="sub">${esc(fa()?m.titleDe:m.titleFa)} · ${esc(t(m.metaFa,m.metaDe))}</p>
   <div class="bar"><i style="width:${Math.round(max/(slides.length-1)*100)}%"></i></div>`;
   h+=item(t("خوش آمدی · Welcome","Welcome · خوش آمدی"),0,"");
@@ -405,7 +405,7 @@ function renderSlide(){
     h+=`<div class="big">${sl.type==="thanks"?"":m.icon}</div><h1 style="text-align:center">${esc(t(sl.titleFa,sl.titleDe))}</h1>
     ${diagram(m,0,null,null,sl)}
     <div class="card"><p>${esc(ft)}</p><p class="de">${esc(dt)}</p></div>${voiceBar(ft,dt,true)}`;
-    if(sl.type==="thanks"&&state.done.includes(m.id)&&view.mi<MODULES.length-1)
+    if(sl.type==="thanks"&&view.mi<MODULES.length-1)
       h+=`<button class="act" onclick="openMenu(${view.mi+1})">▶ ${t("ماژول بعدی","Nächstes Modul")}</button>`;
   }else if(sl.type==="teach"){
     const c=m.chapters[sl.chapter];
@@ -436,6 +436,7 @@ function renderSlide(){
       canNext=pass;
     }
   }
+  canNext=true; /* v24: Next never locked; scoring/pass still calculated above */
   h+=`<nav class="nav"><div class="navin">
     <button class="back" onclick="prevSlide()" ${view.idx===0?"disabled":""}>◀ ${t("قبلی","Back")}</button>
     <button class="menu" onclick="stopVoice();view={name:'menu',mi:${view.mi}};render()">☰ ${t("فصل‌ها","Menu")}</button>

@@ -3,7 +3,7 @@
 Simple Persian-German slide teaching for **Fachkraft für Schutz und Sicherheit**, IWCF model only:
 module list 1-5 → chapter menu (Welcome / Module Introduction / Chapters / Module Conclusion / Final Exam / Thank You)
 → one slide at a time with labelled diagram scene (arrows + Persian/German labels), explanation, voice/autoplay,
-knowledge-check question per chapter, final exam, progress bar, Back/Next, Save & Close, locked sequential modules.
+knowledge-check question per chapter, final exam, progress bar, Back/Next, Save & Close, all modules/chapters/finals unlocked.
 
 No certificate, no registration, no extra modes. Internal training only — kein offizielles IHK-Zertifikat.
 
@@ -62,3 +62,6 @@ Three missions (Ladendiebstahl, Einbruch/Tatortanalyse, Crime Pattern Analysis) 
 
 ## v23 Semantic writing scoring
 Writing is scored by meaning across Game, Mission/Streifendienst and Kriminalanalyse: synonyms, paraphrases, word order changes, stemming and small spelling differences count; the exact model sentence is not required. Negated prohibited actions are distinguished from positive actions. Cache v23.
+
+## v24 All modules unlocked
+All 5 modules, every chapter, Module Conclusion, Final Exam and Thank You are open for control/testing; no Locked badge and Next is never disabled by score (scoring/pass marking still works). Cache v24.
