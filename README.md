@@ -1,3 +1,12 @@
+## v82 — Detailed Tactical Character: Anatomy, Clothing, Boots
+
+- Body anatomy precisely modelled (procedural): pectorals/abdomen, deltoids/biceps/triceps, forearm flexors/extensors, glutes/hip flexors, quadriceps/hamstrings/adductors, calves/shins, natural proportions kept (~1.82 units, head ~1/7.5), real face photo shell kept.
+- Tactical clothing detail: shirt centre seam + stitching, vest side panels/cummerbund/shoulder straps with buckles, full MOLLE grid front/back, triple mag pouches with flaps/straps/buttons/stitching, admin pouch, chest pockets with flaps/buttons, gold zipper with teeth, backpack with upper/lower pockets, zips, compression straps, drag handle and hydration tube.
+- Duty belt with loops, framed gold buckle, belt pouches with flaps, training holster, dump pouch and carabiner; trousers with fly seam/stitching, slash pockets, cargo pockets with flaps/buttons/stitching and outer seams.
+- Gloves with palm, knuckle guard, four fingers, thumb and wrist strap; watch with face; segmented knee pads with straps; bloused trouser cuffs.
+- Tactical boots precisely built: outsole with tread lugs, heel block, toe cap, vamp, ankle shaft, padded collar, tongue, criss-cross laces with gold eyelets, stitching and pull loop. Range-canvas officer gains legs, cargo pocket, knee pads, laced boots, belt pouches, mag pouches and backpack.
+- Animator indices preserved (elbow = arm children[3], knee = leg children[2]); version/cache bumped to v82; storage keys unchanged. Honest limit: still procedural low-poly PWA character, not a photorealistic GLB/PUBG model. Not yet phone-verified.
+
 ## v81 — Urgent Fix: Touch Direction, Cone Head, Black Tactical Officer
 
 - Left/right touch fixed: joystick right now moves to camera/screen right (movement X sign was mirrored; tap-floor inverse corrected to match). Camera swipe unchanged (drag right = look right, as in the uploaded prototype).
