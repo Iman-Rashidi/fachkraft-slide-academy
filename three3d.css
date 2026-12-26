@@ -707,3 +707,7 @@
  .t3d-route-pin121{padding:8px;min-height:68px}}
 @media (max-width:360px){
  .t3d-route-cards121{grid-template-columns:1fr}}
+
+/* v123 cloud RTL/bidi: HUD numbers/coordinates isolated from Persian */
+.t3d-hud [dir="ltr"],.t3d-stats,.t3d-zone,.t3d-mode119{unicode-bidi:isolate}
+.t3d-panel [dir="rtl"],.t3d-route120 [dir="rtl"]{unicode-bidi:isolate}

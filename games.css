@@ -632,3 +632,13 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
  .life-hero-fig{position:relative;inset-inline-start:auto;width:100%;
   max-width:100%;margin:0 auto}
  .life-hero-tx{padding:12px 14px 16px}}
+
+/* v123 ID card RTL/bidi: Persian-first card, German/number runs isolated,
+   back face scrolls instead of clipping on short phone screens. */
+.officer-id-wrap{direction:rtl;text-align:start}
+.officer-id-wrap [dir="ltr"]{unicode-bidi:isolate}
+.officer-id-face{direction:rtl;text-align:start}
+.officer-id-back{overflow-y:auto;overscroll-behavior:contain}
+.officer-id-scene:focus-visible{outline:3px solid #ffd75e;outline-offset:3px;border-radius:22px}
+.id-fields b,.id-back-grid p,.id-note{unicode-bidi:plaintext}
+.id-salary bdi{direction:ltr}
