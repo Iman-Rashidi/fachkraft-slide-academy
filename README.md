@@ -727,3 +727,8 @@ no clipped bottom row). Persian/German throughout. Cache v74.
 ## Crime Observation v100
 
 Realistic game environment with full city map at the top, house/shooting room as rest place, and step-by-step security response to theft, armed robbery, vandalism, assault, burglary and drunk aggression: observe, assess, alarm, de-escalate, §127 decision, handcuff decision, macro report, police handover and XP.
+
+
+## v101 beautiful house + training weapons
+
+Bright house rooms/walls, TV, vases, daylight window, entrance/exit door, rugs, dining table, kitchen, bathroom/toilet and fridge. Officer and partner both carry holstered training weapons in normal mode, hold training weapons at the armory/range and shoot targets only. Handcuffs are used in missions only when the §127 StPO conditions are legally met and proportionate.

@@ -1,10 +1,10 @@
 "use strict";
-/* v100 Crime Observation — security sees a crime in a realistic game
+/* v101 Crime Observation — security sees a crime in a realistic game
    environment and executes the response step by step:
    observe -> assess -> alarm -> de-escalate -> §127 decision ->
    handcuff decision -> macro report -> police handover. XP reward. */
 (function(){
-var KEY="ihk-crime-observation-v100";
+var KEY="ihk-crime-observation-v101";
 var STEPS=[
  {id:"observe",icon:"👀",fa:"۱) مشاهده جرم",de:"1. Tat beobachten"},
  {id:"assess",icon:"🧠",fa:"۲) ارزیابی خطر و جرم",de:"2. Gefahr und Tat bewerten"},
@@ -120,7 +120,7 @@ if(typeof document==="undefined"){
  if(typeof module!=="undefined")module.exports={STEPS:STEPS,SCENARIOS:SCENARIOS,optionsFor:optionsFor,KEY:KEY};
  return;
 }
-var S={scenario:"theft",step:0,attempts:0,score:0,msg:"",done:{},rewardDay:"",rewarded:{},finished:false};
+var S={scenario:"theft",step:0,attempts:0,score:0,msg:"",done:{},rewardDay:"",rewarded:{},finished:false,cuffed:false};
 try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)S=Object.assign(S,saved);}catch(e){}
 if(!S.done)S.done={};if(!S.rewarded)S.rewarded={};
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
@@ -146,7 +146,8 @@ function sceneHtml(c,step){
  return '<section class="crime-scene" style="background-image:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.72)),url('+c.img+')" aria-label="محیط واقعی بازی: '+esc(c.fa)+'">'+
  '<div class="crime-live">🔴 LIVE · '+esc(c.placeFa)+' · <span dir="ltr">'+esc(c.placeDe)+'</span></div>'+
  '<div class="crime-actors"><img src="assets/couple-poster.webp" alt="افسر و دوست‌دخترش با یونیفرم مشکی کنار هم"><div><b>ایمان و همراه · همیشه با هم</b><span dir="ltr">Offizier & Partnerin zusammen</span></div></div>'+
- '<div class="crime-suspect step-'+step+'"><span>'+c.icon+'</span><b>مظنون · Verdächtiger</b></div>'+
+ '<div class="crime-suspect step-'+step+(S.cuffed?" cuffed":"")+'"><span>'+c.icon+'</span><b>مظنون · Verdächtiger</b>'+
+ (S.cuffed?'<em>⛓️ دستبند قانونی §127 · Handschellen legal</em>':'<em>بدون دستبند · Keine Handschellen</em>')+'</div>'+
  '<div class="crime-action">'+labels[step]+'<small dir="ltr">'+esc(STEPS[step].de)+'</small></div>'+
  '<div class="crime-speech">'+esc(c.crimeFa)+'<small dir="ltr">'+esc(c.crimeDe)+'</small></div></section>';
 }
@@ -172,7 +173,7 @@ function render(){
   '<small>امتیاز مرحله‌ها: '+S.score+'/80 · تلاش‌ها: '+S.attempts+' · جواب غلط XP کم نمی‌کند؛ توضیح را بخوان و دوباره تلاش کن.</small></section>';
  document.getElementById("crimeObservation").innerHTML=
  '<div class="crime-back"><div class="crime-box" dir="rtl" role="dialog" aria-label="مشاهده جرم و اجرای مرحله‌به‌مرحله">'+
- '<div class="crime-top"><b>👀 مشاهده جرم و اجرای امنیت v100<br><small dir="ltr">Tat beobachten & Schritt für Schritt handeln</small></b>'+
+ '<div class="crime-top"><b>👀 مشاهده جرم و اجرای امنیت v101<br><small dir="ltr">Tat beobachten & Schritt für Schritt handeln</small></b>'+
  '<button onclick="CrimeObservation.close()">✕ بستن · Zu</button></div>'+
  cityMapHtml(c)+sceneHtml(c,Math.min(S.step,7))+
  '<div class="crime-steps">'+STEPS.map(function(x,i){return '<span class="'+(i<S.step||S.finished?"done":i===S.step?"on":"")+'">'+x.icon+' '+esc(x.fa)+'</span>';}).join("")+'</div>'+
@@ -183,10 +184,10 @@ function render(){
 }
 function open(){if(!document.getElementById("crimeObservation")){var d=document.createElement("div");d.id="crimeObservation";document.body.appendChild(d);}render();}
 function close(){persist();var el=document.getElementById("crimeObservation");if(el)el.innerHTML="";}
-function start(id){S.scenario=id;S.step=0;S.attempts=0;S.score=0;S.finished=false;S.msg="";persist();render();}
+function start(id){S.scenario=id;S.step=0;S.attempts=0;S.score=0;S.finished=false;S.cuffed=false;S.msg="";persist();render();}
 function saveMacroToReport(c){
  try{
-  var key="ihk-incident-reports-v100",old="ihk-incident-reports-v100";
+  var key="ihk-incident-reports-v101",old="ihk-incident-reports-v100";
   var data=JSON.parse(localStorage.getItem(key)||localStorage.getItem(old)||"null")||{reports:[],rewardDay:"",rewarded:{},draft:{}};
   data.draft=Object.assign({},data.draft||{},{
    template:c.id==="theft"||c.id==="assault"||c.id==="burglary"?"theft127":c.id==="vandalism"||c.id==="drunk"?"hausrecht":"deescalation",
@@ -208,6 +209,7 @@ function answer(i){
   return;
  }
  S.score+=10;
+ if(step.id==="handcuff")S.cuffed=!!c.handcuffLegal;
  if(step.id==="macro")saveMacroToReport(c);
  if(S.step<STEPS.length-1){
   S.step++;S.msg="✅ درست اجرا شد: "+opt.fa;
