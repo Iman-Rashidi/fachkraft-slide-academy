@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v78 — Three.js third-person prototype.
+/* IHK Security Life Sim v79 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -14,6 +14,7 @@ var INTERACTS=[
  {id:"desk",fa:"میز کامپیوتر · مطالعه IHK",de:"Schreibtisch · IHK lernen",x:4.4,z:-3.6,r:1.6,seat:[4.4,0.55,-2.7],pose:"sit"},
  {id:"wardrobe",fa:"کمد لباس · تغییر ظاهر و یونیفرم",de:"Kleiderschrank · Aussehen ändern",x:-5.2,z:1.8,r:1.6},
  {id:"fridge",fa:"یخچال · غذا و نوشیدنی، انرژی",de:"Kühlschrank · Essen und Trinken",x:5.2,z:2.2,r:1.6},
+ {id:"armory",fa:"اتاق اسلحه تمرینی · میدان تیر اختیاری",de:"Trainings-Waffenkammer · optionaler Schießstand",x:5.4,z:-0.8,r:1.8},
  {id:"sofa",fa:"مبل · بنشین و استراحت کن",de:"Sofa · Sitzen und ruhen",x:0.4,z:3.4,r:1.7,seat:[0.4,0.55,3.4],pose:"sit"},
  {id:"door",fa:"در خروجی · برو به خیابان شهر",de:"Tür · Auf die Straße gehen",x:0,z:5.6,r:1.7},
  {id:"car",fa:"ماشین گشت · بنشین و استارت بزن",de:"Streifenwagen · Sitzen und starten",x:64,z:2.6,r:2.2,seat:[64,0.72,2.6],pose:"sit"},
@@ -51,12 +52,19 @@ function nextState(s,input){
   return s.state==="sit"?"stand":"idle";
 }
 var STATE_FA={idle:"ایستاده · Idle",walk:"راه رفتن · Gehen",run:"دویدن · Laufen",sprint:"سرعت بالا · Sprint",jump:"پرش · Springen",fall:"سقوط · Fallen",land:"فرود · Landen",crouch:"چمباتمه · Hocken",sit:"نشسته · Sitzen",stand:"بلند شدن · Aufstehen",interact:"تعامل · Interaktion"};
+var RANGE_GUNS=[
+ {id:"pistol",fa:"کلت تمرینی",de:"Trainingspistole",price:0,cap:7,rate:0.22,kick:28,zoom:1.4,auto:false},
+ {id:"ak",fa:"کلاشینکف AK",de:"AK Kalaschnikow",price:12000,need:750,cap:30,rate:0.11,kick:14,zoom:1.6,auto:true,collection:true},
+ {id:"scoped",fa:"تفنگ دوربین‌دار تمرینی",de:"Trainingsgewehr mit Zielfernrohr",price:7000,cap:5,rate:1.0,kick:55,zoom:3.2,auto:false}
+];
+function rangeHitPoints(dist){return dist<8?30:(dist<20?20:(dist<38?10:0));}
+function rangeReward(score){return Math.min(1500,Math.max(0,Math.round(score||0))*5);}
 function nearestInteract(x,z){
   var best=null,bd=1e9;
   INTERACTS.forEach(function(it){var d=Math.hypot(it.x-x,it.z-z);if(d<it.r&&d<bd){bd=d;best=it;}});
   return best;
 }
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward};return;}
 
 function loadAvatar(){try{var a=JSON.parse(localStorage.getItem(AVATAR_KEY)||"{}");return Object.assign({},DEFAULT_AVATAR,a.current||{});}catch(e){return Object.assign({},DEFAULT_AVATAR);}}
 function saveAvatar(av,slot){try{var a=JSON.parse(localStorage.getItem(AVATAR_KEY)||"{}");a.current=av;if(slot){a.slots=a.slots||{};a.slots[slot]=av;}localStorage.setItem(AVATAR_KEY,JSON.stringify(a));}catch(e){}}
@@ -69,6 +77,7 @@ function restoreProgress(){
 function saveProgress(){if(!S)return;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({x:S.p.x,z:S.p.z,zone:S.p.zone,heading:S.p.heading,camYaw:S.p.camYaw,at:Date.now()}));}catch(e){}}
 function hudStats(){
   var xp=0,euro="500 €",energy=100;
+  try{var rs=loadRangeSave();euro=Math.round(rs.money).toLocaleString("de-DE")+" €";energy=rs.energy;xp=loadRewards().xpTotal||0;}catch(e){}
   try{if(window.CourseXP)xp=CourseXP.state().total||0;}catch(e){}
   try{if(window.GameWallet){euro=GameWallet.fmt(GameWallet.balance());energy=GameWallet.energy().energy;}}catch(e){}
   return {xp:xp,euro:euro,energy:energy};
@@ -83,10 +92,11 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v78</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v79</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
    '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span></div>'+
    '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
    '<button type="button" class="t3d-custom-btn">👤 ظاهر · Aussehen</button>'+
+   '<button type="button" class="t3d-face-btn">🙂 دیدن چهره · Gesicht</button>'+
    '<div class="t3d-prompt"></div><div class="t3d-toast" role="status"></div>'+
    '<div class="t3d-joy"><div class="t3d-joy-knob"></div></div>'+
    '<div class="t3d-btns">'+
@@ -95,15 +105,24 @@ function open(){
    '<button type="button" data-btn="crouch">CROUCH<small>نشستن · Hocken</small></button>'+
    '<button type="button" data-btn="sit">SIT<small>نشستن · Sitzen</small></button>'+
    '<button type="button" data-btn="act" class="t3d-act">ACT<small>تعامل · Aktion</small></button></div>'+
-   '<div class="t3d-help">جوی‌استیک: حرکت · بکش: دوربین · Joystick: Gehen · Wischen: Kamera · WASD/Shift/Space/C/E</div>'+
-   '<div class="t3d-panel" hidden></div></div>');
+   '<div class="t3d-help">جوی‌استیک یا لمس کف: حرکت · بکش: دوربین · Joystick/Tippen: Gehen · Wischen: Kamera · WASD/Shift/Space/C/E</div>'+
+   '<div class="t3d-panel" hidden></div>'+
+   '<div class="t3d-armory" hidden></div>'+
+   '<div class="t3d-range" hidden><div class="t3d-range-info"></div><canvas></canvas>'+
+   '<div class="t3d-range-btns"><button type="button" class="t3d-ads">هدف‌گیری<small>Zielen</small></button>'+
+   '<button type="button" class="t3d-reload">تعویض خشاب<small>Nachladen</small></button>'+
+   '<button type="button" class="t3d-fire">شلیک<small>Feuer</small></button></div>'+
+   '<button type="button" class="t3d-range-quit">پایان تمرین · Training beenden</button></div></div>');
   document.body.appendChild(ov);document.body.style.overflow="hidden";
   S={ov:ov,stage:ov.querySelector(".t3d-stage"),toastEl:ov.querySelector(".t3d-toast"),promptEl:ov.querySelector(".t3d-prompt"),
      zoneEl:ov.querySelector(".t3d-zone"),stateEl:ov.querySelector(".t3d-state"),panel:ov.querySelector(".t3d-panel"),avatar:av,
      p:restoreProgress(),
-     input:{x:0,z:0,run:false,crouch:false,jump:false},keys:{},raf:0,last:0,mode:"loading",engine:null};
+     input:{x:0,z:0,run:false,crouch:false,jump:false},keys:{},raf:0,last:0,mode:"loading",engine:null,tapTarget:null,faceView:false,uiOpen:false,rangeSave:loadRangeSave(),range:null,audioCtx:null,rewards:loadRewards(),anim:{move:0,run:0,prevHeading:0,turn:0}};
   ov.querySelector(".t3d-close").addEventListener("click",close);
   ov.querySelector(".t3d-custom-btn").addEventListener("click",function(){togglePanel();});
+  ov.querySelector(".t3d-face-btn").addEventListener("click",function(){
+    S.faceView=!S.faceView;S.tapTarget=null;this.classList.toggle("on",S.faceView);
+    this.textContent=S.faceView?"برگشت به بازی · Zurück":"🙂 دیدن چهره · Gesicht";});
   bindControls(ov);
   toast("در حال بارگذاری دنیای سه‌بعدی… · 3D-Welt lädt…");
   loadThree(function(ok){
@@ -114,7 +133,17 @@ function open(){
   S.raf=requestAnimationFrame(loop);
 }
 function close(){
-  if(!S)return;saveProgress();cancelAnimationFrame(S.raf);
+  if(!S)return;
+  if(window.__IHK_STANDALONE__){ /* standalone file: close button restarts */
+    if(S.range){cancelAnimationFrame(S.range.raf);S.range=null;S.ov.querySelector(".t3d-range").hidden=true;}
+    S.ov.querySelector(".t3d-armory").hidden=true;S.uiOpen=false;
+    try{localStorage.removeItem(PROGRESS_KEY);}catch(e){}
+    S.p=restoreProgress();S.tapTarget=null;S.faceView=false;
+    var fb=S.ov.querySelector(".t3d-face-btn");if(fb){fb.classList.remove("on");fb.textContent="🙂 دیدن چهره · Gesicht";}
+    toast("از اول شروع شد · Neustart");return;
+  }
+  saveProgress();cancelAnimationFrame(S.raf);
+  if(S.range){cancelAnimationFrame(S.range.raf);S.range=null;}
   if(S.renderer){try{S.renderer.dispose();}catch(e){}}
   if(S.engine){try{S.engine.stop();}catch(e){}}
   document.removeEventListener("keydown",S.keyDown);document.removeEventListener("keyup",S.keyUp);
@@ -142,7 +171,7 @@ function bindControls(ov){
     var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
     var dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
     var len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
-    S.input.x=dx;S.input.z=dy;
+    S.input.x=dx;S.input.z=dy;if(Math.hypot(dx,dy)>0.12)S.tapTarget=null;
     knob.style.transform="translate("+(dx*34)+"px,"+(dy*34)+"px)";
   }
   joy.addEventListener("pointerdown",function(e){joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);e.preventDefault();});
@@ -150,15 +179,19 @@ function bindControls(ov){
   function joyEnd(e){if(e.pointerId===joyId){joyId=null;S.input.x=0;S.input.z=0;knob.style.transform="";}}
   joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
   /* camera swipe on stage */
-  var camId=null,lx=0,ly=0;
-  S.stage.addEventListener("pointerdown",function(e){camId=e.pointerId;lx=e.clientX;ly=e.clientY;});
+  var camId=null,lx=0,ly=0,downX=0,downY=0,downT=0;
+  S.stage.addEventListener("pointerdown",function(e){camId=e.pointerId;lx=downX=e.clientX;ly=downY=e.clientY;downT=Date.now();});
   S.stage.addEventListener("pointermove",function(e){
     if(e.pointerId!==camId)return;
     S.p.camYaw-=(e.clientX-lx)*0.005;S.p.camPitch=Math.max(0.08,Math.min(1.15,S.p.camPitch+(e.clientY-ly)*0.004));
     lx=e.clientX;ly=e.clientY;
   });
   function camEnd(e){if(e.pointerId===camId)camId=null;}
-  S.stage.addEventListener("pointerup",camEnd);S.stage.addEventListener("pointercancel",camEnd);
+  S.stage.addEventListener("pointerup",function(e){
+    var wasCam=e.pointerId===camId;camEnd(e);
+    if(wasCam&&Math.hypot(e.clientX-downX,e.clientY-downY)<9&&Date.now()-downT<350)tapFloor(e);
+  });
+  S.stage.addEventListener("pointercancel",camEnd);
   ov.querySelectorAll("[data-btn]").forEach(function(b){
     b.addEventListener("pointerdown",function(e){e.preventDefault();press(b.dataset.btn,b);});
   });
@@ -166,7 +199,7 @@ function bindControls(ov){
     if(!S)return;var k=e.key.toLowerCase();S.keys[k]=true;
     if(k===" "){S.input.jump=true;e.preventDefault();}
     if(k==="c")press("crouch");if(k==="e")press("act");if(k==="x")press("sit");
-    if(k==="escape")close();
+    if(k==="escape"){if(S.range)endRange();else if(S.uiOpen)closeArmory();else close();}
   };
   S.keyUp=function(e){if(S)S.keys[e.key.toLowerCase()]=false;};
   document.addEventListener("keydown",S.keyDown);document.addEventListener("keyup",S.keyUp);
@@ -194,19 +227,28 @@ function act(){
   S.p.interacting=true;setTimeout(function(){if(S)S.p.interacting=false;},650);
   var it=nearestInteract(S.p.x,S.p.z);
   if(!it){toast("نزدیک یک وسیله برو و ACT بزن · Gehe zu einem Objekt und drücke ACT");return;}
-  if(it.id==="door"){teleport("city",60,4.6);toast("در خیابان شهر هستی · Du bist auf der Straße");return;}
-  if(it.id==="homedoor"){teleport("apartment",0,4.4);toast("برگشتی خانه · Zurück zu Hause");return;}
-  if(it.id==="wardrobe"){togglePanel(true);return;}
-  if(it.id==="bed"){sitDown();toast("خوابیدی، انرژی ۱۰۰٪ · Geschlafen, Energie 100%");return;}
-  if(it.id==="desk"){sitDown();toast("مطالعه IHK: §32 Notwehr = دفاع مشروع · Lernen: §32 Notwehr");return;}
-  if(it.id==="fridge"){toast("غذا و نوشیدنی خوردی، انرژی بیشتر شد · Gegessen, mehr Energie");return;}
-  if(it.id==="sofa"){sitDown();return;}
-  if(it.id==="office"){toast("مأموریت: گشت در مرکز خرید و گزارش حادثه · Mission: Streife im Einkaufszentrum");return;}
-  if(it.id==="mall"){toast("حادثه: مشتری عصبانی — آرام بمان و تنش‌زدایی کن · Vorfall: Ruhig bleiben, deeskalieren");return;}
+  if(it.id==="door"){teleport("city",60,4.6);var rw=claimWorldReward("patrol-start",5,100,"verhalten","شروع گشت شهر","Stadtstreife begonnen");toast("در خیابان شهر هستی · Du bist auf der Straße"+rw.msg);return;}
+  if(it.id==="homedoor"){teleport("apartment",0,4.4);var rw2=claimWorldReward("patrol-return",5,100,"verhalten","پایان گشت و برگشت خانه","Streife beendet");toast("برگشتی خانه · Zurück zu Hause"+rw2.msg);return;}
+  if(it.id==="wardrobe"){var rw3=claimWorldReward("wardrobe",0,50,"kunde","یونیفرم مرتب و آماده خدمت","Uniform einsatzbereit");if(rw3.euro)toast("یونیفرم مرتب شد"+rw3.msg);togglePanel(true);return;}
+  if(it.id==="armory"){openArmory();return;}
+  if(it.id==="bed"){sitDown();energyAdd(100);var rw4=claimWorldReward("sleep",0,100,"wiso","استراحت و خواب کافی","Ausreichend geschlafen");refreshHudStats();toast("خوابیدی، انرژی ۱۰۰٪ · Geschlafen, Energie 100%"+rw4.msg);return;}
+  if(it.id==="desk"){sitDown();var rw5=claimWorldReward("desk-study",10,200,"recht","مطالعه IHK در خانه","IHK-Lernen zu Hause");toast("مطالعه IHK: §32 Notwehr = دفاع مشروع · Lernen: §32 Notwehr"+rw5.msg);return;}
+  if(it.id==="fridge"){energyAdd(25);var rw6=claimWorldReward("fridge",0,50,"wiso","غذای سالم شیفت","Gesundes Schichtessen");refreshHudStats();toast("غذا و نوشیدنی خوردی، انرژی +۲۵ · Gegessen, Energie +25"+rw6.msg);return;}
+  if(it.id==="sofa"){sitDown();var rw7=claimWorldReward("sofa-rest",0,50,"wiso","استراحت کوتاه روی مبل","Kurze Ruhepause");if(rw7.euro)toast("استراحت کردی"+rw7.msg);return;}
+  if(it.id==="office"){
+    if(S.rewards.claimed["mall-mission"]){toast("مأموریت امروز انجام شده؛ فردا مأموریت جدید · Mission heute erledigt");return;}
+    S.rewards.missionActive=true;saveRewards();
+    toast("مأموریت گرفتی: برو مرکز خرید، مشتری عصبانی را آرام کن و حادثه را گزارش بده · Mission: Einkaufszentrum, deeskalieren, melden");return;}
+  if(it.id==="mall"){
+    if(!S.rewards.missionActive){toast("اول از دفتر امنیت مأموریت بگیر · Hole zuerst die Mission im Sicherheitsbüro");return;}
+    S.rewards.missionActive=false;saveRewards();
+    var rw8=claimWorldReward("mall-mission",20,500,"verhalten","مأموریت مرکز خرید: تنش‌زدایی و گزارش","Mission Einkaufszentrum: Deeskalation und Meldung");
+    toast("حادثه آرام شد و گزارش ثبت شد · Vorfall beruhigt und gemeldet"+rw8.msg);return;}
   if(it.id==="car"){
     if(S.p.sitting){standUp();return;}
     sitDown();startEngine();
-    toast("موتور روشن شد! گاز بده · Motor an! Gas geben");return;
+    var rw9=claimWorldReward("car-patrol",5,100,"konzept","گشت با ماشین و بررسی خودرو","Fahrzeugkontrolle und Streife");
+    toast("موتور روشن شد! گاز بده · Motor an! Gas geben"+rw9.msg);return;
   }
 }
 function startEngine(){
@@ -219,6 +261,34 @@ function startEngine(){
     gain.gain.value=0.05;osc.connect(gain);gain.connect(ctx.destination);osc.start();
     S.engine={stop:function(){try{osc.stop();ctx.close();}catch(e){}}};
   }catch(e){}
+}
+/* tap floor to walk (uploaded prototype), joystick/keys override */
+function tapFloor(e){
+  if(!S||S.uiOpen||!S.panel.hidden)return;
+  var tx,tz,b=BOUNDS[S.p.zone]||BOUNDS.apartment;
+  if(S.mode==="3d"&&S.camera&&window.THREE){
+    var T=window.THREE,r=S.stage.getBoundingClientRect();
+    var ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(((e.clientX-r.left)/r.width)*2-1,1-((e.clientY-r.top)/r.height)*2),S.camera);
+    var q=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+    if(!q)return;tx=q.x;tz=q.z;
+  }else{
+    var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight,scale=Math.min(w,h)/17;
+    tx=S.p.x+(e.clientX-w/2)/scale;tz=S.p.z+(e.clientY-h/2)/scale;
+  }
+  if(S.p.sitting)standUp();
+  S.faceView=false;var fb=S.ov.querySelector(".t3d-face-btn");
+  if(fb){fb.classList.remove("on");fb.textContent="🙂 دیدن چهره · Gesicht";}
+  S.tapTarget={x:Math.max(b.minX,Math.min(b.maxX,tx)),z:Math.max(b.minZ,Math.min(b.maxZ,tz))};
+}
+function applyTapTarget(){
+  if(!S.tapTarget)return;
+  var k=S.keys;
+  if(k["w"]||k["a"]||k["s"]||k["d"]||k["arrowup"]||k["arrowdown"]||k["arrowleft"]||k["arrowright"]){S.tapTarget=null;return;}
+  var dx=S.tapTarget.x-S.p.x,dz=S.tapTarget.z-S.p.z,d=Math.hypot(dx,dz);
+  if(d<0.28){S.tapTarget=null;S.input.x=0;S.input.z=0;return;}
+  var wx=dx/d,wz=dz/d,sin=Math.sin(S.p.camYaw),cos=Math.cos(S.p.camYaw),mag=Math.min(0.85,d);
+  S.input.x=(wx*cos-wz*sin)*mag;S.input.z=(-wx*sin-wz*cos)*mag;
 }
 /* ---------- customization ---------- */
 function togglePanel(force){
@@ -258,12 +328,14 @@ function loop(ts){
   if(k["w"]||k["a"]||k["s"]||k["d"]||k["arrowup"]||k["arrowdown"]||k["arrowleft"]||k["arrowright"])S.keyMoved=true;
   S.input.run=S.input.run||!!k["shift"];
   if(S.p.moving&&S.p.sitting)standUp();
+  if(S.uiOpen){S.input.x=0;S.input.z=0;S.input.jump=false;}
+  else applyTapTarget();
   stepPhysics(S.p,S.input,dt);S.p.state=nextState(S.p,S.input);if(S.stateEl)S.stateEl.textContent=STATE_FA[S.p.state]||S.p.state;if((S.saveTick=(S.saveTick||0)+dt)>3){S.saveTick=0;saveProgress();}
   if(S.mode==="3d")render3D(dt);else if(S.mode==="2d")render2D();
   S.input.jump=false;if(!k["shift"]&&S.input.run&&S.runKeyOnly)S.input.run=false;
   var it=nearestInteract(S.p.x,S.p.z);
-  S.promptEl.textContent=it?("ACT · "+it.fa+" · "+it.de):"";
-  S.promptEl.classList.toggle("show",!!it);
+  S.promptEl.textContent=(!S.uiOpen&&it)?("ACT · "+it.fa+" · "+it.de):"";
+  S.promptEl.classList.toggle("show",!!it&&!S.uiOpen);
 }
 /* ---------- Three.js scene ---------- */
 function init3D(){
@@ -273,9 +345,9 @@ function init3D(){
   renderer.setPixelRatio(pr);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;}
   S.stage.appendChild(renderer.domElement);S.renderer=renderer;
-  var scene=new T.Scene();scene.background=new T.Color(0x87b5d6);scene.fog=new T.Fog(0x87b5d6,40,110);
+  var scene=new T.Scene();scene.background=new T.Color(0x1a2436);scene.fog=new T.Fog(0x1a2436,42,115);
   var camera=new T.PerspectiveCamera(58,1,0.1,200);
-  scene.add(new T.HemisphereLight(0xfff4e0,0x3d4a3a,0.75));
+  scene.add(new T.HemisphereLight(0xffe9c4,0x1c1a24,0.62));
   var sun=new T.DirectionalLight(0xfff2dd,1.15);sun.position.set(18,26,12);sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;
   scene.add(sun);S.sun=sun;
@@ -300,17 +372,17 @@ function init3D(){
     var m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({map:tex,roughness:rough==null?0.85:rough,metalness:0.02}));
     m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;scene.add(m);return m;
   }
-  var woodTex=canvasTex(function(c,n){c.fillStyle="#8a6b4a";c.fillRect(0,0,n,n);
-    for(var r=0;r<4;r++){c.fillStyle=["#93744f","#7f6242","#8f6f4b","#84663f"][r];c.fillRect(0,r*64,n,62);
+  var woodTex=canvasTex(function(c,n){c.fillStyle="#4a3421";c.fillRect(0,0,n,n);
+    for(var r=0;r<4;r++){c.fillStyle=["#543b26","#402c1a","#4e3722","#46301e"][r];c.fillRect(0,r*64,n,62);
       c.strokeStyle="rgba(60,40,20,.55)";c.lineWidth=2;c.beginPath();c.moveTo(0,r*64);c.lineTo(n,r*64);c.stroke();
       c.strokeStyle="rgba(90,60,30,.35)";for(var i=0;i<7;i++){c.beginPath();var yy=r*64+8+i*8;c.moveTo(0,yy);
         c.bezierCurveTo(70,yy+3,170,yy-3,n,yy+2);c.stroke();}
       c.fillStyle="rgba(60,40,20,.6)";c.fillRect((r*97)%n,r*64,2,64);}},5,4);
-  var wallTex=canvasTex(function(c,n){c.fillStyle="#ddd3c2";c.fillRect(0,0,n,n);
-    for(var i=0;i<2600;i++){c.fillStyle="rgba(120,105,80,"+(Math.random()*0.08)+")";
+  var wallTex=canvasTex(function(c,n){c.fillStyle="#2b2f38";c.fillRect(0,0,n,n);
+    for(var i=0;i<2600;i++){c.fillStyle="rgba(201,162,39,"+(Math.random()*0.05)+")";
       c.fillRect(Math.random()*n,Math.random()*n,2,2);}
-    c.fillStyle="rgba(255,255,255,.10)";for(var x=0;x<n;x+=64)c.fillRect(x,0,30,n);},4,1);
-  var rugTex=canvasTex(function(c,n){c.fillStyle="#274156";c.fillRect(0,0,n,n);
+    c.fillStyle="rgba(255,255,255,.045)";for(var x=0;x<n;x+=64)c.fillRect(x,0,30,n);c.fillStyle="rgba(201,162,39,.5)";for(var gx=0;gx<=n;gx+=64)c.fillRect(gx,0,2,n);},4,1);
+  var rugTex=canvasTex(function(c,n){c.fillStyle="#101014";c.fillRect(0,0,n,n);
     c.strokeStyle="#c9a227";c.lineWidth=6;c.strokeRect(14,14,n-28,n-28);
     c.strokeStyle="rgba(245,215,110,.5)";c.lineWidth=2;c.strokeRect(30,30,n-60,n-60);
     c.fillStyle="rgba(201,162,39,.55)";for(var i=0;i<5;i++)for(var j=0;j<5;j++){
@@ -319,13 +391,15 @@ function init3D(){
   texBox(0,-0.06,0.6,14,0.12,12,woodTex,0.7);                  /* wood floor */
   texBox(0,0.02,0.6,6,0.04,4,rugTex,0.98);                     /* patterned rug */
   texBox(0,1.5,-5.1,14,3,0.25,wallTex,0.95);texBox(-7,1.5,0.6,0.25,3,12,wallTex,0.95);texBox(7,1.5,0.6,0.25,3,12,wallTex,0.95);
-  box(-3.4,1.5,6.6,7.2,3,0.25,0xd8cfc0);box(3.4,1.5,6.6,7.2,3,0.25,0xd8cfc0); /* front wall with door gap */
-  box(-4.6,0.35,-3.4,2.2,0.5,3.4,0x33455e,null,true);box(-4.6,0.68,-4.6,2.0,0.22,1.0,0xf2ead8);box(-4.6,0.62,-2.6,2.1,0.14,2.2,0x7a2e35); /* bed */
+  box(-3.4,1.5,6.6,7.2,3,0.25,0x2b2f38);box(3.4,1.5,6.6,7.2,3,0.25,0x2b2f38); /* front wall with door gap */
+  box(-4.6,0.35,-3.4,2.2,0.5,3.4,0x1c1c22,null,true);box(-4.6,0.68,-4.6,2.0,0.22,1.0,0xf2ead8);box(-4.6,0.62,-2.6,2.1,0.14,2.2,0x3a2c14); /* bed */
   box(4.4,0.75,-3.9,2.4,0.1,1.1,0x4a3826,null,true);box(4.4,1.25,-4.25,1.5,0.85,0.08,0x101820);box(4.4,1.25,-4.2,1.35,0.72,0.03,0x2e7fb8); /* desk+monitor */
   box(4.4,0.45,-2.7,0.7,0.12,0.7,0x222222);box(4.4,0.95,-2.35,0.7,0.9,0.1,0x222222); /* chair */
   box(-5.6,1.15,1.8,1.4,2.3,2.6,0x5a4632,null,true);box(-4.88,1.15,1.8,0.06,2.0,0.08,0xc9a227); /* wardrobe */
   box(5.9,0.95,2.2,1.3,1.9,1.2,0xb9c4cc,null,true);box(5.22,1.3,2.2,0.05,0.7,0.08,0x666666); /* fridge */
-  box(0.4,0.45,3.7,3.2,0.7,1.2,0x2e4a3a,null,true);box(0.4,0.95,4.15,3.2,0.7,0.35,0x2e4a3a); /* sofa */
+  box(6.35,1.0,-0.8,0.9,2.0,1.5,0x3d4a55,null,true);box(5.88,1.35,-0.8,0.05,0.55,0.9,0xe8a317); /* training armory cabinet */
+  cyl(5.86,1.35,-0.8,0.30,0.04,0xf4f1e8).rotation.z=Math.PI/2;cyl(5.84,1.35,-0.8,0.19,0.04,0x1d1d1d).rotation.z=Math.PI/2;cyl(5.82,1.35,-0.8,0.09,0.04,0xc0392b).rotation.z=Math.PI/2; /* target rings */
+  box(0.4,0.45,3.7,3.2,0.7,1.2,0x191920,null,true);box(0.4,0.95,4.15,3.2,0.7,0.35,0x191920); /* sofa */
   box(0.4,0.35,2.2,1.8,0.08,0.9,0x4a3826);box(-2.8,1.7,-4.95,2.2,1.3,0.06,0x9fc6e8); /* table + window */
   cyl(-6,0.5,5.2,0.32,1.0,0x7a4a2a);var plant=new T.Mesh(new T.SphereGeometry(0.55,12,10),mat(0x2e7d46));plant.position.set(-6,1.45,5.2);plant.castShadow=true;scene.add(plant);
   cyl(0,2.92,0.6,0.34,0.10,0x2a2f36);var shade=new T.Mesh(new T.CylinderGeometry(0.20,0.42,0.34,20,1,true),
@@ -339,14 +413,83 @@ function init3D(){
     new T.MeshStandardMaterial({color:0xffe6b8,emissive:0xffd9a0,emissiveIntensity:0.7,side:T.DoubleSide,roughness:0.6}));
   dlShade.position.set(4.4,1.9,-4.35);scene.add(dlShade);
   /* city */
-  box(65,-0.06,1,34,0.12,16,0x5c6658);box(65,0.0,4.2,34,0.05,4.6,0x2c2f33); /* ground+road */
+  box(65,-0.06,1,34,0.12,16,0x2e3440);box(65,0.0,4.2,34,0.05,4.6,0x2c2f33); /* ground+road */
   for(var i=0;i<9;i++)box(50+i*3.8,0.04,4.2,1.8,0.02,0.22,0xf5d76e);
-  var bcols=[0x8d99ae,0xa26769,0x6d8ea0,0xb08968,0x7f5539,0x5e60ce];
+  var bcols=[0x2c3242,0x3a2f33,0x27313d,0x3d3428,0x33291f,0x2a2c4a];
   for(i=0;i<6;i++){var bh=7+((i*37)%9);box(52+i*5.4,bh/2,-9.5,4.6,bh,4,bcols[i],null,true);
     for(var wy=1.6;wy<bh-0.8;wy+=1.7)for(var wx=-1.4;wx<=1.4;wx+=1.4)box(52+i*5.4+wx,wy,-7.45,0.8,1.0,0.06,0xffe9a8);}
-  box(56,1.6,-6.2,5,3.2,0.3,0x16283f);box(72,1.6,-6.2,6,3.2,0.3,0x274156); /* office/mall fronts */
+  box(56,1.6,-6.2,5,3.2,0.3,0x14161e);box(72,1.6,-6.2,6,3.2,0.3,0x191920); /* office/mall fronts */
   for(i=0;i<5;i++){cyl(52+i*6.5,1.7,7.6,0.09,3.4,0x333333);var lamp=new T.Mesh(new T.SphereGeometry(0.22,10,8),mat(0xffedb0));lamp.position.set(52+i*6.5,3.5,7.6);scene.add(lamp);
     cyl(54+i*6.5,0.7,-2.5,0.16,1.4,0x5a4632);var tree=new T.Mesh(new T.SphereGeometry(0.95,12,10),mat(0x2e7d46));tree.position.set(54+i*6.5,2.1,-2.5);tree.castShadow=true;scene.add(tree);}
+
+  /* ---- chic black-gold apartment detailing (v79) ---- */
+  (function chic(){
+    var gold=0xc9a227,black=0x141419,charcoal=0x23262e,cream=0xf2ead8;
+    function emissiveBox(x,y,z,w,h,d,col,inten){
+      var m=new T.Mesh(new T.BoxGeometry(w,h,d),
+        new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:inten||0.7,roughness:0.5}));
+      m.position.set(x,y,z);scene.add(m);return m;
+    }
+    /* gold wall trim lines + panel frames */
+    [-4.2,0,4.2].forEach(function(x){box(x,1.55,-4.94,3.4,2.3,0.04,charcoal);
+      box(x,2.72,-4.91,3.4,0.045,0.03,gold);box(x,0.38,-4.91,3.4,0.045,0.03,gold);});
+    box(0,2.86,0.6,13.8,0.07,0.08,gold);box(0,2.86,-4.94,13.8,0.07,0.08,gold);
+    /* ceiling gold ring light */
+    var ring=new T.Mesh(new T.TorusGeometry(0.85,0.035,10,48),
+      new T.MeshStandardMaterial({color:gold,emissive:0xffc46b,emissiveIntensity:0.9,roughness:0.35,metalness:0.6}));
+    ring.rotation.x=Math.PI/2;ring.position.set(0,2.88,0.6);scene.add(ring);
+    /* wall sconces with warm glow */
+    [[-6.8,-1.6],[6.8,-1.6],[-6.8,4.4],[6.8,4.4]].forEach(function(w){
+      box(w[0],2.05,w[1],0.10,0.34,0.16,gold);
+      emissiveBox(w[0]>0?w[0]-0.09:w[0]+0.09,2.12,w[1],0.07,0.20,0.12,0xffd9a0,1.0);});
+    /* window: night city glow, gold frame, curtains */
+    emissiveBox(-2.8,1.7,-4.97,2.3,1.4,0.04,0x35507a,0.55);
+    [[-3.95],[ -1.65]].forEach(function(x){box(x[0],1.7,-4.90,0.34,1.75,0.10,0x2a1f3d);});
+    box(-2.8,2.48,-4.90,2.7,0.06,0.06,gold);
+    for(var wi=0;wi<14;wi++)emissiveBox(-3.75+(wi%7)*0.32,1.25+Math.floor(wi/7)*0.55,-4.94,0.10,0.14,0.02,0xffe9a8,0.9);
+    /* bed: headboard, gold trim, pillows, folded throw */
+    box(-4.6,1.05,-5.0,2.3,1.5,0.16,black);box(-4.6,1.82,-4.95,2.3,0.06,0.06,gold);
+    box(-5.15,0.78,-4.55,0.85,0.20,0.55,cream);box(-4.05,0.78,-4.55,0.85,0.20,0.55,cream);
+    box(-4.6,0.72,-1.95,2.15,0.10,0.55,gold);
+    /* sofa cushions + gold pillows, coffee table books/vase */
+    [-0.75,0.4,1.55].forEach(function(x){box(x,0.86,4.02,1.0,0.55,0.22,0x22222b);});
+    box(-0.55,0.82,3.85,0.42,0.42,0.16,gold);box(1.35,0.82,3.85,0.42,0.42,0.16,0x6b5510);
+    box(0.05,0.43,2.2,0.5,0.07,0.36,0x7a2e35);box(0.08,0.50,2.2,0.44,0.06,0.32,0x274156);
+    cyl(0.85,0.58,2.2,0.09,0.34,gold);
+    /* desk: keyboard, gold lamp arm already, monitor glow strip */
+    box(4.4,0.84,-3.55,1.1,0.035,0.38,black);emissiveBox(4.4,0.87,-3.55,1.02,0.012,0.30,0xc9a227,0.35);
+    box(5.35,0.92,-3.9,0.34,0.24,0.05,black);
+    /* wardrobe mirror with gold frame */
+    box(-4.86,1.2,1.8,0.05,1.9,1.7,gold);emissiveBox(-4.83,1.2,1.8,0.03,1.78,1.58,0x8fa9bd,0.25);
+    /* fridge steel + gold handle */
+    box(5.22,1.3,2.2,0.05,0.7,0.08,gold);
+    /* floor lamp arc by sofa */
+    cyl(2.6,0.85,4.5,0.035,1.7,black);
+    var fl=new T.Mesh(new T.CylinderGeometry(0.16,0.30,0.36,18,1,true),
+      new T.MeshStandardMaterial({color:0xf5d76e,emissive:0xffc46b,emissiveIntensity:0.65,side:T.DoubleSide,roughness:0.6}));
+    fl.position.set(2.6,1.82,4.5);scene.add(fl);
+    /* entrance door: black with gold frame/handle (gap centre south) */
+    box(-0.72,1.5,6.55,0.10,3.0,0.12,gold);box(0.72,1.5,6.55,0.10,3.0,0.12,gold);
+    box(0,2.98,6.55,1.55,0.10,0.12,gold);
+    /* city signs: gold SECURITY / MALL boards */
+    function sign(x,y,z,text){
+      try{var cv=document.createElement("canvas");cv.width=512;cv.height=96;
+        var c=cv.getContext("2d");c.fillStyle="#101014";c.fillRect(0,0,512,96);
+        c.strokeStyle="#c9a227";c.lineWidth=5;c.strokeRect(5,5,502,86);
+        c.fillStyle="#f5d76e";c.font="bold 52px Arial";c.textAlign="center";c.textBaseline="middle";
+        c.fillText(text,256,50);
+        var tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;
+        var m=new T.Mesh(new T.PlaneGeometry(4.4,0.82),
+          new T.MeshStandardMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:0.55,roughness:0.6}));
+        m.position.set(x,y,z);scene.add(m);}catch(e){}
+    }
+    sign(56,3.55,-6.0,"SECURITY");sign(72,3.55,-6.0,"MALL · مرکز خرید");
+    /* sidewalk gold edge + planters */
+    box(65,0.03,6.65,34,0.06,0.18,gold);
+    for(var pi=0;pi<4;pi++){box(54+pi*7,0.32,6.9,1.1,0.55,0.7,charcoal);
+      var bush=new T.Mesh(new T.SphereGeometry(0.48,12,10),mat(0x1e4d33));
+      bush.position.set(54+pi*7,0.85,6.9);bush.castShadow=true;scene.add(bush);}
+  })();
   /* patrol car */
   var car=new T.Group();car.position.set(64,0,2.6);scene.add(car);
   box(0,0.55,0,4.4,0.75,1.9,0x16283f,car);box(-0.2,1.15,0,2.3,0.65,1.7,0x9fc6e8,car);box(0,0.98,0,4.45,0.16,1.95,0xc9a227,car);
@@ -390,7 +533,7 @@ function buildCharacter(T,mat){
   var vestB=box(torso,0,0.27,-0.145,0.40,0.46,0.07,av.vest,0.92);
   box(torso,-0.13,0.34,0.19,0.13,0.11,0.025,av.vest,0.92);         /* chest pockets */
   box(torso,0.13,0.34,0.19,0.13,0.11,0.025,av.vest,0.92);
-  box(torso,0,0.27,0.185,0.025,0.46,0.012,0x0c0e11,0.5);           /* zipper */
+  box(torso,0,0.27,0.185,0.025,0.46,0.012,0xc9a227,0.35);          /* gold zipper */
   [-0.24,0.24].forEach(function(x){var ep=box(torso,x,0.60,0,0.17,0.035,0.13,av.uniform,0.85);ep.rotation.z=x<0?0.16:-0.16;
     box(torso,x,0.625,0,0.10,0.012,0.05,0xc9a227,0.4);});          /* epaulettes */
   /* SECURITY patch (canvas texture, original) */
@@ -511,7 +654,7 @@ function buildCharacter(T,mat){
   }
   var armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
   g.scale.setScalar(av.height||1);
-  return {g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR};
+  return {g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR,elbowL:armL.children[3],elbowR:armR.children[3],kneeL:legL.children[2],kneeR:legR.children[2]};
 }
 function render3D(dt){
   var p=S.p,T=window.THREE;
@@ -527,27 +670,83 @@ function render3D(dt){
   ch.g.position.set(p.x,Math.max(p.sitting?baseY:0,p.y)+(crouch?-0.34:0),p.z);
   ch.g.rotation.y=p.heading;
   ch.g.rotation.x=p.pose==="lie"&&p.sitting?-Math.PI/2.15:0;
-  /* mature gait: counter arm/leg swing, hip bob+roll, breathing at idle */
-  var gait=p.moving?Math.sin(p.phase):0;
-  var swing=gait*(S.input.run?0.78:0.52);
-  var breathe=Math.sin(performance.now()/1400);
-  var idle=breathe*0.025;
-  ch.hips.position.y=0.96+(p.moving?Math.abs(Math.cos(p.phase))*(S.input.run?0.045:0.028):breathe*0.006);
-  ch.hips.rotation.z=p.moving?gait*0.045:0;
-  ch.torso.rotation.y=p.moving?-gait*0.10:Math.sin(performance.now()/3200)*0.03;
+  /* Mature realistic animation (v79): blended walk/run/sprint gait with
+     knee lift in swing-through, elbow drive, hip roll/yaw, counter-rotating
+     torso, head stabilisation, landing dip, jump/fall pose, idle weight
+     shift and breathing. All joints damped — no snapping, not childish. */
+  var A=S.anim||(S.anim={move:0,run:0,prevHeading:p.heading,turn:0});
+  var damp=function(cur,target,rate){return cur+(target-cur)*(1-Math.exp(-dt*(rate||10)));};
+  A.move=damp(A.move,p.moving&&!p.sitting?1:0,7);
+  A.run=damp(A.run,(S.input.run||p.sprint)&&p.moving?1:0,5);
+  var dHead=Math.atan2(Math.sin(p.heading-A.prevHeading),Math.cos(p.heading-A.prevHeading));
+  A.turn=damp(A.turn,Math.max(-1,Math.min(1,dHead/Math.max(dt,0.001)*0.12)),6);A.prevHeading=p.heading;
+  var ph=p.phase,gait=Math.sin(ph),gait2=Math.sin(ph+Math.PI);
+  var amp=(0.46+0.34*A.run)*A.move;                 /* leg swing amplitude */
+  var breathe=Math.sin(performance.now()/1500);
+  var idleShift=Math.sin(performance.now()/4200);
+  var bob=A.move*Math.abs(Math.cos(ph))*(0.022+0.030*A.run);
+  var landDip=p.landT>0?Math.sin((p.landT/0.28)*Math.PI)*0.07:0;
+  ch.hips.position.y=0.96+bob-landDip+(1-A.move)*breathe*0.005-(crouch?0.10:0);
+  ch.hips.position.x=(1-A.move)*idleShift*0.018;
+  ch.hips.rotation.z=damp(ch.hips.rotation.z,A.move*gait*0.055+(1-A.move)*idleShift*0.02-A.turn*0.06*A.move,10);
+  ch.hips.rotation.y=damp(ch.hips.rotation.y,A.move*gait*0.07,10);
+  ch.torso.rotation.y=damp(ch.torso.rotation.y,-A.move*gait*0.11+(1-A.move)*Math.sin(performance.now()/3400)*0.035,9);
   ch.torso.scale.set(1+breathe*0.008,1+breathe*0.012,1+breathe*0.010);
-  if(p.sitting&&p.pose!=="lie"){ch.legL.rotation.x=-1.45;ch.legR.rotation.x=-1.45;ch.armL.rotation.x=-0.5;ch.armR.rotation.x=-0.5;}
-  else if(crouch){ch.legL.rotation.x=-0.9;ch.legR.rotation.x=0.55;ch.armL.rotation.x=swing*0.5-0.3;ch.armR.rotation.x=-swing*0.5-0.3;ch.torso.rotation.x=0.32;}
-  else{ch.legL.rotation.x=swing;ch.legR.rotation.x=-swing;ch.armL.rotation.x=-swing*0.72+idle;ch.armR.rotation.x=swing*0.72-idle;ch.torso.rotation.x=p.moving&&S.input.run?0.16:0;}
-  ch.armL.rotation.z=0.09;ch.armR.rotation.z=-0.09;
-  ch.headG.rotation.y=p.moving?0:Math.sin(performance.now()/2400)*0.22;
+  var legLx,legRx,armLx,armRx,kneeLx,kneeRx,elbLx,elbRx,torsoX,armSpread=0.09;
+  if(p.sitting&&p.pose!=="lie"){
+    legLx=legRx=-1.42;kneeLx=kneeRx=1.38;armLx=armRx=-0.42+breathe*0.02;
+    elbLx=elbRx=-0.55;torsoX=0.06+breathe*0.015;
+  }else if(!p.grounded){
+    var rising=p.vy>0.4;
+    legLx=rising?-0.55:0.35;legRx=rising?0.30:-0.25;
+    kneeLx=rising?0.85:0.35;kneeRx=rising?0.45:0.70;
+    armLx=rising?-0.9:-0.35;armRx=rising?-0.7:-0.5;elbLx=elbRx=-0.5;
+    torsoX=rising?0.10:0.20;armSpread=rising?0.28:0.42;
+  }else if(crouch){
+    legLx=-1.05+A.move*gait*0.35;legRx=0.45-A.move*gait*0.35;
+    kneeLx=1.25;kneeRx=0.85;
+    armLx=-0.35+A.move*gait2*0.3;armRx=-0.35+A.move*gait*0.3;
+    elbLx=elbRx=-0.65;torsoX=0.38;
+  }else{
+    legLx=gait*amp;legRx=gait2*amp;
+    /* knee bends mainly while the leg swings through, straight at stance */
+    kneeLx=Math.max(0,Math.sin(ph-0.7))*(0.55+0.65*A.run)*A.move+landDip*4;
+    kneeRx=Math.max(0,Math.sin(ph+Math.PI-0.7))*(0.55+0.65*A.run)*A.move+landDip*4;
+    var armAmp=(0.34+0.30*A.run)*A.move;
+    armLx=gait2*armAmp+breathe*0.018*(1-A.move);
+    armRx=gait*armAmp-breathe*0.018*(1-A.move);
+    elbLx=-(0.28+0.55*A.run)-Math.max(0,gait2)*0.18*A.move;
+    elbRx=-(0.28+0.55*A.run)-Math.max(0,gait)*0.18*A.move;
+    torsoX=A.move*(0.035+0.13*A.run)+landDip*1.4;
+  }
+  ch.legL.rotation.x=damp(ch.legL.rotation.x,legLx,14);
+  ch.legR.rotation.x=damp(ch.legR.rotation.x,legRx,14);
+  ch.armL.rotation.x=damp(ch.armL.rotation.x,armLx,12);
+  ch.armR.rotation.x=damp(ch.armR.rotation.x,armRx,12);
+  if(ch.kneeL)ch.kneeL.rotation.x=damp(ch.kneeL.rotation.x,kneeLx,14);
+  if(ch.kneeR)ch.kneeR.rotation.x=damp(ch.kneeR.rotation.x,kneeRx,14);
+  if(ch.elbowL)ch.elbowL.rotation.x=damp(ch.elbowL.rotation.x,elbLx,12);
+  if(ch.elbowR)ch.elbowR.rotation.x=damp(ch.elbowR.rotation.x,elbRx,12);
+  ch.torso.rotation.x=damp(ch.torso.rotation.x,torsoX,9);
+  ch.armL.rotation.z=damp(ch.armL.rotation.z,armSpread,8);
+  ch.armR.rotation.z=damp(ch.armR.rotation.z,-armSpread,8);
+  /* head stabilised against hip roll; slow look-around only at idle */
+  ch.headG.rotation.z=damp(ch.headG.rotation.z,-ch.hips.rotation.z*0.7,8);
+  ch.headG.rotation.y=damp(ch.headG.rotation.y,
+    p.moving?A.turn*0.25:Math.sin(performance.now()/2600)*0.20,5);
+  ch.headG.rotation.x=damp(ch.headG.rotation.x,A.move*(0.03+0.05*A.run),8);
   /* third-person camera */
   var dist=p.zone==="city"?8.5:6.4;
   var cx=p.x-Math.sin(p.camYaw)*Math.cos(p.camPitch)*dist;
   var cz=p.z-Math.cos(p.camYaw)*Math.cos(p.camPitch)*dist;
   var cy=1.7+Math.sin(p.camPitch)*dist;
-  S.camera.position.lerp(new T.Vector3(cx,cy,cz),0.16);
-  S.camera.lookAt(p.x,1.45+(p.sitting?-0.4:0),p.z);
+  if(S.faceView){
+    S.camera.position.lerp(new T.Vector3(p.x+Math.sin(p.heading)*1.05,1.62,p.z+Math.cos(p.heading)*1.05),0.35);
+    S.camera.lookAt(p.x,1.52,p.z);
+  }else{
+    S.camera.position.lerp(new T.Vector3(cx,cy,cz),0.16);
+    S.camera.lookAt(p.x,1.45+(p.sitting?-0.4:0),p.z);
+  }
   S.sun.position.set(p.x+18,26,p.z+12);S.sun.target.position.set(p.x,0,p.z);S.sun.target.updateMatrixWorld();
   var t0=performance.now();
   S.renderer.render(S.scene,S.camera);
@@ -564,9 +763,9 @@ function render2D(){
   if(cv.width!==w){cv.width=w;cv.height=h;}
   var c=cv.getContext("2d"),p=S.p,scale=Math.min(w,h)/17;
   var ox=w/2-p.x*scale,oy=h/2-p.z*scale;
-  c.fillStyle=p.zone==="city"?"#87b5d6":"#241a10";c.fillRect(0,0,w,h);
+  c.fillStyle=p.zone==="city"?"#1a2436":"#101014";c.fillRect(0,0,w,h);
   function rect(x,z,rw,rd,col){c.fillStyle=col;c.fillRect(ox+(x-rw/2)*scale,oy+(z-rd/2)*scale,rw*scale,rd*scale);}
-  if(p.zone==="apartment"){rect(0,0.6,14,12,"#8a6b4a");rect(-4.6,-3.4,2.2,3.4,"#33455e");rect(4.4,-3.9,2.4,1.1,"#4a3826");rect(-5.6,1.8,1.4,2.6,"#5a4632");rect(5.9,2.2,1.3,1.2,"#b9c4cc");rect(0.4,3.7,3.2,1.2,"#2e4a3a");rect(0,6.4,2.4,0.5,"#c9a227");}
+  if(p.zone==="apartment"){rect(0,0.6,14,12,"#4a3421");rect(0,0.6,6,4,"#101014");rect(-4.6,-3.4,2.2,3.4,"#33455e");rect(4.4,-3.9,2.4,1.1,"#4a3826");rect(-5.6,1.8,1.4,2.6,"#5a4632");rect(5.9,2.2,1.3,1.2,"#b9c4cc");rect(6.35,-0.8,0.9,1.5,"#3d4a55");rect(0.4,3.7,3.2,1.2,"#2e4a3a");rect(0,6.4,2.4,0.5,"#c9a227");}
   else{rect(65,1,34,16,"#5c6658");rect(65,4.2,34,4.6,"#2c2f33");rect(64,2.6,4.4,1.9,"#16283f");rect(56,-7,5,4,"#8d99ae");rect(72,-7,6,4,"#a26769");rect(60,6.2,2.4,0.5,"#c9a227");}
   INTERACTS.forEach(function(it){if((p.zone==="city")!==(it.x>40))return;
     c.strokeStyle="rgba(201,162,39,.8)";c.beginPath();c.arc(ox+it.x*scale,oy+it.z*scale,it.r*scale*0.55,0,7);c.stroke();});
@@ -576,12 +775,346 @@ function render2D(){
   c.fillStyle=S.avatar.skin;c.beginPath();c.arc(0,scale*0.1,scale*0.2,0,7);c.fill();
   c.fillStyle=S.avatar.hairColor;c.beginPath();c.arc(0,-scale*0.05,scale*0.2,Math.PI,0);c.fill();
   c.restore();
+  if(S.tapTarget){c.strokeStyle="#f5d76e";c.lineWidth=3;c.beginPath();
+    c.arc(ox+S.tapTarget.x*scale,oy+S.tapTarget.z*scale,14,0,7);c.stroke();}
+  if(S.faceView){var fx=w/2,fy=h*0.42,fr=Math.min(w,h)*0.22;
+    c.fillStyle=S.avatar.skin;c.beginPath();c.arc(fx,fy,fr,0,7);c.fill();
+    c.fillStyle=S.avatar.hairColor;c.beginPath();c.arc(fx,fy-fr*0.55,fr*0.85,Math.PI,0);c.fill();
+    if(S.avatar.beard){c.beginPath();c.arc(fx,fy+fr*0.45,fr*0.72,0,Math.PI);c.fill();}
+    c.fillStyle="#14100c";[-0.36,0.36].forEach(function(s2){c.beginPath();c.arc(fx+s2*fr,fy-fr*0.08,fr*0.07,0,7);c.fill();});
+    c.fillStyle="#fff";c.font="bold 16px sans-serif";c.textAlign="center";
+    c.fillText("دیدن چهره · Gesicht",fx,fy+fr+30);}
   c.fillStyle="#fff";c.font="bold 15px sans-serif";c.textAlign="center";
   c.fillText(p.sitting?"نشسته · Sitzen":(S.input.crouch?"چمباتمه · Hocken":S.input.run?"دویدن · Laufen":"راه رفتن · Gehen"),w/2,44);
 }
-function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v78 · کاراکتر قابل‌کنترل · آپارتمان و شهر · جوی‌استیک · 3D-Welt · Third-Person</button>';
+/* ---------- world action rewards: XP + game money, anti-farming ----------
+   Every meaningful in-world action/mission/interaction pays XP (CourseXP,
+   module-capped) and fictional euros (GameWallet), HUD refreshes at once.
+   Anti-farming: each action pays once per Berlin day, world XP capped at
+   30/day and world euros at 1,500/day (range euros separately capped
+   3,000/day); repeats give energy/info only, never duplicate rewards. */
+var REWARD_KEY="ihk-3d-rewards-v79";
+function berlinDay(){
+  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+  catch(e){return new Date().toISOString().slice(0,10);}
 }
-window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,nearestInteract:nearestInteract};
+function loadRewards(){
+  var d={day:berlinDay(),claimed:{},xpToday:0,euroToday:0,rangeEuroToday:0,xpTotal:0,missionActive:false};
+  try{var p=JSON.parse(localStorage.getItem(REWARD_KEY)||"null");
+    if(p){d.xpTotal=p.xpTotal||0;
+      if(p.day===d.day){d.claimed=p.claimed||{};d.xpToday=p.xpToday||0;d.euroToday=p.euroToday||0;
+        d.rangeEuroToday=p.rangeEuroToday||0;d.missionActive=!!p.missionActive;}}}catch(e){}
+  return d;
+}
+function saveRewards(){try{localStorage.setItem(REWARD_KEY,JSON.stringify(S.rewards));}catch(e){}}
+function claimWorldReward(key,xp,euro,domain,fa,de){
+  var r=S.rewards;
+  if(r.claimed[key])return {xp:0,euro:0,msg:" · امروز قبلاً گرفتی، تکرار جایزه ندارد · Heute schon erhalten"};
+  xp=Math.min(xp||0,Math.max(0,30-r.xpToday));
+  euro=Math.min(euro||0,Math.max(0,1500-r.euroToday));
+  if(!xp&&!euro)return {xp:0,euro:0,msg:" · سقف جایزه امروز پر شد · Tageslimit erreicht"};
+  var givenXp=0;
+  if(xp){
+    try{if(window.CourseXP)givenXp=CourseXP.award(xp,domain);}catch(e){}
+    if(!window.CourseXP){givenXp=xp;r.xpTotal+=xp;}
+  }
+  var givenEuro=euro?walletEarn(euro,fa,de):0;
+  r.claimed[key]=1;r.xpToday+=givenXp;r.euroToday+=givenEuro;saveRewards();refreshHudStats();
+  var parts=[];
+  if(givenXp)parts.push("+"+givenXp+" XP");
+  if(givenEuro)parts.push("+"+walletFmt(givenEuro));
+  return {xp:givenXp,euro:givenEuro,msg:parts.length?(" · جایزه: "+parts.join(" · ")):""};
+}
+/* ---------- training armory + optional shooting range (v79) ----------
+   Integrated from the uploaded house/range prototype: armory cabinet in the
+   apartment, buy/select/sell training guns, 60s moving-target canvas range
+   with ADS zoom, reload, spare mags, recoil/flash/shells and sounds.
+   Optional fun only: no course XP, no rank/medal/IHK-core progression,
+   targets only (no people), fictional game money only. The AK stays behind
+   the existing market collection lock (750 XP / 12,000 €). */
+var RANGE_KEY="ihk-3d-range-v79";
+function loadRangeSave(){
+  var d={own:[0],gun:0,best:0,money:500,energy:85};
+  try{var p=JSON.parse(localStorage.getItem(RANGE_KEY)||"null");if(p){d.own=Array.isArray(p.own)?p.own:[0];d.gun=p.gun||0;d.best=p.best||0;
+    if(typeof p.money==="number")d.money=p.money;if(typeof p.energy==="number")d.energy=p.energy;}}catch(e){}
+  if(d.own.indexOf(0)<0)d.own.push(0);
+  return d;
+}
+function saveRangeSave(){try{localStorage.setItem(RANGE_KEY,JSON.stringify(S.rangeSave));}catch(e){}}
+function walletBalance(){try{if(window.GameWallet)return GameWallet.balance();}catch(e){}return S.rangeSave.money;}
+function walletFmt(n){try{if(window.GameWallet)return GameWallet.fmt(n);}catch(e){}return Math.round(n).toLocaleString("de-DE")+" €";}
+function walletSpend(amount,fa,de){
+  try{if(window.GameWallet)return GameWallet.spend(amount,fa,de);}catch(e){}
+  if(S.rangeSave.money<amount)return false;S.rangeSave.money-=amount;saveRangeSave();return true;
+}
+function walletEarn(amount,fa,de){
+  try{if(window.GameWallet)return GameWallet.earn(amount,fa,de,true);}catch(e){}
+  S.rangeSave.money+=amount;saveRangeSave();return amount;
+}
+function energyNow(){try{if(window.GameWallet)return GameWallet.energy().energy;}catch(e){}return S.rangeSave.energy;}
+function energyUse(amount){
+  try{if(window.GameWallet)return GameWallet.useEnergy(amount);}catch(e){}
+  var used=Math.min(S.rangeSave.energy,amount);S.rangeSave.energy-=used;saveRangeSave();return used;
+}
+function energyAdd(amount){
+  try{if(window.GameWallet)return GameWallet.addEnergy(amount,"استراحت و غذا","Ruhe und Essen",true);}catch(e){}
+  var before=S.rangeSave.energy;S.rangeSave.energy=Math.min(100,S.rangeSave.energy+amount);saveRangeSave();
+  return S.rangeSave.energy-before;
+}
+function ownsGun(i){
+  if(i===0)return true;
+  if(i===1){try{if(window.GameWallet&&GameWallet.state().owned.indexOf("collection-ak-kalashnikov")>=0)return true;}catch(e){}}
+  return S.rangeSave.own.indexOf(i)>=0;
+}
+function refreshHudStats(){
+  if(!S||!S.ov)return;var st=hudStats(),elx=S.ov.querySelector(".t3d-stats");
+  if(elx)elx.textContent="XP "+st.xp+"/1000 · "+st.euro+" · ⚡"+st.energy+"%";
+}
+function openArmory(resultMsg){
+  if(!S)return;S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
+  var box=S.ov.querySelector(".t3d-armory");box.hidden=false;
+  var xp=0;try{if(window.CourseXP)xp=CourseXP.state().total||0;}catch(e){}
+  var rows=RANGE_GUNS.map(function(g,i){
+    var has=ownsGun(i),sel=S.rangeSave.gun===i&&has,locked=g.need&&xp<g.need&&!has;
+    var label,disabled="";
+    if(sel)label=i===2?"فروش "+walletFmt(g.price/2)+" · Verkaufen":"انتخاب شده · Ausgewählt";
+    else if(has)label="انتخاب · Auswählen";
+    else if(i===1)label=locked?("قفل: "+g.need+" XP + بازار · Gesperrt"):("از بازار بخر "+walletFmt(g.price)+" · Im Markt kaufen");
+    else label="خرید "+walletFmt(g.price)+" · Kaufen";
+    if(sel&&i!==2)disabled=" disabled";
+    return '<button type="button" class="t3d-gun'+(sel?" on":"")+'" data-gun="'+i+'"'+disabled+'>'+
+      '<b>'+g.fa+' · <span dir="ltr">'+g.de+'</span></b>'+
+      '<small>'+g.cap+' تیر · Schuss'+(g.auto?" · خودکار · Automatik":"")+(g.need?" · نیاز "+g.need+" XP":"")+'</small>'+
+      '<span>'+label+'</span></button>';
+  }).join("");
+  box.innerHTML='<div class="t3d-armory-card" role="dialog" aria-label="اتاق اسلحه تمرینی">'+
+   '<h3>🎯 اتاق اسلحه‌ی تمرینی · Trainings-Waffenkammer</h3>'+
+   '<p>سرگرمی اختیاری داخل بازی؛ مجوز واقعی نیست و جای آموزش IHK را نمی‌گیرد. فقط هدف دایره‌ای، بدون آدم. پایان تمرین: پول بازی + ۵ XP روزی یک بار.<br>'+
+   '<span dir="ltr">Optionaler Spielspaß; keine echte Erlaubnis, ersetzt kein IHK-Lernen. Nur runde Ziele, keine Menschen. Belohnung: Spielgeld + 5 XP einmal täglich.</span></p>'+
+   (resultMsg?'<p class="t3d-range-result">'+resultMsg+'</p>':"")+
+   '<p><b>موجودی: <span dir="ltr">'+walletFmt(walletBalance())+'</span> · انرژی '+energyNow()+'/۱۰۰ · بهترین امتیاز '+S.rangeSave.best+'</b></p>'+
+   '<div class="t3d-gun-list">'+rows+'</div>'+
+   '<button type="button" class="t3d-chip t3d-range-go">رفتن به میدان تیر (۶۰ ثانیه · انرژی ۱۰) · Zum Schießstand</button>'+
+   '<button type="button" class="t3d-chip t3d-armory-out">برگشت به خانه · Zurück zur Wohnung</button></div>';
+  box.querySelectorAll("[data-gun]").forEach(function(b){b.addEventListener("click",function(){armoryPick(parseInt(b.dataset.gun,10));});});
+  box.querySelector(".t3d-range-go").addEventListener("click",startRange);
+  box.querySelector(".t3d-armory-out").addEventListener("click",closeArmory);
+}
+function closeArmory(){
+  if(!S)return;S.ov.querySelector(".t3d-armory").hidden=true;S.uiOpen=false;refreshHudStats();
+}
+function armoryPick(i){
+  var g=RANGE_GUNS[i],has=ownsGun(i);
+  if(has){
+    if(S.rangeSave.gun===i&&i===2){ /* sell scoped back at half price */
+      S.rangeSave.own=S.rangeSave.own.filter(function(k){return k!==i;});S.rangeSave.gun=0;
+      walletEarn(g.price/2,"فروش تفنگ تمرینی","Trainingsgewehr verkauft");saveRangeSave();
+      toast("فروخته شد · Verkauft");openArmory();refreshHudStats();return;
+    }
+    S.rangeSave.gun=i;saveRangeSave();openArmory();return;
+  }
+  if(i===1){toast("AK در بازار است: ۷۵۰ XP و ۱۲٬۰۰۰ € کلکسیون اختیاری · AK im Markt: 750 XP, optionale Sammlung");return;}
+  if(!walletSpend(g.price,"خرید "+g.fa,g.de+" gekauft")){toast("پول بازی کافی نیست · Nicht genug Spielgeld");return;}
+  S.rangeSave.own.push(i);S.rangeSave.gun=i;saveRangeSave();openArmory();refreshHudStats();
+  toast("خریده و انتخاب شد · Gekauft und ausgewählt");
+}
+/* ----- range session ----- */
+function rangeSound(kind){
+  try{
+    if(window.ArcadeAudio&&window.ArcadeAudio.muted)return;
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    var ctx=S.audioCtx||(S.audioCtx=new AC());if(ctx.resume)ctx.resume();
+    var t=ctx.currentTime;
+    function noise(freq,dur,vol){
+      var buf=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*dur),ctx.sampleRate),d=buf.getChannelData(0);
+      for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.6);
+      var src=ctx.createBufferSource();src.buffer=buf;
+      var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=freq;
+      var gn=ctx.createGain();gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      src.connect(f);f.connect(gn);gn.connect(ctx.destination);src.start(t);
+    }
+    function tone(freq,dur,vol){
+      var o=ctx.createOscillator(),gn=ctx.createGain();o.frequency.value=freq;
+      gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      o.connect(gn);gn.connect(ctx.destination);o.start(t);o.stop(t+dur);
+    }
+    if(kind==="shot"){noise(S.rangeSave.gun===2?900:1700,S.rangeSave.gun===2?0.45:0.22,0.55);noise(7000,0.06,0.35);}
+    else if(kind==="hit")tone(2100,0.15,0.18);
+    else if(kind==="empty")tone(900,0.05,0.12);
+    else if(kind==="reload"){noise(600,0.1,0.3);setTimeout(function(){noise(1200,0.12,0.3);},700);}
+  }catch(e){}
+}
+function newTarget(){return {x:0.2+Math.random()*0.6,y:0.2+Math.random()*0.25,
+  v:(Math.random()<0.5?-1:1)*(0.06+Math.random()*0.1),holes:[]};}
+function startRange(){
+  if(!S||S.range)return;
+  if(energyNow()<10){toast("انرژی کافی نیست؛ بخواب یا غذا بخور · Nicht genug Energie");return;}
+  energyUse(10);
+  S.ov.querySelector(".t3d-armory").hidden=true;
+  var box=S.ov.querySelector(".t3d-range");box.hidden=false;S.uiOpen=true;
+  var g=RANGE_GUNS[S.rangeSave.gun];
+  S.range={time:60,ammo:g.cap,mags:3,score:0,hits:0,shots:0,q:newTarget(),fx:[],cool:0,flash:0,
+    back:0,rel:0,ads:false,hold:false,ax:0,ay:0,w:0,H:0,last:0,pop:null,raf:0};
+  bindRange(box);refreshHudStats();
+  S.range.raf=requestAnimationFrame(drawRange);
+}
+function bindRange(box){
+  if(box.dataset.bound)return;box.dataset.bound="1";
+  var cv=box.querySelector("canvas"),drag=null,tap=null;
+  cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];tap=[e.clientX,e.clientY,Date.now()];
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}});
+  cv.addEventListener("pointermove",function(e){
+    if(!S||!S.range||!drag)return;
+    var k=S.range.ads?1.1/RANGE_GUNS[S.rangeSave.gun].zoom:1.3;
+    S.range.ax+=(e.clientX-drag[0])*k;S.range.ay+=(e.clientY-drag[1])*k;drag=[e.clientX,e.clientY];
+  });
+  cv.addEventListener("pointercancel",function(){drag=null;});
+  cv.addEventListener("pointerup",function(e){
+    drag=null;if(!S||!S.range||!tap)return;
+    if(Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>10||Date.now()-tap[2]>350)return;
+    var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,G=S.range;
+    if(G.ads){var z=RANGE_GUNS[S.rangeSave.gun].zoom;G.ax+=(x-G.w/2)/z;G.ay+=(y-G.H*0.45)/z;}
+    else{G.ax=x;G.ay=y;}
+    rangeFire();
+  });
+  var fireBtn=box.querySelector(".t3d-fire");
+  fireBtn.addEventListener("pointerdown",function(e){e.preventDefault();
+    try{fireBtn.setPointerCapture(e.pointerId);}catch(err){}
+    if(S&&S.range){S.range.hold=true;rangeFire();}});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    fireBtn.addEventListener(ev,function(){if(S&&S.range)S.range.hold=false;});});
+  box.querySelector(".t3d-ads").addEventListener("click",function(){
+    if(S&&S.range&&S.range.rel<=0){S.range.ads=!S.range.ads;this.classList.toggle("on",S.range.ads);}});
+  box.querySelector(".t3d-reload").addEventListener("click",rangeReload);
+  box.querySelector(".t3d-range-quit").addEventListener("click",function(){endRange();});
+}
+function rangeFire(){
+  var G=S&&S.range;if(!G||G.cool>0||G.rel>0)return;
+  var g=RANGE_GUNS[S.rangeSave.gun];
+  if(!G.ammo){rangeSound("empty");G.cool=0.3;return;}
+  G.ammo--;G.shots++;G.cool=g.rate;G.flash=0.06;G.back=1;rangeSound("shot");
+  var q=G.q,dx=G.ax-q.x*G.w,dy=G.ay-q.y*G.H,d=Math.hypot(dx,dy),pts=rangeHitPoints(d);
+  if(pts){G.hits++;G.score+=pts;q.holes.push([dx,dy]);rangeSound("hit");
+    G.pop={t:0.8,s:"+"+pts};
+    for(var i=0;i<10;i++)G.fx.push({x:G.ax,y:G.ay,vx:(Math.random()-0.5)*320,vy:(Math.random()-0.7)*320,t:0.35,c:"#ffd34d",s:3});
+    if(q.holes.length>2)G.q=newTarget();
+  }else{
+    for(var j=0;j<4;j++)G.fx.push({x:G.ax,y:G.ay,vx:(Math.random()-0.5)*200,vy:(Math.random()-0.7)*200,t:0.3,c:"#aab",s:3});
+  }
+  G.fx.push({x:G.w*0.62,y:G.H*0.8,vx:120+Math.random()*90,vy:-260,t:1.2,c:"#d9a441",s:9,shell:true});
+  G.ay-=g.kick;G.ax+=(Math.random()-0.5)*g.kick*0.6;
+}
+function rangeReload(){
+  var G=S&&S.range;if(!G||G.rel>0||!G.mags||G.ammo===RANGE_GUNS[S.rangeSave.gun].cap)return;
+  G.rel=1.6;G.mags--;G.ads=false;G.hold=false;rangeSound("reload");
+  G.fx.push({x:G.w*0.6,y:G.H*0.82,vx:-30,vy:0,t:1.1,c:"#22262c",s:20,mag:true});
+  var adsBtn=S.ov.querySelector(".t3d-ads");if(adsBtn)adsBtn.classList.remove("on");
+}
+function drawRangeGun(c,G,w,H){
+  var k=S.rangeSave.gun,drop=G.rel>0?Math.sin(Math.PI*(1-G.rel/1.6))*90:0,b=G.back*12;
+  var bx=w*0.82+b,by=H-30+drop+b,mx=w*0.45+(G.ax-w/2)*0.4+b,my=H*0.76+drop+b;
+  var L=Math.hypot(mx-bx,my-by),a=Math.atan2(my-by,mx-bx);
+  c.save();c.translate(bx,by);c.rotate(a);if(Math.cos(a)<0)c.scale(1,-1);
+  function rect(col,x,y,rw,rh){c.fillStyle=col;c.fillRect(x,y,rw,rh);}
+  function poly(col,pts){c.fillStyle=col;c.beginPath();pts.forEach(function(p,i){c[i?"lineTo":"moveTo"](p[0],p[1]);});c.closePath();c.fill();}
+  var dk="#22262c",st="#4a515a",wd="#8a5a30";
+  if(k===0){rect(st,30,-22,L-30,20);rect(dk,30,-4,L-45,13);poly(dk,[[35,0],[78,0],[54,84],[12,84]]);
+    rect("#111",L-14,-29,6,8);rect("#111",38,-29,12,8);}
+  else{
+    poly(k===1?wd:"#3b4a35",[[-86,0],[20,-15],[20,15],[-86,42]]);
+    rect(dk,15,-19,L*0.45,28);rect(k===1?wd:"#3b4a35",L*0.5,-13,L*0.22,20);rect(st,L*0.72,-8,L*0.28,8);
+    poly(dk,[[30,8],[54,8],[40,52],[18,52]]);
+    if(G.rel<=0||G.rel<0.5){if(k===1)poly("#15181c",[[L*0.28,8],[L*0.4,8],[L*0.5,70],[L*0.4,76]]);
+      else rect("#15181c",L*0.28,8,26,28);}
+    if(k===1){rect("#111",L-14,-28,6,20);rect("#111",L*0.4,-26,14,9);}
+    else{rect("#111",L*0.12,-43,L*0.38,17);rect("#111",L*0.1,-47,20,24);rect("#111",L*0.48,-49,22,28);rect(st,L*0.25,-28,13,11);}
+  }
+  c.fillStyle="#b77f58";c.beginPath();c.arc(k?38:30,30,17,0,7);c.fill();
+  if(k){c.beginPath();c.arc(L*0.6,13,15,0,7);c.fill();}
+  c.restore();
+  if(G.flash>0){c.fillStyle="#ffb31a";c.beginPath();c.arc(mx,my,17,0,7);c.fill();
+    c.fillStyle="#fff6c0";c.beginPath();c.arc(mx,my,8,0,7);c.fill();}
+}
+function drawRange(ts){
+  if(!S||!S.range)return;
+  var G=S.range,box=S.ov.querySelector(".t3d-range"),cv=box.querySelector("canvas"),c=cv.getContext("2d");
+  var dt=G.last?Math.min(0.05,(ts-G.last)/1000):0.016;G.last=ts;
+  G.time-=dt;G.cool-=dt;G.flash-=dt;G.back=Math.max(0,G.back-dt*7);
+  if(G.rel>0){G.rel-=dt;if(G.rel<=0)G.ammo=RANGE_GUNS[S.rangeSave.gun].cap;}
+  var w=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight;
+  if(cv.width!==w||cv.height!==H){cv.width=w;cv.height=H;
+    if(!G.ax){G.ax=G.q.x*w;G.ay=G.q.y*H;}}
+  G.w=w;G.H=H;
+  var g=RANGE_GUNS[S.rangeSave.gun];
+  if(G.hold&&g.auto)rangeFire();
+  G.ax=Math.max(10,Math.min(w-10,G.ax+Math.sin(ts/430)*(G.ads?2:7)*dt*8));
+  G.ay=Math.max(10,Math.min(H*0.72,G.ay+Math.cos(ts/610)*(G.ads?2:7)*dt*8));
+  var q=G.q;q.x+=q.v*dt;
+  if(q.x<0.15||q.x>0.85){q.v*=-1;q.x=Math.max(0.15,Math.min(0.85,q.x));}
+  var z=G.ads?g.zoom:1,cx=w/2,cy=H*0.45;
+  c.save();
+  if(G.ads){c.translate(cx,cy);c.scale(z,z);c.translate(-G.ax,-G.ay);}
+  var sky=c.createLinearGradient(0,-H,0,H*0.55);sky.addColorStop(0,"#7fa8c4");sky.addColorStop(1,"#c8d8e2");
+  c.fillStyle=sky;c.fillRect(-w,-H,w*3,H*1.55);
+  c.fillStyle="#8d7f63";c.fillRect(-w,H*0.55,w*3,H);
+  c.fillStyle="#6b5c45";for(var i=0;i<6;i++)c.fillRect(-w,H*0.58+i*i*13,w*3,3);
+  c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=2;
+  for(var lane=0;lane<5;lane++){c.beginPath();c.moveTo(w*(0.1+lane*0.2),H*0.55);c.lineTo(w*(0.02+lane*0.24),H);c.stroke();}
+  var tx=q.x*w,ty=q.y*H;
+  c.fillStyle="#4a3a2a";c.fillRect(tx-4,ty,8,H*0.62-ty);
+  [["#f4f1e8",38],["#1d1d1d",29],["#f4f1e8",20],["#c0392b",8]].forEach(function(r){
+    c.fillStyle=r[0];c.beginPath();c.arc(tx,ty,r[1],0,7);c.fill();});
+  c.fillStyle="#000";q.holes.forEach(function(h){c.beginPath();c.arc(tx+h[0],ty+h[1],3,0,7);c.fill();});
+  c.restore();
+  var sx=G.ads?cx:G.ax,sy=G.ads?cy:G.ay;
+  if(!G.ads){
+    drawRangeGun(c,G,w,H);
+    c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(sx,sy,9,0,7);
+    c.moveTo(sx-18,sy);c.lineTo(sx-5,sy);c.moveTo(sx+5,sy);c.lineTo(sx+18,sy);c.stroke();
+  }else if(S.rangeSave.gun===2){
+    var r=w*0.44;c.fillStyle="#000";c.beginPath();c.rect(0,0,w,H);c.arc(cx,cy,r,0,7,true);c.fill();
+    c.fillRect(cx-r,cy-1,r*2,2);c.fillRect(cx-1,cy-r,2,r*2);
+    c.fillStyle="#e11";c.beginPath();c.arc(cx,cy,3,0,7);c.fill();
+  }else{
+    var yy=cy+G.back*12;c.fillStyle="#111";c.fillRect(cx-4,yy,8,44);
+    c.fillStyle="#ff8a00";c.beginPath();c.arc(cx,yy+3,3,0,7);c.fill();
+    c.fillStyle="#1b1e22";c.fillRect(cx-48,yy+38,37,25);c.fillRect(cx+11,yy+38,37,25);
+    if(G.flash>0){c.fillStyle="rgba(255,211,77,.65)";c.beginPath();c.arc(cx,yy-6,28,0,7);c.fill();}
+  }
+  G.fx=G.fx.filter(function(p){return (p.t-=dt)>0;});
+  G.fx.forEach(function(p){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.shell&&p.y>H-12&&p.vy>0){p.y=H-12;p.vy*=-0.4;p.vx*=0.6;}
+    c.fillStyle=p.c;c.fillRect(p.x,p.y,p.mag?p.s:p.s,p.mag?44:p.shell?5:p.s);});
+  if(G.pop&&(G.pop.t-=dt)>0){c.fillStyle="#fff";c.font="bold 19px Tahoma,sans-serif";c.textAlign="center";
+    c.fillText(G.pop.s,sx,sy-42-(0.8-G.pop.t)*30);}
+  for(var a=0;a<g.cap;a++){c.fillStyle=a<G.ammo?"#e8a317":"rgba(0,0,0,.4)";
+    c.fillRect(10+(a%15)*9,10+Math.floor(a/15)*20,6,15);}
+  box.querySelector(".t3d-range-info").textContent=
+    "زمان "+Math.ceil(Math.max(0,G.time))+" · امتیاز "+G.score+" · اصابت "+G.hits+"/"+G.shots+
+    " · خشاب یدک "+G.mags+(G.rel>0?" · تعویض خشاب…":"")+
+    " · Zeit "+Math.ceil(Math.max(0,G.time))+" · Punkte "+G.score+" · Reserve "+G.mags;
+  if(G.time<=0){endRange();return;}
+  G.raf=requestAnimationFrame(drawRange);
+}
+function endRange(){
+  if(!S||!S.range)return;
+  var G=S.range;cancelAnimationFrame(G.raf);S.range=null;
+  S.ov.querySelector(".t3d-range").hidden=true;
+  var reward=Math.min(rangeReward(G.score),Math.max(0,3000-S.rewards.rangeEuroToday));
+  S.rewards.rangeEuroToday+=reward;saveRewards();
+  var rangeXp=claimWorldReward("range-training",5,0,"verhalten","تمرین میدان تیر اختیاری","Optionales Schießstand-Training");
+  if(G.score>S.rangeSave.best)S.rangeSave.best=G.score;
+  saveRangeSave();
+  if(reward)walletEarn(reward,"جایزه میدان تیر اختیاری","Optionaler Schießstand-Bonus");
+  refreshHudStats();
+  openArmory("تمرین تمام شد · امتیاز "+G.score+" · اصابت "+G.hits+"/"+G.shots+
+    " · جایزه پول بازی +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (روزی یک بار)":"")+
+    "<br><span dir=\"ltr\">Training beendet · Punkte "+G.score+" · Treffer "+G.hits+"/"+G.shots+
+    " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
+}
+function homeHtml(){
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v79 · کاراکتر قابل‌کنترل · آپارتمان و شهر · جوی‌استیک · 3D-Welt · Third-Person</button>';
+}
+window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,openArmory:openArmory};
 window.openThree3D=open;
 })();

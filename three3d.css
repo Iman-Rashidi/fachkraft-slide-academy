@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v78 — third-person 3D prototype UI (phone-first) */
+/* IHK Security Life Sim v79 — third-person 3D prototype UI (phone-first) */
 .t3d-overlay{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none;font-family:inherit}
 .t3d-stage{position:absolute;inset:0}
 .t3d-stage canvas{display:block;width:100%;height:100%}
@@ -10,7 +10,7 @@
 .t3d-custom-btn{top:calc(env(safe-area-inset-top,0px) + 58px);background:rgba(8,12,18,.75);color:#f5d76e;border:1px solid rgba(201,162,39,.8)}
 .t3d-prompt{position:absolute;left:50%;bottom:31%;transform:translateX(-50%) translateY(8px);background:rgba(8,12,18,.82);color:#fff;border:1px solid #c9a227;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;opacity:0;transition:.18s;pointer-events:none;max-width:92vw;text-align:center}
 .t3d-prompt.show{opacity:1;transform:translateX(-50%)}
-.t3d-toast{position:absolute;left:50%;top:17%;transform:translateX(-50%) translateY(-8px);background:rgba(14,59,46,.92);color:#fff;border:1px solid #2e7d46;border-radius:16px;padding:10px 18px;font-size:15px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;max-width:92vw;text-align:center}
+.t3d-toast{z-index:10;position:absolute;left:50%;top:17%;transform:translateX(-50%) translateY(-8px);background:rgba(14,59,46,.92);color:#fff;border:1px solid #2e7d46;border-radius:16px;padding:10px 18px;font-size:15px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;max-width:92vw;text-align:center}
 .t3d-toast.show{opacity:1;transform:translateX(-50%)}
 .t3d-joy{position:absolute;inset-inline-start:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.35);backdrop-filter:blur(3px)}
 .t3d-joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d76e,#c9a227 70%);box-shadow:0 6px 18px rgba(0,0,0,.5)}
@@ -31,3 +31,29 @@
 .t3d-done{margin-top:16px;width:100%;background:#c9a227;color:#14100c}
 @media (max-width:480px){.t3d-joy{width:118px;height:118px}.t3d-btns{grid-template-columns:repeat(2,66px)}.t3d-btns button{width:66px;height:66px}.t3d-btns .t3d-act{width:142px}.t3d-hud{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.t3d-prompt,.t3d-toast{transition:none}}
+/* v79 training armory + optional range + face view */
+.t3d-face-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);inset-inline-end:10px;background:rgba(8,12,18,.75);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:4}
+.t3d-face-btn.on{background:#c9a227;color:#14100c}
+.t3d-armory{position:absolute;inset:0;z-index:8;background:rgba(5,8,12,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.t3d-armory[hidden],.t3d-range[hidden]{display:none!important}
+.t3d-armory-card{background:rgba(10,14,20,.97);color:#fff;border:1px solid #c9a227;border-radius:20px;padding:16px;width:min(560px,100%);max-height:88dvh;overflow:auto}
+.t3d-armory-card h3{margin:0 0 8px;color:#f5d76e}
+.t3d-armory-card p{font-size:13.5px;line-height:1.55}
+.t3d-range-result{background:rgba(14,59,46,.85);border:1px solid #2e7d46;border-radius:14px;padding:10px 12px;font-weight:700}
+.t3d-gun-list{display:grid;gap:10px;margin:12px 0}
+.t3d-gun{display:flex;flex-direction:column;gap:3px;text-align:start;background:#1b2735;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:12px 14px;font-size:14px}
+.t3d-gun small{opacity:.85}
+.t3d-gun span{color:#f5d76e;font-weight:800}
+.t3d-gun.on{border-color:#f5d76e;background:rgba(201,162,39,.18)}
+.t3d-gun:disabled{opacity:.75}
+.t3d-armory-card .t3d-range-go,.t3d-armory-card .t3d-armory-out{width:100%;margin-top:8px;padding:13px}
+.t3d-armory-card .t3d-range-go{background:#c9a227;color:#14100c}
+.t3d-range{position:absolute;inset:0;z-index:9;background:#101820;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.t3d-range-info{color:#fff;font-weight:800;font-size:14px;text-align:center;background:rgba(8,12,18,.75);border:1px solid rgba(201,162,39,.65);border-radius:12px;padding:9px 10px}
+.t3d-range canvas{flex:1;min-height:0;width:100%;background:#2b3a47;border-radius:16px;touch-action:none}
+.t3d-range-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center}
+.t3d-range-btns button{background:#1b2735;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;min-height:58px;font-weight:900;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.t3d-range-btns button small{font-size:10px;opacity:.85}
+.t3d-range-btns button.on{background:#c9a227;color:#14100c}
+.t3d-range-btns .t3d-fire{width:88px;height:88px;justify-self:center;border-radius:50%;color:#fff;border:5px solid #2a2e33;background:radial-gradient(circle at 35% 30%,#e2564a,#7d120c);box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.t3d-range-quit{background:rgba(8,12,18,.8);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:11px;font-weight:800}
