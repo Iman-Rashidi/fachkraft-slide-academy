@@ -1,3 +1,12 @@
+## v92 — Technical Audit Fixes (not published yet)
+
+- Service Worker precache deduplicated (`assets/notwehr.webp` / `assets/nothilfe.webp` duplicates removed, 164 entries), all precache paths validated by automated test, and install is resilient per-file (`Promise.allSettled`) so one missing asset cannot block PWA install/offline.
+- Unified save schema version 2 with checksum, entry validation (known keys only, size cap, JSON validity), corrupt-entry restore from snapshot (not only missing keys), migration from v91 snapshot/keys, visible save/import errors in the home save card, and export/import backup JSON (`fachkraft-save-v92.json`) for independent backup/restore.
+- Automated tests: `npm test` (`tests/audit.test.js`) checks precache duplicates/paths, index references, save schema/corrupt restore/export-import/error visibility, XP/content flags, and syntax of all root JS. CI workflow `.github/workflows/ci.yml` runs it on push/PR.
+- XP separation: learning/mastery XP only from assessed learning, exam-style decisions and reviewed reports; fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness. Game rank is not exam readiness.
+- Content source flags: `NEEDS_LEGAL_REVIEW`, `officialIhk:false` — educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources. Supabase remains development-only, not operational multi-device sync.
+- One current version **v92**; cache `fachkraft-slides-v92`. Not published, not phone-verified.
+
 ## v91 — Macro Writing + Incident Report Registration + Police Handover
 
 - New Persian/German section **Makro-Schreiben & Ereignisbericht**: seven templates (fresh theft/§127 temporary detention, de-escalation, Hausrecht, lost child, blocked emergency exit/fire, first aid, shift handover), one-tap macro sentences with Persian under German, 5W fields, Sachverhalt, Maßnahmen, Polizeiübergabe, evidence, result and signature.

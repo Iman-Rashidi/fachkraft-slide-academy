@@ -1,12 +1,15 @@
-/* Unified save v91 — one current version, one automatic backup snapshot.
+/* Unified save v92 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v91";
-var SNAP_KEY="ihk-unified-save-v91";
-var OLD_SNAP_KEY="ihk-unified-save-v90"; /* v91: migrate the v90 snapshot, never orphan progress */
+var VERSION="v92";
+var SCHEMA_VERSION=2;
+var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
+var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
+var SNAP_KEY="ihk-unified-save-v92";
+var OLD_SNAP_KEY="ihk-unified-save-v91"; /* v92: migrate the v91 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -16,8 +19,8 @@ var KEYS=[
  "ihk-3d-progress-v75",                 /* 3D position/zone/camera (legacy key kept) */
  "ihk-3d-rewards-v79",                  /* 3D world rewards (legacy key kept) */
  "ihk-3d-range-v79",                    /* range guns/best/local money (legacy key kept) */
- "ihk-companion-v91","ihk-citizen-missions-v91","ihk-incident-reports-v91","ihk-crime-observation-v91", /* companion, citizen missions, reports, crime observation */
- "ihk-companion-v90","ihk-citizen-missions-v90","ihk-incident-reports-v90", /* v91 migration backups */
+ "ihk-companion-v92","ihk-citizen-missions-v92","ihk-incident-reports-v92","ihk-crime-observation-v92", /* companion, citizen missions, reports, crime observation */
+ "ihk-companion-v91","ihk-citizen-missions-v91","ihk-incident-reports-v91", /* v92 migration backups */
  "ihk-life-sim-v73",                    /* life-sim stage/onboarding (legacy key kept) */
  "ihk-virtual-life-v1","ihk-house-v1","ihk-missions-v1","ihk-lifelines-v1",
  "ihk-domain-mastery-v1","ihk-game-feedback-v1","ihk-game-collections-v1",
@@ -29,20 +32,35 @@ var KEYS=[
  "fachkraft-micro-v58","fachkraft-games-v50","fachkraft-hokm-tutorial-seen",
  "full-exam-autosave"
 ];
-var lastJson="",lastAt=0;
+var lastJson="",lastAt=0,lastError="";
 function storage(){try{return window.localStorage;}catch(e){return null;}}
 function parse(v){try{return JSON.parse(v||"null");}catch(e){return null;}}
+function checksum(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return ("0000000"+(h>>>0).toString(16)).slice(-8);}
+function validEntry(k,v){
+ if(KEYS.indexOf(k)<0||typeof v!=="string"||v.length>2000000)return false;
+ var t=v.trim(); if(!t)return false;
+ if(t[0]==="{"||t[0]==="["){try{JSON.parse(t);}catch(e){return false;}}
+ return true;
+}
+function validateSnapshot(snap){
+ if(!snap||typeof snap!=="object"||!snap.entries||typeof snap.entries!=="object"||Array.isArray(snap.entries))return false;
+ if(snap.schemaVersion!=null&&snap.schemaVersion>SCHEMA_VERSION)return false;
+ var clean={};Object.keys(snap.entries).forEach(function(k){if(validEntry(k,snap.entries[k]))clean[k]=snap.entries[k];});
+ if(snap.checksum&&snap.checksum!==checksum(JSON.stringify(snap.entries)))return false;
+ snap.entries=clean;snap.schemaVersion=snap.schemaVersion||1;return true;
+}
 function readSnapshot(){
  var ls=storage();if(!ls)return null;
  var snap=parse(ls.getItem(SNAP_KEY))||parse(ls.getItem(OLD_SNAP_KEY));
- return snap&&snap.entries&&typeof snap.entries==="object"?snap:null;
+ return validateSnapshot(snap)?snap:null;
 }
 function restoreMissing(){
  var ls=storage(),snap=readSnapshot(),restored=[];
  if(!ls||!snap)return restored;
  KEYS.forEach(function(k){
-  if(ls.getItem(k)===null&&typeof snap.entries[k]==="string"){
-   try{ls.setItem(k,snap.entries[k]);restored.push(k);}catch(e){}
+  var cur=ls.getItem(k);
+  if((cur===null||!validEntry(k,cur))&&validEntry(k,snap.entries[k])){
+   try{ls.setItem(k,snap.entries[k]);restored.push(k);}catch(e){lastError="Restore failed: "+(e&&e.message||e);}
   }
  });
  return restored;
@@ -52,7 +70,7 @@ function collect(){
  if(!ls)return entries;
  KEYS.forEach(function(k){
   var v=ls.getItem(k);
-  if(typeof v==="string")entries[k]=v;
+  if(validEntry(k,v))entries[k]=v;
  });
  return entries;
 }
@@ -61,17 +79,17 @@ function snapshot(force){
  var entries=collect(),json=JSON.stringify(entries);
  if(!force&&json===lastJson)return false;
  try{
-  ls.setItem(SNAP_KEY,JSON.stringify({version:VERSION,at:Date.now(),entries:entries}));
-  lastJson=json;lastAt=Date.now();return true;
- }catch(e){return false;}
+  ls.setItem(SNAP_KEY,JSON.stringify({version:VERSION,schemaVersion:SCHEMA_VERSION,at:Date.now(),checksum:checksum(json),entries:entries}));
+  lastJson=json;lastAt=Date.now();lastError="";return true;
+ }catch(e){lastError="Save failed (storage full/blocked): "+(e&&e.message||e);return false;}
 }
 function forget(key){
  /* Intentional reset (standalone restart): drop one entry so the backup
     does not resurrect it on next load. */
  var ls=storage(),snap=readSnapshot();if(!ls||!snap)return false;
- delete snap.entries[key];snap.at=Date.now();
+ delete snap.entries[key];snap.at=Date.now();snap.schemaVersion=SCHEMA_VERSION;snap.checksum=checksum(JSON.stringify(snap.entries));
  try{ls.setItem(SNAP_KEY,JSON.stringify(snap));lastJson=JSON.stringify(collect());return true;}
- catch(e){return false;}
+ catch(e){lastError="Save failed: "+(e&&e.message||e);return false;}
 }
 function status(){
  var ls=storage();
@@ -81,7 +99,7 @@ function status(){
  var app=ls?parse(ls.getItem("fachkraft-slide-academy-v1")):null;
  var pos=ls?parse(ls.getItem("ihk-3d-progress-v75")):null;
  var life=ls?parse(ls.getItem("ihk-life-sim-v73")):null;
- var comp=ls?parse(ls.getItem("ihk-companion-v91")||ls.getItem("ihk-companion-v90")):null;
+ var comp=ls?parse(ls.getItem("ihk-companion-v92")||ls.getItem("ihk-companion-v91")):null;
  var xp=0;
  if(course&&course.modules)Object.keys(course.modules).forEach(function(k){xp+=Math.max(0,Math.round(course.modules[k]||0));});
  return{
@@ -99,8 +117,25 @@ function status(){
   companionTalks:comp&&typeof comp.talks==="number"?comp.talks:0,
   companionSitting:!!(comp&&comp.sitting),
   savedAt:lastAt||(readSnapshot()||{}).at||null,
-  keysSaved:Object.keys(collect()).length
+  keysSaved:Object.keys(collect()).length,
+  schemaVersion:SCHEMA_VERSION,lastError:lastError,xpPolicy:XP_POLICY,contentSourceFlags:CONTENT_SOURCE_FLAGS
  };
+}
+function exportBackup(){
+ snapshot(true);
+ return JSON.stringify({app:"fachkraft-slide-academy",version:VERSION,schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),checksum:checksum(JSON.stringify(collect())),entries:collect()},null,2);
+}
+function importBackup(text){
+ var data=parse(text);
+ if(!data||data.app!=="fachkraft-slide-academy"||!validateSnapshot(data)){lastError="Import failed: invalid backup file.";return false;}
+ var ls=storage();if(!ls){lastError="Import failed: storage unavailable.";return false;}
+ try{Object.keys(data.entries).forEach(function(k){ls.setItem(k,data.entries[k]);});lastError="";snapshot(true);return true;}
+ catch(e){lastError="Import failed: "+(e&&e.message||e);return false;}
+}
+function downloadBackup(){
+ if(typeof document==="undefined")return false;
+ var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v92.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();
@@ -112,7 +147,11 @@ function html(){
   +'<b>✅ نسخه واحد '+VERSION+' · ذخیره خودکار فعال</b>'
   +'<p class="sub">مرحله، پیشرفت، XP، پول، موقعیت و آواتار روی گوشی ذخیره و هنگام ورود بعدی بازیابی می‌شود.'
   +' · <span dir="ltr">Eine Version '+VERSION+': Stufe, Fortschritt, XP, Geld, Position und Avatar werden automatisch gespeichert.</span></p>'
-  +'<p class="sub"><b dir="ltr">'+bits.join(" · ")+'</b></p></div>'
+  +'<p class="sub"><b dir="ltr">'+bits.join(" · ")+'</b></p>'
+  +(s.lastError?'<p class="sub" role="alert" style="color:#ffb3b3"><b>⚠ خطای ذخیره · Save error:</b> '+s.lastError+'</p>':'')
+  +'<p class="sub">XP یادگیری از سرگرمی جداست؛ رتبه بازی قبولی IHK نیست. · <span dir="ltr">Learning XP is separate from fun rewards; game rank is not IHK exam readiness. Content: NEEDS_LEGAL_REVIEW, not official IHK.</span></p>'
+  +'<p><button type="button" onclick="UnifiedSave.downloadBackup()">⬇ پشتیبان‌گیری · Backup exportieren</button> '
+  +'<label>⬆ بازیابی · Importieren <input type="file" accept="application/json" onchange="var f=this.files[0];if(f)f.text().then(function(t){if(UnifiedSave.importBackup(t))location.reload();else alert(UnifiedSave.status().lastError);});"></label></p></div>'
   +'<div class="couple-card" dir="rtl" role="status" aria-label="افسر و همراه همیشه کنار هم">'
   +'<img class="couple-poster" src="'+((typeof window!=="undefined"&&window.COUPLE_POSTER)||"assets/couple-poster.webp")+'" alt="افسر عضلانی با پیراهن مشکی و جلیقه و نشان، کنار همراه با موهای دم‌اسبی و یونیفرم مشکی حرفه‌ای">'
   +'<div><b>مرد و زن همیشه با هم · <span dir="ltr">Offizier &amp; Partnerin immer zusammen</span></b>'
@@ -127,7 +166,7 @@ snapshot(true);
 if(typeof window!=="undefined"){
  window.APP_VERSION=VERSION;
  window.UnifiedSave={version:VERSION,keys:KEYS.slice(),snapshot:snapshot,
-  restoreMissing:restoreMissing,forget:forget,status:status,html:html};
+  restoreMissing:restoreMissing,forget:forget,status:status,html:html,exportBackup:exportBackup,importBackup:importBackup,downloadBackup:downloadBackup,schemaVersion:SCHEMA_VERSION,xpPolicy:XP_POLICY,contentSourceFlags:CONTENT_SOURCE_FLAGS};
  window.addEventListener("pagehide",function(){snapshot(true);});
  window.addEventListener("beforeunload",function(){snapshot(true);});
  if(typeof document!=="undefined"){
@@ -139,6 +178,6 @@ if(typeof window!=="undefined"){
  if(saveTimer&&saveTimer.unref)saveTimer.unref();
 }
 if(typeof module!=="undefined"&&module.exports){
- module.exports={VERSION:VERSION,KEYS:KEYS,SNAP_KEY:SNAP_KEY};
+ module.exports={VERSION:VERSION,KEYS:KEYS,SNAP_KEY:SNAP_KEY,SCHEMA_VERSION:SCHEMA_VERSION,validEntry:validEntry,validateSnapshot:validateSnapshot,checksum:checksum,XP_POLICY:XP_POLICY,CONTENT_SOURCE_FLAGS:CONTENT_SOURCE_FLAGS};
 }
 })();
