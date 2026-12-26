@@ -1,5 +1,5 @@
 "use strict";
-/* IHK-Formular v38 — generic exam-form practice layout.
+/* IHK-Formular v39 — generic exam-form practice layout.
    Resembles the structure of the learner-supplied cover sheet;
    instructions are summarized in own words, not copied verbatim. */
 (function(){
@@ -106,7 +106,8 @@ function ihkHome(){
  wrap(gameHead("🧾 IHK-Formular / فرم دقیق IHK")+`
  <div class="mf-card"><h3>🧾 فرم تمرین دقیق IHK</h3>
  <p>مثل برگه واقعی: Kopfleiste، Bereich 45، Berufsnummer 6556، دو پرونده، ۱۰۰ امتیاز و خط‌های پاسخ. روی گوشی بنویس؛ خودکار ذخیره می‌شود. بعد چاپ/PDF بگیر یا فرم پرشده را دانلود کن.</p>
- <p id="ihkSaved">ذخیره خودکار روی همین گوشی</p></div>
+ <p id="ihkSaved">ذخیره خودکار روی همین گوشی</p>
+ <button class="gbtn" onclick="ihkFilledHome()">📄 فرم پرشده با همه سؤال‌ها و جواب‌ها · ۱۰ پرونده · ۵۱ تکلیف</button></div>
  <div class="ihk-controls">
   <label>Familienname, Vorname / نام خانوادگی، نام
    <input value="${esc(fs.name)}" oninput="ihkSet('name',this.value)" placeholder="RASHIDI IMAN" dir="ltr"></label>
@@ -173,8 +174,82 @@ function ihkPrint(){
  w.document.write(standaloneHtml());w.document.close();w.focus();
  setTimeout(()=>w.print(),350);
 }
+
+/* Filled IHK form: all supplied cases/tasks with model answers.
+   Data comes from musterfragen.js (window.MUSTER_CASES, paraphrased). */
+const FILLED_SETS=[
+ {key:"s24v",exam:"Abschlussprüfung Sommer 2024",nr:"1",title:"Situationsgerechtes Verhalten und Handeln",minutes:60,cases:["s24konzert","s24shop"],note:"Vollständig: Fall 1 (50) + Fall 2 (50) = 100 Punkte.",noteFa:"کامل: پرونده ۱ (۵۰) + پرونده ۲ (۵۰) = ۱۰۰ امتیاز."},
+ {key:"s25v",exam:"Abschlussprüfung Sommer 2025",nr:"1",title:"Situationsgerechtes Verhalten und Handeln",minutes:60,cases:["s25werk","s25festival"],note:"Gesendete Seiten: Werkschutz sichtbar 44 + Festival 50 = 94 Punkte. 6 Punkte sind nicht erkennbar und wurden nicht erfunden.",noteFa:"صفحه‌های ارسالی: کارخانه ۴۴ + جشنواره ۵۰ = ۹۴ امتیاز؛ شش امتیاز مشخص نیست و حدس زده نشده است."},
+ {key:"s25r",exam:"Abschlussprüfung Sommer 2025",nr:"2",title:"Anwendung von Rechtsgrundlagen für Sicherheitsdienste",minutes:90,cases:["s25rechtbar","s25rechtpark"],note:"Vollständig: Fall 1 Bar (50) + Fall 2 Park (50) = 100 Punkte.",noteFa:"کامل: پرونده ۱ بار (۵۰) + پرونده ۲ پارک (۵۰) = ۱۰۰ امتیاز."},
+ {key:"w2526v",exam:"Abschlussprüfung Winter 2025/26",nr:"1",title:"Situationsgerechtes Verhalten und Handeln",minutes:60,cases:["wverhaltenkonzert","clubdisco"],note:"Vollständig: Fall 1 Konzert (50) + Fall 2 Club/Disco (50) = 100 Punkte.",noteFa:"کامل: پرونده ۱ کنسرت (۵۰) + پرونده ۲ کلاب/دیسکو (۵۰) = ۱۰۰ امتیاز."},
+ {key:"w2526r",exam:"Abschlussprüfung Winter 2025/26",nr:"2",title:"Anwendung von Rechtsgrundlagen für Sicherheitsdienste",minutes:90,cases:["wrechtpark"],note:"Unvollständig: nur Fall 1 Freizeitpark (50 Punkte). Fall 2 fehlt.",noteFa:"ناقص: فقط پرونده ۱ شهربازی (۵۰ امتیاز)؛ پرونده ۲ نیست."},
+ {key:"hospital",exam:"Abschlussprüfung (Jahr nicht erkennbar)",nr:"2",title:"Anwendung von Rechtsgrundlagen für Sicherheitsdienste",minutes:90,cases:["hospital"],note:"Unvollständig: nur Fall 2 Krankenhaus (50 Punkte). Deckblatt und Fall 1 fehlen.",noteFa:"ناقص: فقط پرونده ۲ بیمارستان (۵۰ امتیاز)؛ جلد و پرونده ۱ نیست."}];
+const filledCases=set=>(window.MUSTER_CASES||[]).filter(c=>set.cases.includes(c.id));
+function filledMethod(t){
+ const x=(t.td+" "+t.sd+" "+t.terms.join(" ")).toLowerCase();
+ if(/übersetz|englisch|english/.test(x))return["Inhalt sichern → höflich ansprechen → kurze Sätze → Grund/Regel → Hilfe oder Wunsch","معنی اصلی را نگه دار، مودب شروع کن، جمله کوتاه بنویس، دلیل یا قانون را بگو و با کمک یا آرزوی خوب تمام کن."];
+ if(/panik|räumung|notausgang|evakuierung|erste hilfe|zusammengebrochen/.test(x))return["Ruhe und Information → Wege frei halten → Menschen lenken → Schwache helfen → Sammelplatz und Kontrolle","آرامش و اطلاع روشن، باز نگه‌داشتن مسیر، هدایت جمعیت، کمک به ناتوان‌ها، محل تجمع و کنترل نهایی."];
+ if(/§|stgb|bgb|stpo|straf|recht|hausrecht|festnahme|erpressung|diebstahl|beleidigung/.test(x))return["Sachverhalt → Tatbestand und Paragraph → Rechtswidrigkeit/Rechtfertigung → Schuld → Ergebnis","واقعه، عناصر جرم و پاراگراف، دلیل موجه، مسئولیت کیفری و نتیجه؛ فرمول TRS."];
+ if(/modell|johari|distanz|frustration|aggression|motiv/.test(x))return["Begriff/Modell nennen → Teile erklären → Beispiel aus dem Fall → Wirkung → Maßnahme","نام مدل یا مفهوم، بخش‌ها، مثال از پرونده، اثر و اقدام عملی."];
+ return["Gefahr erkennen → Eigenschutz und Abstand → ruhig ansprechen → Maßnahme/Hilfe → dokumentieren","خطر را بشناس، حفاظت خود و فاصله، صحبت آرام، اقدام یا کمک، و ثبت در پایان."];
+}
+function ihkFilledHome(){
+ const all=window.MUSTER_CASES||[];
+ const nt=all.reduce((n,c)=>n+c.tasks.length,0),pts=all.reduce((n,c)=>n+c.tasks.reduce((a,t)=>a+t.points,0),0);
+ wrap(gameHead("🧾 IHK-Formular · فرم پرشده با سؤال و جواب")+`
+ <div class="mf-card"><h3>📄 فرم پرشده IHK با همه سؤال‌ها و جواب‌ها</h3>
+ <p>${all.length} پرونده · ${nt} تکلیف · ${pts} امتیاز تمرینی. هر مجموعه اول جلد فرم IHK دارد، بعد هر تکلیف با سؤال آلمانی، ترجمه فارسی، روش حل، پاسخ ساده داخل خط‌های پاسخ، پاسخ حرفه‌ای، توضیح فارسی و دام امتحان.</p>
+ <p>Teil 2 (Konzept / WiSo / Kundengespräch) در صفحه‌های ارسالی نبود.</p></div>
+ ${FILLED_SETS.map(set=>{const cs=filledCases(set),p=cs.reduce((n,c)=>n+c.tasks.reduce((a,t)=>a+t.points,0),0);
+  return `<button class="storynode" onclick="ihkFilledSet('${set.key}')"><span class="storynum">${set.nr}</span><span class="storytx"><b dir="ltr">${esc(set.exam)} · Bereich ${set.nr}</b><small dir="ltr">${esc(set.title)} · ${set.minutes} Min. · ${p} Punkte</small><small>${cs.map(c=>esc(c.titleFa)).join(" + ")}</small></span><span class="storybadge">${p}</span></button>`;}).join("")}
+ <button class="gghost" onclick="ihkHome()">برگشت به فرم خالی تمرینی</button>`);
+}
+function ihkFilledSet(key){
+ const set=FILLED_SETS.find(x=>x.key===key);if(!set)return ihkFilledHome();
+ const cs=filledCases(set),total=cs.reduce((n,c)=>n+c.tasks.reduce((a,t)=>a+t.points,0),0);
+ const taskHtml=(c,t)=>{const m=filledMethod(t);return `<section class="ihk-filled-task">
+  <h4 dir="ltr">${esc(c.title)} · Aufgabe ${esc(t.label)} (${t.points} Punkte) <span class="ihk-korrektur">Korrekturrand</span></h4>
+  <p dir="ltr" lang="de"><b>Situation:</b> ${esc(t.sd)}</p>${fa(t.sf)}
+  <p dir="ltr" lang="de"><b>Aufgabe:</b> ${esc(t.td)}</p>${fa(t.tf)}
+  <div class="ihk-filled-method"><b>🧭 Methode / روش حل</b><p dir="ltr" lang="de">${esc(m[0])}</p>${fa(m[1])}</div>
+  <p class="ihk-filled-label">✍ Einfache Prüfungsantwort / پاسخ ساده داخل خط‌های پاسخ</p>
+  <div class="ihk-filled-lines" dir="ltr" lang="de">${esc(t.simple)}</div>
+  <p class="ihk-filled-label">⭐ Professionelle Antwort / پاسخ حرفه‌ای</p>
+  <p dir="ltr" lang="de">${esc(t.pro)}</p>${fa(t.mf)}
+  <div class="ihk-filled-trap">⚠ <b>Prüfungsfalle / دام امتحان:</b><p dir="ltr" lang="de">${esc(t.trap)}</p></div>
+  <p class="ihk-filled-terms" dir="ltr">${t.terms.map(x=>`<span>${esc(x)}</span>`).join("")}</p>
+ </section>`;};
+ wrap(gameHead("🧾 "+set.exam)+`
+ <div class="ihk-paper" dir="ltr" lang="de">
+  <div class="ihk-top"><div class="ihk-kopf"><b>Diese Kopfleiste bitte unbedingt ausfüllen!</b>
+   <small>Familienname, Vorname (bitte durch eine Leerspalte trennen)</small>
+   <div>${boxes(fs.name,28)}</div>
+   <div class="ihk-nums"><label>Bereich ${boxes("45",2)}</label><label>Berufsnummer ${boxes("6556",4)}</label>
+   <label>IHK-Nummer ${boxes(fs.ihkNr,3)}</label><label>Prüfungsnummer ${boxes(fs.pruefNr,5)}</label></div></div>
+   <div class="ihk-logo">IHK</div></div>
+  <p class="ihk-termin">Termin: <b>${esc(fs.termin||"—")}</b></p>
+  <h2 class="ihk-title">${esc(set.exam)}</h2><p class="ihk-berufnr">6556</p>
+  <div class="ihk-bereich"><span class="ihk-bignr">${set.nr}</span>
+   <div><h3>${esc(set.title)}</h3><h3>Fachkraft für Schutz und Sicherheit</h3></div></div>
+  <div class="ihk-cols"><div><h4>Teil 1 der Abschlussprüfung</h4>
+   <p>${cs.length} Fall/Fälle in dieser Lernfassung<br>${set.minutes} Minuten Prüfungszeit<br>${total} Punkte in dieser Lernfassung</p></div>
+   <div><h4>Bearbeitungshinweise <small>(Kurzfassung)</small></h4>
+   <ol>${HINWEISE.map(h=>`<li>${esc(h[0])}${fa(h[1])}</li>`).join("")}</ol></div></div>
+  <div class="ihk-bewertung"><b>Bewertung</b> <small>Modellpunkte dieser Lernfassung</small>
+   <div class="ihk-scores">${cs.map(c=>`<span>${esc(c.title.split(":")[0])}: <b>${c.tasks.reduce((a,t)=>a+t.points,0)}</b> Punkte</span>`).join("")}
+   <span>Gesamtpunktzahl: <b>${total}</b></span></div>
+   <p>${esc(set.note)}</p>${fa(set.noteFa)}</div>
+  <div class="ihk-survey"><b>PRÜFUNGSZEIT – NICHT BESTANDTEIL DER PRÜFUNG!</b>
+   <p>☐ 1 Sie hätte kürzer sein können. ☐ 2 Sie war angemessen. ☐ 3 Sie hätte länger sein müssen.</p>
+   ${fa("این قسمت جزء امتحان نیست؛ فقط نظرت درباره کافی بودن زمان است.")}</div>
+  ${cs.map(c=>`<h3 class="ihk-falltitle">${esc(c.title)} (${c.tasks.reduce((a,t)=>a+t.points,0)} Punkte)</h3>${fa(c.titleFa)}${c.tasks.map(t=>taskHtml(c,t)).join("")}`).join("")}
+  <p class="ihk-foot">Übungsformular mit Modellantworten · IDK Academy · kein offizielles IHK-Dokument</p>
+ </div>
+ <button class="gbtn" onclick="window.print()">🖨 چاپ / PDF این فرم پرشده</button>
+ <button class="gghost" onclick="ihkFilledHome()">برگشت به همه مجموعه‌ها</button>`);
+}
 window.openIHKForm=openIHKForm;window.ihkHome=ihkHome;window.ihkSet=ihkSet;
 window.ihkTask=ihkTask;window.ihkAddTask=ihkAddTask;window.ihkRemoveTask=ihkRemoveTask;
-window.ihkReset=ihkReset;window.ihkPrint=ihkPrint;window.ihkDownload=ihkDownload;
+window.ihkReset=ihkReset;window.ihkFilledHome=ihkFilledHome;window.ihkFilledSet=ihkFilledSet;window.ihkPrint=ihkPrint;window.ihkDownload=ihkDownload;
 window.IHK_FORM_STATE=()=>JSON.parse(JSON.stringify(fs));
 })();

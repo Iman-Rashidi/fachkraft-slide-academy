@@ -1,5 +1,5 @@
 "use strict";
-/* Security Business Simulator v38 Master Konzept + Netto/Brutto-Prüfungsformeln — Objektschutz, Veranstaltungsschutz, Verkauf.
+/* Security Business Simulator v39 Master Konzept + Netto/Brutto-Prüfungsformeln — Objektschutz, Veranstaltungsschutz, Verkauf.
    IHK 6-stage Sicherheitskonzept, calculator, Angebot/Rechnung, customer objections.
    Training simulation only; fictional company, hypothetical rates. */
 const BKEY="security-business-v25";
@@ -130,8 +130,8 @@ function bizHome(){document.getElementById("gameWrap").innerHTML=bizHead()+
 `<section class="biz-hero"><div class="biz-hero-in"><span>💼 SECURITY BUSINESS SIMULATOR · IHK KONZEPT</span><h2>تحلیل کن، طراحی کن، حساب کن، بفروش، دفاع کن</h2>
 <p>نه فروشندگی ساده: نیاز مشتری، خطر، Sicherheitskonzept شش‌مرحله‌ای IHK، قیمت و دفاع فنی/حقوقی/اقتصادی.</p>
 <ol class="biz-six">${BSTAGES.map(s=>`<li><span dir="ltr">${s[0]}</span>${faUnder(s[1])}</li>`).join("")}</ol></div></section>
-<button class="gbtn" onclick="masterHome()">🏆 MASTER KONZEPT v38 · توجیه A–H · TOP · محاسبه · مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button>
-<button class="gbtn" onclick="vatHome()">🧮 NETTO ⇄ BRUTTO v38 · مثال روی کاغذ و ماشین‌حساب · فاکتور · 3.000 € Brutto → Netto</button>
+<button class="gbtn" onclick="masterHome()">🏆 MASTER KONZEPT v39 · توجیه A–H · TOP · محاسبه · مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button>
+<button class="gbtn" onclick="vatHome()">🧮 NETTO ⇄ BRUTTO v39 · مثال روی کاغذ و ماشین‌حساب · فاکتور · 3.000 € Brutto → Netto</button>
 <button class="gbtn" onclick="catalogHome()">📖 کاتالوگ دقیق را به مشتری نشان بده · Personal · Kameras · Technik · Mengen · Preise</button>
 <div class="biz-grid">${BIZ.map((s,i)=>`<button class="biz-card3d" onclick="startBiz(${i})"><span class="biz-photo"><img src="${s.img}" alt=""><i class="biz-shine"></i><em>${s.place}</em></span>
 <span class="biz-cardtx"><b dir="ltr">${s.title}</b><small>${s.fa}</small><small dir="ltr">${s.customer}</small>
@@ -310,13 +310,13 @@ function masterMedal(s){return s>=85?"🥇 Gold — Konzept selbstständig entwe
 function masterScore(text,groups){return groups.map(g=>{const p=window.SemanticScore?SemanticScore.groupScore(text,g[1],g[2],g[3]||3).points:0;return[g[0],p,g[2]];});}
 function masterRows(rows){return rows.map(r=>`<div class="skillrow"><span dir="ltr">${r[0]}</span><div class="skillbar"><div style="width:${r[2]?r[1]/r[2]*100:0}%;background:#ffd54a"></div></div><b>${r[1]}/${r[2]}</b></div>`).join("");}
 function masterHome(){clearInterval(masterExamTimer);document.getElementById("gameWrap").innerHTML=masterHead()+
-`<section class="biz-hero"><div class="biz-hero-in"><span>🏆 IHK MASTER SECURITY CONCEPT & BUSINESS SIMULATOR · v38</span>
+`<section class="biz-hero"><div class="biz-hero-in"><span>🏆 IHK MASTER SECURITY CONCEPT & BUSINESS SIMULATOR · v39</span>
 <h2>چرا این خدمت؟ چرا این راه‌حل؟ چه سودی برای مشتری؟ هزینه چطور حساب شد؟</h2>
 <p dir="ltr">Nicht nur Maßnahmen nennen, sondern Risiko, Begründung, Kundennutzen, Wirtschaftlichkeit und Restrisiko erklären.</p>${faUnder("فقط اسم اقدام کافی نیست؛ خطر، دلیل، فایده مشتری، اقتصادی‌بودن و ریسک باقی‌مانده را توضیح بده.")}
 <p>بهترین نمره Master: <b>${biz.masterBest}/100</b> · ${masterMedal(biz.masterBest)}</p></div></section>
 <button class="gbtn" onclick="masterJustify()">🎯 توجیه هر اقدام A–H · Maßnahme → Risiko → Begründung → Nutzen → Alternative</button>
 <button class="gbtn" onclick="masterCalc()">🧮 محاسبه قدم‌به‌قدم · Lohn ≠ Arbeitgeberkosten ≠ Verrechnungssatz ≠ Gewinn ≠ USt.</button>
-<button class="gbtn" onclick="vatHome()">🧮 Netto/Brutto v38 · جمع، تفریق، ضرب و تقسیم روی کاغذ · کلیدهای ماشین‌حساب · مثال فاکتور</button>
+<button class="gbtn" onclick="vatHome()">🧮 Netto/Brutto v39 · جمع، تفریق، ضرب و تقسیم روی کاغذ · کلیدهای ماشین‌حساب · مثال فاکتور</button>
 <button class="gbtn" onclick="masterDocs()">📄 Angebot · Kostenvoranschlag · Auftragsbestätigung · Rechnung (§14 UStG)</button>
 <button class="gbtn" onclick="masterNegHome()">🤝 مذاکره با مشتری · اعتراض گران/رقیب/فقط دوربین/نیروی کمتر</button>
 <button class="gbtn" onclick="masterCases()">🗂 ۲۰ پرونده واقعی · Büro bis Pharma-Lager</button>
@@ -451,7 +451,7 @@ window.masterDocs=masterDocs;window.masterNegHome=masterNegHome;window.masterNeg
 window.masterCases=masterCases;window.masterCase=masterCase;window.masterCaseEval=masterCaseEval;
 window.masterExam=masterExam;window.masterExamSubmit=masterExamSubmit;
 
-/* ===== v38 Netto/Brutto: paper, calculator and invoice worked examples =====
+/* ===== v39 Netto/Brutto: paper, calculator and invoice worked examples =====
    Netto is 100%. At 19% VAT Brutto is 119% of Netto.
    Reverse is division by 1.19, never Brutto minus 19%. */
 biz.vatBest=biz.vatBest||0; biz.vatDone=biz.vatDone||{};

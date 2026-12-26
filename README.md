@@ -120,3 +120,14 @@ New Musterfragen section (`musterfragen.js`/`musterfragen.css`) from learner-sup
 - Answer pages per Fall/Aufgabe/Punkte with ruled lines; write on phone, autosave in localStorage, add/remove Aufgaben.
 - Print/PDF and download of the filled form (standalone HTML). Generic practice layout, not an official IHK document.
 - Blank PDF template: workspace/your_files/fachkraft-musterfragen/ihk-formular-vorlage.pdf
+
+## v39 · Wichtige Wörter & Sätze / کلمات و جملات مهم
+- New vocabulary section (`vocab.js`/`vocab.css`) inside Musterfragen, also linked from home and Security Academy.
+- 136 terms and 136 ready exam sentences from past-paper topics: Verhalten 48, Recht 52, English tasks 20, exam command words 16.
+- Every entry: German term (English phrase in the English group), Persian meaning, simple German definition with Persian underneath, ready German exam sentence with Persian underneath.
+- Audio for term, German sentence and Persian; search German/Persian; all entries unlocked.
+- Flashcard SRS with boxes 0–5 and review after 10 minutes / 1 / 3 / 7 / 14 / 30 days, saved on the phone.
+- Semantic writing drill: write your own German sentence first, synonyms/paraphrase accepted, missed concepts and model sentence after submission.
+- Separate PDF: workspace/your_files/fachkraft-musterfragen/wichtige-woerter-saetze-fa-de.pdf
+- Editable sources: workspace/your_files/fachkraft-musterfragen/build_vocab.py, vocab-data.json and wichtige-woerter-saetze-fa-de.md
+- Cache and versioned files v39. Existing Musterfragen/Dozenten/IHK-form progress keys are preserved.

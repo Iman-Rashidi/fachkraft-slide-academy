@@ -1,4 +1,4 @@
-/* IHK-Formular v38 */
+/* IHK-Formular v39 */
 .ihk-controls{display:grid;gap:9px;background:#141414;border:1px solid #4d3f16;border-radius:16px;padding:13px;margin:10px 0}
 .ihk-controls label{display:grid;gap:5px;font-weight:700;color:#ffd54a}
 .ihk-controls input,.ihk-controls select{min-height:46px;border-radius:11px;border:1px solid #8a6d1f;background:#0d0d0d;color:#fff;padding:10px;font-size:1rem;box-sizing:border-box;width:100%}
@@ -47,3 +47,13 @@
  .ihk-paper{position:absolute;inset:0;margin:0;box-shadow:none;border-radius:0}
  .ihk-add,.ihk-del{display:none}
 }
+
+/* Filled IHK form with all questions/answers */
+.ihk-filled-task{border-top:2px solid #111;padding:16px 0 8px;page-break-inside:avoid}
+.ihk-filled-task h4{margin:4px 0 10px;font-size:1.02rem}
+.ihk-filled-label{font-weight:800;margin:14px 0 6px;color:#14532d}
+.ihk-filled-lines{min-height:112px;color:#123a6d;font-size:1rem;line-height:28px;padding:0 4px;background:repeating-linear-gradient(#fff,#fff 27px,#9a9a9a 28px)}
+.ihk-filled-method{background:#f7f3e7;border:1px solid #c9a227;padding:9px 11px;margin:10px 0}
+.ihk-filled-trap{background:#fdf0f0;border:1px solid #c98a8a;padding:9px 11px;margin:10px 0}
+.ihk-filled-terms{display:flex;flex-wrap:wrap;gap:6px}
+.ihk-filled-terms span{border:1px solid #8a6d1f;background:#fff8e1;border-radius:999px;padding:4px 10px;font-weight:700;font-size:.85rem}

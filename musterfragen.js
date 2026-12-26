@@ -1,5 +1,5 @@
 "use strict";
-/* Musterfragen v38 — paraphrased practice from learner-supplied past-paper photos.
+/* Musterfragen v39 — paraphrased practice from learner-supplied past-paper photos.
    No long verbatim exam text. Learning: German + simple Persian underneath.
    Simulation: German only until submission, then Persian + models. */
 (function(){
@@ -89,14 +89,15 @@ const COMPLETE=[
 ["عکس‌های تکراری","۵۹ فایل در دسته‌های نمونه‌سؤال؛ ۴۳ فایل یکتا؛ ۱۶ کپی دقیق","تکراری‌ها یک بار وارد شدند؛ بعضی صفحه‌ها با عکس متفاوت هم تکرار محتوا بودند"]];
 const allTasks=()=>CASES.flatMap(c=>c.tasks.map(t=>({...t,case:c})));
 const findTask=id=>allTasks().find(t=>t.id===id);
-const head=t=>gameHead("📝 Musterfragen · "+t)+`<div class="mf-nav"><button onclick="musterHome()">🏠 نمونه‌سؤال‌ها</button><button onclick="musterComplete()">✅ کامل‌بودن</button>${CASES.map(c=>`<button onclick="musterCase('${c.id}')">${esc(c.titleFa)}</button>`).join("")}</div>`;
+const head=t=>gameHead("📝 Musterfragen · "+t)+`<div class="mf-nav"><button onclick="musterHome()">🏠 نمونه‌سؤال‌ها</button><button onclick="musterComplete()">✅ کامل‌بودن</button><button onclick="vocabHome()">🔤 کلمات و جملات مهم</button>${CASES.map(c=>`<button onclick="musterCase('${c.id}')">${esc(c.titleFa)}</button>`).join("")}</div>`;
 const wrap=h=>{document.getElementById("gameWrap").innerHTML=h;const o=document.getElementById("gameOverlay");if(o)o.scrollTop=0;};
 function score(text,t){const parts=String(text||"").split(/(?<=[.!?])\s+|\n+/).filter(Boolean);const strengths=t.c.map(c=>window.SemanticScore?Math.max(SemanticScore.anyMatch(text,c),...parts.map(x=>SemanticScore.anyMatch(x,c))):0);const ratio=strengths.reduce((a,b)=>a+b,0)/t.c.length;const words=text.trim()?text.trim().split(/\s+/).length:0;const missed=t.c.filter((c,i)=>strengths[i]<.45).map(c=>c.split("|")[0]);return{ratio,points:Math.round(t.points*ratio*10)/10,missed,words};}
 function resultHtml(text,t){const r=score(text,t);return `<div class="mf-result"><b>نمره معنایی: ${r.points} / ${t.points} Punkte</b><p>${r.words} کلمه · مترادف و جمله‌بندی خودت قبول است؛ عین پاسخ مدل لازم نیست.</p>${r.missed.length?`<p class="mf-miss">❌ مفهوم جاافتاده: <b dir="ltr">${esc(r.missed.join(", "))}</b></p>`:"<p>✅ همه مفهوم‌های اصلی را گفتی.</p>"}<h4>پاسخ ساده امتحانی</h4>${de(t.simple)}<h4>پاسخ حرفه‌ای</h4>${de(t.pro,t.mf)}<div class="mf-trap">⚠ <b>دام امتحان:</b> ${de(t.trap)}</div><h4>اصطلاحات کلیدی</h4><div class="mf-terms">${t.terms.map(x=>`<span dir="ltr">${esc(x)}</span>`).join("")}</div></div>`;}
 function openMusterfragen(){openGame();musterHome();}
 function musterHome(){const total=allTasks().length,pts=allTasks().reduce((s,t)=>s+t.points,0);wrap(head("Musterfragen der Vorjahre / نمونه سؤالات سال‌های قبل")+`
-<section class="mf-hero"><img src="assets/stadium-crowd.webp" alt="Prüfung"><div><span>MUSTERFRAGEN v38 · بازنویسی آموزشی</span><b>Erst selbst auf Deutsch schreiben, dann Modellantwort sehen.</b>${fa("اول خودت آلمانی بنویس، بعد پاسخ ساده و حرفه‌ای را ببین. متن سؤال‌ها بازنویسی شده، نه کپی طولانی برگه امتحان.")}</div></section>
-<div class="mf-card"><h3>وضعیت صفحه‌های ارسالی</h3><p>${CASES.length} پرونده · ${total} تکلیف · ${pts} امتیاز تمرینی · همه باز، بدون قفل</p><p>در حالت یادگیری ترجمه ساده فارسی زیر آلمانی است. در شبیه‌سازی تا تحویل فقط آلمانی است.</p><button class="gbtn" onclick="musterComplete()">✅ جدول کامل‌بودن و صفحه‌های غایب</button></div>
+<section class="mf-hero"><img src="assets/stadium-crowd.webp" alt="Prüfung"><div><span>MUSTERFRAGEN v39 · بازنویسی آموزشی</span><b>Erst selbst auf Deutsch schreiben, dann Modellantwort sehen.</b>${fa("اول خودت آلمانی بنویس، بعد پاسخ ساده و حرفه‌ای را ببین. متن سؤال‌ها بازنویسی شده، نه کپی طولانی برگه امتحان.")}</div></section>
+<div class="mf-card"><h3>وضعیت صفحه‌های ارسالی</h3><p>${CASES.length} پرونده · ${total} تکلیف · ${pts} امتیاز تمرینی · همه باز، بدون قفل</p><p>در حالت یادگیری ترجمه ساده فارسی زیر آلمانی است. در شبیه‌سازی تا تحویل فقط آلمانی است.</p><button class="gbtn" onclick="musterComplete()">✅ جدول کامل‌بودن و صفحه‌های غایب</button>
+<button class="gbtn" onclick="vocabHome()">🔤 WICHTIGE WÖRTER & SÄTZE / کلمات و جملات مهم · ۱۳۶ کلمه و جمله آماده</button></div>
 <h3 class="storyh">شبیه‌سازی زمان‌دار · فقط آلمانی تا تحویل</h3>
 <button class="gbtn" onclick="musterExam('s24')">⏱ Sommer 2024 Verhalten · 60 Min. · 100 Punkte</button>
 <button class="gbtn" onclick="musterExam('winterverhalten')">⏱ Winter 2025/26 Verhalten · 60 Min. · 100 Punkte</button>
