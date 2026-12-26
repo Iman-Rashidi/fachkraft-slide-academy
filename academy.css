@@ -1,0 +1,18 @@
+/* Security Academy v19 optimized cinematic 3D */
+.academy-nav{display:flex;gap:6px;overflow:auto;padding:8px 0}.academy-nav button{white-space:nowrap;background:#171717;color:#ffd54a;border:1px solid #8a6d1f;border-radius:999px;padding:8px 12px;font-weight:800}
+.academy3d{position:relative;min-height:300px;border:2px solid #d4af37;border-radius:22px;overflow:hidden;background:#050914;perspective:700px;box-shadow:0 24px 60px #000}
+.academy3d canvas{position:absolute;inset:0;width:100%;height:100%}
+.academy3d.small{min-height:190px}
+.academy-char{position:absolute;bottom:54px;z-index:3;display:flex;flex-direction:column;align-items:center;color:#fff;text-shadow:0 2px 8px #000;font-size:54px;animation:academyFloat 3s ease-in-out infinite;transform:rotateY(-14deg)}
+.academy-char b{font-size:15px;color:#ffd54a}.academy-char small{font-size:11px}.academy-char.left{left:18px}.academy-char.right{right:18px;animation-delay:-1.5s;transform:rotateY(14deg)}
+@keyframes academyFloat{50%{transform:translateY(-10px) rotateY(8deg) scale(1.04)}}
+.academy-title{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;text-align:center;background:rgba(0,0,0,.72);border:1px solid rgba(255,213,74,.5);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:3px;backdrop-filter:blur(6px)}
+.academy-title b{color:#ffd54a;font-size:24px;letter-spacing:.12em}.academy-title span{font-weight:900}.academy-title small{color:#e8e0c8;line-height:1.6}
+.academy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;perspective:800px}
+.academy-grid button{min-height:96px;text-align:right;background:linear-gradient(145deg,#1c1c1c,#090909);color:#fff;border:1px solid #8a6d1f;border-radius:18px;padding:14px;transform:rotateX(4deg);transition:.25s;box-shadow:0 14px 28px rgba(0,0,0,.45)}
+.academy-grid button:hover,.academy-grid button:active{transform:rotateX(0) translateY(-4px) scale(1.02);border-color:#ffd54a}
+.academy-grid b{display:block;color:#ffd54a;margin-bottom:8px}.academy-grid span{line-height:1.6;color:#e8e0c8}
+.academy-card{background:#151515;border:1px solid #6f5718;border-radius:18px;padding:16px;margin:10px 0;line-height:1.7;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.academy-card>b{display:block;color:#ffd54a;font-size:18px}.academy-card span{color:#cfc7ad}.academy-card p{color:#f3ecd8}
+@media(max-width:480px){.academy-grid{grid-template-columns:1fr}.academy-char{font-size:42px;bottom:86px}.academy-title b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.academy-char{animation:none}}

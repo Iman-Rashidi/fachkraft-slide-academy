@@ -733,7 +733,7 @@ function renderGameHome(){
  <h3 class="storyh">۱) اول شخصیت‌ها و نقش‌ها</h3>
  <div class="teamgrid">${TEAM.map(t=>`<div class="teamcard"><div class="teamava">${t.ava}</div><b>${t.name}</b><br><small>${t.role}</small><p>${t.fa}</p></div>`).join("")}</div>
  <div class="castgrid">${GLEVELS.slice(5).map(l=>{const pr=GPROFILES[l.id];return `<div class="castcard"><img src="${l.img}" alt=""><b>${gesc(pr[0])}</b><small>${gesc(pr[1])}</small><em>${gesc(pr[2])}</em></div>`}).join("")}</div>
- <button class="gbtn" onclick="openCards()">🃏 فلش‌کارت جملات طلایی E-R-M-D-P</button>
+ <button class="gbtn" onclick="openAcademy()">🏛 Security Academy · حالت سه‌بعدی سینمایی</button> <button class="gbtn" onclick="openCards()">🃏 فلش‌کارت جملات طلایی E-R-M-D-P</button>
  <h3 class="storyh">۲) نقشه داستان · ۱۵ مرحله</h3>`+
  GACTS.map(a=>`<section class="actbox"><h4>${a[0]}</h4><p class="gsub">${a[1]}</p>${GLEVELS.slice(a[2],a[3]).map((l,j)=>stage(l,a[2]+j)).join("")}</section>`).join("")+
  `<div class="ears"><div class="ear"><b>Sachinhalt</b><br>محتوای واقعی</div><div class="ear"><b>Selbstoffenbarung</b><br>احساس و نیاز</div><div class="ear"><b>Beziehung</b><br>احترام و رابطه</div><div class="ear"><b>Appell</b><br>درخواست پنهان</div></div>

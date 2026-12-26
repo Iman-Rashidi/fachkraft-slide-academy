@@ -48,3 +48,7 @@ Character exam cases v14: Sophia Wolf (Betrug §263 StGB vs. Trickdiebstahl §24
 Security team v17: Sara Lindner (Deeskalation), Thomas Müller (Recht), Murat Yilmaz (TOP/SGB VII), consult button in every round, Deeskalation/Rechtssicherheit skill bars saved on phone, and 24 golden-sentence flashcards E-R-M-D-P with flip, known marking and Persian translation. Cache v18.
 
 Strafanzeige legal panel v18: every one of the 15 game cases has a collapsible/expanded legal panel with crime name, case elements, exact paragraphs, Strafantrag vs. Offizialdelikt, suspect rights (silence, lawyer, interpreter, exculpatory evidence), how to reject the accusation, interactive lawyer/deny choices, and guard limits. Cache v18.
+
+
+## v19 Security Academy
+Optimized cinematic 3D mode (CSS 3D + lightweight canvas): Academy vocabulary, Law Simulator, realistic missions, timed written exam, instructor voice, performance and adaptive weak-topic training.
