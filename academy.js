@@ -1,5 +1,5 @@
 "use strict";
-/* Security Academy v29 — optimized cinematic 3D (CSS 3D + lightweight canvas), no external assets */
+/* Security Academy v30 — optimized cinematic 3D (CSS 3D + lightweight canvas), no external assets */
 const AKEY="security-academy-v20";
 let astate=JSON.parse(localStorage.getItem(AKEY)||"{}");
 astate.answers=astate.answers||{}; astate.vocab=astate.vocab||{}; astate.exams=astate.exams||[];
