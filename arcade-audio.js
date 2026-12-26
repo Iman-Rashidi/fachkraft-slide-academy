@@ -1,5 +1,5 @@
 "use strict";
-/* Arcade audio v53 — all sound generated locally with WebAudio.
+/* Arcade audio v58 — all sound generated locally with WebAudio.
    No external files, no recordings: dice rattle in a bowl, card shuffle,
    santur/setar-like plucked strings + soft daf rhythm, win jingle.
    Starts only after a user tap. Shared mute/volume for Hokm + Nard. */
@@ -109,12 +109,41 @@ function winJingle(){
  [0,2,4,7,4,7].forEach((n,i)=>pluck(t0+i*.17,SCALE[n],.22,master));
  daf(t0,true);daf(t0+.34,false);daf(t0+.68,true);
 }
+/* Applause + crowd cheer for a won trick: many short claps + rising
+   filtered-noise cheer. Generated only, respects shared mute/volume. */
+function applauseCheer(){
+ const c=unlock();if(!c||prefs.muted)return;const t0=c.currentTime+.02;
+ for(let i=0;i<42;i++)click(t0+Math.random()*1.15,1500+Math.random()*2200,.05+Math.random()*.07,.045);
+ const src=c.createBufferSource();src.buffer=noiseBuf(1.25);
+ const f=c.createBiquadFilter();f.type="bandpass";f.Q.value=.8;
+ f.frequency.setValueAtTime(650,t0);f.frequency.exponentialRampToValueAtTime(1250,t0+.55);
+ f.frequency.exponentialRampToValueAtTime(800,t0+1.2);
+ const g=c.createGain();g.gain.setValueAtTime(.0001,t0);
+ g.gain.exponentialRampToValueAtTime(.16,t0+.28);
+ g.gain.exponentialRampToValueAtTime(.0001,t0+1.25);
+ src.connect(f);f.connect(g);g.connect(master);src.start(t0);
+ [0,2,4].forEach((n,i)=>pluck(t0+.12+i*.16,SCALE[n],.14,master));
+}
+/* Gentle crowd "oh" surprise for a lost trick: soft falling voices,
+   no harsh buzzer or penalty sound. */
+function crowdOh(){
+ const c=unlock();if(!c||prefs.muted)return;const t0=c.currentTime+.02;
+ [392,370,349,330].forEach((fq,i)=>{
+  const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+  o.type="sawtooth";o.frequency.setValueAtTime(fq*1.12,t0+i*.035);
+  o.frequency.exponentialRampToValueAtTime(fq*.82,t0+.55);
+  f.type="bandpass";f.frequency.value=720;f.Q.value=2.4;
+  g.gain.setValueAtTime(.0001,t0+i*.035);
+  g.gain.exponentialRampToValueAtTime(.045,t0+.14);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+.62);
+  o.connect(f);f.connect(g);g.connect(master);o.start(t0+i*.035);o.stop(t0+.68);});
+}
 function setMuted(m){prefs.muted=!!m;save();applyVol();
  if(prefs.muted)stopMusic();else if(prefs.music)startMusic();}
 function setMusic(m){prefs.music=!!m;save();
  if(prefs.music&&!prefs.muted)startMusic();else stopMusic();}
 function setVolume(v){prefs.volume=Math.max(0,Math.min(1,v));save();applyVol();}
-window.ArcadeAudio={unlock,diceRattle,shuffle,startMusic,stopMusic,winJingle,
+window.ArcadeAudio={unlock,diceRattle,shuffle,startMusic,stopMusic,winJingle,applauseCheer,crowdOh,
  setMuted,setMusic,setVolume,
  get muted(){return prefs.muted;},get music(){return prefs.music;},
  get volume(){return prefs.volume;}};

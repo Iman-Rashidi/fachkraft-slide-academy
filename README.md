@@ -301,3 +301,26 @@ Cache/versioned files v55.
 
 ## v57 — Persian under every German question
 IHKPuzzleArcade (swipe/cloze/match/sequence/simple/evidence), Trap Analyzer, Micro-Cards, Learning Loop and Atomic Skills now show a simple Persian translation directly under every German question/situation/option in learning mode. Bottom action bars are no longer sticky over content. Full-exam simulation remains German-only by design.
+
+
+## v58 — Hokm learnability and bot questions
+Persian step-by-step tutorial on first Hokm open plus a permanent help button.
+Every Hokm card shows its German term with Persian meaning under it, a distinct
+suit/module colour band and Persian suit name; legal follow-suit cards are
+highlighted with the reason, illegal cards dimmed, trump cards gold-bordered.
+A clear Persian turn banner says whose turn it is and what to do now. Partner
+and opponent bot questions are shown visibly before the next player: module
+label in the suit colour, German question with Persian translation, the bot's
+chosen answer, correct/wrong, Persian explanation and knowledge XP; readable
+pace with Weiter tap or auto-continue. Scoreboard shows knowledge XP per
+player separately from tricks. After each trick a Persian explanation says who won and why. Module purity:
+each suit is one legal module only (StGB crimes, BGB/Hausrecht, StPO,
+GewO/BewachV); deck, user/bot questions and wrong options are built only from
+that suit's bank, with module tags audited in tests. End-of-game Persian
+report: tricks, knowledge XP, correct/wrong per module, user errors with
+German question, Persian translation, correct answer/explanation, weak-module
+practice recommendation, bot scores, practice-errors and new-game buttons.
+Won tricks play generated applause/crowd cheer with an animated star to the
+scoreboard (+1 star); lost tricks show a minus marker with a gentle generated
+crowd "oh" (no harsh penalty); mute and reduced-motion respected, totals in
+the end report.

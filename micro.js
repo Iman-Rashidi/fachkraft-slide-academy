@@ -1,12 +1,12 @@
 "use strict";
-/* Micro-Cards v57 — v2.2 learning flow, local mode until Supabase is connected.
+/* Micro-Cards v58 — v2.2 learning flow, local mode until Supabase is connected.
    One task per screen: Scenario -> Vocabulary (max 5) -> Language Lab -> Answer -> Result.
    Scaffolding: L1 full Persian, L2 tap-word translation, L3 100% German.
    INCOMPLETE_SOURCE: visible in Learn marked "In Vorbereitung", excluded from Exam.
    Local semantic rubric grading: content points separate from language score 0-100.
    FSRS-like local scheduling for MISSED/PARTIAL criteria (labelled local). */
 (function(){
-const KEY="fachkraft-micro-v57";
+const KEY="fachkraft-micro-v58";
 let S=JSON.parse(localStorage.getItem(KEY)||"{}");
 S.level=S.level||1; S.attempts=S.attempts||[]; S.fsrs=S.fsrs||{};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
@@ -92,7 +92,7 @@ const LAB_FA={"s2024-1a": {"builderFa": "از روی حفاظت از خود فا
 let V={mode:"LEARN",qid:null,step:0,built:[],cloze:[],timer:null,left:0,started:0,showFa:false,pop:"",result:null};
 const wrap=()=>document.getElementById("gameWrap");
 const q=()=>QUESTIONS.find(x=>x.id===V.qid);
-function head(title){return `<div class="mc-wrap"><div class="mc-head"><h2>🧩 MICRO-CARDS v57 · ${esc(title)}</h2>
+function head(title){return `<div class="mc-wrap"><div class="mc-head"><h2>🧩 MICRO-CARDS v58 · ${esc(title)}</h2>
 <p><span class="mc-local">حالت محلی · Local Mode — Supabase هنوز وصل نیست</span></p>
 <label>کمک فارسی / Scaffolding: <b id="mcLvl">L${S.level}</b></label>
 <input class="mc-slider" type="range" min="1" max="3" step="1" value="${S.level}" oninput="microLevel(this.value)" aria-label="Scaffolding Level">

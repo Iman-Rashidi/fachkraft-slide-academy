@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-Games v57 — gamification, local XP anti-repeat, in-game ranks only.
+/* Mini-Games v58 — gamification, local XP anti-repeat, in-game ranks only.
    4 games: Term Match, Legal Swipe (with DEPENDS), Case Cloze, Sequence.
    Daily 7-minute mission, streak + freeze, thumb-zone bottom actions. */
 (function(){
@@ -33,7 +33,7 @@ const SEQ={title:"Reihenfolge Konzert-Vorfall",titleFa:"ترتیب اقدام د
  steps:[{de:"Eigenschutz und Abstand",fa:"حفاظت از خود و فاصله"},{de:"Ruhig ansprechen",fa:"آرام صحبت کردن"},{de:"Gefahr erklären und Aufforderung",fa:"توضیح خطر و درخواست روشن"},{de:"Unterstützung anfordern",fa:"درخواست کمک"},{de:"Dokumentieren",fa:"ثبت و گزارش کردن"}]};
 let V={view:"home",matchSel:null,matchDone:new Set(),swipe:0,cloze:[],seq:[],dailyEnd:0};
 const wrap=()=>document.getElementById("gameWrap");
-function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🎲 IHKPuzzleArcade v57 · ${esc(t)}</h2>
+function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🎲 IHKPuzzleArcade v58 · ${esc(t)}</h2>
 <p>⭐ XP ${S.xp} · رتبه درون‌بازی: <b dir="ltr">${esc(rank())}</b> (رسمی نیست) · 🔥 زنجیره ${S.streak} روز · 🧊 انجماد ${S.freezes}</p></div>`;}
 function home(){V.view="home";wrap().innerHTML=head("بازی‌های کوچک")+
 `<div class="mc-card"><button class="mc-btn" onclick="gameDaily()">⏱ مأموریت روزانه ۷ دقیقه‌ای</button> <button class="mc-btn" onclick="gameModes()">🂡 حالت‌ها: حکم/تخته/مدرک</button> <button class="mc-btn" onclick="gameSimple()">🧩 ۱۰ پازل ساده کنسرت/آتش/ایمنی کار</button>
