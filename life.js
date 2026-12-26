@@ -1,5 +1,5 @@
 "use strict";
-/* v74 virtual life: a security trainee's daily life while preparing
+/* v83 virtual life: a security trainee's daily life while preparing
    for the Fachkraft fuer Schutz und Sicherheit exam. Wake, study,
    shift missions per exam module, earn fictional game money, medals,
    equipment, compete with bots, rest at home. Original code/assets.
@@ -135,10 +135,10 @@ function incomeHtml(){
  <p>درجه: <b><span dir="ltr">${p?p.level.name:"Praktikant"}</span> · ${p?p.level.fa:"کارآموز"}</b> ·
  XP دوره <b>${c.total}/۱۰۰۰</b> · مدال بعدی: <b>${medal}</b> ·
  مأموریت امتحان قبول‌شده: <b>${passedCount()}/۵ ماژول</b></p>
- <p>💶 نرخ درآمد v74: هر XP = ۲۰ € (جواب درست = ۲۰۰ €) · برد +۵۰۰ € · مأموریت روزانه +۱٫۰۰۰ € ·
+ <p>💶 نرخ درآمد v83: هر XP = ۲۰ € (جواب درست = ۲۰۰ €) · برد +۵۰۰ € · مأموریت روزانه +۱٫۰۰۰ € ·
  هفتگی +۳٫۰۰۰ € · قبولی مأموریت امتحان +۲٫۰۰۰ € · مدال‌ها +۲٫۵۰۰ تا +۱۵٫۰۰۰ € ·
  حقوق ماهانه کامل درجه پرداخت می‌شود.<br>
- <span dir="ltr">Einkommen v74: 1 XP = 20 € · Sieg +500 € · Tag +1.000 € · Woche +3.000 € ·
+ <span dir="ltr">Einkommen v83: 1 XP = 20 € · Sieg +500 € · Tag +1.000 € · Woche +3.000 € ·
  Prüfungsmission +2.000 € · Medaillen +2.500 bis +15.000 € · volles Monatsgehalt.</span></p>
  <p><small>پول و حقوق فقط داخل بازی و خیالی است، نه پول واقعی. قیمت‌های بازار، خانه و ماشین با این درآمد قابل خریدند.</small></p>
  <div class="wallet-actions">
@@ -185,7 +185,7 @@ function heroHtml(){
  <img class="life-hero-bg" src="assets/house-exterior.webp" alt="خانه مأمور امنیت">
  <figure class="life-hero-fig"><img src="${officerImg()}" alt="کاراکتر طبیعی مأمور امنیت با لباس ${p?p.level.fa:"کارآموز"}">
  <figcaption><b>Iman Rashidi</b><small><span dir="ltr">${p?p.level.name:"Praktikant"}</span> · ${p?p.level.fa:"کارآموز دانشگاه"}</small></figcaption></figure>
- <div class="life-hero-tx"><h2>🏙️ زندگی مجازی مأمور امنیت · <span dir="ltr">Virtuelles Leben v74</span></h2>
+ <div class="life-hero-tx"><h2>🏙️ زندگی مجازی مأمور امنیت · <span dir="ltr">Virtuelles Leben v83</span></h2>
  <p>مثل زندگی واقعی: در خانه بیدار شو، راه برو، فاخ‌کرفت یاد بگیر، مأموریت امتحان انجام بده،
  قبول شو، پول دربیار، مدال بگیر، تجهیزات بخر و با همکارها رقابت کن تا موفق شوی.</p>
  <p dir="ltr">Wie im echten Leben: zu Hause aufwachen, gehen, Fachkraft lernen,
@@ -199,7 +199,7 @@ function homeHtml(){
  const p=profile(),w=wallet();
  return `<section class="life-home" dir="rtl" aria-label="زندگی مجازی">
  <img src="${officerImg()}" alt="کاراکتر مأمور امنیت">
- <span><b>🏙️ زندگی مجازی v74 · مأمور امنیت در حال آموزش فاخ‌کرفت</b>
+ <span><b>🏙️ زندگی مجازی v83 · مأمور امنیت در حال آموزش فاخ‌کرفت</b>
  <small>امروز ${dayPct()}٪ · قبول‌شده ${passedCount()}/۵ ماژول · موجودی ${fmt(w.balance)} ·
  درآمد کل ${fmt(w.earnedTotal)} · درجه ${p?p.level.fa:"کارآموز"}</small></span>
  <button class="act" onclick="VirtualLife.open()">▶ ادامه زندگی و مأموریت امتحان</button></section>`;
@@ -209,7 +209,7 @@ function open(){
  if(!el){el=document.createElement("div");el.id="virtualLife";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="زندگی مجازی مأمور امنیت">
  <div class="gf-col life-col" dir="rtl">
- <div class="gf-col-top"><b>🏙️ زندگی مجازی v74 · <span dir="ltr">Virtuelles Leben</span></b>
+ <div class="gf-col-top"><b>🏙️ زندگی مجازی v83 · <span dir="ltr">Virtuelles Leben</span></b>
  <button class="gf-col-x" onclick="VirtualLife.close()" aria-label="بستن">✕</button></div>
  <div id="lifeBody">${html()}</div>
  <div class="gf-col-actions"><button onclick="VirtualLife.close()">بستن</button></div>

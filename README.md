@@ -1,3 +1,11 @@
+## v83 — One Unified Version + Automatic Save + Human-Like Character
+
+- All confusing older visible version labels unified to the single current **v83** across home buttons, section headers, HUD, standalone title and asset query strings. Historical changelog entries below remain history only.
+- One current service-worker cache (`fachkraft-slides-v83`); activation deletes every older cache. SW registered with `updateViaCache:"none"`.
+- New `save.js` unified automatic save: existing module storage keys are preserved (no progress orphaned), missing keys are restored from the `ihk-unified-save-v83` snapshot, and stage/progress/XP/money/energy/position/avatar/life-sim state are re-snapshotted on change (2 s), page hide and close. Home shows a Persian/German “نسخه واحد v83 · ذخیره خودکار فعال” status card with XP/money/energy/zone.
+- 3D position save now includes camera pitch/state, is validated/clamped on restore, saves every second and on pagehide/visibility-hidden; standalone restart intentionally forgets the backup position entry. Standalone `ihk-wohnung-3d.html` embeds the same unified save and auto-opens.
+- Human-like character (procedural PWA limit): pore/noise skin texture with warm subsurface tint and clearcoat/sheen, brow ridge, jaw angles, chin, nose bridge/wings/nostrils, philtrum and lips, ears, Adam's apple and trapezius, layered hair strands with irregular hairline and sideburns, grey-mixed beard strands with mouth visible, adult proportions, slight forward posture and human asymmetry, uneven breathing with chest expansion and shoulder rise, mature walk with pelvis/leg sway and counter-rotating torso. Honest limit: still a procedural low-poly PWA character with a real face-photo shell, not a photorealistic GLB/PUBG model. Not yet phone-verified.
+
 ## v82 — Detailed Tactical Character: Anatomy, Clothing, Boots
 
 - Body anatomy precisely modelled (procedural): pectorals/abdomen, deltoids/biceps/triceps, forearm flexors/extensors, glutes/hip flexors, quadriceps/hamstrings/adductors, calves/shins, natural proportions kept (~1.82 units, head ~1/7.5), real face photo shell kept.

@@ -45,7 +45,7 @@
 .wchip.ok{background:#10240f;color:#8dff9a;border-color:#39d353}.wchip.miss{background:#2a0f0f;color:#ffb3b3;border-color:#ff5252}
 .compare{display:grid;gap:8px}@media(min-width:640px){.compare{grid-template-columns:1fr 1fr}}
 
-/* v15 team, skills, flashcards */
+/* v83 team, skills, flashcards */
 .skillbox{background:#171717;border:1px solid #d4af37;border-radius:14px;padding:10px;margin:10px 0}
 .skillrow{display:grid;grid-template-columns:118px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
 .skillbar{height:16px;background:#2a2a2a;border:1px solid #555;border-radius:999px;overflow:hidden}
@@ -61,7 +61,7 @@
 .flashde{direction:ltr;text-align:center;font-weight:700}
 .flashfa{direction:rtl;color:#8dff9a;font-weight:700}
 
-/* v16 separate story game */
+/* v83 separate story game */
 .storyhero{position:relative;border-radius:20px;overflow:hidden;border:2px solid #d4af37;margin:10px 0;background:#111}
 .storyhero img{width:100%;height:230px;object-fit:cover;display:block;filter:brightness(.62)}
 .storyhero div{position:absolute;inset:auto 0 0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.92));display:flex;flex-direction:column;gap:4px}
@@ -80,7 +80,7 @@
 .branchbox{background:linear-gradient(135deg,#10240f,#241b05);border:2px solid #d4af37;border-radius:16px;padding:13px;margin:10px 0;line-height:1.7}.branchbox b{color:#ffd54a}
 @media(max-width:480px){.storynode{grid-template-columns:72px 30px 1fr}.storynode img{width:72px;height:64px}.storybadge{grid-column:3}.castgrid{grid-template-columns:1fr 1fr}.profilecard{grid-template-columns:92px 1fr}.profilecard img{width:92px;height:76px}.storyhero img{height:200px}}
 
-/* v17 cinematic animated game: Ken Burns, parallax, CCTV, rain, alarm, HUD */
+/* v83 cinematic animated game: Ken Burns, parallax, CCTV, rain, alarm, HUD */
 .scene.cine{height:270px;min-height:270px;isolation:isolate;box-shadow:0 18px 45px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,213,74,.35);--px:0;--py:0}
 .scene.cine .cine-img{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:brightness(.78) contrast(1.12) saturate(1.12);animation:kenburns 14s ease-in-out infinite alternate;transform:translate(calc(var(--px)*-14px),calc(var(--py)*-10px)) scale(1.08);transition:transform .25s ease-out}
 @keyframes kenburns{0%{object-position:35% 45%}50%{object-position:58% 38%}100%{object-position:68% 58%}}
@@ -121,7 +121,7 @@
 @media(max-width:480px){.scene.cine{height:235px;min-height:235px}.cine-hud{font-size:9px}.scene.cine .cine-char{bottom:32px}}
 @media(prefers-reduced-motion:reduce){.scene.cine .cine-img,.cine-rain,.cine-scan,.cine-light,.cine-alarm,.scene.cine .cine-char,.storyhero.cine-hero img,.storynode img,.castcard img,.profilecard img{animation:none!important}}
 
-/* v18 Strafanzeige legal panel */
+/* v83 Strafanzeige legal panel */
 .legalpanel{margin:12px 0;background:linear-gradient(145deg,#15110a,#101827);border:1px solid rgba(255,213,74,.55);border-radius:16px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .legalpanel summary{cursor:pointer;font-weight:900;color:#ffd54a;font-size:1rem;line-height:1.6;padding:4px 2px}
 .legalgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
@@ -133,7 +133,7 @@
 .legalbtns button:active{transform:scale(.98)}.legalout{margin-top:9px;line-height:1.8;color:#dfffe5}
 @media(max-width:560px){.legalgrid{grid-template-columns:1fr}.legalpanel{padding:10px}.legalbtns button{min-width:100%}}
 
-/* v27 realistic portraits instead of cartoon faces */
+/* v83 realistic portraits instead of cartoon faces */
 .real-portrait{position:relative;display:block;width:100%;height:100%;border:2px solid #ffd54a;border-radius:18px;overflow:hidden;background:#111;box-shadow:0 14px 34px rgba(0,0,0,.65)}
 .real-portrait img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.65)}
 .real-portrait em{position:absolute;left:4px;right:4px;bottom:4px;background:rgba(0,0,0,.82);color:#ffd54a;border-radius:999px;padding:3px 6px;font:700 10px/1.3 system-ui;text-align:center}

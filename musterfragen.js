@@ -1,5 +1,5 @@
 "use strict";
-/* Musterfragen v50 — paraphrased practice from learner-supplied past-paper photos.
+/* Musterfragen v83 — paraphrased practice from learner-supplied past-paper photos.
    No long verbatim exam text. Learning: German + simple Persian underneath.
    Simulation: German only until submission, then Persian + models. */
 (function(){
@@ -94,7 +94,7 @@ const wrap=h=>{document.getElementById("gameWrap").innerHTML=h;const o=document.
 function score(text,t){const parts=String(text||"").split(/(?<=[.!?])\s+|\n+/).filter(Boolean);const strengths=t.c.map(c=>window.SemanticScore?Math.max(SemanticScore.anyMatch(text,c),...parts.map(x=>SemanticScore.anyMatch(x,c))):0);const ratio=strengths.reduce((a,b)=>a+b,0)/t.c.length;const words=text.trim()?text.trim().split(/\s+/).length:0;const missed=t.c.filter((c,i)=>strengths[i]<.45).map(c=>c.split("|")[0]);return{ratio,points:Math.round(t.points*ratio*10)/10,missed,words};}
 function resultHtml(text,t){const r=score(text,t);return `<div class="mf-result"><b>نمره معنایی: ${r.points} / ${t.points} Punkte</b><p>${r.words} کلمه · مترادف و جمله‌بندی خودت قبول است؛ عین پاسخ مدل لازم نیست.</p>${r.missed.length?`<p class="mf-miss">❌ مفهوم جاافتاده: <b dir="ltr">${esc(r.missed.join(", "))}</b></p>`:"<p>✅ همه مفهوم‌های اصلی را گفتی.</p>"}<h4>پاسخ ساده امتحانی</h4>${de(t.simple)}<h4>پاسخ حرفه‌ای</h4>${de(t.pro,t.mf)}<div class="mf-trap">⚠ <b>دام امتحان:</b> ${de(t.trap)}</div><h4>اصطلاحات کلیدی</h4><div class="mf-terms">${t.terms.map(x=>`<span dir="ltr">${esc(x)}</span>`).join("")}</div></div>`;}
 function openMusterfragen(){openGame();musterHome();}
-/* v50: complete visible index — every year/set/case/task listed on the home
+/* v83: complete visible index — every year/set/case/task listed on the home
    screen with search + filter and direct links, so nothing is hidden. */
 const SETS=[
  {id:"all",fa:"همه ۵۱ تکلیف",de:"Alle"},
@@ -123,7 +123,7 @@ function musterFilter(set,q){if(set!==undefined)mfFilter.set=set;if(q!==undefine
  document.querySelectorAll(".mf-chip").forEach(b=>b.classList.toggle("on",b.dataset.set===mfFilter.set));
  const el=document.getElementById("mfIndex");if(el)el.innerHTML=mfIndexHtml();}
 function musterHome(){const total=allTasks().length,pts=allTasks().reduce((s,t)=>s+t.points,0);mfFilter={set:"all",q:""};wrap(head("Musterfragen der Vorjahre / نمونه سؤالات سال‌های قبل")+`
-<section class="mf-hero"><img src="assets/stadium-crowd.webp" alt="Prüfung"><div><span>MUSTERFRAGEN v50 · بازنویسی آموزشی</span><b>Erst selbst auf Deutsch schreiben, dann Modellantwort sehen.</b>${fa("اول خودت آلمانی بنویس، بعد پاسخ ساده و حرفه‌ای را ببین. متن سؤال‌ها بازنویسی شده، نه کپی طولانی برگه امتحان.")}</div></section>
+<section class="mf-hero"><img src="assets/stadium-crowd.webp" alt="Prüfung"><div><span>MUSTERFRAGEN v83 · بازنویسی آموزشی</span><b>Erst selbst auf Deutsch schreiben, dann Modellantwort sehen.</b>${fa("اول خودت آلمانی بنویس، بعد پاسخ ساده و حرفه‌ای را ببین. متن سؤال‌ها بازنویسی شده، نه کپی طولانی برگه امتحان.")}</div></section>
 <div class="mf-checklist"><b>✅ چک‌لیست کامل: ${total}/${total} تکلیف اینجاست</b><span>${CASES.length} پرونده · ${pts} امتیاز تمرینی · همه باز، بدون قفل</span><span dir="ltr">Sommer 2024 · Sommer 2025 · Winter 2025/26 · Krankenhaus</span><span>هر سؤال پایین همین صفحه است؛ روی همان سؤال بزن تا مستقیم باز شود.</span></div>
 <div class="mf-search"><input id="mfQ" type="search" placeholder="🔎 جست‌وجو: Panik، سرقت، §127، Julian …" oninput="musterFilter(undefined,this.value)"></div>
 <div class="mf-chips">${SETS.map(set=>`<button class="mf-chip${set.id==="all"?" on":""}" data-set="${set.id}" onclick="musterFilter('${set.id}')">${esc(set.fa)} (${setCount(set)})</button>`).join("")}</div>

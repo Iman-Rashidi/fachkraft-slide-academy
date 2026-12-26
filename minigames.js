@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-games v74: safe target range (targets only, no people) and
+/* Mini-games v83: safe target range (targets only, no people) and
    driving course with the bought/equipped car. Touch controls, energy
    cost, XP + fictional euro rewards, Persian/German. */
 (function(){

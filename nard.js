@@ -1,5 +1,5 @@
 "use strict";
-/* IHK NARD – Das Einsatz-Brettspiel v55
+/* IHK NARD – Das Einsatz-Brettspiel v83
    Streamlined 12-point Persian backgammon trainer: 7 white security-action
    checkers (you) vs 7 black risk/incident checkers (AI). Bar + bear-off,
    two dice, doubles = 4 moves + 1 free-hint token (moves are NOT replaced).

@@ -1,5 +1,5 @@
 "use strict";
-/* v74 IHK Security Life Sim: 3-click onboarding, interactive apartment,
+/* v83 IHK Security Life Sim: 3-click onboarding, interactive apartment,
    economy/energy, patrol car, IHK training centres (Notwehr §32,
    Gefahren, Deeskalation, Einsatzsimulation, Erste Hilfe) and daily
    random incident cards. Original code/assets only; no One State RP
@@ -644,7 +644,7 @@ function homeHtml(){
  const o=officer();
  return `<section class="life-home ls-home" dir="rtl" aria-label="شبیه‌ساز زندگی مجازی امنیت">
  <img src="${o.src}" alt="کاراکتر کارآموز امنیت">
- <span><b>🏙️ IHK Security Life Sim v74 · زندگی مجازی کارآموز امنیت در آلمان</b>
+ <span><b>🏙️ IHK Security Life Sim v83 · زندگی مجازی کارآموز امنیت در آلمان</b>
  <small>شروع ۳ کلیکی ${st.onboard.done?"✅":"("+st.onboard.step+"/۳)"} ·
  آپارتمان تعاملی · موجودی ${fmt(balance())} · انرژی ${energy()}/۱۰۰ ·
  مراکز IHK ${passedCenters()}/${CENTERS.length} · کارت اتفاق امروز ${
@@ -658,7 +658,7 @@ function open(){
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true"
   aria-label="شبیه‌ساز زندگی مجازی کارآموز امنیت">
  <div class="gf-col life-col" dir="rtl">
- <div class="gf-col-top"><b>🏙️ IHK Security Life Sim v74</b>
+ <div class="gf-col-top"><b>🏙️ IHK Security Life Sim v83</b>
  <button class="gf-col-x" onclick="LifeSim.close()" aria-label="بستن">✕</button></div>
  <div id="lifeSimBody">${html()}</div>
  <div class="gf-col-actions"><button onclick="LifeSim.close()">بستن</button></div>
