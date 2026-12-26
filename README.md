@@ -131,3 +131,8 @@ New Musterfragen section (`musterfragen.js`/`musterfragen.css`) from learner-sup
 - Separate PDF: workspace/your_files/fachkraft-musterfragen/wichtige-woerter-saetze-fa-de.pdf
 - Editable sources: workspace/your_files/fachkraft-musterfragen/build_vocab.py, vocab-data.json and wichtige-woerter-saetze-fa-de.md
 - Cache and versioned files v39. Existing Musterfragen/Dozenten/IHK-form progress keys are preserved.
+
+## v40 — Musterfragen complete visible index
+- Audit vs PDF data: 10 cases, 51 tasks, 494 points in both; no task was missing, but tasks were only reachable after opening a case.
+- Musterfragen home now shows a 51/51 checklist, search, year/set filter chips (Sommer 2024, Sommer 2025 Verhalten/Recht, Winter 2025/26 Verhalten/Recht, Krankenhaus) and every task as a direct numbered row grouped by case.
+- Home and Academy buttons state all 51 tasks. Cache/versioned files v40; progress keys preserved.

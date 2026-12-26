@@ -1,5 +1,5 @@
 "use strict";
-/* IHK-Formular v39 — generic exam-form practice layout.
+/* IHK-Formular v40 — generic exam-form practice layout.
    Resembles the structure of the learner-supplied cover sheet;
    instructions are summarized in own words, not copied verbatim. */
 (function(){

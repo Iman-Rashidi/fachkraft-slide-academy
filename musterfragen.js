@@ -1,5 +1,5 @@
 "use strict";
-/* Musterfragen v39 — paraphrased practice from learner-supplied past-paper photos.
+/* Musterfragen v40 — paraphrased practice from learner-supplied past-paper photos.
    No long verbatim exam text. Learning: German + simple Persian underneath.
    Simulation: German only until submission, then Persian + models. */
 (function(){
@@ -94,18 +94,48 @@ const wrap=h=>{document.getElementById("gameWrap").innerHTML=h;const o=document.
 function score(text,t){const parts=String(text||"").split(/(?<=[.!?])\s+|\n+/).filter(Boolean);const strengths=t.c.map(c=>window.SemanticScore?Math.max(SemanticScore.anyMatch(text,c),...parts.map(x=>SemanticScore.anyMatch(x,c))):0);const ratio=strengths.reduce((a,b)=>a+b,0)/t.c.length;const words=text.trim()?text.trim().split(/\s+/).length:0;const missed=t.c.filter((c,i)=>strengths[i]<.45).map(c=>c.split("|")[0]);return{ratio,points:Math.round(t.points*ratio*10)/10,missed,words};}
 function resultHtml(text,t){const r=score(text,t);return `<div class="mf-result"><b>نمره معنایی: ${r.points} / ${t.points} Punkte</b><p>${r.words} کلمه · مترادف و جمله‌بندی خودت قبول است؛ عین پاسخ مدل لازم نیست.</p>${r.missed.length?`<p class="mf-miss">❌ مفهوم جاافتاده: <b dir="ltr">${esc(r.missed.join(", "))}</b></p>`:"<p>✅ همه مفهوم‌های اصلی را گفتی.</p>"}<h4>پاسخ ساده امتحانی</h4>${de(t.simple)}<h4>پاسخ حرفه‌ای</h4>${de(t.pro,t.mf)}<div class="mf-trap">⚠ <b>دام امتحان:</b> ${de(t.trap)}</div><h4>اصطلاحات کلیدی</h4><div class="mf-terms">${t.terms.map(x=>`<span dir="ltr">${esc(x)}</span>`).join("")}</div></div>`;}
 function openMusterfragen(){openGame();musterHome();}
-function musterHome(){const total=allTasks().length,pts=allTasks().reduce((s,t)=>s+t.points,0);wrap(head("Musterfragen der Vorjahre / نمونه سؤالات سال‌های قبل")+`
-<section class="mf-hero"><img src="assets/stadium-crowd.webp" alt="Prüfung"><div><span>MUSTERFRAGEN v39 · بازنویسی آموزشی</span><b>Erst selbst auf Deutsch schreiben, dann Modellantwort sehen.</b>${fa("اول خودت آلمانی بنویس، بعد پاسخ ساده و حرفه‌ای را ببین. متن سؤال‌ها بازنویسی شده، نه کپی طولانی برگه امتحان.")}</div></section>
-<div class="mf-card"><h3>وضعیت صفحه‌های ارسالی</h3><p>${CASES.length} پرونده · ${total} تکلیف · ${pts} امتیاز تمرینی · همه باز، بدون قفل</p><p>در حالت یادگیری ترجمه ساده فارسی زیر آلمانی است. در شبیه‌سازی تا تحویل فقط آلمانی است.</p><button class="gbtn" onclick="musterComplete()">✅ جدول کامل‌بودن و صفحه‌های غایب</button>
-<button class="gbtn" onclick="vocabHome()">🔤 WICHTIGE WÖRTER & SÄTZE / کلمات و جملات مهم · ۱۳۶ کلمه و جمله آماده</button></div>
+/* v40: complete visible index — every year/set/case/task listed on the home
+   screen with search + filter and direct links, so nothing is hidden. */
+const SETS=[
+ {id:"all",fa:"همه ۵۱ تکلیف",de:"Alle"},
+ {id:"s24",fa:"Sommer 2024",de:"Sommer 2024 Verhalten",cases:["s24konzert","s24shop"]},
+ {id:"s25v",fa:"Sommer 2025 رفتار",de:"Sommer 2025 Verhalten",cases:["s25werk","s25festival"]},
+ {id:"s25r",fa:"Sommer 2025 قانون",de:"Sommer 2025 Recht",cases:["s25rechtbar","s25rechtpark"]},
+ {id:"wv",fa:"Winter 2025/26 رفتار",de:"Winter 2025/26 Verhalten",cases:["wverhaltenkonzert","clubdisco"]},
+ {id:"wr",fa:"Winter 2025/26 قانون",de:"Winter 2025/26 Recht",cases:["wrechtpark"]},
+ {id:"hosp",fa:"بیمارستان",de:"Krankenhaus",cases:["hospital"]}];
+let mfFilter={set:"all",q:""};
+const setCount=set=>set.cases?allTasks().filter(t=>set.cases.includes(t.case.id)).length:allTasks().length;
+function mfIndexHtml(){
+ const q=mfFilter.q.trim().toLowerCase(),set=SETS.find(x=>x.id===mfFilter.set)||SETS[0];
+ let n=0,shown=0,html="";
+ CASES.forEach(c=>{
+  const rows=c.tasks.map(t=>{n++;const hay=(c.exam+" "+c.title+" "+c.titleFa+" Aufgabe "+t.label+" "+t.sd+" "+t.sf+" "+t.td+" "+t.tf+" "+t.terms.join(" ")).toLowerCase();
+   if(set.cases&&!set.cases.includes(c.id))return"";
+   if(q&&!hay.includes(q))return"";
+   shown++;
+   return `<button class="mf-taskrow" onclick="musterTask('${t.id}')"><span class="mf-num">${n}</span><span class="mf-tasktx"><b dir="ltr">Aufgabe ${esc(t.label)} · ${t.points} Punkte</b><small dir="ltr" lang="de">${esc(t.td)}</small><small>${esc(t.tf)}</small><small>بهترین نمره: ${ms.best[t.id]??"—"} / ${t.points}</small></span><span class="mf-go">›</span></button>`;}).join("");
+  if(rows)html+=`<div class="mf-casehead"><b>${esc(c.titleFa)}</b><span dir="ltr">${esc(c.title)}</span><small dir="ltr">${esc(c.exam)}</small><small>${c.tasks.length} تکلیف · ${c.tasks.reduce((a,t)=>a+t.points,0)} Punkte</small></div>`+rows;
+ });
+ return `<p class="mf-shown">✅ نمایش ${shown} از ${allTasks().length} تکلیف</p>`+(html||`<div class="mf-card">چیزی پیدا نشد؛ جست‌وجو را پاک کن.</div>`);
+}
+function musterFilter(set,q){if(set!==undefined)mfFilter.set=set;if(q!==undefined)mfFilter.q=q;
+ document.querySelectorAll(".mf-chip").forEach(b=>b.classList.toggle("on",b.dataset.set===mfFilter.set));
+ const el=document.getElementById("mfIndex");if(el)el.innerHTML=mfIndexHtml();}
+function musterHome(){const total=allTasks().length,pts=allTasks().reduce((s,t)=>s+t.points,0);mfFilter={set:"all",q:""};wrap(head("Musterfragen der Vorjahre / نمونه سؤالات سال‌های قبل")+`
+<section class="mf-hero"><img src="assets/stadium-crowd.webp" alt="Prüfung"><div><span>MUSTERFRAGEN v40 · بازنویسی آموزشی</span><b>Erst selbst auf Deutsch schreiben, dann Modellantwort sehen.</b>${fa("اول خودت آلمانی بنویس، بعد پاسخ ساده و حرفه‌ای را ببین. متن سؤال‌ها بازنویسی شده، نه کپی طولانی برگه امتحان.")}</div></section>
+<div class="mf-checklist"><b>✅ چک‌لیست کامل: ${total}/${total} تکلیف اینجاست</b><span>${CASES.length} پرونده · ${pts} امتیاز تمرینی · همه باز، بدون قفل</span><span dir="ltr">Sommer 2024 · Sommer 2025 · Winter 2025/26 · Krankenhaus</span><span>هر سؤال پایین همین صفحه است؛ روی همان سؤال بزن تا مستقیم باز شود.</span></div>
+<div class="mf-search"><input id="mfQ" type="search" placeholder="🔎 جست‌وجو: Panik، سرقت، §127، Julian …" oninput="musterFilter(undefined,this.value)"></div>
+<div class="mf-chips">${SETS.map(set=>`<button class="mf-chip${set.id==="all"?" on":""}" data-set="${set.id}" onclick="musterFilter('${set.id}')">${esc(set.fa)} (${setCount(set)})</button>`).join("")}</div>
+<div id="mfIndex">${mfIndexHtml()}</div>
 <h3 class="storyh">شبیه‌سازی زمان‌دار · فقط آلمانی تا تحویل</h3>
 <button class="gbtn" onclick="musterExam('s24')">⏱ Sommer 2024 Verhalten · 60 Min. · 100 Punkte</button>
 <button class="gbtn" onclick="musterExam('winterverhalten')">⏱ Winter 2025/26 Verhalten · 60 Min. · 100 Punkte</button>
 <button class="gbtn" onclick="musterExam('s25verhalten')">⏱ Sommer 2025 Verhalten · 60 Min. · صفحه‌های ارسالی 94 Punkte</button>
 <button class="gbtn" onclick="musterExam('s25recht')">⏱ Sommer 2025 Recht · 90 Min. · 100 Punkte</button>
 <button class="gbtn" onclick="musterExam('winterrecht')">⏱ Winter Recht Teilfall · 45 Min. · فقط Fall 1 / 50 Punkte</button>
-<h3 class="storyh">یادگیری پرونده به پرونده</h3>
-${CASES.map(c=>`<button class="storynode" onclick="musterCase('${c.id}')"><img src="${c.img}" alt=""><span class="storytx"><b>${esc(c.titleFa)}</b><small dir="ltr">${esc(c.title)}</small><small>${esc(c.exam)} · ${c.tasks.reduce((s,t)=>s+t.points,0)} Punkte</small></span><span class="storybadge">${c.tasks.length}</span></button>`).join("")}`);}
+<div class="mf-card"><h3>ابزارها</h3><button class="gbtn" onclick="musterComplete()">✅ جدول کامل‌بودن و صفحه‌های غایب</button>
+<button class="gbtn" onclick="vocabHome()">🔤 WICHTIGE WÖRTER & SÄTZE / کلمات و جملات مهم</button></div>`);}
 function musterComplete(){wrap(head("کامل‌بودن")+`<div class="mf-card"><h3>✅ بررسی کامل‌بودن نمونه‌سؤال‌ها</h3><p>این جدول فقط بر اساس صفحه‌های ارسالی است؛ صفحه‌ای که فرستاده نشده حدس زده نشده است.</p>${COMPLETE.map(r=>`<p><b dir="ltr">${esc(r[0])}</b><br><span dir="ltr">${esc(r[1])}</span><br>${esc(r[2])}</p>`).join("")}</div><button class="gbtn" onclick="musterHome()">برگشت</button>`);}
 function musterCase(id){const c=CASES.find(x=>x.id===id);wrap(head(c.titleFa)+`<section class="mf-hero"><img src="${c.img}" alt=""><div><span dir="ltr">${esc(c.exam)}</span><b dir="ltr">${esc(c.title)}</b>${fa(c.titleFa+" · همه تکلیف‌ها باز است؛ اول آلمانی بنویس.")}</div></section>${c.tasks.map(t=>`<button class="storynode" onclick="musterTask('${t.id}')"><span class="storynum">${esc(t.label)}</span><span class="storytx"><b dir="ltr">Aufgabe ${esc(t.label)} · ${t.points} Punkte</b><small>${esc(t.tf)}</small><small>بهترین نمره: ${ms.best[t.id]??"—"} / ${t.points}</small></span><span class="storybadge">${t.points}</span></button>`).join("")}`);}
 function methodFor(t){const x=(t.case.id+" "+t.td+" "+t.terms.join(" ")).toLowerCase();if(/übersetz|englisch|english/.test(x))return["Übersetzen: Sinn verstehen → alle Informationen → höflich und vollständig","ترجمه: معنی را بفهم، همه اطلاعات را بیاور، مؤدبانه و کامل بنویس."];if(/§|stgb|bgb|stpo|recht|straf|hausrecht|festnahme|erpressung|diebstahl|beleidigung/.test(x))return["Sachverhalt → Rechtsfrage → Rechtsgrundlage → Voraussetzungen → Subsumtion → Ergebnis","واقعیت ← سؤال حقوقی ← ماده قانونی ← شرط‌ها ← تطبیق با پرونده ← نتیجه."];if(/panik|räumung|notausgang|erste hilfe|zusammengebrochen/.test(x))return["Gefahr erkennen → Personen schützen → Hilfe alarmieren → ruhig leiten → dokumentieren","خطر را بشناس، افراد را حفاظت کن، کمک خبر کن، آرام هدایت کن، ثبت کن."];if(/motiv|frustration|aggression|johari|distanz|vier-seiten|deeskalation/.test(x))return["Beobachtung → Begriff erklären → Ursache/Motiv → Wirkung → richtiges Verhalten","مشاهده، تعریف مفهوم، علت یا انگیزه، اثر، رفتار درست."];return["Situation verstehen → Gefahr/Ziel erkennen → Maßnahmen ordnen → begründen → dokumentieren","موقعیت را بفهم، خطر و هدف را بشناس، اقدام‌ها را مرتب کن، دلیل بیاور، ثبت کن."];}
@@ -118,5 +148,5 @@ function musterExam(key){examSet=key;const e=EXAMSETS[key],tasks=allTasks().filt
 wrap(head(e.title)+`<div class="mf-timer" id="mfTimer">${e.minutes}:00</div><div class="mf-card" dir="ltr" lang="de"><h3>Prüfungssimulation</h3><p>German only until submission. Write every answer yourself. Total: ${tasks.reduce((s,t)=>s+t.points,0)} Punkte.</p></div>${tasks.map(t=>`<div class="mf-card" dir="ltr" lang="de"><span class="mf-points">${t.points} Punkte</span><h3>${esc(t.case.title)} · Aufgabe ${esc(t.label)}</h3><p>${esc(t.sd)}</p><p><b>${esc(t.td)}</b></p><textarea class="mf-write" id="mfExam-${t.id}" rows="6" placeholder="Ihre Antwort auf Deutsch …"></textarea></div>`).join("")}<button class="gbtn" onclick="musterFinishExam()">Abgeben und auswerten</button><div id="mfExamResult"></div>`);
 examTimer=setInterval(()=>{const left=Math.max(0,examEnd-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000),el=document.getElementById("mfTimer");if(el)el.textContent=m+":"+String(s).padStart(2,"0");if(left<=0){clearInterval(examTimer);musterFinishExam();}},500);}
 function musterFinishExam(){if(!examSet)return;clearInterval(examTimer);const e=EXAMSETS[examSet],tasks=allTasks().filter(t=>e.cases.includes(t.case.id));let got=0,total=0,html="";tasks.forEach(t=>{const el=document.getElementById("mfExam-"+t.id),text=el?el.value:"",r=score(text,t);got+=r.points;total+=t.points;ms.best[t.id]=Math.max(ms.best[t.id]||0,r.points);html+=`<div class="mf-card"><h3 dir="ltr">${esc(t.case.title)} · Aufgabe ${esc(t.label)}</h3>${de(t.sd,t.sf)}${de(t.td,t.tf)}${resultHtml(text,t)}</div>`;});ms.exams[examSet]=Math.max(ms.exams[examSet]||0,Math.round(got*10)/10);save();const box=document.getElementById("mfExamResult");if(box){box.innerHTML=`<div class="mf-result"><b>Ergebnis: ${Math.round(got*10)/10} / ${total} Punkte</b>${fa("حالا ترجمه فارسی، پاسخ ساده و حرفه‌ای و دام هر سؤال زیر آن آمده است.")}</div>`+html;box.scrollIntoView({behavior:"smooth"});}examSet=null;}
-window.openMusterfragen=openMusterfragen;window.musterHome=musterHome;window.musterComplete=musterComplete;window.musterCase=musterCase;window.musterTask=musterTask;window.musterSubmit=musterSubmit;window.musterExam=musterExam;window.musterFinishExam=musterFinishExam;window.MUSTER_CASES=CASES;window.MUSTER_COMPLETE=COMPLETE;window.musterScore=score;
+window.openMusterfragen=openMusterfragen;window.musterHome=musterHome;window.musterFilter=musterFilter;window.MUSTER_SETS=SETS;window.musterComplete=musterComplete;window.musterCase=musterCase;window.musterTask=musterTask;window.musterSubmit=musterSubmit;window.musterExam=musterExam;window.musterFinishExam=musterFinishExam;window.MUSTER_CASES=CASES;window.MUSTER_COMPLETE=COMPLETE;window.musterScore=score;
 })();
