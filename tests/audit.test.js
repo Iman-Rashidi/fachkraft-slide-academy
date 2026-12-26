@@ -9,15 +9,15 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=112'));assert.ok(!idx.includes('?v=111'));
+assert.ok(idx.includes('?v=113'));assert.ok(!idx.includes('?v=112'));
 // save schema/validation/corrupt/export-import in fake storage
-let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v111':JSON.stringify({version:'v111',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
+let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v112':JSON.stringify({version:'v112',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){}};
 delete require.cache[require.resolve('../save.js')];
 const save=require('../save.js');
-assert.strictEqual(save.VERSION,'v112');assert.strictEqual(save.SCHEMA_VERSION,2);
+assert.strictEqual(save.VERSION,'v113');assert.strictEqual(save.SCHEMA_VERSION,2);
 assert.strictEqual(JSON.parse(store['ihk-course-xp-v1']).modules.recht,135,'corrupt entry restored');
-assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v112']).entries),'unknown key filtered');
+assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v113']).entries),'unknown key filtered');
 assert.strictEqual(save.validEntry('ihk-course-xp-v1','{bad'),false);
 assert.strictEqual(save.validateSnapshot({schemaVersion:99,entries:{}}),false);
 const api=global.window.UnifiedSave;assert.ok(api.exportBackup&&api.importBackup);
@@ -253,7 +253,7 @@ for(const marker of ['apartmentV107','S.exit107','createApartmentExit','wallColl
  assert.ok(t3src.includes(marker),'missing '+marker);
 assert.ok(!t3src.includes('var door=box(-0.88,1.42,6.18'),'duplicate static door panel removed');
 assert.ok(!t3src.includes('box(-5.6,1.15,1.8,1.4,2.3,2.6'),'duplicate closed wardrobe removed');
-assert.ok(idx.includes('apartment-v107.js?v=112')&&idx.includes('apartment-exit-v107.js?v=112')&&idx.includes('character-face-v107.js?v=112'),'modules loaded before three3d');
+assert.ok(idx.includes('apartment-v107.js?v=113')&&idx.includes('apartment-exit-v107.js?v=113')&&idx.includes('character-face-v107.js?v=113'),'modules loaded before three3d');
 assert.ok(idx.indexOf('apartment-v107.js')<idx.indexOf('three3d.js'),'module order');
 console.log('v107 apartment/exit/face tests PASS');
 
@@ -429,7 +429,213 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'equipmentEquipped("holster-training")'])
    assert.ok(t.includes(m),'missing '+m);
  assert.ok(idx.indexOf('equipment-v112.js')<idx.indexOf('three3d.js'),'equipment loads first');
- assert.ok(sw.includes('equipment-v112.js?v=112'),'precache equipment');
+ assert.ok(sw.includes('equipment-v112.js?v=113'),'precache equipment');
  assert.ok(save.includes('ihk-equipment-v112'),'unified save includes equipment');
  console.log('v112 equipment tests PASS');
+})();
+/* v113 Nintendo-inspired stylized reference characters + variety + poses */
+(function(){
+ const assert=require('assert'),fs=require('fs');
+ const C=require('../characters-v113.js');
+ assert.strictEqual(C.ART_STANDARD.id,'nintendo-inspired-stylized-3d-v1');
+ assert.ok(C.ART_STANDARD.rules.includes('original-art-no-copied-assets'));
+ // four reference characters + police, distinct silhouettes/equipment
+ for(const id of ['officer-male','officer-female','citizen-male','citizen-female','police']){
+   const p=C.profile(id);assert.strictEqual(p.id,id);assert.ok(p.fa&&p.de,id+' fa/de');}
+ assert.strictEqual(C.profile('officer-female').hairStyle,'long');
+ assert.strictEqual(C.profile('officer-female').skirt,true);
+ assert.strictEqual(C.profile('officer-male').beard,true);
+ for(const eq of ['radio','bodycam','vest','duty-belt','flashlight','handcuffs','first-aid'])
+   assert.ok(C.profile('officer-male').equipment.includes(eq),'officer kit '+eq);
+ // deterministic citizen variety: same seed same variant, roster all distinct
+ const roster=['lena','jonas','mia','paul','sara','omar','emma','finn','nora',
+  'leo','anna','max','lisa','tim','julia','ben','hanna','david','sofia',
+  'noah','marie','elias'];
+ const fem=new Set(['lena','mia','sara','emma','nora','anna','lisa','julia',
+  'hanna','sofia','marie']);
+ const keys=roster.map(id=>C.citizenVariant(id,fem.has(id)?'female':'male').key);
+ assert.strictEqual(new Set(keys).size,roster.length,'no duplicated NPCs');
+ assert.deepStrictEqual(C.citizenVariant('lena','female'),
+   C.citizenVariant('lena','female'),'deterministic variant');
+ const v=C.citizenVariant('mia','female');
+ assert.ok(v.height>=0.92&&v.height<=1.08&&v.build>=0.88,'variant proportions');
+ // pose clips: walk arms oppose legs, run bigger, punch/kick/guard/handcuff
+ const walk=C.poseAt('walk',0.225);
+ assert.ok(walk.legLX>0.3&&walk.armLX<-0.2,'walk counter-swing');
+ const run=C.poseAt('run',0.1375);
+ assert.ok(Math.abs(run.legLX)>Math.abs(walk.legLX),'run amplitude > walk');
+ const punch=C.poseAt('punch',0.16);
+ assert.ok(punch.armRX<-1.4&&punch.elbowRX>-0.2,'punch arm extended');
+ assert.ok(C.poseAt('punch',0).armRX>-0.1,'punch starts neutral');
+ const kick=C.poseAt('kick',0.24);
+ assert.ok(kick.legRX<-1.2,'kick leg extended');
+ const guard=C.poseAt('guard',0);
+ assert.ok(guard.armLX<-0.7&&guard.elbowLX<-1.4,'guard forearms up');
+ const cuff=C.poseAt('handcuff',1.2);
+ assert.ok(cuff.armLX<-0.9&&cuff.armRX<-0.9&&cuff.headX>0.15,'handcuff both hands fwd');
+ const talk=C.poseAt('talk',0.2);
+ assert.ok(Math.abs(talk.headX)>0.01||Math.abs(talk.armRX+0.55)>0.05,'talk gesture');
+ const sit=C.poseAt('sit',0);
+ assert.strictEqual(sit.legLX,-1.42);assert.strictEqual(sit.kneeLX,1.38);
+ for(const clip of Object.keys(C.CLIPS)){
+   const p=C.poseAt(clip,0.3);
+   for(const k of Object.keys(p))assert.ok(isFinite(p[k]),clip+' '+k+' finite');}
+ // expressions + blink
+ assert.ok(C.EXPRESSIONS.happy.mouthCurve>C.EXPRESSIONS.serious.mouthCurve);
+ assert.strictEqual(C.blinkAt(0),0);assert.ok(C.blinkAt(3.575)>0.9,'blink peak');
+ // builder with fake THREE: named stylized parts + skeleton indices
+ class V{constructor(){this.x=0;this.y=0;this.z=0;}
+   set(x,y,z){this.x=x;this.y=y;this.z=z;}}
+ class Obj{constructor(){this.children=[];this.position=new V();
+     this.rotation=new V();this.scale=new V();this.scale.set=(x,y,z)=>{
+       this.scale.x=x;this.scale.y=y;this.scale.z=z;};
+     this.scale.setScalar=s=>{this.scale.x=this.scale.y=this.scale.z=s;};
+     this.userData={};this.name='';this.visible=true;}
+   add(c){c.parent=this;this.children.push(c);return c;}
+   traverse(fn){fn(this);this.children.forEach(c=>c.traverse&&c.traverse(fn));}}
+ class Mesh extends Obj{constructor(geo,mat){super();this.isMesh=true;
+   this.geometry=geo;this.material=mat;}}
+ const FakeTHREE={Group:Obj,Mesh,
+   SphereGeometry:class{},CylinderGeometry:class{},BoxGeometry:class{},
+   TorusGeometry:class{},Color:class{constructor(c){this.c=c;}},
+   PointLight:class extends Obj{},DoubleSide:2};
+ const mat=c=>({color:c,emissive:null,transparent:false,opacity:1});
+ function names(ch){const out=[];ch.g.traverse(o=>{if(o.name)out.push(o.name);});
+   return out;}
+ const om=C.buildCharacter113(FakeTHREE,mat,'officer-male');
+ const omN=names(om);
+ for(const m of ['v113-head','v113-eye-white-left','v113-iris-right',
+   'v113-eye-highlight-left','v113-brow-left','v113-blush-left','v113-mouth',
+   'v113-hair-pompadour','v113-beard','v113-cap','v113-radio','v113-bodycam',
+   'v113-vest-front','v113-badge','v113-epaulette','v113-duty-belt',
+   'v113-flashlight','v113-first-aid','v113-flag-de','v113-hand',
+   'v113-thumb','v113-shoe','v113-shoe-sole'])
+   assert.ok(omN.includes(m),'officer-male missing '+m);
+ assert.strictEqual(om.elbowL,om.armL.children[3],'elbow index 3 preserved');
+ assert.strictEqual(om.kneeL,om.legL.children[2],'knee index 2 preserved');
+ assert.strictEqual(om.hips.position.y,0.96,'hips skeleton y');
+ assert.strictEqual(om.ak.visible,false,'training weapon hidden by default');
+ const of=C.buildCharacter113(FakeTHREE,mat,'officer-female');
+ const ofN=names(of);
+ for(const m of ['v113-hair-long-back','v113-lashes-left','v113-skirt',
+   'v113-skirt-hem','v113-hair-clip','v113-female-chest'])
+   assert.ok(ofN.includes(m),'officer-female missing '+m);
+ assert.strictEqual(of.cuffs.name,'partner-handcuffs');
+ const cm=C.buildCharacter113(FakeTHREE,mat,'citizen-male',
+   {variant:C.citizenVariant('jonas','male')});
+ assert.ok(names(cm).includes('v113-eye-white-right'),'citizen expressive eyes');
+ assert.ok(!names(cm).includes('v113-radio'),'citizen has no officer kit');
+ // applyPose + setExpression on built character
+ C.applyPose(om,C.poseAt('guard',0),1);
+ assert.ok(om.armL.rotation.x<-0.7&&om.elbowL.rotation.x<-1.4,'applyPose guard');
+ C.setExpression(om,'happy');assert.strictEqual(om.expression,'happy');
+ assert.ok(om.face.eyes[0].scale.y<om.face.eyes[0].userData.baseY,'happy eyes');
+ // integration: load order, precache, delegates, standard doc
+ const t=fs.readFileSync('three3d.js','utf8'),idx=fs.readFileSync('index.html','utf8'),
+       sw=fs.readFileSync('sw.js','utf8');
+ assert.ok(idx.indexOf('characters-v113.js')<idx.indexOf('three3d.js'),
+   'characters load before three3d');
+ assert.ok(sw.includes('characters-v113.js?v=113'),'precache characters');
+ for(const m of ['v113 stylized reference officer (male)',
+   'v113 stylized reference officer (female)','v113 stylized citizen',
+   'v113 stylized police','v113 punch via animation manager',
+   'v113 talk via manager + speech face','CharactersV113:CharactersV113'])
+   assert.ok(t.includes(m),'missing integration '+m);
+ assert.ok(fs.existsSync('CHARACTER_VISUAL_QUALITY_STANDARD.md'),'standard doc');
+ console.log('v113 stylized characters tests PASS');
+})();
+/* v113 animation manager registry/blending + facial retarget + licenses */
+(function(){
+ const assert=require('assert'),fs=require('fs');
+ const C=require('../characters-v113.js');
+ // registry metadata complete
+ const all=C.listAnimations();
+ assert.strictEqual(all.length,Object.keys(C.CLIPS).length,'registry = clips');
+ for(const a of all){assert.ok(a.fa&&a.de&&a.duration>0&&a.category,a.id+' meta');
+   assert.strictEqual(a.license,'project-original',a.id+' license');
+   assert.strictEqual(a.retarget,'skeleton-v113',a.id+' retarget');}
+ assert.ok(C.listAnimations('locomotion').some(a=>a.id==='walk'));
+ assert.ok(C.listAnimations('action').some(a=>a.id==='handcuff'));
+ assert.strictEqual(C.animationById('nope'),null);
+ assert.strictEqual(C.registerAnimation('bad',{}).ok,false,'reject no duration');
+ assert.strictEqual(C.registerAnimation('bad2',{duration:1}).ok,false,
+   'reject no pose fn');
+ assert.strictEqual(C.registerAnimation('salute',{duration:1,loop:false,
+   fa:'سلام نظامی',de:'Salut',pose:t=>C.poseAt('wave',t)}).ok,true,'register clip');
+ // blending math
+ const b=C.blendPoses({armRX:0,legLX:1},{armRX:-1,legLX:1},0.25);
+ assert.strictEqual(b.armRX,-0.25);assert.strictEqual(b.legLX,1);
+ assert.strictEqual(C.blendPoses({x:2},{x:4},5).x,4,'blend clamps weight');
+ // manager: crossfade weights, one-shot returns to base
+ const mgr=C.createAnimationManager(null);
+ assert.strictEqual(mgr.current(),'idle');
+ assert.strictEqual(mgr.play('nope').ok,false,'unknown clip rejected');
+ mgr.setBase('idle');
+ assert.ok(mgr.play('punch',{fade:0.1}).ok);
+ let st=mgr.update(0.05);
+ assert.strictEqual(st.clip,'punch');assert.ok(st.weight>0&&st.weight<1,
+   'crossfade in progress');
+ st=mgr.update(0.05);assert.strictEqual(st.weight,1,'crossfade complete');
+ for(let i=0;i<10;i++)st=mgr.update(0.05);
+ assert.strictEqual(mgr.current(),'idle','one-shot returns to base');
+ assert.ok(isFinite(st.pose.armRX),'manager pose finite');
+ // facial retarget channels + weights
+ assert.ok(C.FACE_RIG.channels.includes('mouthOpen'));
+ assert.ok(C.FACE_RIG.morphMap.mouthOpen==='jawOpen','morph map');
+ const happy=C.expressionWeights('happy'),serious=C.expressionWeights('serious');
+ assert.ok(happy.mouthSmile>serious.mouthSmile,'expression weights differ');
+ assert.ok(serious.browAnger>happy.browAnger,'serious brow anger');
+ assert.strictEqual(C.speechWeights(1,false).mouthOpen,0,'silent mouth closed');
+ assert.ok(C.speechWeights(0.17,true).mouthOpen>0.2,'speech mouth opens');
+ // retarget onto built character face
+ class V{constructor(){this.x=0;this.y=0;this.z=0;}
+   set(x,y,z){this.x=x;this.y=y;this.z=z;}}
+ class Obj{constructor(){this.children=[];this.position=new V();
+     this.rotation=new V();this.scale=new V();
+     this.scale.set=(x,y,z)=>{this.scale.x=x;this.scale.y=y;this.scale.z=z;};
+     this.scale.setScalar=s=>{this.scale.x=this.scale.y=this.scale.z=s;};
+     this.userData={};this.name='';this.visible=true;}
+   add(c){c.parent=this;this.children.push(c);return c;}
+   traverse(fn){fn(this);this.children.forEach(c=>c.traverse&&c.traverse(fn));}}
+ class Mesh extends Obj{constructor(g,m){super();this.isMesh=true;
+   this.geometry=g;this.material=m;}}
+ const FakeTHREE={Group:Obj,Mesh,SphereGeometry:class{},
+   CylinderGeometry:class{},BoxGeometry:class{},TorusGeometry:class{},
+   Color:class{constructor(c){this.c=c;}},PointLight:class extends Obj{},
+   DoubleSide:2};
+ const mat=c=>({color:c,transparent:false,opacity:1});
+ const ch=C.buildCharacter113(FakeTHREE,mat,'officer-female');
+ const r=C.retargetFace(ch,{eyeOpenL:0.1,eyeOpenR:0.1,mouthOpen:0.8,
+   mouthSmile:0.9,cheekBlush:0.9});
+ assert.ok(r.ok&&r.blink>0.8,'retarget blink weight');
+ assert.ok(ch.face.eyes[0].scale.y<ch.face.eyes[0].userData.baseY*0.2,
+   'eyes closed by retarget');
+ assert.strictEqual(ch.faceWeights.mouthOpen,0.8,'weights stored');
+ assert.strictEqual(C.retargetFace(null,{}).ok,false,'no face rejected');
+ // license check
+ assert.ok(C.validateAssetLicense({id:'officer.glb',source:'own Blender',
+   license:'project-original'}).ok,'own asset ok');
+ assert.ok(C.validateAssetLicense({id:'x',source:'polyhaven',
+   license:'CC0'}).ok,'cc0 ok');
+ assert.strictEqual(C.validateAssetLicense({id:'x',source:'s',
+   license:'CC-BY'}).ok,false,'cc-by needs attribution');
+ assert.ok(C.validateAssetLicense({id:'x',source:'s',license:'CC-BY',
+   attribution:'Author'}).ok,'cc-by with attribution ok');
+ assert.strictEqual(C.validateAssetLicense({id:'mario.glb',
+   source:'nintendo rip',license:'MIT'}).ok,false,'franchise asset rejected');
+ assert.strictEqual(C.validateAssetLicense({id:'x',source:'s'}).ok,false,
+   'missing license rejected');
+ assert.strictEqual(C.validateAssetLicense({id:'x',source:'s',
+   license:'all-rights-reserved'}).ok,false,'arr rejected');
+ const audit=C.auditAssetLicenses(C.BUILTIN_ASSETS);
+ assert.ok(audit.ok&&audit.checked===C.BUILTIN_ASSETS.length,'builtins pass');
+ // integration markers
+ const t=fs.readFileSync('three3d.js','utf8');
+ for(const m of ['createAnimationManager(S.char)','animMgr.play("punch"',
+   'compAnimMgr.play("talk"','retargetFace(ch','speechWeights('])
+   assert.ok(t.includes(m),'missing manager wiring '+m);
+ const std=fs.readFileSync('CHARACTER_VISUAL_QUALITY_STANDARD.md','utf8');
+ assert.ok(std.includes('Animation manager')&&std.includes('Facial retarget')
+   &&std.includes('license check'),'standard doc sections');
+ console.log('v113 animation manager/retarget/license tests PASS');
 })();
