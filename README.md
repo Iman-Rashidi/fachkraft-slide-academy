@@ -541,3 +541,36 @@ Animated officer walks between house, market, shooting range and driving course 
 
 ## v70 — Virtual life of a Fachkraft security trainee
 Daily-life hub (wake at home, study, security shift, market, rest) with the natural officer character walking via CharacterActions. Fachkraft exam missions for all five modules (Verhalten, Recht, Konzept, WiSo, Kundengespräch): 3 German questions each with Persian underneath, pass at 2/3, XP via CourseXP domain caps, first-pass 200 € fictional game-money bonus, retry without XP loss. Money/income panel in home, profile and life hub (balance, total income, total spending, monthly game salary, next medal, passed modules). Competition leaderboard vs Murat/Sara/Lena bots who also gain XP. Equipment buying via existing market, medals/ranks via existing profile. Educational practice only, not an official IHK exam; fictional money and internal ranks. Cache v70.
+
+## v71 — Economy balance: higher income & salary
+Prices were too high for the old income, so fictional game income was
+raised substantially (prices unchanged): rank salaries 2,500 € (trainee)
+to 40,000 € (General) and the monthly salary claim now pays the full
+salary instead of one tenth. Each XP earns 20 € (correct answer 10 XP =
+200 €), win +500 €, daily mission +1,000 €, weekly +3,000 €, Fachkraft
+exam-mission first pass +2,000 €, medals +2,500/+5,000/+7,500/+15,000 €,
+promotion bonus = full salary difference, mini-games 100 €/point and
+50 €/driving star. New wallets start with 5,000 € + 20 €/XP + medal
+bonuses; existing wallets get a one-time v71 boost of 5,000 € + 20 €/XP.
+Income rates are shown Persian/German in the profile/life income panel,
+wallet summary and shop. Market, house and car prices are now affordable
+through learning progress. Fictional game money only. Cache v71.
+
+
+## v72 — Starter pack + daily bonus cards/question
+Attractive few-click start: home, profile wallet and shop show a starter
+pack (one click claims +3,000 € fictional game money, +50 energy from
+field ration + energy drink, Funkgerät and Erste-Hilfe-Set equipment;
+already-owned equipment is compensated in game money and energy
+overflow converts to game money). After claiming, a celebration overlay
+(confetti, applause, Fantastisch) guides the first purchase with three
+dynamic affordable choices (realistic photos, Persian/German); buying
+one grants +500 € first-purchase cashback and next-step buttons to
+virtual life, Hokm or shop. One-time only, persisted in the wallet.
+Daily bonus once per Berlin day: three face-down random cards (stored
+for the day, no reload reroll) hiding money 700/1,000/1,500 €, energy
++30/+50/+80 or course XP +10/+20/+30; tap to flip with celebration,
+overflow converts to game money. Then one quick Fachkraft question
+(German with Persian underneath, rotating pool) for +500 € and +5 XP
+when correct, no deduction when wrong. Persian/German throughout,
+fictional game money only. Cache v72.

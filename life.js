@@ -1,5 +1,5 @@
 "use strict";
-/* v70 virtual life: a security trainee's daily life while preparing
+/* v72 virtual life: a security trainee's daily life while preparing
    for the Fachkraft fuer Schutz und Sicherheit exam. Wake, study,
    shift missions per exam module, earn fictional game money, medals,
    equipment, compete with bots, rest at home. Original code/assets.
@@ -130,12 +130,17 @@ function incomeHtml(){
   <span>موجودی<b dir="ltr">${fmt(w.balance)}</b><small dir="ltr">Kontostand</small></span>
   <span>درآمد کل<b dir="ltr">${fmt(w.earnedTotal)}</b><small dir="ltr">Einkommen gesamt</small></span>
   <span>خرج کل<b dir="ltr">${fmt(w.spentTotal)}</b><small dir="ltr">Ausgaben gesamt</small></span>
-  <span>حقوق بازی ماهانه<b dir="ltr">${p?fmt(p.level.salary):"800 €"}</b><small dir="ltr">Spiel-Gehalt / Monat</small></span>
+  <span>حقوق بازی ماهانه<b dir="ltr">${p?fmt(p.level.salary):"2.500 €"}</b><small dir="ltr">Spiel-Gehalt / Monat</small></span>
  </div>
  <p>درجه: <b><span dir="ltr">${p?p.level.name:"Praktikant"}</span> · ${p?p.level.fa:"کارآموز"}</b> ·
  XP دوره <b>${c.total}/۱۰۰۰</b> · مدال بعدی: <b>${medal}</b> ·
  مأموریت امتحان قبول‌شده: <b>${passedCount()}/۵ ماژول</b></p>
- <p><small>پول و حقوق فقط داخل بازی و خیالی است، نه پول واقعی. با جواب درست، قبولی مأموریت، مدال و ارتقای درجه درآمد بیشتر می‌شود و در بازار تجهیزات می‌خری.</small></p>
+ <p>💶 نرخ درآمد v72: هر XP = ۲۰ € (جواب درست = ۲۰۰ €) · برد +۵۰۰ € · مأموریت روزانه +۱٫۰۰۰ € ·
+ هفتگی +۳٫۰۰۰ € · قبولی مأموریت امتحان +۲٫۰۰۰ € · مدال‌ها +۲٫۵۰۰ تا +۱۵٫۰۰۰ € ·
+ حقوق ماهانه کامل درجه پرداخت می‌شود.<br>
+ <span dir="ltr">Einkommen v72: 1 XP = 20 € · Sieg +500 € · Tag +1.000 € · Woche +3.000 € ·
+ Prüfungsmission +2.000 € · Medaillen +2.500 bis +15.000 € · volles Monatsgehalt.</span></p>
+ <p><small>پول و حقوق فقط داخل بازی و خیالی است، نه پول واقعی. قیمت‌های بازار، خانه و ماشین با این درآمد قابل خریدند.</small></p>
  <div class="wallet-actions">
  <button class="gf-col-btn" onclick="GameWallet.open()">🛒 خرید تجهیزات · Ausrüstung kaufen</button>
  <button class="gf-col-btn" onclick="GameWallet.claimSalary()">💶 گرفتن حقوق ماهانه بازی</button>
@@ -180,7 +185,7 @@ function heroHtml(){
  <img class="life-hero-bg" src="assets/house-exterior.webp" alt="خانه مأمور امنیت">
  <figure class="life-hero-fig"><img src="${officerImg()}" alt="کاراکتر طبیعی مأمور امنیت با لباس ${p?p.level.fa:"کارآموز"}">
  <figcaption><b>Iman Rashidi</b><small><span dir="ltr">${p?p.level.name:"Praktikant"}</span> · ${p?p.level.fa:"کارآموز دانشگاه"}</small></figcaption></figure>
- <div class="life-hero-tx"><h2>🏙️ زندگی مجازی مأمور امنیت · <span dir="ltr">Virtuelles Leben v70</span></h2>
+ <div class="life-hero-tx"><h2>🏙️ زندگی مجازی مأمور امنیت · <span dir="ltr">Virtuelles Leben v72</span></h2>
  <p>مثل زندگی واقعی: در خانه بیدار شو، راه برو، فاخ‌کرفت یاد بگیر، مأموریت امتحان انجام بده،
  قبول شو، پول دربیار، مدال بگیر، تجهیزات بخر و با همکارها رقابت کن تا موفق شوی.</p>
  <p dir="ltr">Wie im echten Leben: zu Hause aufwachen, gehen, Fachkraft lernen,
@@ -194,7 +199,7 @@ function homeHtml(){
  const p=profile(),w=wallet();
  return `<section class="life-home" dir="rtl" aria-label="زندگی مجازی">
  <img src="${officerImg()}" alt="کاراکتر مأمور امنیت">
- <span><b>🏙️ زندگی مجازی v70 · مأمور امنیت در حال آموزش فاخ‌کرفت</b>
+ <span><b>🏙️ زندگی مجازی v72 · مأمور امنیت در حال آموزش فاخ‌کرفت</b>
  <small>امروز ${dayPct()}٪ · قبول‌شده ${passedCount()}/۵ ماژول · موجودی ${fmt(w.balance)} ·
  درآمد کل ${fmt(w.earnedTotal)} · درجه ${p?p.level.fa:"کارآموز"}</small></span>
  <button class="act" onclick="VirtualLife.open()">▶ ادامه زندگی و مأموریت امتحان</button></section>`;
@@ -204,7 +209,7 @@ function open(){
  if(!el){el=document.createElement("div");el.id="virtualLife";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="زندگی مجازی مأمور امنیت">
  <div class="gf-col life-col" dir="rtl">
- <div class="gf-col-top"><b>🏙️ زندگی مجازی v70 · <span dir="ltr">Virtuelles Leben</span></b>
+ <div class="gf-col-top"><b>🏙️ زندگی مجازی v72 · <span dir="ltr">Virtuelles Leben</span></b>
  <button class="gf-col-x" onclick="VirtualLife.close()" aria-label="بستن">✕</button></div>
  <div id="lifeBody">${html()}</div>
  <div class="gf-col-actions"><button onclick="VirtualLife.close()">بستن</button></div>
@@ -278,7 +283,7 @@ function finishExam(){
  ["murat","sara","lena"].forEach(b=>{st.botXp[b]=Math.min(400,(st.botXp[b]||0)+10);});
  markStep("study");markStep("shift");
  let bonus=0;
- if(firstPass&&window.GameWallet)bonus=GameWallet.earn(200,
+ if(firstPass&&window.GameWallet)bonus=GameWallet.earn(GameWallet.ECONOMY?GameWallet.ECONOMY.examPass:2000,
   "پاداش قبولی مأموریت امتحان "+id,"Prüfungsmission bestanden: "+id);
  log(passed?`مأموریت امتحان ${id} قبول شد (${score}/۳)`:`مأموریت امتحان ${id}: ${score}/۳، دوباره تلاش کن`,
      passed?`Prüfungsmission ${id} bestanden (${score}/3)`:`Prüfungsmission ${id}: ${score}/3`);

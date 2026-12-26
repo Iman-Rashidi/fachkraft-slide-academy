@@ -68,20 +68,20 @@ const KEY="ihk-avatar-v1";
    suit (Anzug) -> officer ranks -> General. INTERNAL GAME RANKS ONLY:
    not official military ranks, not IHK titles/certificates. */
 const LEVELS=[
- {name:"Praktikant",fa:"کارآموز ساده دانشگاه",need:0,salary:800,outfit:"student",outfitFa:"پیراهن معمولی، کوله‌پشتی و کتاب",uniform:"#2e5f8a",accent:"#9fb4c8",stripes:0,stars:0,gear:"Rucksack + Bücher · کوله‌پشتی و کتاب"},
- {name:"Westenträger",fa:"جلیقه‌پوش (وستن‌تراگر)",need:50,salary:1800,outfit:"vest",outfitFa:"جلیقه تاکتیکی",uniform:"#1c1f24",accent:"#c9a227",stripes:0,stars:0,gear:"Einsatzweste + Funkgerät · جلیقه و بی‌سیم"},
- {name:"Sergeant",fa:"گروهبان",need:100,salary:2400,outfit:"vest",outfitFa:"جلیقه با نشان گروهبانی",uniform:"#232a30",accent:"#ffd75e",stripes:3,stars:0,gear:"Dienstabzeichen · نشان سینه"},
- {name:"Anzugträger",fa:"کت‌وشلوارپوش",need:150,salary:3000,outfit:"suit",outfitFa:"کت و شلوار رسمی",uniform:"#14181f",accent:"#c9a227",stripes:0,stars:0,gear:"Anzug + Krawatte · کت‌وشلوار و کراوات"},
- {name:"Leutnant",fa:"ستوان",need:225,salary:3600,outfit:"suit",outfitFa:"کت‌وشلوار با سردوشی",uniform:"#101623",accent:"#ffd75e",stripes:1,stars:1,gear:"Schulterklappe 1 Stern · سردوشی یک ستاره"},
- {name:"Oberleutnant",fa:"ستوان‌یکم",need:300,salary:4200,outfit:"suit",outfitFa:"کت‌وشلوار افسری",uniform:"#0e1a2e",accent:"#ffd75e",stripes:1,stars:2,gear:"Schulterklappe 2 Sterne · سردوشی دو ستاره"},
- {name:"Hauptmann",fa:"سروان",need:400,salary:5000,outfit:"suit",outfitFa:"یونیفرم افسری شیک",uniform:"#0c2418",accent:"#e8c766",stripes:2,stars:3,gear:"Headset + Abzeichen · هدست و نشان"},
- {name:"Major",fa:"سرگرد",need:500,salary:6000,outfit:"gala",outfitFa:"یونیفرم رسمی سرگردی",uniform:"#1a1030",accent:"#ffd75e",stripes:2,stars:1,gear:"Goldene Schulterklappe · سردوشی طلایی"},
- {name:"Oberstleutnant",fa:"سرهنگ دوم",need:600,salary:7000,outfit:"gala",outfitFa:"یونیفرم رسمی",uniform:"#101623",accent:"#ffd75e",stripes:3,stars:2,gear:"Lage-Tablet · تبلت کنترل"},
- {name:"Oberst",fa:"سرهنگ",need:700,salary:8000,outfit:"gala",outfitFa:"یونیفرم فرماندهی",uniform:"#0b0b0b",accent:"#ffd75e",stripes:3,stars:3,gear:"Kommando-Uniform · یونیفرم فرماندهی"},
- {name:"Brigadegeneral",fa:"سرتیپ",need:800,salary:9000,outfit:"gala",outfitFa:"یونیفرم ژنرالی",uniform:"#140b26",accent:"#ffe27a",stripes:4,stars:1,gear:"Generalsabzeichen · نشان ژنرالی"},
- {name:"Generalmajor",fa:"سرلشکر",need:875,salary:10000,outfit:"gala",outfitFa:"یونیفرم ژنرالی طلایی",uniform:"#0b1f14",accent:"#ffe27a",stripes:4,stars:2,gear:"Goldene Litzen · نوارهای طلایی"},
- {name:"Generalleutnant",fa:"سپهبد",need:950,salary:11000,outfit:"gala",outfitFa:"یونیفرم عالی ژنرالی",uniform:"#1c0f2e",accent:"#ffe27a",stripes:5,stars:3,gear:"Ehrenmedaille · مدال افتخار"},
- {name:"General",fa:"ژنرال تمام",need:1000,salary:12000,outfit:"gala",outfitFa:"یونیفرم ژنرال تمام با تاج",uniform:"#050505",accent:"#ffd700",stripes:5,stars:4,gear:"Krone + Pokal · تاج و جام قهرمانی"}];
+ {name:"Praktikant",fa:"کارآموز ساده دانشگاه",need:0,salary:2500,outfit:"student",outfitFa:"پیراهن معمولی، کوله‌پشتی و کتاب",uniform:"#2e5f8a",accent:"#9fb4c8",stripes:0,stars:0,gear:"Rucksack + Bücher · کوله‌پشتی و کتاب"},
+ {name:"Westenträger",fa:"جلیقه‌پوش (وستن‌تراگر)",need:50,salary:4500,outfit:"vest",outfitFa:"جلیقه تاکتیکی",uniform:"#1c1f24",accent:"#c9a227",stripes:0,stars:0,gear:"Einsatzweste + Funkgerät · جلیقه و بی‌سیم"},
+ {name:"Sergeant",fa:"گروهبان",need:100,salary:6000,outfit:"vest",outfitFa:"جلیقه با نشان گروهبانی",uniform:"#232a30",accent:"#ffd75e",stripes:3,stars:0,gear:"Dienstabzeichen · نشان سینه"},
+ {name:"Anzugträger",fa:"کت‌وشلوارپوش",need:150,salary:7500,outfit:"suit",outfitFa:"کت و شلوار رسمی",uniform:"#14181f",accent:"#c9a227",stripes:0,stars:0,gear:"Anzug + Krawatte · کت‌وشلوار و کراوات"},
+ {name:"Leutnant",fa:"ستوان",need:225,salary:9000,outfit:"suit",outfitFa:"کت‌وشلوار با سردوشی",uniform:"#101623",accent:"#ffd75e",stripes:1,stars:1,gear:"Schulterklappe 1 Stern · سردوشی یک ستاره"},
+ {name:"Oberleutnant",fa:"ستوان‌یکم",need:300,salary:10500,outfit:"suit",outfitFa:"کت‌وشلوار افسری",uniform:"#0e1a2e",accent:"#ffd75e",stripes:1,stars:2,gear:"Schulterklappe 2 Sterne · سردوشی دو ستاره"},
+ {name:"Hauptmann",fa:"سروان",need:400,salary:12500,outfit:"suit",outfitFa:"یونیفرم افسری شیک",uniform:"#0c2418",accent:"#e8c766",stripes:2,stars:3,gear:"Headset + Abzeichen · هدست و نشان"},
+ {name:"Major",fa:"سرگرد",need:500,salary:15000,outfit:"gala",outfitFa:"یونیفرم رسمی سرگردی",uniform:"#1a1030",accent:"#ffd75e",stripes:2,stars:1,gear:"Goldene Schulterklappe · سردوشی طلایی"},
+ {name:"Oberstleutnant",fa:"سرهنگ دوم",need:600,salary:17500,outfit:"gala",outfitFa:"یونیفرم رسمی",uniform:"#101623",accent:"#ffd75e",stripes:3,stars:2,gear:"Lage-Tablet · تبلت کنترل"},
+ {name:"Oberst",fa:"سرهنگ",need:700,salary:20000,outfit:"gala",outfitFa:"یونیفرم فرماندهی",uniform:"#0b0b0b",accent:"#ffd75e",stripes:3,stars:3,gear:"Kommando-Uniform · یونیفرم فرماندهی"},
+ {name:"Brigadegeneral",fa:"سرتیپ",need:800,salary:24000,outfit:"gala",outfitFa:"یونیفرم ژنرالی",uniform:"#140b26",accent:"#ffe27a",stripes:4,stars:1,gear:"Generalsabzeichen · نشان ژنرالی"},
+ {name:"Generalmajor",fa:"سرلشکر",need:875,salary:28000,outfit:"gala",outfitFa:"یونیفرم ژنرالی طلایی",uniform:"#0b1f14",accent:"#ffe27a",stripes:4,stars:2,gear:"Goldene Litzen · نوارهای طلایی"},
+ {name:"Generalleutnant",fa:"سپهبد",need:950,salary:33000,outfit:"gala",outfitFa:"یونیفرم عالی ژنرالی",uniform:"#1c0f2e",accent:"#ffe27a",stripes:5,stars:3,gear:"Ehrenmedaille · مدال افتخار"},
+ {name:"General",fa:"ژنرال تمام",need:1000,salary:40000,outfit:"gala",outfitFa:"یونیفرم ژنرال تمام با تاج",uniform:"#050505",accent:"#ffd700",stripes:5,stars:4,gear:"Krone + Pokal · تاج و جام قهرمانی"}];
 const STAGE_BY_RANK=[0,2,3,5,4,4,4,4,5,5,5,5,5,5];
 const HAIRS=[{id:"short",fa:"کوتاه ساده",lvl:0},{id:"side",fa:"فرق کنار",lvl:2},
  {id:"fade",fa:"فید مدرن",lvl:4},{id:"slick",fa:"صاف رسمی",lvl:7},{id:"cap",fa:"کلاه رسمی ژنرالی",lvl:10}];
@@ -157,7 +157,7 @@ function idCardHtml(s){
  const medalHtml=earned.length?earned.map(m=>`<span class="id-medal">${medalImg(m,38)}<small>${m.fa.split(" · ")[0]}</small></span>`).join("")
   :`<span class="id-medal locked-medal">${medalImg(MEDALS[0],38)}<small>مدال برنز با ۲۵۰ XP</small></span>`;
  return `<section class="officer-id-wrap" aria-label="کارت شناسایی افسر · Dienstausweis">
- <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v70</span></h3>
+ <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v72</span></h3>
  <p class="id-hint">کارت را با دست بکش تا ۳۶۰ درجه بچرخد و پشت آن دیده شود · <span dir="ltr">Karte ziehen: 360° drehen</span></p>
  <div class="officer-id-scene" data-angle="0" role="img" aria-label="کارت شناسایی بازی Iman Rashidi، ${s.level.name}، ${s.g.points} XP"
   onpointerdown="ProfileAvatar.idRotateStart(event,this)" onpointermove="ProfileAvatar.idRotateMove(event,this)"
@@ -468,6 +468,7 @@ function garageHtml(){
    <small>${active&&active.id===c.id?"خودروی فعال":"برای فعال‌کردن لمس کن"}</small></button>`).join("")}</div>`
  :`<p>هنوز خودرویی نداری؛ در دسته خودروهای لوکس از بازار بخر.</p>`}</div>`;
 }
+
 function summaryHtml(){
  roll();const done=st.claimedDaily.length;
  return `<p>🛡️ مأموریت روزانه · Tagesmissionen: <b>${done}/${DAILY.length}</b> کامل · هفتگی: <b>${st.claimedWeekly.length}/${WEEKLY.length}</b>
@@ -695,7 +696,7 @@ if(window.GameFeedback&&!window.GameFeedback._domainWrapped){
 }
 })();
 
-/* ---- Game wallet & shop v65 ----
+/* ---- Game wallet & shop v72 economy ----
    Fictional in-game euro only. Earn from course XP, wins/milestones,
    missions, medal unlocks, rank promotions and a monthly game-salary
    claim. Spend on uniform pieces, vest/suit styles, medal display,
@@ -768,7 +769,10 @@ const ITEMS=[
  {id:"car-suv",cat:"cars",slot:"car",img:"assets/market-car-suv.webp",de:"Armored Black SUV",fa:"شاسی‌بلند مشکی زرهی",price:15000,need:600,detailFa:"SUV اجرایی زرهی، چهارچرخ محرک و کابین تقویت‌شده؛ قیمت خیالی بازی.",detailDe:"Gepanzerter Executive-SUV, Allrad und verstärkte Kabine; fiktiver Spielpreis."},
  {id:"car-sport",cat:"cars",slot:"car",img:"assets/market-car-sport.webp",de:"High-Speed Escort Coupé",fa:"کوپه اسکورت پرسرعت",price:25000,need:750,detailFa:"کوپه اسکورت سریع با بدنه کربنی؛ قیمت خیالی بازی.",detailDe:"Schnelles Escort-Coupé mit Carbon-Karosserie; fiktiver Spielpreis."},
  {id:"car-limo",cat:"cars",slot:"car",img:"assets/market-car-limo.webp",de:"Armored Luxury Limousine",fa:"لیموزین لوکس زرهی",price:40000,need:1000,detailFa:"لیموزین VIP زرهی با حریم خصوصی کامل؛ قیمت خیالی بازی.",detailDe:"Gepanzerte VIP-Limousine mit voller Privatsphäre; fiktiver Spielpreis."}];
-const MEDAL_BONUS={250:250,500:500,750:750,1000:1500};
+const MEDAL_BONUS={250:2500,500:5000,750:7500,1000:15000};
+const ECONOMY={xpEuro:20,win:500,daily:1000,weekly:3000,examPass:2000,
+ startSeed:5000,medalBonus:MEDAL_BONUS,starterMoney:3000,starterEnergy:50,
+ starterCashback:500,dailyQuestionBonus:500};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=n=>Math.round(n||0).toLocaleString("de-DE")+" €";
 let w=null;
@@ -787,14 +791,22 @@ function init(){
   w.transactions=Array.isArray(w.transactions)?w.transactions:[];
   w.energy=Math.max(0,Math.min(100,Math.round(w.energy==null?80:w.energy)));
   w.lastEnergyDay=w.lastEnergyDay||"";w.lastRestDay=w.lastRestDay||"";
+  w.starter=w.starter&&typeof w.starter==="object"?w.starter:{step:0,claimedAt:"",firstPurchaseId:"",cashback:0};
+  w.dailyBonus=w.dailyBonus&&typeof w.dailyBonus==="object"?w.dailyBonus:{day:"",rewards:[],picked:-1,answered:false,correct:null,questionIdx:0};
+  if(!w.economyV71){const boost=ECONOMY.startSeed+courseXp()*ECONOMY.xpEuro;
+   w.balance+=boost;w.earnedTotal+=boost;w.economyV71=true;
+   w.transactions.unshift({amount:boost,fa:"پاداش تعادل اقتصادی v72؛ درآمد و حقوق بیشتر شد",
+    de:"Wirtschafts-Bonus v72; Einkommen und Gehalt erhöht",at:new Date().toISOString()});}
  }else{
   const xp=courseXp();
   const medals=Object.keys(MEDAL_BONUS).map(Number).filter(n=>xp>=n);
-  const seed=250+xp*2+medals.reduce((a,n)=>a+MEDAL_BONUS[n],0);
+  const seed=ECONOMY.startSeed+xp*ECONOMY.xpEuro+medals.reduce((a,n)=>a+MEDAL_BONUS[n],0);
   w={version:1,balance:seed,earnedTotal:seed,spentTotal:0,
    owned:["vest-basis","display-simple","table-emerald"],
    equipped:{vest:"vest-basis",display:"display-simple",table:"table-emerald"},
-   claimedMedals:medals,lastSalaryMonth:"",energy:80,lastEnergyDay:"",lastRestDay:"",
+   claimedMedals:medals,economyV71:true,lastSalaryMonth:"",energy:80,lastEnergyDay:"",lastRestDay:"",
+   starter:{step:0,claimedAt:"",firstPurchaseId:"",cashback:0},
+   dailyBonus:{day:"",rewards:[],picked:-1,answered:false,correct:null,questionIdx:0},
    transactions:[{amount:seed,fa:"موجودی شروع بازی + پاداش XP و مدال‌های قبلی",
     de:"Startguthaben + Bonus für bisherige XP/Medaillen",at:new Date().toISOString()}]};
  }
@@ -838,12 +850,12 @@ function snapshot(){
 function settle(before,opts){
  opts=opts||{};const after=snapshot();let total=0;const parts=[];
  const xpGain=Math.max(0,after.xp-before.xp);
- if(xpGain){total+=earn(xpGain,"درآمد از XP","Einkommen aus XP",true);parts.push("XP +"+fmt(xpGain));}
- if(opts.win){total+=earn(50,"پاداش برد","Sieg-Bonus",true);parts.push("برد +"+fmt(50));}
+ if(xpGain){total+=earn(xpGain*ECONOMY.xpEuro,"درآمد از XP","Einkommen aus XP",true);parts.push("XP +"+fmt(xpGain*ECONOMY.xpEuro));}
+ if(opts.win){total+=earn(ECONOMY.win,"پاداش برد","Sieg-Bonus",true);parts.push("برد +"+fmt(ECONOMY.win));}
  const daily=Math.max(0,after.daily-before.daily);
- if(daily){useEnergy(daily*10);total+=earn(daily*100,"پاداش مأموریت روزانه","Tagesmission-Bonus",true);parts.push("مأموریت روزانه +"+fmt(daily*100));}
+ if(daily){useEnergy(daily*10);total+=earn(daily*ECONOMY.daily,"پاداش مأموریت روزانه","Tagesmission-Bonus",true);parts.push("مأموریت روزانه +"+fmt(daily*ECONOMY.daily));}
  const weekly=Math.max(0,after.weekly-before.weekly);
- if(weekly){useEnergy(weekly*20);total+=earn(weekly*300,"پاداش مأموریت هفتگی","Wochenmission-Bonus",true);parts.push("مأموریت هفتگی +"+fmt(weekly*300));}
+ if(weekly){useEnergy(weekly*20);total+=earn(weekly*ECONOMY.weekly,"پاداش مأموریت هفتگی","Wochenmission-Bonus",true);parts.push("مأموریت هفتگی +"+fmt(weekly*ECONOMY.weekly));}
  Object.keys(MEDAL_BONUS).map(Number).forEach(need=>{
   if(after.xp>=need&&!w.claimedMedals.includes(need)){
    w.claimedMedals.push(need);save();
@@ -853,7 +865,7 @@ function settle(before,opts){
  if(window.ProfileAvatar&&after.li>before.li){
   for(let i=before.li+1;i<=after.li;i++){
    const cur=window.ProfileAvatar.LEVELS[i],prev=window.ProfileAvatar.LEVELS[i-1];
-   const bonus=Math.max(0,Math.round((cur.salary-prev.salary)/10));
+   const bonus=Math.max(0,Math.round(cur.salary-prev.salary));
    total+=earn(bonus,"پاداش ارتقای درجه "+cur.name,"Beförderungs-Bonus "+cur.name,true);
    parts.push("ارتقا +"+fmt(bonus));
   }}
@@ -910,7 +922,7 @@ function berlinMonth(){
 }
 function salaryAmount(){
  const s=window.ProfileAvatar?window.ProfileAvatar.state():null;
- return s?Math.round(s.level.salary/10):80;
+ return s?Math.round(s.level.salary):2500;
 }
 function claimSalary(monthKey){
  const month=monthKey||berlinMonth();
@@ -977,6 +989,8 @@ function buy(id){
  }else{
   w.owned.push(id);w.equipped[slotOf(item)]=id;
  }
+ if(w.starter&&w.starter.step===1&&!guidedBuying){
+  w.starter.step=2;w.starter.firstPurchaseId=id;}
  save();applyTheme();
  if(window.ArcadeAudio){window.ArcadeAudio.ding();window.ArcadeAudio.applauseCheer();}
  toast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">${item.icon}</span>
@@ -1003,17 +1017,253 @@ function garageHtml(){
    <small>${active&&active.id===c.id?"خودروی فعال":"برای فعال‌کردن لمس کن"}</small></button>`).join("")}</div>`
  :`<p>هنوز خودرویی نداری؛ در دسته خودروهای لوکس از بازار بخر.</p>`}</div>`;
 }
+/* ---- v72 starter pack + daily bonus cards/question ----
+   Few simple clicks: claim starter pack (money/energy/equipment/food),
+   guided first purchase with cashback, then daily random cards and a
+   quick Fachkraft question once per Berlin day. Fictional money only. */
+let guidedBuying=false;
+const STARTER_GEAR=["gear-funk","gear-first-aid"];
+const DAILY_QUESTIONS=[
+ {de:"Was machst du zuerst bei einer Gefahr?",fa:"در خطر اول چه کار می‌کنی؟",opts:[["Abstand halten und Lage prüfen","فاصله بگیر و وضعیت را بررسی کن"],["Sofort kämpfen","فوراً بجنگ"],["Weglaufen ohne Meldung","بدون گزارش فرار کن"]],ok:0,whyFa:"اول امنیت و فاصله، بعد اقدام و گزارش.",whyDe:"Erst Sicherheit und Abstand, dann handeln und melden."},
+ {de:"Welche Nummer ist der Notruf?",fa:"شماره اضطراری کدام است؟",opts:[["112","۱۱۲"],["123","۱۲۳"],["9999","۹۹۹۹"]],ok:0,whyFa:"در آلمان شماره اضطراری ۱۱۲ است.",whyDe:"In Deutschland ist 112 der Notruf."},
+ {de:"Was bedeutet Deeskalation?",fa:"تنش‌زدایی یعنی چه؟",opts:[["Konflikt beruhigen","آرام‌کردن درگیری"],["Lauter schreien","بلندتر فریاد زدن"],["Person beleidigen","توهین به شخص"]],ok:0,whyFa:"تنش‌زدایی یعنی آرام‌کردن درگیری با گفت‌وگو و فاصله.",whyDe:"Deeskalation heißt Konflikt beruhigen."},
+ {de:"§127 StPO erlaubt vorläufige Festnahme bei …",fa:"§127 بازداشت موقت را در چه حالتی اجازه می‌دهد؟",opts:[["frischer Tat und Fluchtgefahr","جرم تازه و خطر فرار"],["jedem Verdacht ohne Tat","هر ظن بدون جرم"],["nur bei Regen","فقط هنگام باران"]],ok:0,whyFa:"جرم تازه و خطر فرار یا نامشخص بودن هویت لازم است.",whyDe:"Frische Tat plus Fluchtgefahr oder unbekannte Identität."},
+ {de:"Was gehört in den Wachbericht?",fa:"چه چیزی در گزارش نگهبانی نوشته می‌شود؟",opts:[["Zeit, Ort, Ereignis, Maßnahme","زمان، مکان، رویداد، اقدام"],["Nur Gefühle","فقط احساسات"],["Gar nichts","هیچ چیز"]],ok:0,whyFa:"گزارش دقیق: زمان، مکان، رویداد و اقدام.",whyDe:"Genauer Bericht: Zeit, Ort, Ereignis, Maßnahme."},
+ {de:"Ein Kunde ist wütend. Beste Reaktion?",fa:"مشتری عصبانی است؛ بهترین واکنش؟",opts:[["Ruhig zuhören und Lösung anbieten","آرام گوش بده و راه‌حل پیشنهاد کن"],["Zurückschreien","فریاد متقابل"],["Ignorieren und lachen","نادیده بگیر و بخند"]],ok:0,whyFa:"گوش‌دادن آرام و راه‌حل، مشتری را آرام می‌کند.",whyDe:"Ruhiges Zuhören und Lösung beruhigen den Kunden."},
+ {de:"Fluchtweg ist blockiert. Was tun?",fa:"مسیر خروج اضطراری بسته است؛ چه کار می‌کنی؟",opts:[["Melden, sichern, Weg freimachen lassen","گزارش بده، امن کن، مسیر را باز کن"],["So lassen","همان‌طور بگذار"],["Selbst schwer heben","خودت سنگین بلند کن"]],ok:0,whyFa:"مسیر فرار باید همیشه آزاد باشد؛ گزارش و اقدام امن.",whyDe:"Fluchtwege müssen frei bleiben; melden und sichern."}];
+function celebrate(titleFa,titleDe,bodyHtml,actionsHtml){
+ let el=document.getElementById("bonusCelebrate");
+ if(!el){el=document.createElement("div");el.id="bonusCelebrate";document.body.appendChild(el);}
+ const pieces=Array.from({length:28},(_,i)=>{
+  const colors=["#ffd700","#35d07f","#ff8a75","#7cc7ff","#fff3b0"];
+  return `<i style="left:${(i*37)%100}%;background:${colors[i%colors.length]};animation-delay:${(i%9)*0.12}s;transform:rotate(${i*29}deg)"></i>`;}).join("");
+ el.innerHTML=`<div class="bonus-celebrate" role="dialog" aria-modal="true" aria-label="${esc(titleFa)}">
+ <div class="bonus-confetti" aria-hidden="true">${pieces}</div>
+ <div class="bonus-card" dir="rtl"><div class="bonus-crown" aria-hidden="true">👑🎉⭐</div>
+ <h2>${esc(titleFa)}</h2><p dir="ltr"><b>${esc(titleDe)}</b></p>
+ <div class="bonus-body">${bodyHtml||""}</div>
+ <div class="bonus-actions">${actionsHtml||`<button class="gf-col-practice" onclick="GameWallet.closeCelebrate()">ادامه · Weiter ▶</button>`}</div>
+ <small>پول فقط خیالی داخل بازی است · Nur fiktives Spielgeld</small></div></div>`;
+ if(window.ArcadeAudio){window.ArcadeAudio.ding();window.ArcadeAudio.applauseCheer();
+  if(window.ArcadeAudio.speakPraise)window.ArcadeAudio.speakPraise("Fantastisch!");}
+}
+function closeCelebrate(){const el=document.getElementById("bonusCelebrate");if(el)el.innerHTML="";}
+function starterChoices(){
+ const ids=["gear-lampe","clothes-shirt","gear-gloves","food-sandwich","drink-energy","gear-id"];
+ const out=[];const cats=new Set();
+ for(const id of ids){const it=itemById(id);
+  if(it&&!isOwned(id)&&!(it.need&&courseXp()<it.need)&&w.balance>=it.price&&!cats.has(it.cat)){
+   out.push(it);cats.add(it.cat);if(out.length>=3)break;}}
+ return out;
+}
+function starterChoiceHtml(){
+ const choices=starterChoices();
+ if(!choices.length)return `<p>خرید اول را از فروشگاه انتخاب کن؛ پول شروع در کیف پولت است.</p>
+ <button class="gf-col-practice" onclick="GameWallet.open()">رفتن به فروشگاه · Zum Shop</button>`;
+ return `<p><b>قدم بعدی: خرید اولت را انتخاب کن</b> · <span dir="ltr">Erster Kauf: wähle einen Artikel</span><br>
+ هر کدام را بزنی همان‌جا خریده و فعال می‌شود و <b>+${fmt(ECONOMY.starterCashback)} پاداش خرید اول</b> می‌گیری.</p>
+ <div class="starter-choices">${choices.map(it=>`
+  <button class="starter-choice" onclick="GameWallet.starterBuy('${it.id}')">
+   <img src="${it.img}" alt="${esc(it.fa)} · ${esc(it.de)}" loading="lazy">
+   <b dir="ltr">${esc(it.de)}</b><span>${esc(it.fa)}</span>
+   <span class="shop-price" dir="ltr">${fmt(it.price)}</span>
+   <small>بخر و +${fmt(ECONOMY.starterCashback)} پاداش بگیر</small></button>`).join("")}</div>`;
+}
+function starterHtml(){
+ const st=w.starter||{step:0};
+ if(st.step>=2)return `<section class="starter-panel done" dir="rtl" aria-label="بسته شروع">
+ <b>🎁 بسته شروع گرفته شد و خرید اول انجام شد ✅</b>
+ <span>Starterpaket erhalten · موجودی ${fmt(w.balance)} · انرژی ${w.energy}/۱۰۰</span></section>`;
+ if(st.step===1)return `<section class="starter-panel" dir="rtl" aria-label="خرید اول راهنمایی‌شده">
+ <h3>🎁 بسته شروع فعال شد · <span dir="ltr">Starterpaket v72</span></h3>
+ <p>موجودی: <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · بی‌سیم و کیف کمک اولیه در تجهیزات توست.</p>
+ ${starterChoiceHtml()}</section>`;
+ const gear=STARTER_GEAR.map(itemById).filter(Boolean);
+ return `<section class="starter-panel" dir="rtl" aria-label="بسته شروع بازی">
+ <h3>🎁 بسته شروع بازی · <span dir="ltr">Starterpaket v72</span></h3>
+ <p><b>فقط یک کلیک:</b> پول، انرژی، تجهیزات و غذا بگیر و خرید اولت را شروع کن.<br>
+ <span dir="ltr">Ein Klick: Geld, Energie, Ausrüstung und Essen erhalten.</span></p>
+ <div class="starter-contents">
+  <span><b dir="ltr">+${fmt(ECONOMY.starterMoney)}</b><small>پول بازی · Spielgeld</small></span>
+  <span><b>⚡ +${ECONOMY.starterEnergy}</b><small>انرژی · Energie</small></span>
+  ${gear.map(it=>`<span><img src="${it.img}" alt="${esc(it.fa)}" loading="lazy"><b dir="ltr">${esc(it.de)}</b><small>${esc(it.fa)}</small></span>`).join("")}
+  <span><img src="assets/market-food.webp" alt="جیره غذایی" loading="lazy"><b dir="ltr">Feldration + Energy Drink</b><small>غذا و نوشیدنی انرژی‌زا</small></span>
+ </div>
+ <button class="starter-claim" onclick="GameWallet.claimStarter()">🎁 گرفتن بسته شروع · Starterpaket abholen</button>
+ <small>فقط یک بار · پول خیالی داخل بازی · Nur einmal, fiktives Spielgeld</small></section>`;
+}
+function claimStarter(){
+ if(!w.starter||w.starter.step!==0){
+  toast(`<div class="fb-toast bad" dir="rtl"><span class="fb-toast-icon">🎁</span>
+  <b>بسته شروع قبلاً گرفته شده است</b><small>موجودی ${fmt(w.balance)}</small></div>`);
+  return false;
+ }
+ let compensation=0;const granted=[];
+ STARTER_GEAR.forEach(id=>{const it=itemById(id);if(!it)return;
+  if(isOwned(id)){compensation+=it.price;}
+  else{w.owned.push(id);w.equipped[slotOf(it)]=id;granted.push(it);}});
+ const energyGiven=addEnergy(ECONOMY.starterEnergy,"غذای بسته شروع","Starter-Essen",true);
+ const overflow=Math.max(0,ECONOMY.starterEnergy-energyGiven);
+ const money=ECONOMY.starterMoney+compensation+overflow*10;
+ w.balance+=money;w.earnedTotal+=money;
+ addTx(money,"بسته شروع بازی: پول، تجهیزات، غذا و انرژی","Starterpaket: Geld, Ausrüstung, Essen, Energie");
+ w.starter={step:1,claimedAt:new Date().toISOString(),firstPurchaseId:"",cashback:0};
+ save();applyTheme();
+ celebrate("بسته شروع را گرفتی!","Starterpaket erhalten! Fantastisch!",
+  `<p class="bonus-big" dir="ltr">+${fmt(money)} · ⚡ ${w.energy}/100</p>
+   <p>${granted.length?"تجهیزات جدید: "+granted.map(i=>esc(i.fa)).join(" + "):"تجهیزات را داشتی؛ قیمتشان پول شد."}
+   <br>جیره غذایی و نوشیدنی انرژی‌زا مصرف شد و انرژی گرفتی.</p>${starterChoiceHtml()}`,
+  `<button class="gf-col-practice" onclick="GameWallet.closeCelebrate()">بعداً خرید می‌کنم · Später</button>`);
+ if(document.getElementById("walletShop")&&document.getElementById("walletShop").innerHTML)open(activeCat);
+ return{money,energyGiven,granted:granted.map(i=>i.id),balance:w.balance};
+}
+function starterBuy(id){
+ if(!w.starter||w.starter.step!==1)return false;
+ if(!starterChoices().some(i=>i.id===id))return false;
+ guidedBuying=true;let ok=false;
+ try{ok=buy(id);}finally{guidedBuying=false;}
+ if(!ok)return false;
+ const item=itemById(id);
+ w.starter.step=2;w.starter.firstPurchaseId=id;w.starter.cashback=ECONOMY.starterCashback;save();
+ earn(ECONOMY.starterCashback,"پاداش خرید اول بسته شروع","Bonus für den ersten Kauf",true);
+ celebrate("خرید اول انجام شد!","Erster Kauf geschafft! Super!",
+  `<p class="bonus-big" dir="ltr">+${fmt(ECONOMY.starterCashback)}</p>
+   <p><b>${esc(item?item.fa:"")}</b> · <span dir="ltr">${esc(item?item.de:"")}</span> خریدی و فعال شد.<br>
+   موجودی: <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰</p>
+   <p>حالا بازی کن، سؤال جواب بده و پول و مدال بگیر.</p>`,
+  `<button class="gf-col-practice" onclick="GameWallet.closeCelebrate();window.openVirtualLife&&openVirtualLife()">🏙️ زندگی مجازی · Virtuelles Leben</button>
+   <button class="gf-col-practice" onclick="GameWallet.closeCelebrate();window.openHokm&&openHokm()">🂡 حکم · HOKM</button>
+   <button class="gf-col-practice" onclick="GameWallet.closeCelebrate();GameWallet.open()">🛒 فروشگاه · Shop</button>`);
+ return true;
+}
+function dailyEnsure(dayKey){
+ const day=dayKey||berlinDay();
+ if(w.dailyBonus&&w.dailyBonus.day===day&&Array.isArray(w.dailyBonus.rewards)&&w.dailyBonus.rewards.length===3)
+  return w.dailyBonus;
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const rewards=[
+  {type:"money",amount:pick([700,1000,1500])},
+  {type:"energy",amount:pick([30,50,80])},
+  {type:"xp",amount:pick([10,20,30])}];
+ for(let i=rewards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
+  [rewards[i],rewards[j]]=[rewards[j],rewards[i]];}
+ let hash=0;for(const ch of day)hash=(hash*31+ch.charCodeAt(0))>>>0;
+ w.dailyBonus={day,rewards,picked:-1,answered:false,correct:null,
+  questionIdx:hash%DAILY_QUESTIONS.length};
+ save();return w.dailyBonus;
+}
+function dailyRewardLabel(r){
+ if(!r)return"";
+ if(r.type==="money")return{icon:"💶",fa:"+"+fmt(r.amount)+" پول بازی",de:"+"+fmt(r.amount)+" Spielgeld"};
+ if(r.type==="energy")return{icon:"⚡",fa:"+"+r.amount+" انرژی",de:"+"+r.amount+" Energie"};
+ return{icon:"⭐",fa:"+"+r.amount+" XP دوره",de:"+"+r.amount+" Kurs-XP"};
+}
+function dailyHtml(){
+ const d=dailyEnsure();
+ if(d.picked>=0)return `<section class="daily-panel done" dir="rtl" aria-label="پاداش روزانه">
+ <b>🎴 پاداش روزانه امروز گرفته شد ✅</b>
+ <span>${esc(dailyRewardLabel(d.rewards[d.picked]).fa)}${d.answered?(d.correct?" · سؤال روزانه درست +"+fmt(ECONOMY.dailyQuestionBonus):" · سؤال روزانه انجام شد"):" · سؤال روزانه هنوز مانده است"}
+ <br>فردا کارت‌های جدید می‌آید · <span dir="ltr">Morgen neue Karten</span></span>
+ ${d.answered?"":`<button class="gf-col-practice" onclick="GameWallet.openDaily()">سؤال روزانه · Tagesfrage</button>`}</section>`;
+ return `<section class="daily-panel" dir="rtl" aria-label="پاداش روزانه">
+ <h3>🎴 پاداش روزانه · <span dir="ltr">Tagesbonus v72</span></h3>
+ <p>یک کارت شانسی انتخاب کن: پول، انرژی یا XP می‌گیری. بعد یک سؤال سریع فاخ‌کرفت برای پاداش اضافه.<br>
+ <span dir="ltr">Eine Glückskarte wählen: Geld, Energie oder XP, danach eine schnelle Fachkraft-Frage.</span></p>
+ <button class="starter-claim" onclick="GameWallet.openDaily()">🎴 انتخاب کارت روزانه · Tageskarte wählen</button>
+ <small>روزی یک بار · Einmal pro Tag</small></section>`;
+}
+function dailyQuestionHtml(){
+ const d=dailyEnsure(),q=DAILY_QUESTIONS[d.questionIdx%DAILY_QUESTIONS.length];
+ if(d.picked<0)return"";
+ if(d.answered)return `<div class="daily-question ${d.correct?"right":"wrong"}">
+ <b>${d.correct?"✅ سؤال روزانه درست بود! +"+fmt(ECONOMY.dailyQuestionBonus)+" و +۵ XP":"سؤال روزانه انجام شد؛ اشکالی ندارد، XP کم نمی‌شود."}</b>
+ <p>${esc(q.whyFa)}<br><span dir="ltr">${esc(q.whyDe)}</span></p></div>`;
+ return `<div class="daily-question"><h3>❓ سؤال سریع روزانه · <span dir="ltr">Tagesfrage</span></h3>
+ <p dir="ltr"><b>${esc(q.de)}</b></p><p>${esc(q.fa)}</p>
+ <p>جواب درست: <b>+${fmt(ECONOMY.dailyQuestionBonus)} و +۵ XP</b> · غلط: بدون کسر</p>
+ <div class="daily-options">${q.opts.map((o,i)=>`
+  <button onclick="GameWallet.answerDaily(${i})"><span dir="ltr">${esc(o[0])}</span><small>${esc(o[1])}</small></button>`).join("")}</div></div>`;
+}
+function openDaily(){
+ const d=dailyEnsure();
+ let el=document.getElementById("dailyBonus");
+ if(!el){el=document.createElement("div");el.id="dailyBonus";document.body.appendChild(el);}
+ el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="پاداش روزانه">
+ <div class="gf-col wallet-col daily-col" dir="rtl">
+ <div class="gf-col-top"><b>🎴 پاداش روزانه v72 · <span dir="ltr">Tagesbonus</span></b>
+ <button class="gf-col-x" onclick="GameWallet.closeDaily()" aria-label="بستن">✕</button></div>
+ <p>موجودی <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · XP دوره ${courseXp()}/۱۰۰۰</p>
+ ${d.picked<0?`<p><b>یک کارت را لمس کن</b> · <span dir="ltr">Tippe eine Karte an</span></p>`:
+ `<p class="bonus-big">${dailyRewardLabel(d.rewards[d.picked]).icon} ${esc(dailyRewardLabel(d.rewards[d.picked]).fa)}</p>`}
+ <div class="daily-cards">${d.rewards.map((r,i)=>{
+  const lab=dailyRewardLabel(r),revealed=d.picked>=0;
+  return `<button class="daily-card ${revealed?"revealed":""} ${d.picked===i?"picked":""}"
+   onclick="GameWallet.pickDailyCard(${i})" ${revealed?"disabled":""}
+   aria-label="${revealed?esc(lab.fa):"کارت شانسی روزانه"}">
+   <span class="daily-card-inner"><span class="daily-card-face daily-card-back">♛<small dir="ltr">IDK</small></span>
+   <span class="daily-card-face daily-card-front">${lab.icon}<b>${esc(lab.fa)}</b><small dir="ltr">${esc(lab.de)}</small></span></span></button>`;}).join("")}</div>
+ ${dailyQuestionHtml()}
+ <div class="gf-col-actions"><button onclick="GameWallet.closeDaily()">بستن · Schließen</button></div>
+ <small>روزی یک بار · پول خیالی داخل بازی · Einmal pro Tag, fiktives Spielgeld</small>
+ </div></div>`;
+}
+function closeDaily(){const el=document.getElementById("dailyBonus");if(el)el.innerHTML="";}
+function pickDailyCard(i){
+ const d=dailyEnsure();
+ if(d.picked>=0||!d.rewards[i])return false;
+ d.picked=i;const r=d.rewards[i];let given=r.amount,extra="";
+ if(r.type==="money"){earn(r.amount,"پاداش کارت روزانه","Tageskarten-Bonus",true);}
+ else if(r.type==="energy"){
+  given=addEnergy(r.amount,"انرژی کارت روزانه","Tageskarten-Energie",true);
+  const overflow=r.amount-given;
+  if(overflow>0){earn(overflow*10,"تبدیل انرژی اضافه کارت روزانه به پول بازی","Überschuss-Energie in Spielgeld",true);
+   extra="انرژی کامل بود؛ اضافه‌اش "+fmt(overflow*10)+" پول بازی شد.";}
+ }else{
+  given=window.CourseXP?CourseXP.awardMission(r.amount):0;
+  if(given<r.amount){earn((r.amount-given)*ECONOMY.xpEuro,"تبدیل XP اضافه کارت روزانه به پول بازی","Überschuss-XP in Spielgeld",true);
+   extra="XP دوره پر بود؛ اضافه‌اش پول بازی شد.";}
+ }
+ w.dailyBonus=d;save();openDaily();
+ const lab=dailyRewardLabel(r);
+ celebrate("کارت روزانه برنده شد!","Tageskarte gewonnen! Toll!",
+  `<p class="bonus-big">${lab.icon} ${esc(lab.fa)}</p>
+   <p>${esc(extra)}<br>موجودی <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · XP ${courseXp()}/۱۰۰۰</p>
+   <p>حالا سؤال سریع روزانه را جواب بده و پاداش اضافه بگیر.</p>`,
+  `<button class="gf-col-practice" onclick="GameWallet.closeCelebrate();GameWallet.openDaily()">❓ سؤال روزانه · Tagesfrage</button>`);
+ return{reward:r,given,balance:w.balance,energy:w.energy,xp:courseXp()};
+}
+function answerDaily(choice){
+ const d=dailyEnsure();
+ if(d.picked<0||d.answered)return false;
+ const q=DAILY_QUESTIONS[d.questionIdx%DAILY_QUESTIONS.length];
+ const ok=choice===q.ok;d.answered=true;d.correct=ok;w.dailyBonus=d;save();
+ let xpGiven=0;
+ if(ok){earn(ECONOMY.dailyQuestionBonus,"پاداش سؤال روزانه","Tagesfrage-Bonus",true);
+  xpGiven=window.CourseXP?CourseXP.awardMission(5):0;}
+ openDaily();
+ if(ok)celebrate("جواب درست!","Richtig! Fantastisch!",
+  `<p class="bonus-big" dir="ltr">+${fmt(ECONOMY.dailyQuestionBonus)} · +${xpGiven} XP</p>
+   <p>${esc(q.whyFa)}<br><span dir="ltr">${esc(q.whyDe)}</span></p>
+   <p>موجودی <b dir="ltr">${fmt(w.balance)}</b> · فردا کارت جدید می‌آید.</p>`);
+ else toast(`<div class="fb-toast bad" dir="rtl"><span class="fb-toast-icon">❓</span>
+  <b>اشکالی ندارد؛ XP و پول کم نمی‌شود</b><small>${esc(q.whyFa)}</small></div>`);
+ return{ok,xpGiven,balance:w.balance};
+}
+
 function summaryHtml(){
  const canSalary=w.lastSalaryMonth!==berlinMonth();
  return `<section class="wallet-panel" dir="rtl" aria-label="کیف پول و فروشگاه بازی">
  <h3>💶 کیف پول بازی · <span dir="ltr">Spiel-Geldbeutel &amp; Shop</span></h3>
  <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
  <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)}</small></p>
- <p>از XP، برد، مأموریت، مدال و ارتقای درجه پول بازی بگیر و برای تجهیزات امنیتی، لباس و یونیفرم، غذا، نوشیدنی، انرژی، خودرو، نمایش مدال، خط نجات، اکسسوری و تم میز خرج کن.</p>
- ${energyHtml()}${equippedHtml()}${garageHtml()}
+ <p>💶 درآمد v72: هر XP = ۲۰ € · برد +۵۰۰ € · روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € ·
+ قبولی امتحان +۲٫۰۰۰ € · حقوق ماهانه کامل درجه: <b dir="ltr">${fmt(salaryAmount())}</b>.
+ <span dir="ltr">Einkommen v72: 1 XP = 20 € · volles Spiel-Gehalt ${fmt(salaryAmount())}/Monat.</span>
+ برای تجهیزات، لباس، غذا، انرژی، خودرو و خانه خرج کن.</p>
+ ${starterHtml()}${dailyHtml()}${energyHtml()}${equippedHtml()}${garageHtml()}
  <div class="wallet-actions">
  <button class="gf-col-btn" onclick="GameWallet.open()">فروشگاه بازی · Shop</button>
- <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v70 · Mein Haus</button>
+ <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v72 · Mein Haus</button>
  <button class="gf-col-btn" onclick="GameWallet.claimRest()">استراحت رایگان +۵۰ انرژی</button>
  <button class="gf-col-btn" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
  ${canSalary?"💶 حقوق ماهانه بازی +"+fmt(salaryAmount()):"✅ حقوق این ماه گرفته شد"}</button></div>
@@ -1108,13 +1358,17 @@ function open(cat){
  <button class="gf-col-x" onclick="GameWallet.close()" aria-label="بستن">✕</button></div>
  <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
  <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)} · XP تو ${courseXp()}/۱۰۰۰</small></p>
- <p>درآمد: هر XP = ۱ € بازی · برد +۵۰ € · مأموریت روزانه +۱۰۰ € · هفتگی +۳۰۰ € ·
- مدال برنز/نقره/طلا/اصلی +۲۵۰/+۵۰۰/+۷۵۰/+۱۵۰۰ € · ارتقای درجه پاداش دارد.
+ <p>💶 درآمد جدید v72: هر XP = ۲۰ € بازی (جواب درست ۱۰ XP = ۲۰۰ €) · برد +۵۰۰ € ·
+ مأموریت روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € · قبولی مأموریت امتحان +۲٫۰۰۰ € ·
+ مدال برنز/نقره/طلا/اصلی +۲٫۵۰۰/+۵٫۰۰۰/+۷٫۵۰۰/+۱۵٫۰۰۰ € ·
+ حقوق ماهانه کامل درجه پرداخت می‌شود و ارتقای درجه پاداش بزرگ دارد.
+ <span dir="ltr">Neues Einkommen v72: 1 XP = 20 €, Sieg +500 €, Tagesmission +1.000 €,
+ Wochenmission +3.000 €, Prüfungsmission +2.000 €, volles Monatsgehalt.</span>
  جواب غلط پول کم نمی‌کند.</p>
  <button class="gf-col-practice" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
  ${canSalary?"گرفتن حقوق ماهانه بازی +"+fmt(salaryAmount()):"حقوق ماهانه بازی گرفته شد"}</button>
  <button class="gf-col-practice" onclick="GameWallet.claimRest()">استراحت رایگان روزانه +۵۰ انرژی · Kostenlose Tagespause</button>
- ${energyHtml()}${equippedHtml()}${garageHtml()}${detailHtml()}
+ ${starterHtml()}${dailyHtml()}${energyHtml()}${equippedHtml()}${garageHtml()}${detailHtml()}
  <div class="shop-cats">${CATS.map(c=>
   `<button class="${activeCat===c.id?"on":""}" onclick="GameWallet.open('${c.id}')">
    ${esc(c.fa)}<small dir="ltr">${esc(c.de)}</small></button>`).join("")}</div>
@@ -1130,8 +1384,9 @@ function open(cat){
 function close(){const el=document.getElementById("walletShop");if(el)el.innerHTML="";}
 init();
 window.GameWallet={open,close,buy,equip,earn,spend,claimSalary,claimRest,summaryHtml,equippedHtml,garageHtml,
+ starterHtml,claimStarter,starterBuy,starterChoices,dailyHtml,openDaily,closeDaily,pickDailyCard,answerDaily,closeCelebrate,DAILY_QUESTIONS,
  energyHtml,energy:energyState,addEnergy,useEnergy,detail,rotateStart,rotateMove,rotateEnd,
- balance:()=>w.balance,state:()=>JSON.parse(JSON.stringify(w)),ITEMS,CATS,
+ balance:()=>w.balance,state:()=>JSON.parse(JSON.stringify(w)),ITEMS,CATS,ECONOMY,MEDAL_BONUS,
  salaryAmount,fmt};
 /* Earn on every recorded answer/win/mission/medal/rank change. */
 if(window.GameFeedback&&!window.GameFeedback._walletWrapped){

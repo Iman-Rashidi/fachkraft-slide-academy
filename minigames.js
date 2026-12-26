@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-games v70: safe target range (targets only, no people) and
+/* Mini-games v72: safe target range (targets only, no people) and
    driving course with the bought/equipped car. Touch controls, energy
    cost, XP + fictional euro rewards, Persian/German. */
 (function(){
@@ -64,7 +64,7 @@ function needEnergy(cost,fa,de){
 }
 function reward(scope,score,max,fa,de){
  const good=score>=Math.ceil(max/2),great=score>=Math.ceil(max*.8);
- let xp=0,euro=score*10;
+ let xp=0,euro=score*100;
  if(window.GameFeedback){
   const r=window.GameFeedback.record(scope,good,
    fa+" امتیاز "+score+" از "+max+".",{milestone:great,
@@ -480,7 +480,7 @@ function finishDrive(){
  const max=80,score=Math.min(max,drive.score);
  const r=reward("games",Math.round(score/max*10),10,"پیست رانندگی","Fahrstrecke");
  const euro=r.euro+drive.stars*5;
- if(wallet()&&drive.stars)wallet().earn(drive.stars*5,"ستاره‌های پیست رانندگی","Sterne der Fahrstrecke",true);
+ if(wallet()&&drive.stars)wallet().earn(drive.stars*50,"ستاره‌های پیست رانندگی","Sterne der Fahrstrecke",true);
  $app().innerHTML=`${head("نتیجه رانندگی","Ergebnis Fahrstrecke")}
  <div class="card mini-result" dir="rtl">
  <img src="${drive.car.img}" alt="${esc(drive.car.fa)}" class="mini-result-car">
