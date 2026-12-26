@@ -1,20 +1,20 @@
-## v96 — Technical Audit Fixes (not published yet)
+## v97 — Technical Audit Fixes (not published yet)
 
 - Service Worker precache deduplicated (`assets/notwehr.webp` / `assets/nothilfe.webp` duplicates removed, 164 entries), all precache paths validated by automated test, and install is resilient per-file (`Promise.allSettled`) so one missing asset cannot block PWA install/offline.
-- Unified save schema version 2 with checksum, entry validation (known keys only, size cap, JSON validity), corrupt-entry restore from snapshot (not only missing keys), migration from v96 snapshot/keys, visible save/import errors in the home save card, and export/import backup JSON (`fachkraft-save-v96.json`) for independent backup/restore.
+- Unified save schema version 2 with checksum, entry validation (known keys only, size cap, JSON validity), corrupt-entry restore from snapshot (not only missing keys), migration from v97 snapshot/keys, visible save/import errors in the home save card, and export/import backup JSON (`fachkraft-save-v97.json`) for independent backup/restore.
 - Automated tests: `npm test` (`tests/audit.test.js`) checks precache duplicates/paths, index references, save schema/corrupt restore/export-import/error visibility, XP/content flags, and syntax of all root JS. CI workflow `.github/workflows/ci.yml` runs it on push/PR.
 - XP separation: learning/mastery XP only from assessed learning, exam-style decisions and reviewed reports; fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness. Game rank is not exam readiness.
 - Content source flags: `NEEDS_LEGAL_REVIEW`, `officialIhk:false` — educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources. Supabase remains development-only, not operational multi-device sync.
-- One current version **v96**; cache `fachkraft-slides-v96`. Not published, not phone-verified.
+- One current version **v97**; cache `fachkraft-slides-v97`. Not published, not phone-verified.
 
-## v96 — Macro Writing + Incident Report Registration + Police Handover
+## v97 — Macro Writing + Incident Report Registration + Police Handover
 
 - New Persian/German section **Makro-Schreiben & Ereignisbericht**: seven templates (fresh theft/§127 temporary detention, de-escalation, Hausrecht, lost child, blocked emergency exit/fire, first aid, shift handover), one-tap macro sentences with Persian under German, 5W fields, Sachverhalt, Maßnahmen, Polizeiübergabe, evidence, result and signature.
-- Reports are registered and saved on-device in `ihk-incident-reports-v96`, included in the unified snapshot; saved reports can be reopened, copied, downloaded as TXT, printed/PDF or deleted with confirmation.
+- Reports are registered and saved on-device in `ihk-incident-reports-v97`, included in the unified snapshot; saved reports can be reopened, copied, downloaded as TXT, printed/PDF or deleted with confirmation.
 - Quality checklist (date/time, place, complete 5W, Sachverhalt, Maßnahmen, police/result, signature) plus a separate crime/legal-conditions accuracy check. XP/game money (+10 XP, +200 €, each template once per Berlin day) is awarded only when the report is at least 70/100 **and** the crime and all legal conditions are written accurately (for §127: fresh crime, flight or unknown identity, proportionate measure, police called immediately, handover and evidence).
 - On accurate registration a police-car scene plays with siren: the police car arrives, the officer hands over the suspect, the suspect is taken into the car and the police car leaves.
 - Exact past-exam cases are selectable in the report section: Sommer 2024 Konzert/Einkaufszentrum, Krankenhaus, Winter 2025/26 Freizeitpark/Konzert/Club-Disco, Sommer 2025 Werkschutz/Festival/Bar/Park. Selecting a case fills place, charge, legal basis and conditions; **Announce charge & conditions to suspect** speaks the German announcement, shows Persian underneath and writes it into the report. Accuracy/XP requires this announcement.
-- One current version **v96**; cache `fachkraft-slides-v96`; snapshot/companion/citizen missions migrate from v89 without orphaning progress. Standalone version labels updated. Not yet phone-verified.
+- One current version **v97**; cache `fachkraft-slides-v97`; snapshot/companion/citizen missions migrate from v89 without orphaning progress. Standalone version labels updated. Not yet phone-verified.
 
 ## v89 — Citizen Fachkraft Training + City Missions
 
@@ -724,6 +724,6 @@ readable phone layout (smaller photo/fields/stats/medals/barcode,
 no clipped bottom row). Persian/German throughout. Cache v74.
 
 
-## Crime Observation v96
+## Crime Observation v97
 
 Realistic game environment with full city map at the top, house/shooting room as rest place, and step-by-step security response to theft, armed robbery, vandalism, assault, burglary and drunk aggression: observe, assess, alarm, de-escalate, §127 decision, handcuff decision, macro report, police handover and XP.
