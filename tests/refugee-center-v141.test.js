@@ -1,0 +1,9 @@
+const assert=require("node:assert/strict");const R=require("../refugee-center-v141.js");
+assert.equal(R.createSitePlan().buildings.length,8);assert.equal(R.canAccess({role:"resident"},"family-bedroom"),true);assert.equal(R.canAccess({role:"resident"},"site-manager-office"),false);
+const reg=R.createResidentRegistry();assert.equal(R.registerResident(reg,{id:"r1",displayName:"Resident",householdId:"h1"},{type:"family"}).ok,true);assert.equal(R.registerResident(reg,{id:"r1"},{type:"family"}).reason,"ALREADY_REGISTERED");
+const rooms=R.createRoomInventory([{id:"fam-1",type:"family",capacity:2},{id:"single-1",type:"single",capacity:1},{id:"acc-1",type:"accessible",capacity:1}]);assert.equal(R.allocateRoom(reg,rooms,"r1","single-1").reason,"FAMILY_ROOM_REQUIRED");assert.equal(R.allocateRoom(reg,rooms,"r1","fam-1").ok,true);assert.equal(R.allocateRoom(reg,rooms,"r1","fam-1").reason,"ALREADY_ALLOCATED");
+const desk=R.createServiceDesk();assert.equal(R.bookService(desk,"r1","interpreter","Mon 10:00",false).ok,false);const ap=R.bookService(desk,"r1","interpreter","Mon 10:00",true);assert.equal(ap.ok,true);assert.equal(R.updateAppointment(desk,ap.appointment.id,"completed").ok,true);
+const meals=R.createMealPlan();assert.equal(R.scheduleMeal(meals,"lunch","r1","vegetarian").ok,true);
+const safe=R.createSafeguardingLog();const report=R.reportConcern(safe,"r1","wellbeing","Needs support",true);assert.equal(report.ok,true);assert.equal(R.resolveConcern(safe,report.reportId,"Referred to social worker").ok,true);
+const visitors=R.createVisitorRegister();assert.equal(R.visitorCheckIn(visitors,"v1","r1",false).ok,false);assert.equal(R.visitorCheckIn(visitors,"v1","r1",true).ok,true);assert.equal(R.visitorCheckOut(visitors,"v1").ok,true);
+console.log("v141 refugee accommodation center tests PASS");
