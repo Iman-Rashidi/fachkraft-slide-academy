@@ -721,7 +721,7 @@
 .t3d-priest126{border:2px solid #f5d76e;border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,20,26,.95),rgba(40,32,12,.9))}
 .t3d-rotlicht126{border:2px solid #ff4d6d;border-radius:14px;padding:10px;margin:10px 0;background:rgba(60,10,24,.45)}
 
-/* v128 Golden House six adult workers + Dr. Sara Lindner health checks */
+/* v129 Golden House six adult workers + Dr. Sara Lindner health checks */
 .t3d-golden127{border-color:#c9a227;background:linear-gradient(180deg,rgba(45,28,4,.72),rgba(60,10,24,.45))}
 .t3d-workers127{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .t3d-worker127{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid rgba(245,215,110,.65);border-radius:12px;padding:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
@@ -736,7 +736,7 @@
 
 .t3d-price127{display:inline-block;border:1px solid #f5d76e;border-radius:999px;padding:6px 12px;background:rgba(201,162,39,.16);color:#ffe58a}
 
-/* v128 Goldstadt services: budget, bank, mayor, morale, mafia, places */
+/* v129 Goldstadt services: budget, bank, mayor, morale, mafia, places */
 .t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{border:2px solid rgba(245,215,110,.75);border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,24,32,.88),rgba(45,34,8,.72));line-height:1.55;overflow-wrap:anywhere}
 .t3d-fire127{border-color:rgba(255,123,0,.85);background:linear-gradient(180deg,rgba(70,18,4,.72),rgba(30,12,4,.88))}
 .t3d-mafia127,.t3d-extremist127{border-color:rgba(255,77,109,.75);background:linear-gradient(180deg,rgba(35,10,18,.88),rgba(18,18,24,.92))}
@@ -754,7 +754,7 @@
  .t3d-card127,.t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{padding:9px}
 }
 
-/* ===== v128 cloud fixes: mafia visible, HUD Stadtkasse/mayor not clipped,
+/* ===== v129 cloud fixes: mafia visible, HUD Stadtkasse/mayor not clipped,
    top buttons clear of minimap/map labels ===== */
 .t3d-hud{max-width:min(36vw,230px);box-sizing:border-box;overflow:visible}
 .t3d-hud b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
@@ -796,4 +796,105 @@
  .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 206px)}
  .t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 92px)}
  .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 128px)}
+}
+
+/* ===== v129 cloud HUD no-overlap / no-clip + accident/life/combat =====
+   Compact HUD left, minimap centre, destination/Hbf true row (edges meet
+   at centre, never overlap), nav/toast/wanted stacked, quickbar below HUD,
+   right action column clear of Hbf, car controls 5-col above thumbs. */
+.t3d-hud{top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;right:auto;
+ max-width:min(34vw,215px);font-size:10px;line-height:1.32;padding:5px 8px;
+ box-sizing:border-box;overflow:visible;z-index:9}
+.t3d-hud b,.t3d-hud .t3d-city-name126,.t3d-hud .t3d-stats,
+.t3d-hud .t3d-pop126,.t3d-hud .t3d-zone,.t3d-hud .t3d-state,
+.t3d-hud .t3d-mode119,.t3d-hud .t3d-env,.t3d-hud .t3d-life129,
+.t3d-hud .t3d-accident129{white-space:normal;overflow:visible;
+ text-overflow:clip;overflow-wrap:anywhere;line-height:1.32}
+.t3d-hud .t3d-budget127{border:0;padding:0;margin:1px 0;background:none;
+ color:#ffe58a;font-weight:800;overflow:visible}
+.t3d-hud-line128{display:block;white-space:normal;overflow-wrap:anywhere}
+.t3d-hud .t3d-life129{color:#b6ffc9;font-weight:800}
+.t3d-hud .t3d-accident129{color:#ffb3ab;font-weight:900}
+.t3d-hud .t3d-accident129:empty{display:none}
+.t3d-companion-chip{margin-top:3px;padding:2px 8px 2px 2px;max-width:100%}
+.t3d-companion-chip img{width:26px;height:26px}
+.t3d-companion-chip b{font-size:10.5px}.t3d-companion-chip small{font-size:9px}
+.t3d-minimap{width:58px;height:58px;top:calc(env(safe-area-inset-top,0px) + 6px);
+ left:50%;transform:translateX(-50%);z-index:8}
+.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 68px);
+ left:calc(50% - 4px);right:auto;transform:translateX(-100%);
+ max-width:26vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:9}
+.t3d-hbf-btn{top:calc(env(safe-area-inset-top,0px) + 68px);
+ left:calc(50% + 4px);right:auto;transform:none;
+ max-width:26vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:9}
+.t3d-nav-label{display:block!important;top:calc(env(safe-area-inset-top,0px) + 98px);
+ left:50%;transform:translateX(-50%);max-width:min(56vw,340px);
+ white-space:normal;text-align:center;z-index:7}
+.t3d-toast{top:calc(env(safe-area-inset-top,0px) + 140px);z-index:12;
+ max-width:min(58vw,330px)}
+.t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 186px);z-index:12}
+.t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 252px);left:8px;right:auto;
+ display:flex;flex-direction:column;gap:5px;z-index:9;max-width:34vw}
+.t3d-quickbar button{max-width:34vw;white-space:normal;line-height:1.25}
+.t3d-love-btn,.t3d-punch-btn,.t3d-weapon-btn,.t3d-kick-btn,.t3d-guard-btn{
+ left:auto;right:8px;max-width:24vw;padding:5px 8px;font-size:11px;
+ white-space:normal;line-height:1.25;z-index:9}
+.t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 104px)}
+.t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 140px)}
+.t3d-kick-btn{top:calc(env(safe-area-inset-top,0px) + 176px);
+ position:absolute;background:rgba(8,12,18,.88);color:#fff;
+ border:2px solid #c9a227;border-radius:999px;font-weight:900;cursor:pointer}
+.t3d-guard-btn{top:calc(env(safe-area-inset-top,0px) + 212px);
+ position:absolute;background:linear-gradient(180deg,#14532d,#0b3d20);color:#fff;
+ border:2px solid #7dffb0;border-radius:999px;font-weight:900;cursor:pointer}
+.t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 248px)}
+.t3d-car-controls{grid-template-columns:repeat(5,minmax(0,1fr));
+ width:min(96vw,520px);left:50%;transform:translateX(-50%);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 148px);z-index:16}
+.t3d-car-controls button{width:auto;height:54px;font-size:12px}
+.t3d-overlay.t3d-driving .t3d-quickbar,
+.t3d-overlay.t3d-driving .t3d-love-btn,
+.t3d-overlay.t3d-driving .t3d-punch-btn,
+.t3d-overlay.t3d-driving .t3d-kick-btn,
+.t3d-overlay.t3d-driving .t3d-guard-btn,
+.t3d-overlay.t3d-driving .t3d-weapon-btn{display:none!important}
+.t3d-panel{z-index:40;top:calc(env(safe-area-inset-top,0px) + 54px);
+ max-height:calc(100dvh - 120px);overflow-y:auto;box-sizing:border-box}
+.t3d-need129{display:grid;grid-template-columns:1fr auto;gap:2px 8px;
+ align-items:center;margin:7px 0}
+.t3d-need129 .t3d-progress127{grid-column:1/-1;margin:2px 0}
+.t3d-report129 pre{white-space:pre-wrap;overflow-wrap:anywhere;
+ direction:rtl;text-align:start;background:rgba(0,0,0,.35);
+ border:1px solid rgba(245,215,110,.5);border-radius:12px;padding:10px;
+ font:12px/1.65 Tahoma,sans-serif}
+@media (max-width:480px){
+ .t3d-hud{max-width:38vw;font-size:9px;padding:4px 6px}
+ .t3d-minimap{width:48px;height:48px}
+ .t3d-dest-btn,.t3d-hbf-btn{top:calc(env(safe-area-inset-top,0px) + 58px);
+  max-width:24vw;font-size:9.5px;padding:3px 6px}
+ .t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 86px);max-width:62vw;font-size:10px}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 126px);max-width:66vw}
+ .t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 170px)}
+ .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 238px);max-width:38vw}
+ .t3d-quickbar button{max-width:38vw;font-size:10px;padding:4px 6px}
+ .t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 92px)}
+ .t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 126px)}
+ .t3d-kick-btn{top:calc(env(safe-area-inset-top,0px) + 160px)}
+ .t3d-guard-btn{top:calc(env(safe-area-inset-top,0px) + 194px)}
+ .t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 228px)}
+ .t3d-love-btn,.t3d-punch-btn,.t3d-weapon-btn,.t3d-kick-btn,.t3d-guard-btn{
+  max-width:27vw;font-size:10px}
+ .t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 138px)}
+ .t3d-car-controls button{height:50px;font-size:11px}
+}
+@media (max-height:500px){
+ .t3d-hud .t3d-city-name126,.t3d-hud .t3d-mode119{display:none}
+ .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 196px)}
+ .t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 86px)}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 118px)}
+ .t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 154px)}
+ .t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
+ .t3d-car-controls button{height:44px}
+ .t3d-panel{top:calc(env(safe-area-inset-top,0px) + 42px);
+  max-height:calc(100dvh - 92px)}
 }

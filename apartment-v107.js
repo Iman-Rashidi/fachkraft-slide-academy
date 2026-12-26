@@ -23,8 +23,9 @@ var FIXTURES=[
  {id:"kitchen",fa:"آشپزخانه · اجاق و سینک",de:"Küche · Herd & Spüle",x:6.3,z:1.05,label:[6.82,2.72,1.05,-Math.PI/2]},
  {id:"fridge",fa:"یخچال",de:"Kühlschrank",x:5.9,z:2.2,label:[5.9,2.25,2.2,-Math.PI/2]},
  {id:"armory",fa:"اتاق اسلحه تمرینی",de:"Trainings-Waffenkammer",x:6.35,z:-0.8,label:[6.82,2.45,-0.8,-Math.PI/2]},
- {id:"bathroom",fa:"حمام و توالت",de:"Bad & WC",x:-6.1,z:4.4,label:[-6.82,2.72,4.4,Math.PI/2]},
- {id:"toilet",fa:"توالت",de:"WC",x:-6.2,z:2.72,label:[-6.82,1.85,2.72,Math.PI/2]},
+ {id:"bathroom",fa:"🚿 حمام و دوش",de:"Bad & Dusche",x:-6.1,z:4.4,label:[-6.82,2.72,4.4,Math.PI/2]},
+ {id:"toilet",fa:"🚽 توالت خانه",de:"WC zu Hause",x:-6.2,z:2.72,label:[-6.82,1.85,2.72,Math.PI/2]},
+ {id:"gym",fa:"🏋️ باشگاه آپارتمان",de:"Wohnungs-Gym",x:3.05,z:-3.35,label:[3.05,2.35,-4.88,0]},
  {id:"door",fa:"خروج به شهر",de:"Ausgang zur Stadt",x:EXIT.x,z:EXIT.z,label:[EXIT.label.x,EXIT.label.y,EXIT.label.z,EXIT.label.ry]}
 ];
 function fixtureById(id){for(var i=0;i<FIXTURES.length;i++)if(FIXTURES[i].id===id)return FIXTURES[i];return null;}

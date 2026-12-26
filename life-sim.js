@@ -647,7 +647,7 @@ function homeHtml(){
  const o=officer();
  return `<section class="life-home ls-home" dir="rtl" aria-label="شبیه‌ساز زندگی مجازی امنیت">
  <img src="assets/couple-thumb.webp" alt="افسر و همراه همیشه کنار هم">
- <span><b>🏙️ IHK Security Life Sim v128 · زندگی مجازی کارآموز امنیت در آلمان</b>
+ <span><b>🏙️ IHK Security Life Sim v129 · زندگی مجازی کارآموز امنیت در آلمان</b>
  <small>شروع ۳ کلیکی ${st.onboard.done?"✅":"("+st.onboard.step+"/۳)"} ·
  آپارتمان تعاملی · موجودی ${fmt(balance())} · انرژی ${energy()}/۱۰۰ ·
  مراکز IHK ${passedCenters()}/${CENTERS.length} · کارت اتفاق امروز ${
@@ -661,7 +661,7 @@ function open(){
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true"
   aria-label="شبیه‌ساز زندگی مجازی کارآموز امنیت">
  <div class="gf-col life-col" dir="rtl">
- <div class="gf-col-top"><b>🏙️ IHK Security Life Sim v128</b>
+ <div class="gf-col-top"><b>🏙️ IHK Security Life Sim v129</b>
  <button class="gf-col-x" onclick="LifeSim.close()" aria-label="بستن">✕</button></div>
  <div id="lifeSimBody">${html()}</div>
  <div class="gf-col-actions"><button onclick="LifeSim.close()">بستن</button></div>
