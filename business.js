@@ -1,5 +1,5 @@
 "use strict";
-/* Security Business Simulator v33 Master Konzept — Objektschutz, Veranstaltungsschutz, Verkauf.
+/* Security Business Simulator v34 Master Konzept + Netto/Brutto-Prüfungsformeln — Objektschutz, Veranstaltungsschutz, Verkauf.
    IHK 6-stage Sicherheitskonzept, calculator, Angebot/Rechnung, customer objections.
    Training simulation only; fictional company, hypothetical rates. */
 const BKEY="security-business-v25";
@@ -130,7 +130,8 @@ function bizHome(){document.getElementById("gameWrap").innerHTML=bizHead()+
 `<section class="biz-hero"><div class="biz-hero-in"><span>💼 SECURITY BUSINESS SIMULATOR · IHK KONZEPT</span><h2>تحلیل کن، طراحی کن، حساب کن، بفروش، دفاع کن</h2>
 <p>نه فروشندگی ساده: نیاز مشتری، خطر، Sicherheitskonzept شش‌مرحله‌ای IHK، قیمت و دفاع فنی/حقوقی/اقتصادی.</p>
 <ol class="biz-six">${BSTAGES.map(s=>`<li><span dir="ltr">${s[0]}</span>${faUnder(s[1])}</li>`).join("")}</ol></div></section>
-<button class="gbtn" onclick="masterHome()">🏆 MASTER KONZEPT v33 · توجیه A–H · TOP · محاسبه · مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button>
+<button class="gbtn" onclick="masterHome()">🏆 MASTER KONZEPT v34 · توجیه A–H · TOP · محاسبه · مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button>
+<button class="gbtn" onclick="vatHome()">🧮 NETTO ⇄ BRUTTO · فرمول امتحان فروش · اعلام خالص، مالیات و ناخالص + محاسبه معکوس</button>
 <button class="gbtn" onclick="catalogHome()">📖 کاتالوگ دقیق را به مشتری نشان بده · Personal · Kameras · Technik · Mengen · Preise</button>
 <div class="biz-grid">${BIZ.map((s,i)=>`<button class="biz-card3d" onclick="startBiz(${i})"><span class="biz-photo"><img src="${s.img}" alt=""><i class="biz-shine"></i><em>${s.place}</em></span>
 <span class="biz-cardtx"><b dir="ltr">${s.title}</b><small>${s.fa}</small><small dir="ltr">${s.customer}</small>
@@ -309,12 +310,13 @@ function masterMedal(s){return s>=85?"🥇 Gold — Konzept selbstständig entwe
 function masterScore(text,groups){return groups.map(g=>{const p=window.SemanticScore?SemanticScore.groupScore(text,g[1],g[2],g[3]||3).points:0;return[g[0],p,g[2]];});}
 function masterRows(rows){return rows.map(r=>`<div class="skillrow"><span dir="ltr">${r[0]}</span><div class="skillbar"><div style="width:${r[2]?r[1]/r[2]*100:0}%;background:#ffd54a"></div></div><b>${r[1]}/${r[2]}</b></div>`).join("");}
 function masterHome(){clearInterval(masterExamTimer);document.getElementById("gameWrap").innerHTML=masterHead()+
-`<section class="biz-hero"><div class="biz-hero-in"><span>🏆 IHK MASTER SECURITY CONCEPT & BUSINESS SIMULATOR · v33</span>
+`<section class="biz-hero"><div class="biz-hero-in"><span>🏆 IHK MASTER SECURITY CONCEPT & BUSINESS SIMULATOR · v34</span>
 <h2>چرا این خدمت؟ چرا این راه‌حل؟ چه سودی برای مشتری؟ هزینه چطور حساب شد؟</h2>
 <p dir="ltr">Nicht nur Maßnahmen nennen, sondern Risiko, Begründung, Kundennutzen, Wirtschaftlichkeit und Restrisiko erklären.</p>${faUnder("فقط اسم اقدام کافی نیست؛ خطر، دلیل، فایده مشتری، اقتصادی‌بودن و ریسک باقی‌مانده را توضیح بده.")}
 <p>بهترین نمره Master: <b>${biz.masterBest}/100</b> · ${masterMedal(biz.masterBest)}</p></div></section>
 <button class="gbtn" onclick="masterJustify()">🎯 توجیه هر اقدام A–H · Maßnahme → Risiko → Begründung → Nutzen → Alternative</button>
 <button class="gbtn" onclick="masterCalc()">🧮 محاسبه قدم‌به‌قدم · Lohn ≠ Arbeitgeberkosten ≠ Verrechnungssatz ≠ Gewinn ≠ USt.</button>
+<button class="gbtn" onclick="vatHome()">🧮 فرمول Netto/Brutto برای امتحان و فروش · رفت، برگشت و استخراج مالیات از Brutto</button>
 <button class="gbtn" onclick="masterDocs()">📄 Angebot · Kostenvoranschlag · Auftragsbestätigung · Rechnung (§14 UStG)</button>
 <button class="gbtn" onclick="masterNegHome()">🤝 مذاکره با مشتری · اعتراض گران/رقیب/فقط دوربین/نیروی کمتر</button>
 <button class="gbtn" onclick="masterCases()">🗂 ۲۰ پرونده واقعی · Büro bis Pharma-Lager</button>
@@ -343,6 +345,7 @@ function masterCalc(){document.getElementById("gameWrap").innerHTML=masterHead()
 <label>Tage / روز<input id="mDays" type="number" value="30" min="0" oninput="masterCalcOut()"></label>
 <label>Verrechnungssatz €/Std. / نرخ فروش<input id="mRate" type="number" value="25" min="0" oninput="masterCalcOut()"></label></div>
 <div id="masterCalcOut"></div></div>
+<button class="gbtn" onclick="vatHome()">🧮 Netto ⇄ Brutto را جدا تمرین کن · فرمول، دام امتحان و جمله اعلام قیمت</button>
 <button class="gbtn" onclick="bizHome()">ماشین‌حساب کامل Business با Zuschlag/Sachkosten/Verwaltung/Gewinn</button>
 <button class="gghost" onclick="masterHome()">برگشت Master</button>`;masterCalcOut();document.getElementById("gameOverlay").scrollTop=0;}
 function masterCalcOut(){const v=id=>Math.max(0,parseFloat(document.getElementById(id).value)||0);
@@ -447,3 +450,67 @@ window.masterHome=masterHome;window.masterJustify=masterJustify;window.masterCal
 window.masterDocs=masterDocs;window.masterNegHome=masterNegHome;window.masterNeg=masterNeg;window.masterNegEval=masterNegEval;
 window.masterCases=masterCases;window.masterCase=masterCase;window.masterCaseEval=masterCaseEval;
 window.masterExam=masterExam;window.masterExamSubmit=masterExamSubmit;
+
+/* ===== v34 Netto/Brutto exam formulas for sales =====
+   Netto is 100%. At 19% VAT Brutto is 119% of Netto.
+   Reverse is division by 1.19, never Brutto minus 19%. */
+biz.vatBest=biz.vatBest||0; biz.vatDone=biz.vatDone||{};
+const VAT_EX=[
+ {q:"Netto 24.000 €, Umsatzsteuer 19 %. Wie hoch ist der Bruttobetrag?",fa:"خالص ۲۴٬۰۰۰ یورو و مالیات ۱۹٪ است. ناخالص چقدر است؟",a:28560,unit:"€ Brutto",why:"24.000 € × 1,19 = 28.560 €. Umsatzsteuer: 24.000 € × 0,19 = 4.560 €.",whyFa:"خالص را در ۱٫۱۹ ضرب کن؛ مالیات ۴٬۵۶۰ یورو می‌شود."},
+ {q:"Der Kunde zahlt brutto 28.560 € (inkl. 19 % USt.). Wie hoch ist der Nettobetrag?",fa:"مشتری ناخالص ۲۸٬۵۶۰ یورو با مالیات می‌پردازد. خالص چقدر است؟",a:24000,unit:"€ Netto",why:"28.560 € ÷ 1,19 = 24.000 €. Kontrolle: 24.000 € × 1,19 = 28.560 €.",whyFa:"برای برگشت، ناخالص را بر ۱٫۱۹ تقسیم کن؛ ۱۹٪ از آن کم نکن."},
+ {q:"Brutto 11.900 € inkl. 19 % USt. Wie viel Umsatzsteuer ist enthalten?",fa:"ناخالص ۱۱٬۹۰۰ یورو شامل مالیات است. مقدار مالیات چقدر است؟",a:1900,unit:"€ Umsatzsteuer",why:"Netto: 11.900 € ÷ 1,19 = 10.000 €. USt.: 11.900 € − 10.000 € = 1.900 € (oder 11.900 € × 19/119).",whyFa:"اول خالص را پیدا کن، بعد ناخالص منهای خالص؛ یا ناخالص × ۱۹/۱۱۹."},
+ {q:"Netto 8.500 €. Berechnen Sie 19 % Umsatzsteuer und den Bruttobetrag. Geben Sie den Bruttobetrag ein.",fa:"خالص ۸٬۵۰۰ یورو است. مالیات و ناخالص را حساب کن و ناخالص را وارد کن.",a:10115,unit:"€ Brutto",why:"USt.: 8.500 € × 0,19 = 1.615 €. Brutto: 8.500 € + 1.615 € = 10.115 € (oder 8.500 € × 1,19).",whyFa:"مالیات ۱٬۶۱۵ و ناخالص ۱۰٬۱۱۵ یورو است."},
+ {q:"Ein Angebot lautet 5.950 € brutto inkl. 19 % USt. Wie hoch ist das Netto?",fa:"پیشنهاد ۵٬۹۵۰ یورو ناخالص با مالیات است. خالص چقدر است؟",a:5000,unit:"€ Netto",why:"5.950 € ÷ 1,19 = 5.000 €. Enthaltene USt.: 950 €.",whyFa:"ناخالص تقسیم بر ۱٫۱۹؛ مالیات داخل آن ۹۵۰ یورو است."},
+ {q:"Verkauf: monatlich 12.000 € netto plus einmalig 2.000 € netto, jeweils zzgl. 19 % USt. Wie hoch ist der erste Monat brutto?",fa:"فروش: ماهانه ۱۲٬۰۰۰ خالص + یک‌باره ۲٬۰۰۰ خالص، هر دو با ۱۹٪ مالیات. ماه اول ناخالص چقدر است؟",a:16660,unit:"€ erster Monat brutto",why:"Netto erster Monat: 12.000 € + 2.000 € = 14.000 €. Brutto: 14.000 € × 1,19 = 16.660 €.",whyFa:"اول خالص ماهانه و یک‌باره را جمع کن، بعد در ۱٫۱۹ ضرب کن."}];
+function vatNum(id){const el=document.getElementById(id);return el?Math.max(0,parseFloat(String(el.value).replace(",","."))||0):0;}
+function vatHome(){clearInterval(masterExamTimer);document.getElementById("gameWrap").innerHTML=masterHead()+
+`<section class="biz-hero"><div class="biz-hero-in"><span>🧮 NETTO ⇄ BRUTTO · PRÜFUNGSFORMEL · VERKAUF</span>
+<h2>در امتحان و فروش، Netto و Brutto را دقیق اعلام کن</h2>
+<p dir="ltr"><b>Netto = 100 %</b> · <b>Umsatzsteuer 19 %</b> · <b>Brutto = 119 %</b></p>${faUnder("خالص صددرصد است؛ با مالیات نوزده درصد، ناخالص صدونوزده درصد خالص می‌شود.")}
+<p>بهترین تمرین: <b>${biz.vatBest}/${VAT_EX.length}</b></p></div></section>
+<div class="academy-card vat-formula"><b>⭐ سه فرمول اصلی امتحان</b>
+<div class="vat-grid">
+<div><span>۱ · از Netto به Brutto</span><b dir="ltr">Brutto = Netto × 1,19</b><small dir="ltr">USt. = Netto × 0,19</small>${faUnder("خالص × ۱٫۱۹ = ناخالص؛ خالص × ۰٫۱۹ = مالیات.")}</div>
+<div><span>۲ · از Brutto به Netto</span><b dir="ltr">Netto = Brutto ÷ 1,19</b><small dir="ltr">Kontrolle: Netto × 1,19 = Brutto</small>${faUnder("ناخالص ÷ ۱٫۱۹ = خالص؛ برای کنترل، خالص × ۱٫۱۹ باید ناخالص شود.")}</div>
+<div><span>۳ · مالیات داخل Brutto</span><b dir="ltr">USt. = Brutto − Netto</b><small dir="ltr">oder: USt. = Brutto × 19/119</small>${faUnder("مالیات = ناخالص منهای خالص؛ یا ناخالص × ۱۹ تقسیم بر ۱۱۹.")}</div>
+</div>
+<div class="vat-bar" dir="ltr"><span style="width:84%">Netto 100 %</span><em>USt. 19 %</em></div>
+<p dir="ltr"><b>Merksatz:</b> Vorwärts mal 1,19 — rückwärts durch 1,19.</p>${faUnder("جمله حفظی: رفت ضربدر ۱٫۱۹، برگشت تقسیم بر ۱٫۱۹.")}
+<p class="krim-note"><b>⚠️ دام امتحان:</b> <span dir="ltr">Brutto − 19 % ist falsch!</span> چون ۱۹٪ روی Netto حساب می‌شود، نه روی Brutto. مثال: <span dir="ltr">28.560 € × 0,81 = 23.133,60 €</span> غلط است؛ درست: <span dir="ltr">28.560 € ÷ 1,19 = 24.000 €</span>.</p></div>
+<div class="academy-card biz-calc"><b>🧮 ماشین‌حساب رفت‌وبرگشت</b>
+<p>نرخ در خدمت امنیتی این تمرین ۱۹٪ است؛ اگر صورت سؤال نرخ دیگری داد، همان نرخ را وارد کن. فرمول کلی: <span dir="ltr">Faktor = 1 + Satz/100</span>.</p>
+<div class="biz-fields">
+<label>Umsatzsteuersatz % / نرخ مالیات<input id="vatRate" type="number" min="0" step="0.1" value="19" oninput="vatOut()"></label>
+<label>Netto € / مبلغ خالص<input id="vatNetto" type="number" min="0" step="0.01" value="24000" oninput="vatFromNetto()"></label>
+<label>Brutto € / مبلغ ناخالص<input id="vatBrutto" type="number" min="0" step="0.01" value="28560" oninput="vatFromBrutto()"></label>
+</div><div id="vatOut"></div></div>
+<div class="academy-card"><b>🗣 جمله آماده اعلام قیمت به مشتری و در امتحان</b>
+<p dir="ltr">„Der Nettobetrag beträgt 24.000,00 €. Zuzüglich 19 % Umsatzsteuer in Höhe von 4.560,00 € ergibt sich ein Bruttobetrag von 28.560,00 €.“</p>${faUnder("مبلغ خالص ۲۴٬۰۰۰ یورو است. با افزودن مالیات ۱۹٪ به مبلغ ۴٬۵۶۰ یورو، مبلغ ناخالص ۲۸٬۵۶۰ یورو می‌شود.")}
+<p dir="ltr">„In dem Bruttobetrag von 28.560,00 € sind 19 % Umsatzsteuer enthalten. Der Nettobetrag beträgt 24.000,00 €, die Umsatzsteuer 4.560,00 €.“</p>${faUnder("در مبلغ ناخالص، مالیات ۱۹٪ وجود دارد؛ خالص و مقدار مالیات را جدا اعلام کن.")}
+<button class="gghost" onclick="bizSpeak('Der Nettobetrag beträgt vierundzwanzigtausend Euro. Zuzüglich neunzehn Prozent Umsatzsteuer ergibt sich ein Bruttobetrag von achtundzwanzigtausendfünfhundertsechzig Euro.')">🔊 جمله آلمانی را بشنو</button>
+<p><b>ترتیب نوشتن در امتحان:</b> <span dir="ltr">Personalstunden → Netto → Umsatzsteuer → Brutto → Kontrolle</span></p>${faUnder("ساعت نیرو، خالص، مالیات، ناخالص و در پایان کنترل برگشت.")}</div>
+<div class="academy-card"><b>✍️ تمرین امتحان — خودت حساب کن</b><p>عدد را وارد کن؛ یورو و سنت قبول است. جواب و فرمول بعد از بررسی می‌آید.</p>
+${VAT_EX.map((x,i)=>`<div class="vat-ex"><b dir="ltr">${i+1}. ${x.q}</b>${faUnder(x.fa)}
+<label>${x.unit}<input id="vatEx${i}" type="number" step="0.01" placeholder="؟"></label>
+<button class="gghost" onclick="vatCheck(${i})">بررسی کن</button><p id="vatExOut${i}">${biz.vatDone[i]?"✅ قبلاً درست حل شده":""}</p></div>`).join("")}</div>
+<div class="academy-card"><b>گردکردن سنت</b><p dir="ltr">Netto 999,00 € × 0,19 = 189,81 € USt.; Brutto = 1.188,81 €.</p>${faUnder("مالیات و ناخالص را تا دو رقم اعشار، یعنی سنت، بنویس.")}
+<p dir="ltr">Brutto 1.000,00 € ÷ 1,19 = 840,34 € Netto; USt. = 159,66 €.</p>${faUnder("در برگشت هم خالص و مالیات را تا سنت گرد کن و جمعشان باید ناخالص شود.")}</div>
+<button class="gbtn" onclick="bizHome()">برگشت به فروش و Business</button>
+<button class="gghost" onclick="masterHome()">برگشت Master</button>`;
+vatOut();document.getElementById("gameOverlay").scrollTop=0;}
+function vatFactor(){return 1+vatNum("vatRate")/100;}
+function vatFromNetto(){const n=vatNum("vatNetto"),f=vatFactor(),b=document.getElementById("vatBrutto");if(b)b.value=(n*f).toFixed(2);vatOut();}
+function vatFromBrutto(){const b=vatNum("vatBrutto"),f=vatFactor(),n=document.getElementById("vatNetto");if(n)n.value=(f?b/f:0).toFixed(2);vatOut();}
+function vatOut(){const rate=vatNum("vatRate"),f=vatFactor(),netto=vatNum("vatNetto"),brutto=netto*f,ust=brutto-netto;
+const el=document.getElementById("vatOut");if(!el)return;
+el.innerHTML=`<table class="biz-table"><tr><th>Schritt / مرحله</th><th>Formel / فرمول</th><th>Ergebnis / نتیجه</th></tr>
+<tr><td dir="ltr">Netto (100 %)</td><td dir="ltr">gegeben</td><td dir="ltr"><b>${eur(netto)}</b></td></tr>
+<tr><td dir="ltr">Umsatzsteuer ${rate.toLocaleString("de-DE")} %</td><td dir="ltr">${eur(netto)} × ${(rate/100).toLocaleString("de-DE",{minimumFractionDigits:2})}</td><td dir="ltr">${eur(ust)}</td></tr>
+<tr><td dir="ltr"><b>Brutto</b></td><td dir="ltr">${eur(netto)} × ${f.toLocaleString("de-DE",{minimumFractionDigits:2})} = ${eur(netto)} + ${eur(ust)}</td><td dir="ltr"><b>${eur(brutto)}</b></td></tr>
+<tr><td dir="ltr">Rückrechnung / برگشت</td><td dir="ltr">${eur(brutto)} ÷ ${f.toLocaleString("de-DE",{minimumFractionDigits:2})}</td><td dir="ltr">${eur(f?brutto/f:0)} Netto</td></tr></table>
+<p dir="ltr"><b>Ansage:</b> „Der Nettobetrag beträgt ${eur(netto)}. Zuzüglich ${rate.toLocaleString("de-DE")} % Umsatzsteuer in Höhe von ${eur(ust)} ergibt sich ein Bruttobetrag von ${eur(brutto)}.“</p>${faUnder("اعلام قیمت: خالص، بعد مالیات، بعد ناخالص را با عدد دقیق بگو.")}`;}
+function vatCheck(i){const x=VAT_EX[i],v=vatNum("vatEx"+i),ok=Math.abs(v-x.a)<=0.02;
+if(ok){biz.vatDone[i]=true;biz.vatBest=Math.max(biz.vatBest,Object.keys(biz.vatDone).length);bsave();}
+document.getElementById("vatExOut"+i).innerHTML=`${ok?"✅ درست":"❌ هنوز درست نیست"} · <b dir="ltr">${eur(x.a)} ${x.unit}</b><br><span dir="ltr">${x.why}</span>${faUnder(x.whyFa)}`;}
+window.vatHome=vatHome;window.vatOut=vatOut;window.vatFromNetto=vatFromNetto;window.vatFromBrutto=vatFromBrutto;window.vatCheck=vatCheck;
+

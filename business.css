@@ -60,3 +60,17 @@
 .master-just p{line-height:1.75;border-top:1px solid #55440f;padding-top:8px}
 #masterText{width:100%;box-sizing:border-box;background:#0b0b0b;color:#fff;border:1px solid #d4af37;border-radius:14px;padding:14px;font-size:16px;line-height:1.65;margin:10px 0}
 #masterTimer{font-size:34px;font-weight:900;color:#ffd54a;text-align:center;margin:8px 0}
+
+/* v34 Netto/Brutto exam formulas */
+.vat-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.vat-grid>div{background:#0d1526;border:1px solid #3a5a8a;border-radius:14px;padding:13px;line-height:1.65}
+.vat-grid span{display:block;color:#8fc7ff;font-weight:900}
+.vat-grid b{display:block;color:#ffd54a;font-size:19px;margin:5px 0}
+.vat-grid small{display:block;color:#e8e0c8}
+.vat-bar{display:flex;overflow:hidden;border:1px solid #d4af37;border-radius:12px;margin:12px 0;font-weight:900;text-align:center}
+.vat-bar span{background:#14532d;color:#fff;padding:11px 4px}
+.vat-bar em{flex:1;background:#ffd54a;color:#111;font-style:normal;padding:11px 4px}
+.vat-ex{border-top:1px solid #55440f;padding:14px 0;line-height:1.7}
+.vat-ex label{display:flex;flex-direction:column;gap:5px;margin:9px 0;color:#e8e0c8}
+.vat-ex input{background:#0b0b0b;color:#ffd54a;border:1px solid #d4af37;border-radius:10px;padding:11px;font-size:17px;font-weight:800;width:100%;box-sizing:border-box}
+@media(min-width:640px){.vat-grid{grid-template-columns:1fr 1fr 1fr}}
