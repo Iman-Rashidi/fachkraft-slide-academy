@@ -9,7 +9,16 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=114'));assert.ok(!idx.includes('?v=113'));
+assert.ok(idx.includes('?v=115'));assert.ok(!idx.includes('?v=114'));
+assert.ok(idx.indexOf('three.min.js?v=115')<idx.indexOf('city-building-assets-v115.js?v=115'));
+assert.ok(idx.indexOf('city-building-assets-v115.js?v=115')<idx.indexOf('three3d.js?v=115'));
+assert.ok(sw.includes('GLTFLoader-r128.js?v=115'),'GLTFLoader precached');
+assert.ok(sw.includes('city-building-assets-v115.js?v=115'),'city asset module precached');
+const cityAssets=require('../city-building-assets-v115.js');
+assert.strictEqual(cityAssets.status().assetPolicy,'local-only');
+assert.throws(()=>cityAssets.validateAsset({url:'https://example.com/model.glb'}));
+assert.throws(()=>cityAssets.validateAsset({url:'../outside.glb'}));
+assert.doesNotThrow(()=>cityAssets.validateAsset({url:'assets/buildings/commercial/mall.glb'}));
 // save schema/validation/corrupt/export-import in fake storage
 let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v113':JSON.stringify({version:'v113',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){}};
