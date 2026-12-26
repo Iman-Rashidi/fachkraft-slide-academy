@@ -95,8 +95,8 @@ function renderMenu(){
 }
 window.goSlide=idx=>{if(typeof synth!=="undefined"&&synth&&(synth.speaking||synth.pending))stopVoice();const m=MODULES[view.mi];state.pos[m.id]=idx;state.max[m.id]=Math.max(state.max[m.id]||0,idx);save();answered=null;view={name:"slide",mi:view.mi,idx};render();};
 
-/* Every slide visual: real scenario photo mapped by topic, otherwise an
-   animated CSS scene (moving figures/objects, no emoji/stickers). */
+/* v27: every slide visual is a realistic photo/portrait with visible faces,
+   clothing and emotion. No cartoon/stick figures anywhere. */
 const PHOTO_ASSETS={
 theft:{src:"assets/theft.webp",altFa:"دزد در فروشگاه گوشی را در جیب می‌گذارد و نگهبان از دور می‌بیند",altDe:"Dieb steckt im Supermarkt ein Handy in die Tasche, Sicherheit beobachtet aus der Distanz"},
 forced:{src:"assets/forced-entry.webp",altFa:"مرد خشمگین به‌زور وارد دفتر می‌شود و نگهبان فاصله می‌گیرد و پلیس خبر می‌کند",altDe:"Wütender Mann dringt gewaltsam ins Büro ein, Sicherheit hält Abstand und ruft Polizei"},
@@ -114,7 +114,11 @@ lostchild:{src:"assets/lost-child.webp",altFa:"کودک گمشده در مرکز
 colleague:{src:"assets/colleague-group.webp",altFa:"همکار بی‌تجربه کنار نگهبان باتجربه، گروه پرخاشگر و مست آشوبگر جلوی ورودی",altDe:"Unerfahrener Kollege neben erfahrener Sicherheit, aggressive Gruppe und betrunkener Agitator am Eingang"},
 stadium:{src:"assets/stadium-crowd.webp",altFa:"فشار جمعیت در ورودی استادیوم و تیم امنیت در تخلیه را باز می‌کند",altDe:"Menschengedränge am Stadioneingang, Sicherheitsteam öffnet Entlastungstor"},
 reception:{src:"assets/reception-forced.webp",altFa:"مراجعه‌کننده خشمگین به‌زور از پذیرش رد می‌شود و نگهبان با فاصله آرام‌سازی می‌کند",altDe:"Wütender Besucher drängt gewaltsam am Empfang vorbei, Sicherheit deeskaliert mit Abstand"},
-ticket:{src:"assets/ticket-control.webp",altFa:"مسافر بدون بلیت پرخاشگر با کنترل‌کننده بلیت در قطار بحث می‌کند",altDe:"Aggressiver Schwarzfahrer streitet mit Ticketkontrolleur im Zug"}};
+ticket:{src:"assets/ticket-control.webp",altFa:"مسافر بدون بلیت پرخاشگر با کنترل‌کننده بلیت در قطار بحث می‌کند",altDe:"Aggressiver Schwarzfahrer streitet mit Ticketkontrolleur im Zug"},
+customerGreeting:{src:"assets/customer-greeting.webp",altFa:"افسر فروش امنیت با لباس رسمی سرمه‌ای و نشان طلایی، مشتری کنجکاو و خوشحال را با لبخند و دست دادن خوشامد می‌گوید",altDe:"Sicherheitsberater in dunkelblauer Uniform begrüßt den neugierigen, freundlichen Kunden lächelnd mit Handschlag",roleFa:"افسر فروش امنیت ↔ مشتری",roleDe:"Sicherheitsberater ↔ Kunde",emotionFa:"خوشحال · کنجکاو · اعتماد",emotionDe:"freundlich · neugierig · Vertrauen"},
+customerNeeds:{src:"assets/customer-needs.webp",altFa:"مشتری نگران مشکل انبار را توضیح می‌دهد و افسر امنیت با دقت گوش می‌دهد و یادداشت می‌کند",altDe:"Besorgter Kunde erklärt das Lagerproblem, Sicherheitsberater hört aufmerksam zu und notiert",roleFa:"مشتری نگران ↔ افسر امنیت",roleDe:"besorgter Kunde ↔ Sicherheitsberater",emotionFa:"نگران · نیازمند راه‌حل",emotionDe:"besorgt · sucht Lösung"},
+customerObjection:{src:"assets/customer-objection.webp",altFa:"مشتری با دست‌های بسته و چهره شکاک درباره قیمت اعتراض می‌کند و افسر امنیت آرام و حرفه‌ای فایده را توضیح می‌دهد",altDe:"Skeptischer Kunde mit verschränkten Armen hinterfragt den Preis, Sicherheitsberater erklärt ruhig den Nutzen",roleFa:"مشتری شکاک ↔ افسر فروش",roleDe:"skeptischer Kunde ↔ Berater",emotionFa:"شکاک · اعتراض قیمت",emotionDe:"skeptisch · Preiseinwand"},
+customerAgreement:{src:"assets/customer-agreement.webp",altFa:"مشتری راضی و خوشحال با افسر امنیت دست می‌دهد و توافق خدمات امنیتی بسته می‌شود",altDe:"Zufriedener Kunde schüttelt dem Sicherheitsberater die Hand, Einigung über die Sicherheitsdienstleistung",roleFa:"مشتری راضی ↔ افسر امنیت",roleDe:"zufriedener Kunde ↔ Berater",emotionFa:"راضی · خوشحال · توافق",emotionDe:"zufrieden · erleichtert · Einigung"}};
 const PHOTO_RULES=[
 [/Empfang|wütender Besucher/i,"reception"],
 [/Unerfahrener Kollege|Gruppenangriff|Agitator/i,"colleague"],
@@ -136,48 +140,37 @@ const PHOTO_RULES=[
 [/Diebstahl|Raub|Unterschlagung|Hehlerei|Besitzwehr|Taschenkontrolle|Wegnahme|Eigentum|Besitz|246|249|252|257|259|859/i,"theft"]];
 function choosePhoto(m,sl){
   const text=((sl&&sl.hDe)||"")+" "+((sl&&sl.para)||"");
-  for(const[re,key]of PHOTO_RULES)if(re.test(text))return PHOTO_ASSETS[key];
-  if(sl&&(sl.type==="welcome"||sl.type==="intro"||sl.type==="conclusion"||sl.type==="thanks")){
-    if(m.id==="situation")return PHOTO_ASSETS.forced;
-    if(m.id==="recht")return PHOTO_ASSETS.theft;
+  if(m.id==="kunde"){
+    if(/Einwand|teuer|Wachmann nötig|streiten|Preis/i.test(text)||sl.chapter===2)return PHOTO_ASSETS.customerObjection;
+    if(/Abschluss|Zusammenfassen|Nächster Schritt|Bedanken|Angebot/i.test(text)||sl.chapter===3)return PHOTO_ASSETS.customerAgreement;
+    if(/Bedarf|Zuhören|Konzept|Nutzen|Beispiel|erklären/i.test(text)||sl.chapter===1)return PHOTO_ASSETS.customerNeeds;
+    return PHOTO_ASSETS.customerGreeting;
   }
-  return null;
+  for(const[re,key]of PHOTO_RULES)if(re.test(text))return PHOTO_ASSETS[key];
+  if(m.id==="konzept")return /Kosten|Personal|Angebot|Rechnung/i.test(text)?PHOTO_ASSETS.customerObjection:PHOTO_ASSETS.customerNeeds;
+  if(m.id==="wiso")return PHOTO_ASSETS.customerGreeting;
+  if(m.id==="recht")return PHOTO_ASSETS.arrest;
+  if(m.id==="situation")return PHOTO_ASSETS.colleague;
+  return PHOTO_ASSETS.customerGreeting;
 }
-function animKind(m,sl){
+function emotionFor(m,sl,photo){
+  if(photo.emotionFa)return[photo.emotionFa,photo.emotionDe,photo.roleFa,photo.roleDe];
   const text=((sl&&sl.hDe)||"")+" "+m.id;
-  if(/Feuer|Brand|Alarm|112|Evakuierung/i.test(text))return"fire";
-  if(/Bericht|Wachbuch|Dokument|Prüfung|Exam|Aufgabe/i.test(text))return"report";
-  if(/Konzept|Risiko|Maßnahme|Kosten|Personal|Zugang|Streifen|Schutz/i.test(text)||m.id==="konzept")return"concept";
-  if(/Vertrag|Arbeitszeit|Pause|Urlaub|Versicherung|Betriebsrat|Mindestlohn|Brutto/i.test(text)||m.id==="wiso")return"work";
-  if(/Kunde|Gespräch|Bedarf|Nutzen|Einwand|Abschluss|Begrüßung/i.test(text)||m.id==="kunde")return"customer";
-  if(/TRS|Tatbestand|Recht|StGB|BGB|Paragraph|§/i.test(text)||m.id==="recht")return"law";
-  return"guard";
-}
-function animatedScene(m,sl,labels){
-  const kind=animKind(m,sl);
-  const chips=labels.map((l,i)=>`<span class="chip p${i}"><b>${esc(l[0])}</b> → ${esc(l[1])}</span>`).join("");
-  return `<div class="anim-scene kind-${kind}" role="img" aria-label="${esc(t("صحنه متحرک آموزشی","Animierte Lernszenen"))}">
-    <div class="anim-building"><i></i><i></i><i></i><i></i></div>
-    <div class="anim-door"></div>
-    <div class="anim-alarm"><i></i></div>
-    <div class="anim-flame"><i></i><i></i><i></i></div>
-    <div class="anim-chart"><i></i><i></i><i></i><i></i></div>
-    <div class="anim-scale"><i class="beam"></i><i class="pan left"></i><i class="pan right"></i><i class="post"></i></div>
-    <div class="anim-person thief"><i class="head"></i><i class="body"></i><i class="arm"></i><i class="leg a"></i><i class="leg b"></i></div>
-    <div class="anim-person guard"><i class="head"></i><i class="body"></i><i class="arm"></i><i class="leg a"></i><i class="leg b"></i></div>
-    <div class="anim-bubble b1"></div><div class="anim-bubble b2"></div>
-    <div class="anim-ground"></div>${chips}
-    <figcaption>${t("صحنه متحرک آموزشی","Animierte Lernszenen")}${sl&&sl.para?` · <b>${esc(sl.para)}</b>`:""}</figcaption></div>`;
+  if(/Feuer|Brand|Panik|Notstand|Rettung/i.test(text))return["ترس · فوریت · تمرکز","Angst · Eile · Fokus","نگهبان ↔ افراد در خطر","Sicherheitskraft ↔ Personen in Gefahr"];
+  if(/Aggress|wütend|Bedrohung|Nötigung|Angriff|Notwehr|Körperverletzung/i.test(text))return["خشم · تنش · کنترل خود","Wut · Spannung · Selbstkontrolle","نگهبان آرام ↔ فرد پرخاشگر","ruhige Kraft ↔ aggressiver Mensch"];
+  if(/Diebstahl|Raub|Festnahme|Flucht|Täter/i.test(text))return["هوشیاری · شک · خونسردی","wachsam · Verdacht · Ruhe","نگهبان ↔ متهم","Sicherheitskraft ↔ Verdächtiger"];
+  if(/Kind|Hilfe|Verletz|Unfall/i.test(text))return["نگرانی · همدلی · آرامش","Sorge · Empathie · Ruhe","نگهبان ↔ فرد نیازمند کمک","Sicherheitskraft ↔ hilfsbedürftige Person"];
+  return["تمرکز · حرفه‌ای · اعتماد","Fokus · professionell · Vertrauen","افسر امنیت ↔ مشتری/همکار","Sicherheitskraft ↔ Kunde/Kollege"];
 }
 function diagram(m,ci,scene,slideLabels,sl){
   const labels=slideLabels||CHAPTER_LABELS[m.id+"-"+ci]||LABELS[m.id]||[];
   const arrows=["↙","↓","↘","↖","↑"];
   const photo=choosePhoto(m,sl);
   const chips=labels.map((l,i)=>`<span class="chip p${i}"><b>${esc(l[0])}</b> → ${esc(l[1])}</span>`).join("");
-  const visual=photo
-    ?`<figure class="photo-wrap"><img src="${photo.src}" alt="${esc(t(photo.altFa,photo.altDe))}" loading="lazy">${chips}
-      <figcaption>${t("عکس واقعی سناریو","Reales Szenariofoto")}${sl&&sl.para?` · <b>${esc(sl.para)}</b>`:""}</figcaption></figure>`
-    :animatedScene(m,sl,labels);
+  const em=emotionFor(m,sl,photo);
+  const visual=`<figure class="photo-wrap real-people"><img src="${photo.src}" alt="${esc(t(photo.altFa,photo.altDe))}" loading="lazy">${chips}
+      <div class="people-bar"><b>${esc(t(em[2],em[3]))}</b><span>${esc(t(em[0],em[1]))}</span></div>
+      <figcaption>${t("عکس واقعی شخصیت‌ها","Reale Personen · Mimik & Kleidung")}${sl&&sl.para?` · <b>${esc(sl.para)}</b>`:""}</figcaption></figure>`;
   return `<div class="diagram">${visual}
   <div class="labels">${labels.map((l,i)=>`<span class="lab"><i>${arrows[i]}</i><b>${esc(l[0])}</b><small>${esc(l[1])}</small></span>`).join("")}</div></div>`;
 }

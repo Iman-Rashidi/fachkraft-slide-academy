@@ -668,18 +668,11 @@ function branchText(c){
 /* ---- Engine ---- */
 let G=null;
 function faceSVG(stress,guard){
- const mouth=stress>=70?"M35 78 Q50 66 65 78":stress>=40?"M35 74 L65 74":"M35 70 Q50 82 65 70";
- const brow=stress>=70?"M28 38 L44 46 M72 38 L56 46":stress>=40?"M28 40 L44 42 M72 40 L56 42":"M28 38 Q36 34 44 38 M56 38 Q64 34 72 38";
- const skin=guard?"#f2c79b":"#e8b088",shirt=guard?"#1c2b4a":"#5a1f1f";
- return `<svg viewBox="0 0 100 100" class="${stress>=70&&!guard?"shake":"bob"}" aria-hidden="true">
- <rect x="22" y="82" width="56" height="18" rx="8" fill="${shirt}"/>
- <circle cx="50" cy="52" r="34" fill="${skin}"/>
- ${guard?'<path d="M16 44 Q50 8 84 44 L84 36 Q50 4 16 36 Z" fill="#111"/><rect x="38" y="18" width="24" height="10" rx="3" fill="#ffd54a"/>':'<path d="M16 46 Q22 14 50 14 Q78 14 84 46 Q66 28 50 30 Q34 28 16 46" fill="#2b2118"/>'}
- <path d="${brow}" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
- <circle cx="36" cy="54" r="4" fill="#111"/><circle cx="64" cy="54" r="4" fill="#111"/>
- <path d="${mouth}" stroke="#7a2d1d" stroke-width="4" fill="none" stroke-linecap="round"/>
- ${stress>=70&&!guard?'<path d="M84 30 q6 10 0 14 q-6-4 0-14" fill="#7ec8ff"/>':''}
- </svg>`;
+ const mood=stress>=70?"Eskalation":stress>=40?"angespannt":"ruhig";
+ const src=guard?"assets/customer-needs.webp":"assets/customer-objection.webp";
+ const pos=guard?"22% 28%":"20% 30%";
+ return `<span class="real-portrait ${stress>=70&&!guard?"shake":"bob"} ${guard?"guard":"npc"}" role="img" aria-label="${guard?"Sicherheitskraft":"Gegenüber"} · ${mood}">
+ <img src="${src}" alt="" style="object-position:${pos}"><em>${guard?"Sicherheit":"Gegenüber"} · ${mood}</em></span>`;
 }
 
 /* ---- v17 cinematic animated scene ---- */

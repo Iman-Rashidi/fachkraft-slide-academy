@@ -16,7 +16,7 @@ const BSTAGES=[
 ["5 · Kostenrechnung","محاسبه هزینه و پیشنهاد قیمت","Die Kosten ergeben sich aus Personalstunden, Zuschlägen, Sachkosten, Verwaltung und Gewinn zuzüglich Umsatzsteuer."],
 ["6 · Empfehlung an den Kunden","توصیه نهایی و دفاع از پیشنهاد","Ich empfehle dieses Konzept, weil es die erkannten Risiken verhältnismäßig und wirtschaftlich abdeckt."]];
 const BIZ=[
-{id:"objekt",title:"OBJEKTSCHUTZ",fa:"حفاظت از کارخانه و انبار",img:"assets/forced-entry.webp",
+{id:"objekt",title:"OBJEKTSCHUTZ",fa:"حفاظت از کارخانه و انبار",img:"assets/customer-needs.webp",
  place:"Industrieanlage · Lager · Parkplatz · Leitstelle",
  briefDe:"Eine Fabrik mit Lager, Seitentor und Parkplatz meldet Diebstähle und unbefugten Zutritt in der Nacht. Der Kunde wünscht Schutz, kennt aber seinen genauen Bedarf nicht.",
  briefFa:"کارخانه‌ای با انبار و درِ جانبی شب‌ها سرقت و ورود غیرمجاز دارد. مشتری حفاظت می‌خواهد ولی نیاز دقیقش را نمی‌داند؛ تو باید کشف کنی.",
@@ -70,7 +70,7 @@ const BIZ=[
   ["Warum Taschenkontrolle nur mit Einwilligung?","چرا کنترل کیف فقط با رضایت؟","Sicherheitskräfte haben kein Hoheitsrecht; ohne Einwilligung entscheidet die Polizei."],
   ["Der VIP-Bereich braucht doch keine Kontrolle.","VIP کنترل لازم ندارد.","Gerade dort schützen Zutrittsregeln Personen, Künstler und Eigentum und verhindern Konflikte."]],
  model:"Ich empfehle getrennte Einlassschleusen, Zählung mit Einlassstopp, freie Rettungswege, Funk, Deeskalationskräfte an Einlass und Notausgängen sowie ein Erste-Hilfe-Team. Taschen werden nur mit Einwilligung kontrolliert; das Hausrecht wird verhältnismäßig durchgesetzt."},
-{id:"verkauf",title:"VERKAUF VON SICHERHEITSDIENSTLEISTUNGEN",fa:"فروش مشاوره‌ای خدمات امنیتی",img:"assets/reception-forced.webp",
+{id:"verkauf",title:"VERKAUF VON SICHERHEITSDIENSTLEISTUNGEN",fa:"فروش مشاوره‌ای خدمات امنیتی",img:"assets/customer-greeting.webp",
  place:"Beratung · Büro · Bedarf · Angebot",
  briefDe:"Ein Geschäftsführer sagt nur: „Ich brauche einen Sicherheitsdienst für mein Unternehmen.“ Er kennt seinen Bedarf nicht und vergleicht nur Preise.",
  briefFa:"مدیر فقط می‌گوید نگهبان می‌خواهم و فقط قیمت مقایسه می‌کند. تو باید نیاز واقعی را کشف کنی، نه گران‌ترین بسته را بفروشی.",

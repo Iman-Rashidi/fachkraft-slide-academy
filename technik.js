@@ -133,7 +133,7 @@ document.getElementById("gameOverlay").scrollTop=0;}
 function startTechnik(i){techIdx=i;const s=TECH[i];
 document.getElementById("gameWrap").innerHTML=techHead()+
 `<section class="biz-hero small"><img src="${s.img}" alt=""><div class="biz-hero-in"><span>${s.icon} TECHNIK-ANALYSE</span><h2 dir="ltr">${s.title}</h2><p>${s.fa}</p></div></section>
-<div class="academy-card tech-talk"><div class="tech-person"><span class="tech-face">🦺</span><b dir="ltr">Herr Yilmaz · Technik</b></div>
+<div class="academy-card tech-talk"><div class="tech-person"><img class="tech-face" src="assets/customer-needs.webp" alt="Herr Yilmaz, Sicherheitsfachkraft in Uniform"><b dir="ltr">Herr Yilmaz · Technik</b></div>
 <p dir="ltr"><b>„${s.line}“</b></p><p>${s.lineFa}</p>
 <button class="gghost" onclick="speakText('${s.line.replace(/'/g,"")}')">🔊 شخصیت حرف بزند</button>
 <div class="tech-note"><b>⭐ نکته مهم امتحان</b><p>${s.note}</p><b>✍️ جمله آماده نوشتن:</b><p dir="ltr">${s.sentence}</p></div></div>
