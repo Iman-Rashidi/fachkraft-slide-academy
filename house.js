@@ -1,5 +1,5 @@
 "use strict";
-/* v101 officer house: realistic rooms cropped from the generated luxury
+/* v102 officer house: realistic rooms cropped from the generated luxury
    villa sheet, furniture/decorations bought with fictional game euro
    earned from XP/answers, room upgrades, placement and rest energy. */
 (function(){
@@ -27,7 +27,7 @@ const FURN=[
  {id:"chair",room:"office",fa:"صندلی مطالعه چرمی",de:"Leder-Bürostuhl",img:"assets/house-furn-chair.webp",price:650,need:50,comfort:4},
  {id:"bookshelf",room:"office",fa:"کتابخانه نورپردازی‌شده",de:"Beleuchtetes Bücherregal",img:"assets/house-furn-bookshelf.webp",price:1000,need:225,comfort:5},
  {id:"bathtub",room:"bedroom",fa:"وان مرمر لوکس",de:"Luxus-Marmorbadewanne",img:"assets/house-furn-bathtub.webp",price:2200,need:500,comfort:8},
- /* v101 visible luxury tiers: lighting, decor and equipment per room.
+ /* v102 visible luxury tiers: lighting, decor and equipment per room.
     Placed items appear inside the room scene; lighting items brighten it. */
  {id:"led-strip",room:"living",cat:"lighting",tier:2,fa:"نورپردازی LED طلایی",de:"Goldene LED-Beleuchtung",img:"assets/house-furn-chandelier.webp",price:700,need:100,comfort:4,pos:[38,74,24]},
  {id:"fireplace",room:"living",cat:"decor",tier:3,fa:"شومینه مرمر مشکی‌طلایی",de:"Schwarz-goldener Marmorkamin",img:"assets/house-living-3.webp",price:2600,need:400,comfort:8,pos:[6,10,26]},
@@ -71,7 +71,7 @@ function furn(id){return FURN.find(f=>f.id===id)||null;}
 function comfort(){return FURN.filter(f=>h.owned.includes(f.id)).reduce((a,f)=>a+f.comfort,0)+
  ROOMS.reduce((a,r)=>a+(h.levels[r.id]-1)*5,0);}
 function houseLevel(){return Math.round(ROOMS.reduce((a,r)=>a+h.levels[r.id],0)/ROOMS.length*10)/10;}
-/* v101 luxury score: room tiers + placed/owned equipment + comfort.
+/* v102 luxury score: room tiers + placed/owned equipment + comfort.
    Answering questions earns XP/money, which unlocks and buys the tiers. */
 function luxuryScore(){return ROOMS.reduce((a,r)=>a+(h.levels[r.id]-1)*25,0)+comfort()*2+h.owned.length*6;}
 const LUX_TIERS=[{n:1,fa:"ساده",de:"Basic",at:0},{n:2,fa:"راحت",de:"Comfort",at:60},
@@ -264,7 +264,7 @@ function sceneHtml(r,lvl){
  <button class="gf-col-btn" onclick="GameHouse.close();GameWallet.open('cars')">خرید ماشین · Auto kaufen</button></div>`:""}`;
 }
 
-/* v101 in-house weapon room + shooting room. Shared ownership with the
+/* v102 in-house weapon room + shooting room. Shared ownership with the
    3D armory (ihk-3d-range-v79) and market AK collection. Optional fun,
    targets only, fictional money, no real licence / IHK core progression. */
 const WEAPONS=[
@@ -437,7 +437,7 @@ function studyHtml(){
 }
 function summaryHtml(){
  return `<section class="wallet-panel house-panel" dir="rtl" aria-label="خانه افسر">
- <h3>خانه من · <span dir="ltr">Mein Haus v101</span></h3>
+ <h3>خانه من · <span dir="ltr">Mein Haus v102</span></h3>
  ${window.Participants?window.Participants.coupleHtml("خانه، اتاق اسلحه و اتاق تیراندازی","Haus, Waffenkammer & Schießraum",true):""}
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  ${luxuryHtml()}
@@ -454,7 +454,7 @@ function open(){
  const placed=FURN.filter(f=>h.placed[r.id].includes(f.id));
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="خانه افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>خانه من v101 · <span dir="ltr">Mein Haus</span></b>
+ <div class="gf-col-top"><b>خانه من v102 · <span dir="ltr">Mein Haus</span></b>
  <button class="gf-col-x" onclick="GameHouse.close()" aria-label="بستن">✕</button></div>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  <p class="wallet-balance">موجودی پول بازی: <b dir="ltr">${fmt(balance())}</b>

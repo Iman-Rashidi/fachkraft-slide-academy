@@ -1,3 +1,25 @@
+# Fachkraft Slide Academy v102 — Wanted RP: police chase, stars, prison
+
+- Weapon misuse in the city (🔫 button) or punching citizens/police raises
+  wanted stars ★☆☆☆☆ → ★★★★★. Lawful target practice in the house range
+  stays legal; no XP is ever deducted.
+- Smart police AI escalates: 1★ = 2 police + 1 patrol car, 2★ = 4 police +
+  2 patrol cars with sirens, 3★ = 6 police + armoured car + automatic
+  training weapons + roadblocks, 4★ = 8 police + 2 armoured cars + police
+  helicopter with search spotlight, 5★ = 10 special police + 3 armoured
+  cars + full encirclement. Officers intercept, flank, block exits, take
+  cover and close the rear; cars intercept on lanes and form roadblocks.
+- Police wear the uploaded reference look: royal-blue uniform, big peaked
+  cap with gold band and large gold badge, gold chest badge/nameplate/
+  epaulettes, black belt with gold buckle, blue trousers, black shoes.
+- Escape by running/driving/hiding until stars decay; otherwise arrest,
+  prison behind bars together for 2 minutes, or pay a $50 game fine.
+  The barred door slides open and both restart automatically in the apartment.
+- Characters are much larger (officer ×1.38, partner ×1.30, police ×1.28)
+  with a closer camera (city 5.3 m, FOV 50, larger 2D fallback).
+- Fixed sign2 scope bug that could throw during 3D init and force 2D fallback.
+- Save/cache/asset versions bumped to v102 with v101 migration fallbacks.
+
 ## v100 — Technical Audit Fixes (not published yet)
 
 - Service Worker precache deduplicated (`assets/notwehr.webp` / `assets/nothilfe.webp` duplicates removed, 164 entries), all precache paths validated by automated test, and install is resilient per-file (`Promise.allSettled`) so one missing asset cannot block PWA install/offline.

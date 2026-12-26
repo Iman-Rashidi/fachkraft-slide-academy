@@ -26,7 +26,7 @@
 .crime-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.crime-actions .crime-main{background:#087f3f;border-color:#35d07f}
 @media(max-width:640px){.crime-box{padding:11px}.crime-top b{font-size:19px}.crime-scene{min-height:390px}.crime-actors img{width:68px;height:68px}.crime-speech{bottom:112px;font-size:14px}.crime-suspect{bottom:150px;inset-inline-end:5%}.crime-cards{grid-template-columns:1fr 1fr}.crime-card img{height:88px}}
 
-/* v101 legal handcuff visual: only after correct §127 decision */
+/* v102 legal handcuff visual: only after correct §127 decision */
 .crime-suspect em{display:block;font-style:normal;font-size:12px;margin-top:5px;color:#ffe58a}
 .crime-suspect.cuffed{border-color:#35d07f;animation:none;box-shadow:0 0 0 3px rgba(53,208,127,.35)}
 .crime-suspect.cuffed em{color:#8ff0b3;font-weight:900}
