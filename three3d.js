@@ -989,7 +989,7 @@ function trafficStopSignDecision130(car,ctx,fx,fz,dt){
  var stopLine=TRAFFIC_LAWS130.stopLineOffset;
  if(nearest.distance>trafficStoppingDistance130(car.speed,
    ctx.grip130==null?1:ctx.grip130))return false;
- if(nearest.distance>stopLine)
+ if(nearest.distance>stopLine+0.2)
   return {id:nearest.id,distance:nearest.distance,stop:false};
  if(Math.abs(finiteOr(car.speed,0))>0.15)
   return {id:nearest.id,distance:nearest.distance,stop:true};
@@ -1061,7 +1061,7 @@ function trafficStep(car,dt,ctx){
   if(stopSign130){
     if(stopSign130.stop)want=0;
     else want=Math.min(want,Math.max(0,
-      (stopSign130.distance-TRAFFIC_LAWS130.stopLineOffset)*1.1*grip));
+      (stopSign130.distance-TRAFFIC_LAWS130.stopLineOffset-0.2)*1.1*grip));
   }
   /* Uncontrolled intersections: yield to traffic approaching from the right. */
   var rightYield=false;
