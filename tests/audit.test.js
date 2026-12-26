@@ -1391,7 +1391,7 @@ assert.strictEqual(legalPed.speedLimitKmh,7);
 assert.ok(t3.trafficStoppingDistance130(10,1)>t3.trafficStoppingDistance130(10,0.5),
   'wet/low-grip stopping distance is longer');
 const emergencyCar={x:0,z:0,heading:Math.PI/2};
-const emergencyVan={x:-6,z:0,sirenOn130:true};
+const emergencyVan={x:-6,z:0,blueBeaconOn130:true,sirenOn130:true};
 assert.ok(t3.trafficEmergencyYield130(emergencyCar,[emergencyVan],1,0),
   'AI detects emergency vehicle approaching from behind');
 const stopCar={x:0,z:0,speed:0,stopSignApproach130:null};
@@ -1429,7 +1429,7 @@ assert.strictEqual(rightPriority.rightOfWayYield130,true,
 let pullRight={x:5,z:0,route:[[20,0],[20,10],[0,10],[0,0]],wpi:0,
   speed:2,cruise:5,heading:Math.PI/2};
 pullRight=t3.trafficStep(pullRight,0.05,{t:1,people:[],
-  vehicles:[pullRight,{x:0,z:0,sirenOn130:true}]});
+  vehicles:[pullRight,{x:0,z:0,blueBeaconOn130:true,sirenOn130:true}]});
 assert.strictEqual(pullRight.emergencyYield130,true);
 assert.ok(pullRight.z>0,'AI moves to the right to make room for a siren-active emergency vehicle');
 
