@@ -9,15 +9,15 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=116'));assert.ok(!idx.includes('?v=115'));
+assert.ok(idx.includes('?v=117'));assert.ok(!idx.includes('?v=115'));
 // save schema/validation/corrupt/export-import in fake storage
 let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v114':JSON.stringify({version:'v114',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){}};
 delete require.cache[require.resolve('../save.js')];
 const save=require('../save.js');
-assert.strictEqual(save.VERSION,'v116');assert.strictEqual(save.SCHEMA_VERSION,2);
+assert.strictEqual(save.VERSION,'v117');assert.strictEqual(save.SCHEMA_VERSION,2);
 assert.strictEqual(JSON.parse(store['ihk-course-xp-v1']).modules.recht,135,'corrupt entry restored');
-assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v116']).entries),'unknown key filtered');
+assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v117']).entries),'unknown key filtered');
 assert.strictEqual(save.validEntry('ihk-course-xp-v1','{bad'),false);
 assert.strictEqual(save.validateSnapshot({schemaVersion:99,entries:{}}),false);
 const api=global.window.UnifiedSave;assert.ok(api.exportBackup&&api.importBackup);
@@ -253,7 +253,7 @@ for(const marker of ['apartmentV107','S.exit107','createApartmentExit','wallColl
  assert.ok(t3src.includes(marker),'missing '+marker);
 assert.ok(!t3src.includes('var door=box(-0.88,1.42,6.18'),'duplicate static door panel removed');
 assert.ok(!t3src.includes('box(-5.6,1.15,1.8,1.4,2.3,2.6'),'duplicate closed wardrobe removed');
-assert.ok(idx.includes('apartment-v107.js?v=116')&&idx.includes('apartment-exit-v107.js?v=116')&&idx.includes('character-face-v107.js?v=116'),'modules loaded before three3d');
+assert.ok(idx.includes('apartment-v107.js?v=117')&&idx.includes('apartment-exit-v107.js?v=117')&&idx.includes('character-face-v107.js?v=117'),'modules loaded before three3d');
 assert.ok(idx.indexOf('apartment-v107.js')<idx.indexOf('three3d.js'),'module order');
 console.log('v107 apartment/exit/face tests PASS');
 
@@ -429,7 +429,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'equipmentEquipped("holster-training")'])
    assert.ok(t.includes(m),'missing '+m);
  assert.ok(idx.indexOf('equipment-v112.js')<idx.indexOf('three3d.js'),'equipment loads first');
- assert.ok(sw.includes('equipment-v112.js?v=116'),'precache equipment');
+ assert.ok(sw.includes('equipment-v112.js?v=117'),'precache equipment');
  assert.ok(save.includes('ihk-equipment-v112'),'unified save includes equipment');
  console.log('v112 equipment tests PASS');
 })();
@@ -535,7 +535,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
        sw=fs.readFileSync('sw.js','utf8');
  assert.ok(idx.indexOf('characters-v113.js')<idx.indexOf('three3d.js'),
    'characters load before three3d');
- assert.ok(sw.includes('characters-v113.js?v=116'),'precache characters');
+ assert.ok(sw.includes('characters-v113.js?v=117'),'precache characters');
  for(const m of ['v113 stylized reference officer (male)',
    'v113 stylized reference officer (female)','v113 stylized citizen',
    'v113 stylized police','v113 punch via animation manager',
@@ -882,7 +882,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
        readme=fs.readFileSync('assets/buildings/README.md','utf8');
  assert.ok(idx.indexOf('buildings-v115.js')<idx.indexOf('three3d.js'),
    'buildings module loads before three3d');
- assert.ok(sw.includes('buildings-v115.js?v=116'),'precache buildings module');
+ assert.ok(sw.includes('buildings-v115.js?v=117'),'precache buildings module');
  for(const marker of ['BuildingsV115','BUILDING_GLB_REGISTRY',
    'BUILDING_GLB_AUDIT','createBuildingManager','createBuildingLoader',
    'building GLB LOD','Planned/unverified',
@@ -903,7 +903,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'Math.min(54,w/26,h/15.5)','c.setTransform(dpr,0,0,dpr,0,0)',
    'v116 lane dashes','v116 crosswalks + traffic lights','v116 painter order',
    'v116 floor bands, side windows, storefront glass, entrance steps',
-   'v116 sign above roof','v116 detailed figure','v116 readable face',
+   'v117 sign on roof, inside footprint','v116 detailed figure','v116 readable face',
    'vest stripes, belt, radio, bodycam, handcuffs, shoes',
    'v116 citizen variety','v116 own patrol car visible in cloud too',
    'ماشین گشت · Streife','v116 prison interior','v116 academy interior',
@@ -918,9 +918,35 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'bottom:calc(env(safe-area-inset-bottom,0px) + 236px)',
    'width:min(760px,calc(100vw - 16px))'])
    assert.ok(css.includes(m),'v116 css '+m);
- assert.ok(idx.includes('three3d.js?v=116')&&sw.includes('three3d.js?v=116'),
-   'v116 cache bust');
- assert.ok(t.includes('Kleiderschrank v116')&&t.includes('SECURITY LIFE SIM · v116'),
-   'v116 visible labels');
+ assert.ok(idx.includes('three3d.js?v=117')&&sw.includes('three3d.js?v=117'),
+   'v117 cache bust');
+ assert.ok(t.includes('Kleiderschrank v117')&&t.includes('SECURITY LIFE SIM · v117'),
+   'v117 visible labels');
  console.log('v116 cloud buildings/cars/characters/wardrobe/prison/HUD tests PASS');
+})();
+
+/* v117 cloud fixes: buildings/cars/mirrored text/enter/characters/wardrobe/prison/HUD */
+(function(){
+ const assert=require('assert'),fs=require('fs');
+ const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8'),
+       idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+ for(const m of ['v117 mirrored text fix','bidiSafe117','c.direction="ltr"',
+   'v117 sign text never mirrored','v117 building sign not mirrored',
+   't3d-enter-btn','v117 enter button clickable','v117 enter button follows nearest interact',
+   '🚪 ورود · Eintreten','🚪 خروج · Ausgang',
+   'v117 full building footprint','v117 sign on roof, inside footprint',
+   'v117 cars read as cars','v117 car text upright','v117 upright car text',
+   'v117 characters always upright','v117 bigger readable characters',
+   'v117 heading arrow at feet','v117 interior zoom prison/apartment/academy'])
+   assert.ok(t.includes(m),'v117 marker '+m);
+ assert.ok(!t.includes('c.translate(ox+x*scale,oy+z*scale-bob);c.rotate(heading)'),
+   'person figure must not rotate/flip with heading');
+ for(const m of ['v117 cloud fixes','.t3d-enter-btn{','unicode-bidi:plaintext',
+   '.t3d-overlay.t3d-in-prison .t3d-enter-btn',
+   '.t3d-prison{top:calc(env(safe-area-inset-top,0px) + 92px)',
+   '.t3d-ward-preview{position:sticky'])
+   assert.ok(css.includes(m),'v117 css '+m);
+ assert.ok(idx.includes('three3d.js?v=117')&&sw.includes('three3d.js?v=117'),'v117 cache');
+ assert.ok(sw.includes('fachkraft-slides-v117'),'v117 sw cache name');
+ console.log('v117 cloud buildings/cars/mirrored/enter/characters/wardrobe/prison/HUD tests PASS');
 })();
