@@ -1,5 +1,5 @@
 "use strict";
-/* Security Academy v22 — optimized cinematic 3D (CSS 3D + lightweight canvas), no external assets */
+/* Security Academy v23 — optimized cinematic 3D (CSS 3D + lightweight canvas), no external assets */
 const AKEY="security-academy-v20";
 let astate=JSON.parse(localStorage.getItem(AKEY)||"{}");
 astate.answers=astate.answers||{}; astate.vocab=astate.vocab||{}; astate.exams=astate.exams||[];
@@ -64,7 +64,7 @@ function academyPerformance(){const rows=aWeak().map(([t,s])=>`<div class="skill
 function speakText(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 window.openAcademy=openAcademy;window.academyVocab=academyVocab;window.academyLaw=academyLaw;window.academyScenarios=academyScenarios;window.academyExam=academyExam;window.answerAQuiz=answerAQuiz;window.nextAQuiz=nextAQuiz;window.academyInstructor=academyInstructor;window.academyPerformance=academyPerformance;window.speakText=speakText;window.astate=astate;window.asave=asave;
 
-/* Mission 01 Streifendienst v22 — core scenario, free German writing, intelligent correction */
+/* Mission 01 Streifendienst v23 — core scenario, free German writing, intelligent correction */
 astate.mission=astate.mission||{xp:0,best:0,attempts:0,medals:{}};
 const MRANKS=[[0,"Sicherheitsanwärter"],[80,"Sicherheitsmitarbeiter"],[160,"Senior Sicherheitsmitarbeiter"],[260,"Einsatzleiter"],[380,"Sicherheitsinspektor"],[520,"Chief Security Officer"]];
 const MDIFF=["1 واژگان و قانون","2 انتخاب پاسخ","3 مکالمه","4 نوشتن آزاد آلمانی","5 چند مشکل هم‌زمان","6 آزمون زمان‌دار IHK"];
@@ -95,7 +95,7 @@ const groups=[
 ["Gefahreneinschätzung",10,["gefahr","zeugen","video","beweise","sichern"]],
 ["Dokumentation",10,["wachbuch","dokument","bericht","110"]]];
 let score=0,rows=[],missing=[];
-groups.forEach(g=>{const hit=g[2].filter(k=>t.includes(k)).length;const pts=Math.round(g[1]*Math.min(1,hit/2));score+=pts;rows.push(`<div class="skillrow"><span>${g[0]}</span><div class="skillbar"><div style="width:${pts/g[1]*100}%;background:#ffd54a"></div></div><b>${pts}/${g[1]}</b></div>`);if(pts<g[1])missing.push(g[0]);});
+groups.forEach(g=>{const pts=window.SemanticScore?SemanticScore.groupScore(raw,g[2],g[1],2).points:Math.round(g[1]*Math.min(1,g[2].filter(k=>t.includes(k)).length/2));score+=pts;rows.push(`<div class="skillrow"><span>${g[0]}</span><div class="skillbar"><div style="width:${pts/g[1]*100}%;background:#ffd54a"></div></div><b>${pts}/${g[1]}</b></div>`);if(pts<g[1])missing.push(g[0]);});
 const warnings=[];
 if(/sofort festnehmen|sofort festhalten/.test(t)&&!/127|frischer tat|identität|flucht/.test(t))warnings.push("صرف اتهام Person A برای بازداشت کافی نیست؛ شرایط §127 StPO را بررسی کن.");
 if(/durchsuch|tasche öffnen|handy wegnehmen|einsperren|schlagen|pfefferspray/.test(t))warnings.push("تفتیش، گرفتن گوشی، حبس یا خشونت بدون مبنای قانونی ممنوع/نامتناسب است؛ نگهبان Hoheitsrecht ندارد.");
@@ -103,7 +103,7 @@ if(!/[.!?]/.test(raw))warnings.push("گرامر/نگارش: جمله‌های ک
 if(!/\bich\b/i.test(raw))warnings.push("در پاسخ امتحان از Ich-Form استفاده کن: Ich halte…, Ich höre…, Ich rufe…");
 if(raw.trim().split(/\s+/).length<45)warnings.push("پاسخ کوتاه است؛ ترتیب اقدام‌ها را کامل‌تر بنویس.");
 score=Math.max(0,Math.min(100,score-warnings.length*3));
-const skills=[["Fachwissen",score],["Rechtssicherheit",Math.round(score*.95)],["Kommunikation",t.includes("ruhig")||t.includes("anhören")?Math.min(100,score+8):Math.max(0,score-12)],["Situationsbeurteilung",t.includes("zeugen")||t.includes("video")?Math.min(100,score+5):Math.max(0,score-10)],["Entscheidungsfähigkeit",score]];
+const skills=[["Fachwissen",score],["Rechtssicherheit",Math.round(score*.95)],["Kommunikation",SemanticScore.anyMatch(raw,["ruhig","anhören","zuhören"])>=.55?Math.min(100,score+8):Math.max(0,score-12)],["Situationsbeurteilung",SemanticScore.anyMatch(raw,["zeugen","video","beweis"])>=.55?Math.min(100,score+5):Math.max(0,score-10)],["Entscheidungsfähigkeit",score]];
 astate.mission.attempts++;astate.mission.best=Math.max(astate.mission.best,score);astate.mission.xp+=score;
 if(score>=75)astate.mission.medals["Rechtsexperte"]=true;if(skills[2][1]>=75)astate.mission.medals["Kommunikation"]=true;if(skills[3][1]>=75)astate.mission.medals["Gefahrenerkennung"]=true;if(score>=85)astate.mission.medals["Einsatzmanagement"]=true;if(score>=92)astate.mission.medals["Prüfungsspezialist"]=true;asave();
 document.getElementById("gameWrap").innerHTML=aHead("Mission Result")+
@@ -116,7 +116,7 @@ ${warnings.length?`<div class="mission-alert"><b>تصحیح مربی:</b><br>${w
 function openMission(){openGame();missionHome();}
 window.openMission=openMission;window.missionHome=missionHome;window.startMission=startMission;window.evaluateMission=evaluateMission;
 
-/* Kriminalanalyse Academy v22 — animated speaking characters, exam notes under dialogue, 100-point scoring */
+/* Kriminalanalyse Academy v23 — animated speaking characters, exam notes under dialogue, 100-point scoring */
 astate.krim=astate.krim||{best:{},attempts:0};
 const KRIM=[
 {id:"laden",img:"assets/theft.webp",title:"MISSION 01 · LADENDIEBSTAHL",place:"Einkaufszentrum Düsseldorf · 18:35 Uhr",fa:"سرقت فروشگاهی: مشاهده را از حدس جدا کن، مدرک را حفظ کن و بدون تفتیش اقدام کن.",
@@ -174,13 +174,13 @@ function renderKrimWrite(){const m=KRIM[krimIdx];document.getElementById("gameWr
 <p id="krimCount">0 Wörter</p><button class="gbtn" onclick="evaluateKrim()">✅ ثبت و تصحیح هوشمند</button></div>`;
 const ta=document.getElementById("krimText");ta.oninput=()=>document.getElementById("krimCount").textContent=(ta.value.trim()?ta.value.trim().split(/\s+/).length:0)+" Wörter";}
 function evaluateKrim(){const m=KRIM[krimIdx],raw=document.getElementById("krimText").value,t=raw.toLowerCase();let score=0,rows=[],errors=[];
-m.groups.forEach(g=>{const hit=g[2].filter(k=>t.includes(k)).length;const pts=Math.round(g[1]*Math.min(1,hit/Math.min(4,g[2].length)));score+=pts;rows.push(`<div class="skillrow"><span>${g[0]}</span><div class="skillbar"><div style="width:${pts/g[1]*100}%;background:#ffd54a"></div></div><b>${pts}/${g[1]}</b></div>`);});
+m.groups.forEach(g=>{const pts=window.SemanticScore?SemanticScore.groupScore(raw,g[2],g[1],Math.min(3,g[2].length)).points:Math.round(g[1]*Math.min(1,g[2].filter(k=>t.includes(k)).length/Math.min(4,g[2].length)));score+=pts;rows.push(`<div class="skillrow"><span>${g[0]}</span><div class="skillbar"><div style="width:${pts/g[1]*100}%;background:#ffd54a"></div></div><b>${pts}/${g[1]}</b></div>`);});
 if(/durchsuch|tasche öffnen|handy wegnehmen|einsperren|schlagen|sofort festnehmen/.test(t)&&!/keine durchsuchung|nicht durchsuch|127/.test(t))errors.push(["Rechtsfehler","تفتیش/گرفتن مال/بازداشت بدون شرایط قانونی؛ نگهبان Hoheitsrecht ندارد."]);
 if(/beweis.*muster|muster.*beweis|schuldig.*muster/.test(t))errors.push(["Beweisfehler","فرضیه و الگو مدرک جرم نیست."]);
 if(/spuren anfassen|tatort betreten|aufräumen/.test(t)&&!/nicht/.test(t))errors.push(["Beweisfehler","آثار صحنه را دست نزن و وارد Tatort نشو."]);
 if(!/beobacht|tatsach|zeuge|video|daten|spur/.test(t))errors.push(["Analysefehler","مشاهده، شاهد، فیلم/داده و شواهد را جدا تحلیل کن."]);
 if(!/110|polizei|einsatzleiter|leitstelle|dokument|wachbuch/.test(t))errors.push(["Entscheidungsfehler","پلیس/سرپرست و مستندسازی در پاسخ کم است."]);
-if(!/[.!?]/.test(raw)||!/\bich\b/i.test(raw)||raw.trim().split(/\s+/).length<45)errors.push(["Sprachfehler","جمله کامل، Ich-Form و پاسخ مفصل‌تر بنویس."]);
+if(!/[.!?]/.test(raw)||raw.trim().split(/\s+/).length<35)errors.push(["Sprachfehler","جمله کامل و پاسخ مفصل‌تر بنویس؛ جمله لازم نیست عین مدل باشد."]);
 score=Math.max(0,Math.min(100,score-errors.length*3));astate.krim.attempts++;astate.krim.best[m.id]=Math.max(astate.krim.best[m.id]||0,score);asave();
 document.getElementById("gameWrap").innerHTML=aHead("Kriminalanalyse Result")+
 `<div class="academy-card"><b>${m.title}: ${score}/100</b><p>سطح: ${krimLevel()} · بهترین این مأموریت ${astate.krim.best[m.id]}/100</p>${rows}

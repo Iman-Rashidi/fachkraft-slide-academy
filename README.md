@@ -58,3 +58,7 @@ All 15 story-game stages are open for control/testing (no sequential lock). The 
 
 ## v22 Kriminalanalyse Academy
 Three missions (Ladendiebstahl, Einbruch/Tatortanalyse, Crime Pattern Analysis) with animated speaking characters, German dialogue with Persian help, important IHK exam note and ready-to-write sentence under every dialogue, free German writing, 100-point scoring (Delikt 20, Beweisanalyse 20, Rechtswissen 25, Entscheidung 20, Deutsch 15), error categories (Rechts-/Analyse-/Beweis-/Sprach-/Entscheidungsfehler), and Junior Investigator / Security Analyst / Senior Security Officer levels. Cache v22.
+
+
+## v23 Semantic writing scoring
+Writing is scored by meaning across Game, Mission/Streifendienst and Kriminalanalyse: synonyms, paraphrases, word order changes, stemming and small spelling differences count; the exact model sentence is not required. Negated prohibited actions are distinguished from positive actions. Cache v23.

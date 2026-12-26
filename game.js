@@ -572,9 +572,9 @@ function checkWriting(){
  const text=(ta?ta.value:"").trim(),n=normDe(text);
  if(text.length<40){document.getElementById("writeMsg").textContent="لطفاً حداقل چند جمله آلمانی بنویس؛ بعد تصحیح می‌شود.";return;}
  const found=[],missing=[];
- w.keys.forEach(k=>{const ok=k[0].split("|").some(a=>n.includes(normDe(a)));(ok?found:missing).push(k);});
+ const strengths=w.keys.map(k=>window.SemanticScore?SemanticScore.anyMatch(text,k[0]):(k[0].split("|").some(a=>n.includes(normDe(a)))?1:0)); w.keys.forEach((k,i)=>{(strengths[i]>=.55?found:missing).push(k);});
  const sentences=(text.match(/[.!?]+/g)||[]).length;
- const keyPts=Math.round(found.length/w.keys.length*16);
+ const keyPts=Math.round(strengths.reduce((a,x)=>a+x,0)/w.keys.length*16);
  const formPts=(sentences>=4?2:sentences>=2?1:0)+(text.length>=220?2:text.length>=120?1:0);
  const score=Math.min(20,keyPts+formPts);
  if(gstate.writing[l.id]==null||score>gstate.writing[l.id]){gstate.writing[l.id]=score;gsave();}
@@ -582,8 +582,8 @@ function checkWriting(){
  const chip=(k,ok)=>`<span class="wchip ${ok?"ok":"miss"}">${ok?"✓":"✗"} ${gesc(k[0].split("|")[0])} · ${gesc(k[1])}</span>`;
  document.getElementById("writeResult").innerHTML=`
  <div class="gscore">نمره نوشتن: ${score}/20</div>
- <p class="gsub" style="text-align:center">${score>=16?"عالی؛ در سطح امتحان فاخ‌کرفت.":score>=10?"خوب است؛ کلیدواژه‌های جاافتاده را اضافه کن.":"دوباره با مدل مقایسه کن و کلیدواژه‌ها را وارد جوابت کن."}<br>جمله‌ها: ${sentences} · کلیدواژه درست: ${found.length}/${w.keys.length}</p>
- <div class="wbox"><b>کلیدواژه‌ها</b><div class="wchips">${found.map(k=>chip(k,true)).join("")}${missing.map(k=>chip(k,false)).join("")}</div></div>
+ <p class="gsub" style="text-align:center">${score>=16?"عالی؛ در سطح امتحان فاخ‌کرفت.":score>=10?"خوب است؛ مفهوم‌های جاافتاده را با جمله خودت اضافه کن.":"دوباره با مدل مقایسه کن و مفهوم‌ها را با جمله خودت بنویس."}<br>جمله‌ها: ${sentences} · مفهوم درست با جمله خودت: ${found.length}/${w.keys.length}</p>
+ <div class="wbox"><b>مفهوم‌های امتحانی (مترادف و بازنویسی هم قبول است)</b><div class="wchips">${found.map(k=>chip(k,true)).join("")}${missing.map(k=>chip(k,false)).join("")}</div></div>
  <div class="compare"><div class="wbox"><b>جواب تو</b><p dir="ltr" style="text-align:left">${gesc(text)}</p></div>
  <div class="model"><b>پاسخ مدل امتحان IHK</b><br><span dir="ltr">${gesc(l.examDe)}</span><br><span dir="rtl">${gesc(l.examFa)}</span></div></div>
  <div class="weber"><b>توضیح فارسی Herr Weber</b><br><span dir="rtl">${gesc(l.analysisFa)}</span></div>`;
@@ -809,7 +809,7 @@ function finishLevel(){
  <div class="weber"><b>تحلیل نهایی Herr Weber</b><br><span dir="ltr">${gesc(l.analysisDe)}</span><br><span dir="rtl">${gesc(l.analysisFa)}</span></div>
  <div class="wbox"><b>✍️ Schreiben wie in der IHK-Prüfung · نوشتن امتحانی آلمانی</b>
  <p dir="ltr" style="text-align:left">${gesc(GWRITE[l.id].taskDe)}</p><p class="gsub">${gesc(GWRITE[l.id].taskFa)}</p>
- <p class="gsub">اول خودت بنویس؛ بعد کلیدواژه، نمره از ۲۰، پاسخ مدل و توضیح فارسی را می‌بینی.${gstate.writing[l.id]!=null?" بهترین نمره نوشتن تو: <b>"+gstate.writing[l.id]+"/20</b>":""}</p>
+ <p class="gsub">اول خودت بنویس؛ بعد مفهوم‌ها، نمره از ۲۰، پاسخ مدل و توضیح فارسی را می‌بینی.${gstate.writing[l.id]!=null?" بهترین نمره نوشتن تو: <b>"+gstate.writing[l.id]+"/20</b>":""}</p>
  <textarea id="writeText" class="wtext" dir="ltr" rows="7" placeholder="Ich halte Abstand und spreche ruhig. Zuerst ... Dann ... Außerdem ... Am Ende dokumentiere ich den Vorfall."></textarea>
  <div id="writeMsg" class="gsub"></div>
  <button class="gbtn" onclick="checkWriting()">تصحیح و نمره بده</button>
