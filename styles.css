@@ -125,3 +125,9 @@ button.wide{width:100%;margin:10px 0}.rub{display:flex;gap:10px;align-items:flex
 @keyframes bubbleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes windowGlow{0%,100%{opacity:.45}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.anim-scene *{animation:none!important}}
+
+.voice-status{flex:1 1 100%;background:#1d1d1d;border:1px solid #555;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.7;color:#cfc7ae}
+.voice-status.speaking{border-color:#d4af37;color:#f5d76e}
+.voice-status.ok{border-color:#22c55e;color:#bbf7d0}
+.voice-status.error{border-color:#ef4444;color:#fecaca}
+.card.voice-test{border-color:#d4af37}

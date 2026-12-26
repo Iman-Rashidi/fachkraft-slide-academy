@@ -53,6 +53,11 @@ function render(){
 function renderModules(){
   $("#app").innerHTML=`<h1>${t("آموزش اسلایدی فاخ‌کرفت","Fachkraft Slide Academy")}</h1>
   <p class="sub">${t("فقط آموزش: اسلاید، توضیح فارسی/آلمانی، صدا و سؤال. ماژول‌ها به ترتیب باز می‌شوند.","Nur Lernen: Folien, Erklärung Persisch/Deutsch, Stimme und Fragen. Module öffnen sich der Reihe nach.")}</p>
+  <div class="card voice-test"><b>${t("تست صدا","Stimmtest")}</b>
+  <div class="voice"><button type="button" class="ghost" onclick="testVoice('fa')">🔊 تست فارسی</button>
+  <button type="button" class="ghost" onclick="testVoice('de')">🔊 Deutsch testen</button>
+  <button type="button" class="ghost" onclick="stopVoice()">Stop</button>
+  <div class="voice-status" role="status" aria-live="polite">${t("اول صدا را تست کن؛ اگر فارسی خوانده نشد، پیام راهنما اینجا می‌آید.","Zuerst Stimme testen; Hinweise erscheinen hier.")}</div></div></div>
   <div class="card install"><b>${t("اپ شماره ۲ · Fachkraft Slide Academy 2","App Nr. 2 · Fachkraft Slide Academy 2")}</b>
   <p>${window.matchMedia("(display-mode: standalone)").matches?t("اپ نصب شده است.","App ist installiert."):t("برای دانلود روی گوشی نصب کن؛ آیکون جدا با شماره ۲ دارد.","Auf dem Handy installieren; eigenes Icon mit Nummer 2.")}</p>
   <button class="act" onclick="installApp()">${t("نصب اپ شماره ۲","App Nr. 2 installieren")}</button>
@@ -81,7 +86,7 @@ function renderMenu(){
   <button class="ghost" onclick="view={name:'modules'};render()">${t("ذخیره و بستن","Save & Close")}</button></div>`;
   $("#app").innerHTML=h;
 }
-window.goSlide=idx=>{const m=MODULES[view.mi];state.pos[m.id]=idx;state.max[m.id]=Math.max(state.max[m.id]||0,idx);save();answered=null;view={name:"slide",mi:view.mi,idx};render();};
+window.goSlide=idx=>{if(typeof synth!=="undefined"&&synth&&(synth.speaking||synth.pending))stopVoice();const m=MODULES[view.mi];state.pos[m.id]=idx;state.max[m.id]=Math.max(state.max[m.id]||0,idx);save();answered=null;view={name:"slide",mi:view.mi,idx};render();};
 
 /* Every slide visual: real scenario photo mapped by topic, otherwise an
    animated CSS scene (moving figures/objects, no emoji/stickers). */
@@ -153,29 +158,141 @@ function diagram(m,ci,scene,slideLabels,sl){
   return `<div class="diagram">${visual}
   <div class="labels">${labels.map((l,i)=>`<span class="lab"><i>${arrows[i]}</i><b>${esc(l[0])}</b><small>${esc(l[1])}</small></span>`).join("")}</div></div>`;
 }
-function voiceBar(faText,deText,auto){
-  return `<div class="voice"><button class="ghost" onclick="speak(${JSON.stringify(faText)},"fa")">فارسی</button>
-  <button class="ghost" onclick="speak(${JSON.stringify(deText)},"de")">Deutsch</button>
-  ${auto?`<button class="act" onclick="autoplay(${JSON.stringify(faText)},${JSON.stringify(deText)})">▶ ${t("صحبت کن و جلو برو","Sprich und geh weiter")}</button>`:""}
-  <button class="ghost" onclick="speechSynthesis.cancel()">Stop</button></div>`;
+/* ---- Robust voice (Android Chrome) ----
+   Slide text is kept in a registry, never embedded in onclick attributes
+   (quotes in the text broke the old inline handlers). */
+let voiceTexts={fa:"",de:""}, voiceSeq=0, voiceResumeTimer=null;
+const synth=("speechSynthesis" in window)?window.speechSynthesis:null;
+function setVoiceStatus(msg,kind){
+  document.querySelectorAll(".voice-status").forEach(el=>{el.textContent=msg;el.className="voice-status"+(kind?" "+kind:"");});
 }
-window.speak=(text,lang)=>{
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text.replace(/[§→·]/g," "));
-  u.lang=lang==="fa"?"fa-IR":"de-DE"; u.rate=.85;
-  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));
-  if(v)u.voice=v; else if(lang==="fa"){alert(t("صدای فارسی در این گوشی نیست؛ متن را بخوان و آلمانی را گوش کن.","Keine persische Stimme auf diesem Gerät."));return;}
-  speechSynthesis.speak(u);
+function voiceBar(faText,deText,auto){
+  voiceTexts={fa:faText||"",de:deText||""};
+  return `<div class="voice">
+  <button type="button" class="ghost" onclick="speakCurrent('fa')">🔊 فارسی</button>
+  <button type="button" class="ghost" onclick="speakCurrent('de')">🔊 Deutsch</button>
+  ${auto?`<button type="button" class="act" onclick="autoplayCurrent()">▶ ${t("صحبت کن و جلو برو","Sprich und geh weiter")}</button>`:""}
+  <button type="button" class="ghost" onclick="stopVoice()">Stop</button>
+  <div class="voice-status" role="status" aria-live="polite">${t("صدا آماده است؛ دکمه فارسی یا Deutsch را بزن.","Stimme bereit; Persisch oder Deutsch tippen.")}</div></div>`;
+}
+function cleanSpeech(text,lang){
+  return String(text||"")
+    .replace(/§/g,lang==="fa"?" پاراگراف ":" Paragraph ")
+    .replace(/[→·|/\\*_#<>{}[\]()]/g," ")
+    .replace(/\s+/g," ").trim();
+}
+function chunkSpeech(text,lang){
+  const clean=cleanSpeech(text,lang); if(!clean)return[];
+  const parts=clean.match(/[^.!?؟۔؛;:،,]+[.!?؟۔؛;:،,]?/g)||[clean],out=[];let cur="";
+  for(const part of parts){
+    const p=part.trim(); if(!p)continue;
+    if(p.length>170){ if(cur){out.push(cur);cur="";}
+      for(let i=0;i<p.length;i+=150)out.push(p.slice(i,i+150));
+    }else if((cur+" "+p).length>170){out.push(cur);cur=p;}
+    else cur=cur?cur+" "+p:p;
+  }
+  if(cur)out.push(cur);
+  return out;
+}
+function loadVoices(){
+  return new Promise(resolve=>{
+    if(!synth)return resolve([]);
+    const now=synth.getVoices(); if(now.length)return resolve(now);
+    let done=false;
+    const finish=()=>{if(done)return;done=true;resolve(synth.getVoices());};
+    synth.addEventListener("voiceschanged",finish,{once:true});
+    setTimeout(finish,900); /* proceed with lang-only if list stays empty */
+  });
+}
+if(synth)synth.addEventListener("voiceschanged",()=>{
+  if(!synth.speaking&&!synth.pending)
+    setVoiceStatus(t(`صداها آماده شد (${synth.getVoices().length} صدا).`,`Stimmen geladen (${synth.getVoices().length}).`),"ok");
+});
+function pickVoice(voices,lang){
+  const norm=v=>(v.lang||"").toLowerCase().replace("_","-");
+  if(lang==="fa")
+    return voices.find(v=>norm(v)==="fa-ir")||voices.find(v=>norm(v).startsWith("fa"))
+      ||voices.find(v=>norm(v).startsWith("ar"))||voices.find(v=>v.default)||voices[0]||null;
+  return voices.find(v=>norm(v)==="de-de")||voices.find(v=>norm(v).startsWith("de"))
+    ||voices.find(v=>v.default)||voices[0]||null;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function speakText(text,lang,seq){
+  if(!synth)throw new Error("unsupported");
+  const chunks=chunkSpeech(text,lang);
+  if(!chunks.length)throw new Error("empty");
+  const voices=await loadVoices();
+  if(seq!==voiceSeq)return;
+  const voice=pickVoice(voices,lang);
+  const fallback=lang==="fa"&&voice&&!(voice.lang||"").toLowerCase().startsWith("fa");
+  setVoiceStatus(fallback
+    ?t(`صدای فارسی نیست؛ با صدای جایگزین (${voice.lang}) می‌خوانم. برای فارسی: تنظیمات گوشی ← تبدیل متن به گفتار ← فارسی را نصب کن.`,
+        `Keine persische Stimme; Ersatzstimme (${voice.lang}). Persisch in den Handy-TTS-Einstellungen installieren.`)
+    :t(lang==="fa"?"در حال خواندن فارسی…":"در حال خواندن آلمانی…",
+        lang==="fa"?"Persisch wird vorgelesen…":"Deutsch wird vorgelesen…"),"speaking");
+  /* Android Chrome: cancel()+immediate speak() often swallows the first
+     utterance, and long utterances stall paused — resume() fixes both. */
+  clearInterval(voiceResumeTimer);
+  voiceResumeTimer=setInterval(()=>{try{if(synth.speaking)synth.resume();}catch(e){}},4000);
+  try{
+    for(const chunk of chunks){
+      if(seq!==voiceSeq)return;
+      await new Promise((resolve,reject)=>{
+        const u=new SpeechSynthesisUtterance(chunk);
+        u.lang=lang==="fa"?"fa-IR":"de-DE"; u.rate=.85; u.pitch=1; u.volume=1;
+        if(voice)u.voice=voice;
+        let started=false,settled=false;
+        const watchdog=setTimeout(()=>{
+          if(!started&&!settled){try{synth.resume();}catch(e){}
+            setVoiceStatus(t("صدا شروع نشد؛ صدای گوشی و موتور تبدیل متن به گفتار را بررسی کن، بعد دوباره بزن.",
+              "Stimme startet nicht; Lautstärke und TTS-Engine prüfen, dann erneut tippen."),"error");}
+        },4000);
+        u.onstart=()=>{started=true;clearTimeout(watchdog);};
+        u.onend=()=>{settled=true;clearTimeout(watchdog);resolve();};
+        u.onerror=e=>{settled=true;clearTimeout(watchdog);
+          if(seq!==voiceSeq||e.error==="interrupted"||e.error==="canceled")resolve();
+          else reject(new Error(e.error||"speech-error"));};
+        synth.speak(u);
+        try{synth.resume();}catch(e){}
+      });
+    }
+  }finally{clearInterval(voiceResumeTimer);voiceResumeTimer=null;}
+}
+async function runVoice(jobs){
+  const seq=++voiceSeq;
+  if(!synth){setVoiceStatus(t("این مرورگر صدا ندارد؛ با کروم اندروید باز کن.","Dieser Browser hat keine Sprachausgabe; Chrome auf Android nutzen."),"error");return false;}
+  try{synth.cancel();synth.resume();}catch(e){}
+  await sleep(150); /* let cancel() settle before speaking (Android bug) */
+  try{
+    for(const[text,lang]of jobs){await speakText(text,lang,seq);if(seq!==voiceSeq)return false;}
+    setVoiceStatus(t("خواندن تمام شد ✓","Vorlesen fertig ✓"),"ok");
+    return true;
+  }catch(err){
+    if(seq===voiceSeq)setVoiceStatus(t(`خطای صدا: ${err.message}. صدای گوشی را زیاد کن و دوباره بزن؛ اگر فارسی نیست، در تنظیمات تبدیل متن به گفتار فارسی نصب کن.`,
+      `Stimmfehler: ${err.message}. Lautstärke erhöhen und erneut tippen.`),"error");
+    return false;
+  }
+}
+window.speakCurrent=lang=>runVoice([[voiceTexts[lang],lang]]);
+window.testVoice=lang=>runVoice([[lang==="fa"
+  ?"سلام ایمان. صدای فارسی کار می‌کند. حالا درس را شروع کن."
+  :"Hallo Iman. Die deutsche Stimme funktioniert. Jetzt kannst du lernen.",lang]]);
+window.stopVoice=()=>{voiceSeq++;clearInterval(voiceResumeTimer);
+  if(synth)try{synth.cancel();}catch(e){}
+  setVoiceStatus(t("صدا متوقف شد.","Stimme gestoppt."),"");};
+window.autoplayCurrent=async()=>{
+  const ok=await runVoice([[voiceTexts.fa,"fa"],[voiceTexts.de,"de"]]);
+  if(!ok)return;
+  const m=MODULES[view.mi],slides=buildSlides(m),sl=slides[view.idx],next=slides[view.idx+1];
+  if(sl.type==="teach"&&sl.q){
+    setVoiceStatus(t("به تمرین کتبی رسیدیم؛ صدا ایستاد. اول بنویس، بعد Next.","Schriftliche Übung erreicht; Stimme stoppt. Erst schreiben, dann Next."),"ok");
+    return;
+  }
+  if(!next)return;
+  nextSlide();
+  if(next.type==="kc"||next.type==="final")
+    setVoiceStatus(t("به امتحان رسیدیم؛ صدا و حرکت خودکار ایستاد.","Prüfung erreicht; Stimme und Autoplay stoppen."),"ok");
 };
-window.autoplay=(faText,deText)=>{
-  speechSynthesis.cancel();
-  const mk=(text,lang)=>{const u=new SpeechSynthesisUtterance(text.replace(/[§→·]/g," "));u.lang=lang==="fa"?"fa-IR":"de-DE";u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;return u;};
-  const a=mk(faText,"fa"),b=mk(deText,"de");
-  b.onend=()=>nextSlide();
-  if(speechSynthesis.getVoices().some(v=>v.lang&&v.lang.toLowerCase().startsWith("fa"))){a.onend=()=>speechSynthesis.speak(b);speechSynthesis.speak(a);}
-  else speechSynthesis.speak(b);
-};
-
 
 function taskKey(kind){const m=MODULES[view.mi];return m.id+":"+kind+":"+(kind==="final"?buildSlides(m)[view.idx].qi:buildSlides(m)[view.idx].chapter)+":"+view.idx;}
 function taskScore(task,key){return (state.rubric[key]||[]).reduce((a,v,i)=>a+(v?task.rubric[i].points:0),0);}
@@ -300,8 +417,8 @@ function renderSlide(){
   }
   h+=`<nav class="nav"><div class="navin">
     <button class="back" onclick="prevSlide()" ${view.idx===0?"disabled":""}>◀ ${t("قبلی","Back")}</button>
-    <button class="menu" onclick="speechSynthesis.cancel();view={name:'menu',mi:${view.mi}};render()">☰ ${t("فصل‌ها","Menu")}</button>
-    <button class="next" onclick="speechSynthesis.cancel();nextSlide()" ${canNext?"":"disabled"}>${view.idx===slides.length-1?t("پایان","Ende"):t("بعدی","Next")} ▶</button>
+    <button class="menu" onclick="stopVoice();view={name:'menu',mi:${view.mi}};render()">☰ ${t("فصل‌ها","Menu")}</button>
+    <button class="next" onclick="stopVoice();nextSlide()" ${canNext?"":"disabled"}>${view.idx===slides.length-1?t("پایان","Ende"):t("بعدی","Next")} ▶</button>
   </div></nav>`;
   $("#app").innerHTML=h;
   window.scrollTo(0,0);

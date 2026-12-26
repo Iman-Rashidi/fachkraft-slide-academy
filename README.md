@@ -21,8 +21,13 @@ Separate individual slides: Notwehr §32, Nothilfe §32, Notstand §34, Aggressi
 Defensiver Notstand §228 BGB, Selbsthilfe §229 BGB, vorläufige Festnahme §127 StPO — each with labelled
 German→Persian parts, paragraph, explanation, guard behaviour, exam trick, memory shortcut and question.
 No emoji/sticker visuals: every slide shows a topic-mapped real scenario photo (9 assets) or an animated CSS scene with moving guard/thief/fire/alarm/chart/scale/customer figures and German→Persian labels.
-Cache/service worker: v6, photos included for offline use.
+Cache/service worker: v7, photos included for offline use.
 
 
 ## Exam-level written tasks + App No. 2
-Short multiple-choice checks replaced by situational written Fachkraft tasks: Persian+German scenario, sub-questions a/b/c, points, German writing fields, full-sentence model answers with paragraph/reasoning, Persian explanation, common mistakes and self-scoring rubric. Chapter tasks and timed written final exams (official module durations in metadata). Installable as **Fachkraft Slide Academy 2** with distinct gold “2” icon, install button and Chrome/iPhone instructions. Cache v6.
+Short multiple-choice checks replaced by situational written Fachkraft tasks: Persian+German scenario, sub-questions a/b/c, points, German writing fields, full-sentence model answers with paragraph/reasoning, Persian explanation, common mistakes and self-scoring rubric. Chapter tasks and timed written final exams (official module durations in metadata). Installable as **Fachkraft Slide Academy 2** with distinct gold “2” icon, install button and Chrome/iPhone instructions. Cache v7.
+
+Voice v7: robust Android Chrome speechSynthesis — user-gesture buttons, voiceschanged loading,
+fa-IR with ar/default fallback (visible status + install hint, no blocking alert), chunked text,
+cancel/resume workaround, speaking/error status line, Persian/German test buttons on the home screen.
+Autoplay reads Persian then German, advances, and stops at written exercises and exams.
