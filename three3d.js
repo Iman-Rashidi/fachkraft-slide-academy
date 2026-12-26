@@ -2359,8 +2359,11 @@ function render3D(dt){
       return v.z<1&&Math.abs(v.x)<0.96&&Math.abs(v.y)<0.98;}
     var okF=inFrame(p.x,p.z)&&(!S.comp||inFrame(S.comp.x,S.comp.z));
     if(!okF){S.badFrames=(S.badFrames||0)+1;S.goodFrames=0;
-      if(fbEl&&S.badFrames>90)fbEl.hidden=false;
-      if(S.badFrames>20&&!S.faceView){S.camSnap=false;S.badFrames=0;}}
+      /* v92: never cover the live 3D actors with a large portrait card.
+         The portrait fallback belongs to the offline 2D renderer only.
+         Reframe the camera instead; keep the actual officer and partner visible. */
+      if(fbEl)fbEl.hidden=true;
+      if(S.badFrames>12&&!S.faceView){S.camSnap=false;S.badFrames=0;}}
     else{S.goodFrames=(S.goodFrames||0)+1;S.badFrames=0;
       if(fbEl&&S.goodFrames>10)fbEl.hidden=true;}
   }catch(e){}
