@@ -721,7 +721,7 @@
 .t3d-priest126{border:2px solid #f5d76e;border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,20,26,.95),rgba(40,32,12,.9))}
 .t3d-rotlicht126{border:2px solid #ff4d6d;border-radius:14px;padding:10px;margin:10px 0;background:rgba(60,10,24,.45)}
 
-/* v130 Golden House six adult workers + Dr. Sara Lindner health checks */
+/* v131 Golden House six adult workers + Dr. Sara Lindner health checks */
 .t3d-golden127{border-color:#c9a227;background:linear-gradient(180deg,rgba(45,28,4,.72),rgba(60,10,24,.45))}
 .t3d-workers127{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .t3d-worker127{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid rgba(245,215,110,.65);border-radius:12px;padding:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
@@ -736,7 +736,7 @@
 
 .t3d-price127{display:inline-block;border:1px solid #f5d76e;border-radius:999px;padding:6px 12px;background:rgba(201,162,39,.16);color:#ffe58a}
 
-/* v130 Goldstadt services: budget, bank, mayor, morale, mafia, places */
+/* v131 Goldstadt services: budget, bank, mayor, morale, mafia, places */
 .t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{border:2px solid rgba(245,215,110,.75);border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,24,32,.88),rgba(45,34,8,.72));line-height:1.55;overflow-wrap:anywhere}
 .t3d-fire127{border-color:rgba(255,123,0,.85);background:linear-gradient(180deg,rgba(70,18,4,.72),rgba(30,12,4,.88))}
 .t3d-mafia127,.t3d-extremist127{border-color:rgba(255,77,109,.75);background:linear-gradient(180deg,rgba(35,10,18,.88),rgba(18,18,24,.92))}
@@ -754,7 +754,7 @@
  .t3d-card127,.t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{padding:9px}
 }
 
-/* ===== v130 cloud fixes: mafia visible, HUD Stadtkasse/mayor not clipped,
+/* ===== v131 cloud fixes: mafia visible, HUD Stadtkasse/mayor not clipped,
    top buttons clear of minimap/map labels ===== */
 .t3d-hud{max-width:min(36vw,230px);box-sizing:border-box;overflow:visible}
 .t3d-hud b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
@@ -798,7 +798,7 @@
  .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 128px)}
 }
 
-/* ===== v130 cloud HUD no-overlap / no-clip + accident/life/combat =====
+/* ===== v131 cloud HUD no-overlap / no-clip + accident/life/combat =====
    Compact HUD left, minimap centre, destination/Hbf true row (edges meet
    at centre, never overlap), nav/toast/wanted stacked, quickbar below HUD,
    right action column clear of Hbf, car controls 5-col above thumbs. */
@@ -899,7 +899,7 @@
   max-height:calc(100dvh - 92px)}
 }
 
-/* ===== v130 cloud HUD no-overlap: three columns, centre stack,
+/* ===== v131 cloud HUD no-overlap: three columns, centre stack,
    reward modal above panel, toast queued behind reward ===== */
 .t3d-hud{left:6px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 6px)!important;
  width:min(31vw,212px)!important;max-width:min(31vw,212px)!important;
