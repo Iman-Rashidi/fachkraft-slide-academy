@@ -61,3 +61,12 @@ button.ghost{background:#1d1d1d;color:#f5f0e1;border:1px solid #d4af37;border-ra
 .chip.p0{top:8px;left:8px}.chip.p1{top:8px;right:8px}.chip.p2{top:42%;left:8px}.chip.p3{top:42%;right:8px}.chip.p4{bottom:38px;left:50%;transform:translateX(-50%);white-space:nowrap}
 .diagram-note{color:#f5d76e;font-size:13px;text-align:center;margin:6px 0 0;line-height:1.7}
 @media(max-width:420px){.chip{font-size:10px;padding:2px 6px}}
+.install{border-color:#d4af37;background:linear-gradient(135deg,#1d1808,#141414)}
+.exam-head{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#d4af37;color:#111;border-radius:12px;padding:10px 12px;font-weight:800;line-height:1.5}
+.timer{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#1d1d1d;border:1px solid #d4af37;border-radius:12px;padding:8px 10px;margin:8px 0}
+.timer button{min-height:44px;padding:8px 10px}
+.card.scenario{border-color:#d4af37}.card.part{border-color:#555}.points{float:inline-end;background:#d4af37;color:#111;border-radius:999px;padding:2px 8px;font-size:12px}
+textarea{width:100%;box-sizing:border-box;background:#0d0d0d;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:12px;font:16px/1.7 system-ui;text-align:left}
+label{font-weight:700;line-height:1.7}.model{background:#14532d;border-radius:12px;padding:12px;margin-top:10px;line-height:1.8}
+button.wide{width:100%;margin:10px 0}.rub{display:flex;gap:10px;align-items:flex-start;background:#1d1d1d;border:1px solid #555;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
+.rub input{width:24px;height:24px;flex:0 0 auto}.rub span{flex:1}.rub small{display:block}

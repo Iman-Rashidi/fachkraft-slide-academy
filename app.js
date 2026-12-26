@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s);
 const KEY="fachkraft-slide-academy-v1";
 let state=JSON.parse(localStorage.getItem(KEY)||"{}");
-state.lang=state.lang||"fa"; state.done=state.done||[]; state.max=state.max||{}; state.pos=state.pos||{}; state.kc=state.kc||{}; state.final=state.final||{};
+state.lang=state.lang||"fa"; state.done=state.done||[]; state.max=state.max||{}; state.pos=state.pos||{}; state.kc=state.kc||{}; state.final=state.final||{}; state.written=state.written||{}; state.revealed=state.revealed||{}; state.rubric=state.rubric||{}; state.timers=state.timers||{};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const fa=()=>state.lang==="fa";
 const t=(a,b)=>fa()?a:b;
@@ -28,14 +28,16 @@ function buildSlides(m){
   s.push({type:"intro",chapter:-1,titleFa:"معرفی ماژول",titleDe:"Module Introduction"});
   m.chapters.forEach((c,ci)=>{
     c.slides.forEach(sl=>s.push({type:"teach",chapter:ci,...sl}));
-    s.push({type:"kc",chapter:ci,q:c.kc});
+    s.push({type:"kc",chapter:ci,task:(EXAM[m.id]&&EXAM[m.id].chapters[ci])||null,q:c.kc});
   });
   s.push({type:"conclusion",chapter:99,titleFa:"جمع‌بندی ماژول",titleDe:"Module Conclusion"});
-  m.final.forEach((q,i)=>s.push({type:"final",chapter:100,q,qi:i}));
+  ((EXAM[m.id]&&EXAM[m.id].final)||[]).forEach((task,i)=>s.push({type:"final",chapter:100,task,qi:i}));
   s.push({type:"thanks",chapter:101,titleFa:"پایان ماژول",titleDe:"Thank You"});
   return s;
 }
-let view={name:"modules"}; let answered=null, finalAnswers={};
+let view={name:"modules"}; let answered=null, finalAnswers={}, installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;if(view.name==="modules")render();});
+window.installApp=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render();}else alert(t("در کروم: ⋮ ← نصب برنامه / افزودن به صفحه اصلی. در آیفون Safari: اشتراک‌گذاری ← افزودن به صفحه اصلی.","In Chrome: ⋮ → App installieren. Auf iPhone Safari: Teilen → Zum Home-Bildschirm."));};
 
 function setLang(l){state.lang=l;save();render();}
 $("#langFa").onclick=()=>setLang("fa"); $("#langDe").onclick=()=>setLang("de");
@@ -50,7 +52,11 @@ function render(){
 }
 function renderModules(){
   $("#app").innerHTML=`<h1>${t("آموزش اسلایدی فاخ‌کرفت","Fachkraft Slide Academy")}</h1>
-  <p class="sub">${t("فقط آموزش: اسلاید، توضیح فارسی/آلمانی، صدا و سؤال. ماژول‌ها به ترتیب باز می‌شوند.","Nur Lernen: Folien, Erklärung Persisch/Deutsch, Stimme und Fragen. Module öffnen sich der Reihe nach.")}</p>`+
+  <p class="sub">${t("فقط آموزش: اسلاید، توضیح فارسی/آلمانی، صدا و سؤال. ماژول‌ها به ترتیب باز می‌شوند.","Nur Lernen: Folien, Erklärung Persisch/Deutsch, Stimme und Fragen. Module öffnen sich der Reihe nach.")}</p>
+  <div class="card install"><b>📲 ${t("اپ شماره ۲ · Fachkraft Slide Academy 2","App Nr. 2 · Fachkraft Slide Academy 2")}</b>
+  <p>${window.matchMedia("(display-mode: standalone)").matches?t("اپ نصب شده است.","App ist installiert."):t("برای دانلود روی گوشی نصب کن؛ آیکون جدا با شماره ۲ دارد.","Auf dem Handy installieren; eigenes Icon mit Nummer 2.")}</p>
+  <button class="act" onclick="installApp()">⬇ ${t("نصب اپ شماره ۲","App Nr. 2 installieren")}</button>
+  <p class="sub">${t("اگر دکمه نصب نیامد: کروم ⋮ ← نصب برنامه؛ آیفون Safari ← اشتراک‌گذاری ← افزودن به صفحه اصلی.","Falls kein Installationsdialog: Chrome ⋮ → App installieren; iPhone Safari → Teilen → Zum Home-Bildschirm.")}</p></div>`+
   MODULES.map((m,i)=>{
     const done=state.done.includes(m.id), un=moduleUnlocked(i), started=(state.max[m.id]||0)>0;
     return `<button class="mod" ${un?"":"disabled"} onclick="openMenu(${i})"><span class="ic">${m.icon}</span>
@@ -127,6 +133,54 @@ window.autoplay=(faText,deText)=>{
   else speechSynthesis.speak(b);
 };
 
+
+function taskKey(kind){const m=MODULES[view.mi];return m.id+":"+kind+":"+(kind==="final"?buildSlides(m)[view.idx].qi:buildSlides(m)[view.idx].chapter)+":"+view.idx;}
+function taskScore(task,key){return (state.rubric[key]||[]).reduce((a,v,i)=>a+(v?task.rubric[i].points:0),0);}
+function taskTotal(task){return task.parts.reduce((a,p)=>a+p.points,0);}
+window.saveWritten=(key,i,val)=>{state.written[key]=state.written[key]||[];state.written[key][i]=val;save();const el=document.getElementById("wc-"+i);if(el)el.textContent=val.trim()?val.trim().split(/\s+/).length:0;};
+window.revealTask=key=>{state.revealed[key]=true;save();render();};
+window.toggleRubric=(key,i,val)=>{state.rubric[key]=state.rubric[key]||[];state.rubric[key][i]=val;save();render();};
+window.startTimer=(key,minutes)=>{state.timers[key]=Date.now()+minutes*60000;save();render();};
+function timerHTML(task,key){
+ const end=state.timers[key];let label=t("تایمر شروع نشده","Timer nicht gestartet");
+ if(end){const sec=Math.max(0,Math.ceil((end-Date.now())/1000));label=sec?`⏱ ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`:"⏰ "+t("وقت تمام شد","Zeit um");}
+ return `<div class="timer"><b id="examTimer">${label}</b><span>${task.minutes} ${t("دقیقه","Minuten")}</span><button class="ghost" onclick="startTimer('${key}',${task.minutes})">▶ ${t("شروع تایمر","Timer starten")}</button></div>`;
+}
+setInterval(()=>{const el=document.getElementById("examTimer");if(!el||view.name!=="slide")return;const m=MODULES[view.mi],sl=buildSlides(m)[view.idx];if(!sl.task)return;const key=taskKey(sl.type==="final"?"final":"kc"),end=state.timers[key];if(!end)return;const sec=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=sec?`⏱ ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`:"⏰ "+t("وقت تمام شد","Zeit um");},1000);
+function examTaskHTML(task,key,isFinal){
+ const total=taskTotal(task),score=taskScore(task,key),revealed=!!state.revealed[key];
+ let h=`<div class="exam-head"><span>✍️ ${t("سؤال کتبی سطح امتحان فاخ‌کرفت","Schriftliche Aufgabe auf Fachkraft-Prüfungsniveau")}</span><b>${total} ${t("نمره","Punkte")}</b></div>${timerHTML(task,key)}
+ <div class="card scenario"><h2>${esc(t(task.titleFa,task.titleDe))}</h2><p><b>${t("سناریو","Szenario")}:</b> ${esc(task.scenarioFa)}</p><p class="de"><b>Szenario:</b> ${esc(task.scenarioDe)}</p></div>`;
+ task.parts.forEach((part,i)=>{
+  const val=(state.written[key]||[])[i]||"";
+  h+=`<section class="card part"><h3>${"abc"[i]}) ${esc(t(part.fa,part.de))} <span class="points">${part.points} ${t("نمره","Punkte")}</span></h3>
+  <p class="de">${esc(fa()?part.de:part.fa)}</p>
+  <label>${t("جواب آلمانی تو با جمله کامل","Ihre deutsche Antwort in ganzen Sätzen")}</label>
+  <textarea dir="ltr" rows="5" placeholder="Ich … / Zuerst … / Deshalb …" oninput="saveWritten('${key}',${i},this.value)">${esc(val)}</textarea>
+  <small>${t("کلمه","Wörter")}: <span id="wc-${i}">${val.trim()?val.trim().split(/\s+/).length:0}</span></small>`;
+  if(revealed)h+=`<div class="model"><b>✅ ${t("جواب نمونه آلمانی","Musterantwort Deutsch")}</b><p class="de">${esc(part.modelDe)}</p></div>`;
+  h+=`</section>`;
+ });
+ if(!revealed)h+=`<button class="act wide" onclick="revealTask('${key}')">👁 ${t("اول خودم نوشتم؛ جواب نمونه و نمره‌بندی را نشان بده","Ich habe geschrieben; Musterantwort und Bewertung zeigen")}</button>`;
+ else{
+  h+=`<div class="card explain"><h3>🧠 ${t("توضیح فارسی","Erklärung Persisch")}</h3><p>${esc(task.expFa)}</p>
+  <h3>⚠️ ${t("اشتباه‌های رایج","Häufige Fehler")}</h3><p>${esc(task.mistakesFa)}</p><p class="de">${esc(task.mistakesDe)}</p></div>
+  <div class="card rubric"><h3>📊 ${t("نمره‌بندی خودت؛ صادقانه تیک بزن","Selbstbewertung; ehrlich ankreuzen")}</h3>`;
+  task.rubric.forEach((r,i)=>{const on=!!(state.rubric[key]||[])[i];
+   h+=`<label class="rub"><input type="checkbox" ${on?"checked":""} onchange="toggleRubric('${key}',${i},this.checked)"><span>${esc(t(r.fa,r.de))}<small class="de">${esc(fa()?r.de:r.fa)}</small></span><b>${r.points}</b></label>`;});
+  h+=`<div class="score">${score}/${total}</div><p style="text-align:center">${score>=total/2?"✅ "+t("حداقل نصف نمره؛ می‌توانی جلو بروی","Mindestens die Hälfte; weiter möglich"):"❌ "+t("کمتر از نصف؛ جواب نمونه را بخوان و دوباره بنویس","Weniger als die Hälfte; Muster lesen und neu schreiben")}</p></div>`;
+ }
+ return h;
+}
+function miniTaskFromSlide(sl){
+ const correct=sl.q.options[sl.q.answer];
+ return ET(sl.hFa,sl.hDe,12,sl.q.qFa,sl.q.qDe,[
+ ["وضعیت را حقوقی/حرفه‌ای تحلیل کن و پاراگراف یا اصل درست را بنویس.","Analysieren Sie die Lage rechtlich/fachlich und nennen Sie Paragraph oder Grundsatz.",6,`${correct.de}. ${sl.q.expDe} ${sl.para?("Grundlage: "+sl.para+"."):""}`],
+ ["رفتار درست نگهبان را قدم‌به‌قدم بنویس.","Beschreiben Sie das richtige Verhalten Schritt für Schritt.",6,sl.guardDe||"Ich halte Abstand, schütze Personen, alarmiere bei Gefahr die zuständigen Stellen und dokumentiere den Vorfall sachlich."],
+ ["یک جمله کامل آلمانی برای امتحان بنویس.","Formulieren Sie einen vollständigen deutschen Prüfungssatz.",3,sl.formula||correct.de]],
+ sl.q.expFa,sl.trickFa||"جواب کوتاه بدون دلیل و پاراگراف نمره کامل نمی‌گیرد.",sl.trickDe||"Kurze Antwort ohne Begründung und Paragraph gibt keine volle Punktzahl.");
+}
+
 function questionHTML(q,isFinal){
   let h=`<div class="card"><p><b>${esc(t(q.qFa,q.qDe))}</b></p><p class="de">${esc(fa()?q.qDe:q.qFa)}</p></div>`;
   q.options.forEach((o,i)=>{
@@ -181,22 +235,23 @@ function renderSlide(){
     ${sl.trickFa?`<div class="card trick"><p>⚠️ <b>${t("نکته انحرافی امتحان","Prüfungsfalle")}</b></p><p>${esc(sl.trickFa)}</p><p class="de">${esc(sl.trickDe)}</p></div>`:""}
     ${sl.memoryFa?`<div class="card memory"><p>💡 <b>${t("کلک یادگیری","Merkhilfe")}</b></p><p>${esc(sl.memoryFa)}</p><p class="de">${esc(sl.memoryDe)}</p></div>`:""}
     <div class="formula">${esc(sl.formula)}</div>${voiceBar(sl.fa+" "+(sl.guardFa||""),sl.de+" "+(sl.guardDe||""),true)}
-    ${sl.q?`<h2>❓ ${t("سؤال این جرم/موضوع","Frage zu diesem Thema")}</h2>${questionHTML(sl.q,false)}`:""}`;
-    if(sl.q)canNext=answered===sl.q.answer;
+    ${sl.q?`<h2>✍️ ${t("تمرین کتبی این موضوع","Schriftliche Übung zu diesem Thema")}</h2>${examTaskHTML(miniTaskFromSlide(sl),taskKey("teach"),false)}`:""}`;
+    if(sl.q){const mt=miniTaskFromSlide(sl);canNext=taskScore(mt,taskKey("teach"))>=taskTotal(mt)/2;}
   }else if(sl.type==="kc"){
     const c=m.chapters[sl.chapter];
-    h+=`<p class="sub">✅ ${t("سؤال فصل","Knowledge Check")} ${sl.chapter+1}: ${esc(t(c.titleFa,c.titleDe))}</p>
-    ${diagram(m,sl.chapter,c.scene)}${questionHTML(sl.q,false)}`;
-    canNext=answered===sl.q.answer;
+    h+=`<p class="sub">✍️ ${t("امتحان کتبی فصل","Schriftliche Kapitelprüfung")} ${sl.chapter+1}: ${esc(t(c.titleFa,c.titleDe))}</p>
+    ${diagram(m,sl.chapter,c.scene)}${sl.task?examTaskHTML(sl.task,taskKey("kc"),false):questionHTML(sl.q,false)}`;
+    canNext=sl.task?taskScore(sl.task,taskKey("kc"))>=taskTotal(sl.task)/2:answered===sl.q.answer;
   }else if(sl.type==="final"){
-    h+=`<p class="sub">🏁 ${t("امتحان نهایی","Final Exam")} · ${t("سؤال","Frage")} ${sl.qi+1}/${m.final.length}</p>${questionHTML(sl.q,true)}`;
-    canNext=answered!==null;
-    if(sl.qi===m.final.length-1&&answered!==null){
-      const score=Object.values(finalAnswers).filter(Boolean).length,pass=score>=Math.ceil(m.final.length*.7);
+    const tasks=EXAM[m.id].final,totalAll=tasks.reduce((a,x)=>a+taskTotal(x),0);
+    h+=`<p class="sub">🏁 ${t("امتحان نهایی کتبی زمان‌دار","Zeitgebundene schriftliche Finalprüfung")} · ${t("تکلیف","Aufgabe")} ${sl.qi+1}/${tasks.length} · ${m.metaFa}</p>${examTaskHTML(sl.task,taskKey("final"),true)}`;
+    canNext=taskScore(sl.task,taskKey("final"))>=taskTotal(sl.task)/2;
+    if(sl.qi===tasks.length-1){
+      const scoreAll=tasks.reduce((a,x,i)=>a+taskScore(x,m.id+":final:"+i+":"+(slides.findIndex(y=>y.type==="final")+i)),0);
+      const pass=scoreAll>=totalAll/2&&canNext;
       if(pass&&!state.done.includes(m.id)){state.done.push(m.id);save();}
-      h+=`<div class="card"><div class="score">${score}/${m.final.length}</div>
-      <p style="text-align:center">${pass?"✅ "+t("قبول شدی؛ ماژول بعدی باز شد","Bestanden; nächstes Modul offen"):"❌ "+t("قبول نشدی؛ دوباره امتحان بده","Nicht bestanden; bitte wiederholen")}</p>
-      ${pass?"":`<button class="act" onclick="finalAnswers={};goSlide(${slides.findIndex(x=>x.type==='final')})">↻ ${t("امتحان دوباره","Final Exam wiederholen")}</button>`}</div>`;
+      h+=`<div class="card"><div class="score">${scoreAll}/${totalAll}</div>
+      <p style="text-align:center">${pass?"✅ "+t("قبول تمرینی؛ ماژول بعدی باز شد","Übungsprüfung bestanden; nächstes Modul offen"):"❌ "+t("هنوز قبول نیست؛ جواب‌ها را کامل و دوباره نمره‌بندی کن","Noch nicht bestanden; Antworten vervollständigen und neu bewerten")}</p></div>`;
       canNext=pass;
     }
   }
