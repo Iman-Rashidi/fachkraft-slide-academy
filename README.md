@@ -1,3 +1,7 @@
+## v77 — Natural 3D Officer + Apartment Lighting/Textures
+
+Procedural Three.js officer rebuilt with natural proportions: tapered torso, segmented arms/legs with hands and boots, detailed face (eye whites/iris/pupil/highlight, lids, brows, nose, lips, ears, cheekbones), layered hair and salt-and-pepper jaw beard, SECURITY chest patch, epaulettes, radio with antenna, belt pouches and watch. Apartment gained procedural canvas textures (wood-plank floor, subtle wall, patterned rug), warm ceiling/desk point lights with emissive shades, window fill light, ACES tone mapping, skirting boards and picture frames. Standalone `ihk-wohnung-3d.html` regenerated with the same character/scene (tap-floor walk and face view kept). Storage keys unchanged so saved progress/avatar survive. Not yet phone-verified.
+
 ## v76 — Optional AK Kalashnikov Collection Item
 Market adds `AK Kalaschnikow · Sammlerstück / کلاشینکف AK · آیتم کلکسیونی` in the separate **Optionale Spaß-Sammlung / کلکسیون اختیاری سرگرمی** category: realistic supplied image (`assets/market-ak-kalashnikov.webp`) with existing drag/swipe 360° rotation, fictional price 12,000 € and 750 XP lock, Persian/German detail. It is optional fun/collection only and does not count toward IHK core progression, rank, medals, missions, or any real weapon licence.
 
