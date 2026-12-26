@@ -1,4 +1,46 @@
-# Fachkraft Slide Academy v102 — Wanted RP: police chase, stars, prison
+# Fachkraft Slide Academy v105 — Steal a police car, drive & escape
+
+- Officer + partner can steal either parked blue police car in the
+  street: ENTER button (or ACT beside the car), both get in together,
+  wanted stars +2 and the smart police chase starts. Crashing the
+  stolen car adds another star (cooldown). Escape by driving/hiding
+  until stars decay; arrest/prison/$50 fine unchanged. The stolen car
+  stays where you park it when both get out.
+- Car controls panel (own car and stolen police car): ◀ LEFT, ▲ GAS,
+  ▼ BRAKE (then reverse), RIGHT ▶, 🔑 START, ⏹ STOP, 🚨 SIREN
+  (red/blue lights + two-tone siren), 🚪 EXIT with partner. Engine
+  sound cranks, idles and revs with gas/speed; no gas with engine off.
+- v104 blue police cars / v103 officer+partner unchanged. Save
+  migration from v104; XP/stage untouched.
+
+## v104 — Blue police cars in the street
+
+- Police cars (chase, armoured and two parked in the street) now match
+  the blue uniform image: slate-blue body, gold side stripe, gold star
+  badge on both doors and the hood, gold hubcaps, white POLIZEI lettering
+  with gold frame, big red/blue light bar plus front/rear strobes
+  flashing alternately. Parked cars flash in the street even without a
+  wanted level. 2D fallback/minimap show blue body, gold badge/stripe
+  and red/blue lights too.
+- v103 officer + female partner (same big scale, blue uniform, long
+  feminine hair) and wanted RP unchanged. Save migration from v103.
+
+## v103 — Blue big-head security officer + female partner
+
+- Officer and partner redesigned like the uploaded reference
+  (1000306774): same big scale (×1.45) and proportions for both —
+  oversized egg head (×1.85) with blue head band, slate-blue uniform
+  (#2f4d7d), gold epaulettes/shoulder cord/cuffs/buckle, tie, chest
+  pockets with gold trim, big pale C-hands, chunky arms/legs, thigh
+  cargo pockets, segmented shin guards, big rounded blue shoes.
+- Partner is a female character at exactly the officer's size: long
+  feminine hair flowing to the waist (back + side strands, gold hair
+  clip), female blue uniform with A-line skirt panel + gold hem,
+  gold waist ring and collar trim. Face photos/hair identity kept.
+- Wanted RP from v102 unchanged: stars, smart police chase, prison,
+  $50 fine. Save migration from v102 preserved; XP/stage untouched.
+
+## v102 — Wanted RP: police chase, stars, prison
 
 - Weapon misuse in the city (🔫 button) or punching citizens/police raises
   wanted stars ★☆☆☆☆ → ★★★★★. Lawful target practice in the house range
@@ -18,7 +60,7 @@
 - Characters are much larger (officer ×1.38, partner ×1.30, police ×1.28)
   with a closer camera (city 5.3 m, FOV 50, larger 2D fallback).
 - Fixed sign2 scope bug that could throw during 3D init and force 2D fallback.
-- Save/cache/asset versions bumped to v102 with v101 migration fallbacks.
+- Save/cache/asset versions bumped to v105 with v101 migration fallbacks.
 
 ## v100 — Technical Audit Fixes (not published yet)
 
