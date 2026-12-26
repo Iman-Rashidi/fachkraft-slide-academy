@@ -633,7 +633,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
   max-width:100%;margin:0 auto}
  .life-hero-tx{padding:12px 14px 16px}}
 
-/* v123 ID card RTL/bidi: Persian-first card, German/number runs isolated,
+/* v124 ID card RTL/bidi: Persian-first card, German/number runs isolated,
    back face scrolls instead of clipping on short phone screens. */
 .officer-id-wrap{direction:rtl;text-align:start}
 .officer-id-wrap [dir="ltr"]{unicode-bidi:isolate}
@@ -642,3 +642,13 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .officer-id-scene:focus-visible{outline:3px solid #ffd75e;outline-offset:3px;border-radius:22px}
 .id-fields b,.id-back-grid p,.id-note{unicode-bidi:plaintext}
 .id-salary bdi{direction:ltr}
+
+/* v124 ID overlay: 360 badge sits below the card (never over barcode/
+   holo/text), shine/watermark stay behind content, back face fills. */
+.officer-id-scene .shop-360{position:static;display:block;width:max-content;margin:8px auto 0;pointer-events:none}
+.officer-id-face::before{opacity:.45;z-index:0}
+.officer-id-face::after{z-index:0}
+.officer-id-back{min-height:100%}
+.officer-id-wrap[dir="ltr"]{direction:ltr;text-align:start}
+.officer-id-wrap[dir="ltr"] .officer-id-face{direction:ltr;text-align:start}
+.id-fields,.id-medals,.id-bottom,.id-top,.id-back-grid,.id-note{position:relative;z-index:1}

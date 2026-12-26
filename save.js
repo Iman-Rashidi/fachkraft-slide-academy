@@ -1,15 +1,15 @@
-/* Unified save v123 — one current version, one automatic backup snapshot.
+/* Unified save v124 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v123";
+var VERSION="v124";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v123";
-var OLD_SNAP_KEY="ihk-unified-save-v122"; /* v123: migrate v122 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v124";
+var OLD_SNAP_KEY="ihk-unified-save-v123"; /* v124: migrate v123 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -53,7 +53,7 @@ function validateSnapshot(snap){
 }
 function readSnapshot(){
  var ls=storage();if(!ls)return null;
- var snap=parse(ls.getItem(SNAP_KEY))||parse(ls.getItem(OLD_SNAP_KEY))||parse(ls.getItem("ihk-unified-save-v121"))||parse(ls.getItem("ihk-unified-save-v120"))||parse(ls.getItem("ihk-unified-save-v119"))||parse(ls.getItem("ihk-unified-save-v118"))||parse(ls.getItem("ihk-unified-save-v117"))||parse(ls.getItem("ihk-unified-save-v116"))||parse(ls.getItem("ihk-unified-save-v115"))||parse(ls.getItem("ihk-unified-save-v114")); /* v117 also migrates skipped v115/v114 */
+ var snap=parse(ls.getItem(SNAP_KEY))||parse(ls.getItem(OLD_SNAP_KEY))||parse(ls.getItem("ihk-unified-save-v122"))||parse(ls.getItem("ihk-unified-save-v121"))||parse(ls.getItem("ihk-unified-save-v120"))||parse(ls.getItem("ihk-unified-save-v119"))||parse(ls.getItem("ihk-unified-save-v118"))||parse(ls.getItem("ihk-unified-save-v117"))||parse(ls.getItem("ihk-unified-save-v116"))||parse(ls.getItem("ihk-unified-save-v115"))||parse(ls.getItem("ihk-unified-save-v114")); /* v117 also migrates skipped v115/v114 */
  return validateSnapshot(snap)?snap:null;
 }
 function restoreMissing(){
@@ -139,11 +139,11 @@ function status(){
 }
 function exportBackup(){
  snapshot(true);
- var entries=collect(); /* v123: checksum over exactly the exported entries */
+ var entries=collect(); /* v124: checksum over exactly the exported entries */
  return JSON.stringify({app:"fachkraft-slide-academy",version:VERSION,schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),checksum:checksum(JSON.stringify(entries)),entries:entries},null,2);
 }
 function importBackup(text){
- /* v123 cloud import fix: tolerate a UTF-8 BOM / surrounding whitespace
+ /* v124 cloud import fix: tolerate a UTF-8 BOM / surrounding whitespace
     (files saved or shared from some phones/cloud drives carry one, and
     JSON.parse then failed although the backup itself was fine), reject
     empty backups, and restore as a true replace — known keys absent
@@ -173,7 +173,7 @@ function importBackup(text){
  }
 }
 function importFile(input){
- /* v123: one import path for every browser/cloud file picker —
+ /* v124: one import path for every browser/cloud file picker —
     accept .json by extension as well as MIME type, read via
     FileReader when File.text() is missing (older WebViews), reset the
     input so picking the same file again after a failure still fires,
@@ -199,23 +199,31 @@ function importFile(input){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v123.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v124.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();
  var bits=["XP "+s.xp+"/1000"];
  if(s.money!==null)bits.push(s.money.toLocaleString("de-DE")+" €");
  if(s.energy!==null)bits.push("⚡"+s.energy+"%");
- if(s.zone)bits.push(s.zone==="city"?"Stadt":"Wohnung") /* v123: bits line is one LTR isolate, Persian zone word would flip */;
- return '<div class="card" dir="rtl" role="status" aria-label="ذخیره خودکار نسخه واحد">'
+ if(s.zone)bits.push(s.zone==="city"?"Stadt":"Wohnung") /* v124: bits line is one LTR isolate, Persian zone word would flip */;
+ /* v124: save card follows the chosen UI language (German-first in
+    Deutsch mode, Persian-first otherwise); both languages stay visible. */
+ var de=false;try{var ui=parse(storage()&&storage().getItem("fachkraft-slide-academy-v1"));de=!!(ui&&ui.lang==="de");}catch(e){}
+ var expLbl=de?'⬇ <span dir="ltr" lang="de">Backup exportieren</span> · پشتیبان‌گیری':'⬇ پشتیبان‌گیری · <span dir="ltr" lang="de">Backup exportieren</span>';
+ var impLbl=de?'⬆ <span dir="ltr" lang="de">Backup importieren</span> · بازیابی پشتیبان':'⬆ بازیابی پشتیبان · <span dir="ltr" lang="de">Backup importieren</span>';
+ return '<div class="card save-card124" dir="'+(de?"ltr":"rtl")+'" lang="'+(de?"de":"fa")+'" role="status" aria-label="ذخیره خودکار نسخه واحد · Automatische Speicherung">'
   +'<b>✅ نسخه واحد '+VERSION+' · ذخیره خودکار فعال</b>'
   +'<p class="sub">مرحله، پیشرفت، XP، پول، موقعیت و آواتار روی گوشی ذخیره و هنگام ورود بعدی بازیابی می‌شود.'
   +' · <span dir="ltr">Eine Version '+VERSION+': Stufe, Fortschritt, XP, Geld, Position und Avatar werden automatisch gespeichert.</span></p>'
   +'<p class="sub"><bdi dir="ltr">'+bits.join(" · ")+'</bdi></p>'
   +(s.lastError?'<p class="sub" role="alert" style="color:#ffb3b3"><b>⚠ خطای ذخیره · <span dir="ltr" lang="de">Save error</span>:</b> <bdi dir="ltr">'+s.lastError+'</bdi></p>':'')
   +'<p class="sub">XP یادگیری از سرگرمی جداست؛ رتبه بازی قبولی IHK نیست. · <span dir="ltr">Learning XP is separate from fun rewards; game rank is not IHK exam readiness. Content: NEEDS_LEGAL_REVIEW, not official IHK.</span></p>'
-  +'<p><button type="button" onclick="UnifiedSave.downloadBackup()">⬇ پشتیبان‌گیری · <span dir="ltr" lang="de">Backup exportieren</span></button> '
-  +'<label class="save-import">⬆ بازیابی · <span dir="ltr" lang="de">Importieren</span> <input type="file" accept=".json,application/json" onchange="UnifiedSave.importFile(this)"></label></p></div>'
+  /* v124: import is a real button-looking label; the native file input
+     (English "Choose file / No file chosen") is visually hidden so it
+     can no longer stretch, wrap over, or cover the export button. */
+  +'<p class="save-actions"><button type="button" class="save-export" onclick="UnifiedSave.downloadBackup()">'+expLbl+'</button>'
+  +'<label class="save-import" aria-label="بازیابی پشتیبان · Backup importieren"><span>'+impLbl+'</span><input type="file" accept=".json,application/json,text/plain" aria-label="بازیابی پشتیبان · Backup importieren" onchange="UnifiedSave.importFile(this)"></label></p></div>'
   +'<div class="couple-card" dir="rtl" role="status" aria-label="افسر و همراه همیشه کنار هم">'
   +'<img class="couple-poster" src="'+((typeof window!=="undefined"&&window.COUPLE_POSTER)||"assets/couple-poster.webp")+'" alt="افسر عضلانی با پیراهن مشکی و جلیقه و نشان، کنار همراه با موهای دم‌اسبی و یونیفرم مشکی حرفه‌ای">'
   +'<div><b>مرد و زن همیشه با هم · <span dir="ltr">Offizier &amp; Partnerin immer zusammen</span></b>'
