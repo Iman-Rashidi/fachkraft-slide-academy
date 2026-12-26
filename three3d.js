@@ -1053,17 +1053,21 @@ function init3D(){
   var renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
   var pr=Math.min(window.devicePixelRatio||1,1.75);
   renderer.setPixelRatio(pr);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.38;}
+  renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.72;}
   S.stage.appendChild(renderer.domElement);S.renderer=renderer;
-  var scene=new T.Scene();scene.background=new T.Color(0x33465e);scene.fog=new T.Fog(0x33465e,55,140);
-  var camera=new T.PerspectiveCamera(58,1,0.05,200);camera.position.set(0,2.6,7.5); /* v91: start outside the character */
-  scene.add(new T.HemisphereLight(0xfff3d6,0x4a4238,1.45));scene.add(new T.AmbientLight(0xffffff,0.42)); /* v91: black uniform stays readable */
-  var sun=new T.DirectionalLight(0xfff2dd,1.65);sun.position.set(18,26,12);sun.castShadow=true;
+  /* v93: daylight environment — brighter room, readable faces and natural skin,
+     while retaining deep blacks in the security uniforms. */
+  var scene=new T.Scene();scene.background=new T.Color(0xa9c4d8);
+  scene.fog=new T.Fog(0xa9c4d8,95,220);
+  var camera=new T.PerspectiveCamera(58,1,0.05,200);camera.position.set(0,2.6,7.5);
+  scene.add(new T.HemisphereLight(0xfff7e8,0x8b8175,2.05));
+  scene.add(new T.AmbientLight(0xffffff,0.82));
+  var sun=new T.DirectionalLight(0xfff5e5,2.25);sun.position.set(18,26,12);sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;
   scene.add(sun);S.sun=sun;
-  var ceil=new T.PointLight(0xffd9a0,1.35,20,1.3);ceil.position.set(0,2.75,0.6);scene.add(ceil);
-  var deskLamp=new T.PointLight(0xffe6b8,0.9,9,1.5);deskLamp.position.set(4.4,1.9,-3.2);scene.add(deskLamp);
-  var winFill=new T.DirectionalLight(0xbcd8ff,0.65);var charLight=new T.PointLight(0xffe2b0,1.15,9,1.4);scene.add(charLight);S.charLight=charLight;winFill.position.set(-8,6,-14);scene.add(winFill);
+  var ceil=new T.PointLight(0xffedcf,1.75,24,1.15);ceil.position.set(0,2.75,0.6);scene.add(ceil);
+  var deskLamp=new T.PointLight(0xffedcf,1.0,11,1.35);deskLamp.position.set(4.4,1.9,-3.2);scene.add(deskLamp);
+  var winFill=new T.DirectionalLight(0xd8ebff,1.15);var charLight=new T.PointLight(0xffe9cf,1.8,11,1.25);scene.add(charLight);S.charLight=charLight;winFill.position.set(-8,6,-14);scene.add(winFill);
   var colliders=[];
   function mat(c,r){return new T.MeshStandardMaterial({color:c,roughness:r==null?0.85:r,metalness:0.05});}
   function box(x,y,z,w,h,d,c,parent,collide){
