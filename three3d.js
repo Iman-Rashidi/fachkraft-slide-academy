@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v88 — Three.js third-person prototype.
+/* IHK Security Life Sim v89 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -23,7 +23,13 @@ var INTERACTS=[
  {id:"mall",fa:"مرکز خرید · گشت‌زنی و حادثه",de:"Einkaufszentrum · Streife",x:72,z:-4.6,r:2.0},
  {id:"supermarket",fa:"سوپرمارکت · خرید غذا و نوشیدنی، انرژی",de:"Supermarkt · Essen und Trinken kaufen",x:64,z:-4.6,r:2.1},
  {id:"weaponshop",fa:"مغازه اسلحه · انتخاب اسلحه تمرینی خریده‌شده",de:"Waffengeschäft · gekaufte Trainingswaffe wählen",x:77,z:-4.6,r:2.1},
- {id:"citizens",fa:"مردم شهر · سلام و گفت‌وگو",de:"Bürger · Begrüßung und Gespräch",x:68,z:-1.8,r:2.0},
+ {id:"citizens",fa:"مردم شهر · آموزش Fachkraft با شهروندان",de:"Bürger · Fachkraft-Training mit Bürgern",x:68,z:-1.8,r:2.0},
+ {id:"citizen-deescalation",fa:"شهروند عصبانی · تنش‌زدایی",de:"Aufgebrachter Bürger · Deeskalation",x:67.6,z:-1.9,r:1.5},
+ {id:"citizen-hausrecht",fa:"ورودی مرکز خرید · Hausrecht",de:"Eingang Einkaufszentrum · Hausrecht",x:62,z:-1.8,r:1.6},
+ {id:"citizen-theft",fa:"سرقت تازه · §127 و دستبند قانونی",de:"Frischer Diebstahl · §127 und Handschellen",x:74,z:-1.8,r:1.6},
+ {id:"citizen-lost-child",fa:"کودک گمشده · کمک به خانواده",de:"Verlorenes Kind · Familie helfen",x:58,z:7.0,r:1.7},
+ {id:"citizen-emergency-exit",fa:"خروجی اضطراری بسته · خطر را رفع کن",de:"Blockierter Notausgang · Gefahr beseitigen",x:72,z:7.0,r:1.7},
+ {id:"citizen-first-aid",fa:"شهروند آسیب‌دیده · کمک‌های اولیه",de:"Verletzter Bürger · Erste Hilfe",x:53,z:-1.6,r:1.7},
  {id:"homedoor",fa:"در خانه · برگرد به آپارتمان",de:"Haustür · Zurück zur Wohnung",x:60,z:5.8,r:1.8},
  {id:"academy",fa:"آکادمی آموزشی Fachkraft · با هم وارد کلاس شوید",de:"Fachkraft-Akademie · Zusammen in den Unterricht",x:51.5,z:-4.6,r:2.0},
  {id:"academy-exit",fa:"خروج آکادمی · برگرد به خیابان شهر",de:"Akademie-Ausgang · Zurück auf die Straße",x:106,z:5.6,r:1.8},
@@ -32,7 +38,7 @@ var INTERACTS=[
  {id:"class-konzept",fa:"کلاس Konzept/WiSo/Kunde · مفهوم امنیت و مشتری",de:"Klasse Konzept/WiSo/Kunde",x:110.5,z:-3.4,r:2.0,seat:[110.5,0.55,-1.8],pose:"sit"},
  {id:"academy-mission",fa:"تابلوی مأموریت آکادمی · مأموریت امروز",de:"Missionsbrett der Akademie",x:106,z:1.8,r:1.9}
 ];
-/* v88 Fachkraft academy: attend class together, officer answers, earns XP/money */
+/* v89 Fachkraft academy: attend class together, officer answers, earns XP/money */
 var ACADEMY_CLASSES={
  "class-recht":{domain:"recht",fa:"کلاس Recht",de:"Klasse Recht",
   lessonFa:"§32 دفاع مشروع فقط در برابر حمله فعلی و غیرقانونی است؛ §127 دستگیری موقت فقط با شرایط قانونی و تحویل سریع به پلیس.",
@@ -59,9 +65,94 @@ var ACADEMY_CLASSES={
         ["قیمت ← فروش ← بعداً فکر کردن","Preis → Verkauf → später nachdenken",0],
         ["فقط دوربین بخر، بقیه مهم نیست","Nur Kameras kaufen",0]]}
 };
+
+/* v89 citizen Fachkraft training: officer + girlfriend together run
+   realistic town scenarios with citizens. Persian under German dialogue,
+   two decisions each, wrong = explanation + retry, no XP deduction.
+   Temporary detention/handcuffs only under §127 StPO legal conditions. */
+var CITIZEN_SCENARIOS={
+ "citizen-deescalation":{domain:"verhalten",icon:"🕊️",fa:"تنش‌زدایی با شهروند عصبانی",de:"Deeskalation mit aufgebrachtem Bürger",xp:15,euro:300,steps:[
+  {citizenFa:"شهروند: «چرا راه را بستید؟ من عجله دارم!» صدایش بلند است ولی حمله نمی‌کند.",citizenDe:"Bürger: Warum ist der Weg versperrt? Ich habe es eilig! Laut, aber kein Angriff.",
+   qFa:"افسر و همراهت کنار هم هستید. اولین اقدام حرفه‌ای چیست؟",qDe:"Erster professioneller Schritt?",
+   companionFa:"همراه: «من کنارت هستم؛ آرام، فاصله امن و گوش بده.»",companionDe:"Partnerin: Ich bin neben dir; ruhig, Abstand, zuhören.",
+   opts:[["فاصله امن، معرفی آرام، گوش دادن و توضیح مسیر جایگزین","Abstand, ruhig vorstellen, zuhören, Ersatzweg erklären",1,"درست است: اول خطر و تنش را کم کن.","Richtig: Gefahr und Spannung senken."],
+         ["با صدای بلندتر جواب بده تا ساکت شود","Lauter antworten, damit er still wird",0,"صدای بلند تنش را بیشتر می‌کند.","Lautstärke erhöht die Spannung."],
+         ["دستبند بزن چون بی‌احترامی کرده است","Handschellen wegen Unhöflichkeit",0,"بدون جرم تازه و شرایط §127، بازداشت و دستبند مجاز نیست.","Ohne frische Straftat und §127-Voraussetzungen keine Festnahme."]]},
+  {citizenFa:"شهروند آرام‌تر شده و مسیر جایگزین را می‌پرسد.",citizenDe:"Der Bürger ist ruhiger und fragt nach dem Ersatzweg.",
+   qFa:"پایان حرفه‌ای صحنه چیست؟",qDe:"Professioneller Abschluss?",
+   companionFa:"همراه: «حالا راه را نشان بده و گزارش را کامل کن.»",companionDe:"Partnerin: Weg zeigen und Bericht vervollständigen.",
+   opts:[["راه را نشان بده، تشکر کن، حادثه را مستند و گزارش کن","Weg zeigen, danken, dokumentieren und melden",1,"عالی: کمک، احترام و مستندسازی.","Sehr gut: Hilfe, Respekt, Dokumentation."],
+         ["بدون گزارش محل را ترک کن","Ohne Bericht gehen",0,"گزارش برای ادامه شیفت و مسئول لازم است.","Der Bericht ist für Schicht und Verantwortliche nötig."],
+         ["او را تهدید کن که دیگر برنگردد","Drohen, nicht wiederzukommen",0,"تهدید رفتار حرفه‌ای نیست.","Drohungen sind unprofessionell."]]}]},
+ "citizen-hausrecht":{domain:"recht",icon:"🏠",fa:"Hausrecht در ورودی مرکز خرید",de:"Hausrecht am Eingang",xp:15,euro:300,steps:[
+  {citizenFa:"فردی بدون اجازه وارد بخش کارکنان شده و می‌گوید: «من فقط نگاه می‌کنم.»",citizenDe:"Eine Person betritt ohne Erlaubnis den Personalbereich.",
+   qFa:"بر اساس Hausrecht چه می‌کنی؟",qDe:"Was tun nach Hausrecht?",
+   companionFa:"همراه: «مودبانه بگو این بخش عمومی نیست.»",companionDe:"Partnerin: Höflich sagen, dass der Bereich nicht öffentlich ist.",
+   opts:[["مودبانه توضیح بده، خروج را بخواه و مسیر عمومی را نشان بده","Höflich erklären, Herausgehen verlangen, öffentlichen Weg zeigen",1,"درست: Hausrecht یعنی صاحب/نماینده می‌تواند ورود و ماندن را تنظیم کند.","Richtig: Hausrecht regelt Zutritt und Aufenthalt."],
+         ["کیف او را به زور بگرد","Tasche gewaltsam durchsuchen",0,"جست‌وجوی اجباری حق نگهبان نیست.","Gewaltsame Durchsuchung ist nicht erlaubt."],
+         ["او را در اتاق حبس کن","In einem Raum einsperren",0,"حبس کردن می‌تواند Freiheitsberaubung باشد.","Einsperren kann Freiheitsberaubung sein."]]},
+  {citizenFa:"فرد از خروج خودداری می‌کند ولی حمله نمی‌کند.",citizenDe:"Die Person weigert sich zu gehen, greift aber nicht an.",
+   qFa:"گام بعدی متناسب چیست؟",qDe:"Nächster verhältnismäßiger Schritt?",
+   companionFa:"همراه: «مسئول و در صورت نیاز پلیس؛ زور اضافی نه.»",companionDe:"Partnerin: Verantwortliche und nötigenfalls Polizei; keine übermäßige Gewalt.",
+   opts:[["فاصله امن، اطلاع به مسئول/پلیس، مشاهده و مستندسازی","Abstand, Verantwortliche/Polizei informieren, beobachten, dokumentieren",1,"درست: تناسب و کمک رسمی.","Richtig: Verhältnismäßigkeit und offizielle Hilfe."],
+         ["با مشت او را بیرون کن","Mit Faustschlägen hinauswerfen",0,"بدون حمله فعلی، مشت دفاع مشروع نیست.","Ohne gegenwärtigen Angriff keine Notwehr."],
+         ["دستبند بزن تا درس بگیرد","Handschellen als Strafe",0,"دستبند مجازات نیست و شرایط §127 اینجا کامل نیست.","Handschellen sind keine Strafe; §127 fehlt."]]}]},
+ "citizen-theft":{domain:"recht",icon:"🛑",fa:"سرقت تازه، بازداشت موقت و دستبند §127",de:"Frischer Diebstahl, §127 und Handschellen",xp:20,euro:400,steps:[
+  {citizenFa:"خودت دیدی فردی کالای فروشگاه را برداشت، از صندوق گذشت و در حال فرار است؛ هویتش معلوم نیست.",citizenDe:"Du hast den Diebstahl selbst gesehen; die Person flieht, Identität unbekannt.",
+   qFa:"کدام شرایط §127 StPO برای بازداشت موقت وجود دارد؟",qDe:"Welche §127-Voraussetzungen liegen vor?",
+   companionFa:"همراه: «اول شرایط قانونی را چک کن؛ من پلیس را خبر می‌کنم.»",companionDe:"Partnerin: Erst Voraussetzungen prüfen; ich rufe die Polizei.",
+   opts:[["جرم تازه در حین/بلافاصله بعد از عمل + فرار یا نامعلوم بودن هویت","Frische Tat + Flucht oder unbekannte Identität",1,"درست: هر دو بخش مهم §127 وجود دارد.","Richtig: frische Tat plus Flucht/unbekannte Identität."],
+         ["فقط مشکوک بودن کافی است","Bloßer Verdacht genügt",0,"ظن تنها برای بازداشت موقت کافی نیست.","Bloßer Verdacht genügt nicht."],
+         ["هر کسی که عصبانی است را می‌شود بازداشت کرد","Jeden Aufgebrachten festhalten",0,"عصبانیت به‌تنهایی مجوز بازداشت نیست.","Aufregung allein erlaubt keine Festnahme."]]},
+  {citizenFa:"فرد مقاومت می‌کند و می‌خواهد فرار کند؛ خطر آسیب به مردم هم هست.",citizenDe:"Die Person widersetzt sich und will fliehen; Gefahr für andere besteht.",
+   qFa:"استفاده از دستبند چه زمانی درست است؟",qDe:"Wann sind Handschellen richtig?",
+   companionFa:"همراه: «فقط متناسب، برای جلوگیری از فرار/خطر، و پلیس فوری.»",companionDe:"Partnerin: Nur verhältnismäßig gegen Flucht/Gefahr, Polizei sofort.",
+   opts:[["فقط متناسب و لازم برای جلوگیری از فرار/خطر، تماس فوری با پلیس و تحویل او","Nur nötig und verhältnismäßig, Polizei sofort rufen und übergeben",1,"درست: دستبند وسیله تأمین است، نه مجازات؛ کمترین زور لازم و تحویل سریع به پلیس.","Richtig: Sicherung, keine Strafe; mildestes Mittel, schnelle Übergabe."],
+         ["برای تنبیه و ترساندن او دستبند بزن","Als Strafe und Abschreckung",0,"تنبیه با دستبند غیرقانونی و غیرحرفه‌ای است.","Bestrafung mit Handschellen ist rechtswidrig."],
+         ["او را ساعت‌ها نگه دار و بعداً پلیس را خبر کن","Stunden festhalten, Polizei später",0,"بازداشت موقت باید کوتاه و تحویل به پلیس فوری باشد.","Nur kurz festhalten, Polizei unverzüglich."]]}]},
+ "citizen-lost-child":{domain:"verhalten",icon:"🧒",fa:"کودک گمشده در شهر",de:"Verlorenes Kind in der Stadt",xp:15,euro:300,steps:[
+  {citizenFa:"مادر مضطرب: «دخترم را گم کرده‌ام، پیراهن قرمز پوشیده!»",citizenDe:"Mutter: Ich habe meine Tochter verloren, rotes Kleid!",
+   qFa:"اولین اقدام تو و همراهت چیست؟",qDe:"Erster Schritt von euch beiden?",
+   companionFa:"همراه: «من کنار مادر می‌مانم، تو مشخصات و آخرین محل را بگیر.»",companionDe:"Partnerin: Ich bleibe bei der Mutter, du nimmst Beschreibung und letzten Ort auf.",
+   opts:[["آرام‌سازی، مشخصات دقیق، آخرین محل، اطلاع به مرکز/پلیس و جست‌وجوی هماهنگ","Beruhigen, Beschreibung, letzter Ort, Zentrale/Polizei, koordinierte Suche",1,"درست: اطلاعات دقیق و هماهنگی سریع.","Richtig: genaue Infos und schnelle Koordination."],
+         ["به مادر بگو خودش دنبال کودک بگردد","Mutter allein suchen lassen",0,"کمک حرفه‌ای و هماهنگی وظیفه توست.","Professionelle Hilfe ist deine Aufgabe."],
+         ["بدون مشخصات در شهر بدو","Ohne Beschreibung loslaufen",0,"جست‌وجوی بدون اطلاعات وقت را تلف می‌کند.","Suche ohne Infos verschwendet Zeit."]]},
+  {citizenFa:"کودک کنار سوپرمارکت پیدا شد و گریه می‌کند.",citizenDe:"Das Kind wurde am Supermarkt gefunden und weint.",
+   qFa:"تحویل امن کودک چگونه است؟",qDe:"Sichere Übergabe?",
+   companionFa:"همراه: «کنار کودک می‌مانیم تا هویت والدین مطمئن شود.»",companionDe:"Partnerin: Beim Kind bleiben, bis die Eltern sicher feststehen.",
+   opts:[["کنار کودک بمان، هویت والدین/مسئول را بررسی کن، تحویل و گزارش را ثبت کن","Beim Kind bleiben, Identität prüfen, Übergabe und Bericht dokumentieren",1,"عالی: امنیت کودک و تحویل مطمئن.","Sehr gut: Kindessicherheit und sichere Übergabe."],
+         ["کودک را به اولین فرد بزرگسال بده","Dem ersten Erwachsenen geben",0,"هویت گیرنده باید بررسی شود.","Identität muss geprüft werden."],
+         ["از کودک برای شبکه اجتماعی عکس بگیر","Foto für Social Media machen",0,"حریم خصوصی کودک مهم است.","Privatsphäre des Kindes beachten."]]}]},
+ "citizen-emergency-exit":{domain:"konzept",icon:"🚪",fa:"خروجی اضطراری بسته",de:"Blockierter Notausgang",xp:15,euro:300,steps:[
+  {citizenFa:"شهروند: «جلوی خروجی اضطراری جعبه گذاشته‌اند!»",citizenDe:"Bürger: Kisten blockieren den Notausgang!",
+   qFa:"اقدام فوری چیست؟",qDe:"Sofortmaßnahme?",
+   companionFa:"همراه: «من مردم را راهنمایی می‌کنم، تو خطر را گزارش و مسیر را باز کن.»",companionDe:"Partnerin: Ich leite Menschen, du meldest und räumst den Weg frei.",
+   opts:[["خطر را ارزیابی کن، مسیر را امن باز کن/کمک بخواه، مردم را هدایت و گزارش کن","Gefahr prüfen, Weg sicher freimachen/Hilfe holen, Menschen leiten, melden",1,"درست: خروجی اضطراری همیشه باید آزاد باشد.","Richtig: Notausgang immer frei halten."],
+         ["جعبه‌ها را تنها و با عجله پرت کن","Kisten allein hastig werfen",0,"ایمنی خودت و مردم اول است.","Eigene und fremde Sicherheit zuerst."],
+         ["صبر کن تا فردا مسئول بیاید","Bis morgen warten",0,"خطر فوری را نمی‌شود به فردا انداخت.","Akute Gefahr nicht verschieben."]]},
+  {citizenFa:"مسیر باز شد ولی جعبه‌ها هنوز کنار در هستند.",citizenDe:"Der Weg ist frei, Kisten stehen noch daneben.",
+   qFa:"پایان کار چیست؟",qDe:"Abschluss?",
+   companionFa:"همراه: «دوباره چک کن و عکس/گزارش برای مسئول بفرست.»",companionDe:"Partnerin: Erneut prüfen und Bericht senden.",
+   opts:[["بازرسی نهایی، انتقال جعبه به محل امن، مستندسازی و اطلاع به مسئول","Endkontrolle, Kisten sicher lagern, dokumentieren, Verantwortliche informieren",1,"درست: رفع خطر + جلوگیری از تکرار.","Richtig: Gefahr beseitigen und Wiederholung verhindern."],
+         ["فقط در را ببند تا دیده نشود","Tür schließen, damit man es nicht sieht",0,"پنهان کردن خطر، رفع خطر نیست.","Gefahr verstecken ist keine Beseitigung."],
+         ["از شهروند جریمه بگیر","Bürger bestrafen",0,"جریمه وظیفه نگهبان نیست.","Strafen sind nicht Aufgabe der Sicherheit."]]}]},
+ "citizen-first-aid":{domain:"verhalten",icon:"⛑️",fa:"کمک‌های اولیه به شهروند",de:"Erste Hilfe für Bürger",xp:15,euro:300,steps:[
+  {citizenFa:"شهروندی زمین خورده، هوشیار است و از درد پا می‌گوید.",citizenDe:"Ein Bürger ist gestürzt, wach und hat Beinschmerzen.",
+   qFa:"ترتیب درست کمک چیست؟",qDe:"Richtige Reihenfolge?",
+   companionFa:"همراه: «من 112 را می‌گیرم و مردم را عقب نگه می‌دارم.»",companionDe:"Partnerin: Ich rufe 112 und halte Abstand für Helfer frei.",
+   opts:[["ایمنی خودت و محل، بررسی هوشیاری/تنفس، تماس 112، کمک متناسب و آرام‌سازی","Eigenschutz, Bewusstsein/Atmung prüfen, 112, passende Hilfe, beruhigen",1,"درست: Eigenschutz، بررسی، 112 و مراقبت تا رسیدن کمک.","Richtig: Eigenschutz, prüfen, 112, betreuen."],
+         ["او را فوراً بلند کن و راه ببر","Sofort aufstehen und laufen lassen",0,"حرکت دادن بدون بررسی می‌تواند آسیب را بدتر کند.","Bewegen ohne Prüfung kann schaden."],
+         ["عکس بگیر و بعد کمک کن","Erst Foto, dann Hilfe",0,"کمک فوری قبل از عکس است.","Hilfe vor Foto."]]},
+  {citizenFa:"آمبولانس رسید و پزشک شرح حادثه را می‌خواهد.",citizenDe:"Der Rettungsdienst ist da und fragt nach dem Hergang.",
+   qFa:"تحویل حرفه‌ای چگونه است؟",qDe:"Professionelle Übergabe?",
+   companionFa:"همراه: «زمان، علائم و اقدام‌های ما را دقیق بگو.»",companionDe:"Partnerin: Zeit, Symptome und unsere Maßnahmen genau nennen.",
+   opts:[["زمان، وضعیت، علائم، اقدام‌ها و شاهدان را کوتاه و دقیق تحویل بده و گزارش بنویس","Zeit, Zustand, Symptome, Maßnahmen und Zeugen übergeben, Bericht schreiben",1,"عالی: تحویل دقیق و مستندسازی.","Sehr gut: genaue Übergabe und Dokumentation."],
+         ["بگو چیزی مهمی نبود و برو","Sagen, es war nichts, und gehen",0,"اطلاعات پزشکی و حادثه مهم است.","Medizinische Infos sind wichtig."],
+         ["تشخیص قطعی پزشکی بده","Sichere Diagnose stellen",0,"تشخیص وظیفه پزشک است، نه نگهبان.","Diagnose ist Arztsache."]]}]}
+};
 var BOUNDS={apartment:{minX:-6.2,maxX:6.2,minZ:-4.6,maxZ:5.8},city:{minX:50,maxX:80,minZ:-5.4,maxZ:7.5},academy:{minX:99.8,maxX:112.2,minZ:-4.6,maxZ:5.8}};
 /* Pure movement physics (unit-testable without a browser).
-   v88 urgent visibility fix: a corrupt/NaN y, vy, dt, heading or camera
+   v89 urgent visibility fix: a corrupt/NaN y, vy, dt, heading or camera
    yaw must never leave the officer below the floor, invisible with only
    a shadow, or stuck in Fallen. Every frame is sanitised, gravity is
    clamped, airborne time is capped and the character auto-recovers to
@@ -130,12 +221,12 @@ var RANGE_GUNS=[
 ];
 function rangeHitPoints(dist){return dist<8?30:(dist<20?20:(dist<38?10:0));}
 function rangeReward(score){return Math.min(1500,Math.max(0,Math.round(score||0))*5);}
-/* v88 exact aim: a tap/click shoots exactly at this point (no spread/drift) */
-/* v88 visibility guard: a corrupt/negative stored height must never
+/* v89 exact aim: a tap/click shoots exactly at this point (no spread/drift) */
+/* v89 visibility guard: a corrupt/negative stored height must never
    scale-flip the character invisible (only its shadow would remain). */
 function safeHeight(h){h=parseFloat(h);return isFinite(h)?Math.max(0.9,Math.min(1.12,h)):1;}
 function exactAim(x,y,w,H){return {x:Math.max(0,Math.min(w||0,x||0)),y:Math.max(0,Math.min(H||0,y||0))};}
-/* v88 cinematic: 24-second officer sequence (enter, equip, load, aim,
+/* v89 cinematic: 24-second officer sequence (enter, equip, load, aim,
    shoot, reload, shoot, salute) with a once-daily XP/money reward. */
 var CINEMA_DURATION=24;
 var CINEMA_PHASES=[
@@ -162,7 +253,7 @@ function nearestInteract(x,z){
 }
 
 
-/* v88 ROOT-CAUSE FIX (both characters invisible in v85 screenshot):
+/* v89 ROOT-CAUSE FIX (both characters invisible in v85 screenshot):
    saved position was beside the south door; desired camera (behind player)
    lay beyond the south wall, so clamping crushed it to <0.7m from the
    officer, mostly above/behind both characters -> only floor/wall/shadow
@@ -190,11 +281,11 @@ function safeCamera(p){
   }
   var fb=BOUNDS[p.zone]||BOUNDS.apartment;return {x:(fb.minX+fb.maxX)/2,y:2.6,z:6.0,yaw:0,pitch:pitch,dist:4.5,horiz:4.1};
 }
-/* v88 companion: the officer's partner is always beside him — apartment,
+/* v89 companion: the officer's partner is always beside him — apartment,
    city, armory and range. Same face/hair/black uniform as the uploaded
    reference photo, worn professionally (closed shirt, trousers, vest).
    Pure follow/sit/dialogue logic, unit-testable without a browser. */
-var COMPANION_KEY="ihk-companion-v88";var OLD_COMPANION_KEY="ihk-companion-v87";
+var COMPANION_KEY="ihk-companion-v89";var OLD_COMPANION_KEY="ihk-companion-v88";
 var COMPANION_NAME_FA="همراه افسر";var COMPANION_NAME_DE="Partnerin des Offiziers";
 var COMPANION_LINES={
  home:[
@@ -260,10 +351,10 @@ function companionStep(c,p,dt){
   c.zone=p.zone;
   return c;
 }
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
-  /* v88: old blue/green childish colours and mohawk migrate to black tactical */
+  /* v89: old blue/green childish colours and mohawk migrate to black tactical */
   if(UNIFORMS.indexOf(av.uniform)<0)av.uniform=DEFAULT_AVATAR.uniform;
   if(VESTS.indexOf(av.vest)<0)av.vest=DEFAULT_AVATAR.vest;
   if(av.hair==="mohawk")av.hair="short";
@@ -380,7 +471,7 @@ var S=null; /* session state */
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
 function toast(msg){if(!S)return;S.toastEl.textContent=msg;S.toastEl.classList.add("show");clearTimeout(S.toastT);S.toastT=setTimeout(function(){S.toastEl.classList.remove("show");},3400);}
 
-/* ---------- v88 sounds: footsteps + door (WebAudio, original) ---------- */
+/* ---------- v89 sounds: footsteps + door (WebAudio, original) ---------- */
 function ensureAudio(){
   try{
     if(window.ArcadeAudio&&window.ArcadeAudio.muted)return null;
@@ -434,7 +525,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v88</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v89</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
    '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -444,6 +535,7 @@ function open(){
    '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
    '<button type="button" class="t3d-custom-btn">👤 ظاهر · Aussehen</button>'+
    '<button type="button" class="t3d-face-btn">🙂 دیدن چهره · Gesicht</button>'+
+    '<button type="button" class="t3d-citizens-btn">👥 آموزش با شهروندان · Bürger-Training</button>'+
    '<button type="button" class="t3d-punch-btn">👊 مشت تمرینی · Schlag</button>'+
    '<button type="button" class="t3d-love-btn">❤️ بغل و بوسه · Umarmung</button>'+
    '<div class="t3d-hearts" aria-hidden="true"></div>'+
@@ -480,6 +572,7 @@ function open(){
   ov.querySelector(".t3d-companion-chip").addEventListener("click",companionTalk);
   ov.querySelector(".t3d-love-btn").addEventListener("click",loveMoment);
   ov.querySelector(".t3d-punch-btn").addEventListener("click",punchCitizen);
+  ov.querySelector(".t3d-citizens-btn").addEventListener("click",openCitizenTraining);
   ov.querySelector(".t3d-dest-btn").addEventListener("click",function(){
     S.destIdx=((S.destIdx||0)+1)%DESTS.length;var d=currentDest();
     toast("هدف: "+d.fa+" · Ziel: "+d.de+" — فلش طلایی را دنبال کن");drawMinimap();});
@@ -638,6 +731,98 @@ function openAcademyMission(){
     p.querySelector(".t3d-academy-result").innerHTML="<p>✅ مأموریت قبول شد؛ با هم موفق می‌شوید!"+rw.msg+"</p>";});
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
 }
+
+
+var CITIZEN_MISSION_KEY="ihk-citizen-missions-v89";
+function citizenMissionState(){
+  var d={date:"",queue:[],index:0,score:0,done:false};
+  try{var x=JSON.parse(localStorage.getItem(CITIZEN_MISSION_KEY)||"null");if(x&&Array.isArray(x.queue))d=Object.assign(d,x);}catch(e){}
+  return d;
+}
+function saveCitizenMission(m){try{localStorage.setItem(CITIZEN_MISSION_KEY,JSON.stringify(m));}catch(e){}}
+function citizenMissionToday(){
+  var ids=Object.keys(CITIZEN_SCENARIOS);
+  var day=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Berlin"});
+  var seed=0;for(var i=0;i<day.length;i++)seed+=day.charCodeAt(i)*(i+3);
+  var queue=[];for(var j=0;j<3;j++)queue.push(ids[(seed+j*2)%ids.length]);
+  return {date:day,queue:queue,index:0,score:0,done:false};
+}
+function startCitizenMission(){
+  var m=citizenMissionState(),today=citizenMissionToday();
+  if(m.date!==today.date||!m.queue.length)m=today;
+  if(m.done){toast("مأموریت امروز کامل شده؛ فردا حادثه‌های جدید · Mission heute geschafft");openCitizenTraining();return;}
+  saveCitizenMission(m);
+  toast("مأموریت شهر شروع شد: حادثه "+(m.index+1)+" از "+m.queue.length+" · Stadtmission gestartet");
+  openCitizenScenario(m.queue[m.index],0);
+}
+function openCitizenTraining(){
+  if(!S)return;S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
+  var p=S.panel;p.hidden=false;
+  p.innerHTML="<h3>👥 آموزش Fachkraft با مردم شهر · <span dir='ltr'>Bürger-Training</span></h3>"+
+   "<p>افسر و دوست‌دخترش با هم در شهر با شهروندان تمرین می‌کنند: تنش‌زدایی، Hausrecht، سرقت و §127، کودک گمشده، خروجی اضطراری و کمک‌های اولیه.</p>"+
+   "<p><small>Zusammen mit Bürgern üben: Deeskalation, Hausrecht, Diebstahl/§127, verlorenes Kind, Notausgang, Erste Hilfe. Falsch = Erklärung und erneut versuchen, kein XP-Abzug.</small></p>"+
+   (function(){var m=citizenMissionState(),t=citizenMissionToday();if(m.date!==t.date)m=t;
+     return "<div style='border:2px solid #c9a227;border-radius:14px;padding:10px;margin:10px 0'><b>📌 مأموریت امروز شهر · Stadtmission</b>"+
+     "<p>سه حادثه واقعی مثل سؤال امتحان، پشت سر هم در شهر. هر حادثه ۲ تصمیم و ۱۰ امتیاز دارد؛ پایان مأموریت جایزه اضافه +۱۰ XP و ۳۰۰ €.</p>"+
+     "<p><small>Drei Vorfälle wie Prüfungsfragen, je 2 Entscheidungen und 10 Punkte; Abschlussbonus +10 XP und 300 €.</small></p>"+
+     "<p>پیشرفت: "+Math.min(m.index,m.queue.length)+" از "+m.queue.length+" · امتیاز: "+(m.score||0)+"/30"+(m.done?" · ✅ کامل شده":"")+"</p>"+
+     "<button type='button' class='t3d-chip t3d-citizen-mission-go' style='width:100%'>"+(m.done?"مأموریت امروز کامل شده":"شروع/ادامه مأموریت شهر")+" · Stadtmission</button></div>";})()+
+   Object.keys(CITIZEN_SCENARIOS).map(function(id){var sc=CITIZEN_SCENARIOS[id];
+     var done=S.rewards&&S.rewards.claimed&&S.rewards.claimed["citizen-"+id];
+     return "<button type='button' class='t3d-chip t3d-citizen-go' data-id='"+id+"' style='display:block;width:100%;text-align:start;margin:8px 0'>"+sc.icon+" "+sc.fa+" · +"+sc.xp+" XP · "+sc.euro+" €"+(done?" · ✅ امروز انجام شده":"")+"<br><small>"+sc.de+"</small></button>";}).join("")+
+   "<button type='button' class='t3d-chip t3d-done'>بستن · Schließen</button>";
+  var mg=p.querySelector(".t3d-citizen-mission-go");if(mg)mg.addEventListener("click",startCitizenMission);
+  p.querySelectorAll(".t3d-citizen-go").forEach(function(b){b.addEventListener("click",function(){openCitizenScenario(b.dataset.id,0);});});
+  p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
+  companionSay("city",true);
+}
+function openCitizenScenario(id,step){
+  var sc=CITIZEN_SCENARIOS[id];if(!sc||!S)return;
+  step=step||0;var st=sc.steps[step];if(!st)return;
+  S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
+  var p=S.panel;p.hidden=false;
+  p.innerHTML="<h3>"+sc.icon+" "+sc.fa+" · <span dir='ltr'>"+sc.de+"</span></h3>"+
+   "<p><b>مرحله "+(step+1)+" از "+sc.steps.length+"</b> · شما دو نفر با هم هستید · <small>Zusammen im Einsatz</small></p>"+
+   "<p>"+st.citizenFa+"</p><p><small>"+st.citizenDe+"</small></p>"+
+   "<p>❤️ "+st.companionFa+"<br><small>"+st.companionDe+"</small></p>"+
+   "<p><b>"+st.qFa+"</b><br><small>"+st.qDe+"</small></p>"+
+   st.opts.map(function(o,i){return "<button type='button' class='t3d-chip t3d-citizen-opt' data-i='"+i+"' style='display:block;width:100%;text-align:start;margin:8px 0'>"+o[0]+"<br><small>"+o[1]+"</small></button>";}).join("")+
+   "<div class='t3d-citizen-result'></div>"+
+   "<button type='button' class='t3d-chip t3d-citizen-back'>همه سناریوها · Alle Szenarien</button> "+
+   "<button type='button' class='t3d-chip t3d-done'>بستن · Schließen</button>";
+  p.querySelectorAll(".t3d-citizen-opt").forEach(function(b){b.addEventListener("click",function(){
+    var o=st.opts[+b.dataset.i],res=p.querySelector(".t3d-citizen-result");
+    if(!o[2]){res.innerHTML="<p>❌ "+o[3]+" XP کم نمی‌شود؛ دوباره انتخاب کن.<br><small>"+o[4]+" Kein XP-Abzug, erneut versuchen.</small></p>";return;}
+    if(step+1<sc.steps.length){
+      res.innerHTML="<p>✅ Super! Toll! Fantastisch! "+o[3]+"<br><small>"+o[4]+"</small></p>"+
+       "<button type='button' class='t3d-chip t3d-citizen-next' style='width:100%'>مرحله بعد · Weiter</button>";
+      res.querySelector(".t3d-citizen-next").addEventListener("click",function(){openCitizenScenario(id,step+1);});
+      companionSay("city",true);return;
+    }
+    var rw=claimWorldReward("citizen-"+id,sc.xp,sc.euro,sc.domain,"آموزش با شهروندان: "+sc.fa,"Bürger-Training: "+sc.de);
+    var mission=citizenMissionState(),missionHtml="";
+    if(mission.date===citizenMissionToday().date&&!mission.done&&mission.queue[mission.index]===id){
+      mission.index++;mission.score=(mission.score||0)+10;
+      if(mission.index>=mission.queue.length){
+        mission.done=true;
+        var bonus=claimWorldReward("citizen-mission",10,300,"verhalten","مأموریت روزانه شهر با شهروندان","Tägliche Stadtmission mit Bürgern");
+        missionHtml="<p>📌🏆 مأموریت شهر کامل شد: "+mission.score+"/30 امتیاز، مثل امتحان!"+bonus.msg+"<br><small>Stadtmission geschafft: "+mission.score+"/30 Punkte.</small></p>";
+      }else{
+        missionHtml="<p>📌 مأموریت شهر: حادثه بعدی آماده است ("+(mission.index+1)+" از "+mission.queue.length+") · امتیاز "+mission.score+"/30</p>"+
+        "<button type='button' class='t3d-chip t3d-citizen-mission-next' style='width:100%'>حادثه بعدی مأموریت · Nächster Vorfall</button>";
+      }
+      saveCitizenMission(mission);
+    }
+    res.innerHTML="<p>🏆✅ Super! Toll! Fantastisch! سناریو کامل شد. "+o[3]+rw.msg+"<br><small>Szenario geschafft. "+o[4]+"</small></p>"+missionHtml+
+     "<button type='button' class='t3d-chip t3d-citizen-again' style='width:100%'>سناریوی بعدی با شهروندان · Nächstes Bürger-Szenario</button>";
+    var mn=res.querySelector(".t3d-citizen-mission-next");
+    if(mn)mn.addEventListener("click",function(){openCitizenScenario(mission.queue[mission.index],0);});
+    res.querySelector(".t3d-citizen-again").addEventListener("click",openCitizenTraining);
+    companionSay("city",true);
+  });});
+  p.querySelector(".t3d-citizen-back").addEventListener("click",openCitizenTraining);
+  p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
+}
 function act(){
   S.p.interacting=true;setTimeout(function(){if(S)S.p.interacting=false;},650);
   var it=nearestInteract(S.p.x,S.p.z);
@@ -666,7 +851,8 @@ function act(){
   if(it.id==="academy-exit"){doorSound(false);teleport("city",51.5,-3.4);toast("از آکادمی برگشتید به خیابان شهر · Zurück auf der Straße");return;}
   if(ACADEMY_CLASSES[it.id]){sitDown();openAcademyClass(it.id);return;}
   if(it.id==="academy-mission"){openAcademyMission();return;}
-  if(it.id==="citizens"){var rwC=claimWorldReward("citizens",5,100,"verhalten","گفت‌وگوی محترمانه با مردم شهر","Respektvolles Bürgergespräch");toast("مردم: «سلام! ممنون که مراقب محله هستید.» · Bürger: Guten Tag, danke für Ihre Streife!"+rwC.msg);return;}
+  if(it.id==="citizens"){openCitizenTraining();return;}
+  if(CITIZEN_SCENARIOS[it.id]){openCitizenScenario(it.id,0);return;}
   if(it.id==="car"){
     if(S.driving){ /* both get out beside the car */
       S.driving=false;standUp();
@@ -719,7 +905,7 @@ function applyTapTarget(){
   var dx=S.tapTarget.x-S.p.x,dz=S.tapTarget.z-S.p.z,d=Math.hypot(dx,dz);
   if(d<0.28){S.tapTarget=null;S.input.x=0;S.input.z=0;return;}
   var wx=dx/d,wz=dz/d,sin=Math.sin(S.p.camYaw),cos=Math.cos(S.p.camYaw),mag=Math.min(0.85,d);
-  S.input.x=(-wx*cos+wz*sin)*mag;S.input.z=(-wx*sin-wz*cos)*mag; /* v88 inverse of corrected movement */
+  S.input.x=(-wx*cos+wz*sin)*mag;S.input.z=(-wx*sin-wz*cos)*mag; /* v89 inverse of corrected movement */
 }
 /* ---------- customization ---------- */
 function togglePanel(force){
@@ -841,7 +1027,7 @@ function loop(ts){
   if(S.loveT>0)S.loveT-=dt;if(S.punchT>0)S.punchT-=dt;
   if(S.driving){driveStep(dt);}else stepPhysics(S.p,S.input,dt);
   updateCompanion(dt);
-  /* v88 footsteps synced to gait: one step per half phase cycle */
+  /* v89 footsteps synced to gait: one step per half phase cycle */
   if(S.p.moving&&S.p.grounded&&!S.p.sitting&&!S.uiOpen){
     var stepIdx=Math.floor(S.p.phase/Math.PI);
     if(S.stepIdx==null)S.stepIdx=stepIdx;
@@ -870,8 +1056,8 @@ function init3D(){
   renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;}
   S.stage.appendChild(renderer.domElement);S.renderer=renderer;
   var scene=new T.Scene();scene.background=new T.Color(0x1a2436);scene.fog=new T.Fog(0x1a2436,42,115);
-  var camera=new T.PerspectiveCamera(58,1,0.05,200);camera.position.set(0,2.6,7.5); /* v88: start outside the character */
-  scene.add(new T.HemisphereLight(0xffe9c4,0x2a2438,0.9)); /* v88: black uniform stays readable */
+  var camera=new T.PerspectiveCamera(58,1,0.05,200);camera.position.set(0,2.6,7.5); /* v89: start outside the character */
+  scene.add(new T.HemisphereLight(0xffe9c4,0x2a2438,0.9)); /* v89: black uniform stays readable */
   var sun=new T.DirectionalLight(0xfff2dd,1.15);sun.position.set(18,26,12);sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;
   scene.add(sun);S.sun=sun;
@@ -946,7 +1132,7 @@ function init3D(){
   for(i=0;i<5;i++){cyl(52+i*6.5,1.7,7.6,0.09,3.4,0x333333);var lamp=new T.Mesh(new T.SphereGeometry(0.22,10,8),mat(0xffedb0));lamp.position.set(52+i*6.5,3.5,7.6);scene.add(lamp);
     cyl(54+i*6.5,0.7,-2.5,0.16,1.4,0x5a4632);var tree=new T.Mesh(new T.SphereGeometry(0.95,12,10),mat(0x2e7d46));tree.position.set(54+i*6.5,2.1,-2.5);tree.castShadow=true;scene.add(tree);}
 
-  /* ---- chic black-gold apartment detailing (v88) ---- */
+  /* ---- chic black-gold apartment detailing (v89) ---- */
   (function chic(){
     var gold=0xc9a227,black=0x141419,charcoal=0x23262e,cream=0xf2ead8;
     function emissiveBox(x,y,z,w,h,d,col,inten){
@@ -1015,7 +1201,7 @@ function init3D(){
       bush.position.set(54+pi*7,0.85,6.9);bush.castShadow=true;scene.add(bush);}
   })();
 
-  /* ---- v88 living city: streets, supermarket, weapon shop, houses,
+  /* ---- v89 living city: streets, supermarket, weapon shop, houses,
      trees, citizens socializing, traffic lights, moving cars ---- */
   (function cityLife(){
     var L={t:0,cars:[],citizens:[],lights:[]};S.cityLife=L;
@@ -1109,7 +1295,7 @@ function init3D(){
     citizen(61.6,-1.9,false,1,6);citizen(62.5,-1.7,false,-1,7); /* social pair */
   })();
 
-  /* v88 Fachkraft academy building in city + interior classrooms */
+  /* v89 Fachkraft academy building in city + interior classrooms */
   (function academyBuilding(){
     box(51.5,2.1,-6.3,4.2,4.2,0.35,0x14283d,null,true);
     box(51.5,1.0,-6.05,2.2,2.0,0.08,0x9fc6e8);
@@ -1186,7 +1372,7 @@ function buildCharacter(T,mat){
     m.transparent=false;m.opacity=1;m.depthTest=true;m.depthWrite=true;m.side=T.DoubleSide;
     return m;}
   function sph(parent,x,y,z,rx,ry,rz,c,r){
-    var m=new T.Mesh(new T.SphereGeometry(1,18,14) /* v88 lighter spheres for detailed character */,M(c,r));m.position.set(x,y,z);m.scale.set(rx,ry,rz);
+    var m=new T.Mesh(new T.SphereGeometry(1,18,14) /* v89 lighter spheres for detailed character */,M(c,r));m.position.set(x,y,z);m.scale.set(rx,ry,rz);
     m.castShadow=true;parent.add(m);return m;
   }
   function cyl(parent,x,y,z,rt,rb,h,c,r,seg){
@@ -1199,7 +1385,7 @@ function buildCharacter(T,mat){
   function limbSeg(parent,x,y,z,len,r1,r2,c){
     var m=cyl(parent,x,y-len/2,z,r1,r2,len,c,0.82);sph(parent,x,y,z,r1,r1*0.9,r1,c,0.82);return m;
   }
-  /* v88 detail helpers: seams, cuffs, straps, stitching */
+  /* v89 detail helpers: seams, cuffs, straps, stitching */
   function ring(parent,x,y,z,r,tube,c){
     try{var m=new T.Mesh(new T.TorusGeometry(r,tube,8,28),M(c,0.85));
       m.position.set(x,y,z);m.rotation.x=Math.PI/2;m.castShadow=true;parent.add(m);return m;}catch(e){return null;}
@@ -1208,7 +1394,7 @@ function buildCharacter(T,mat){
   function stitch(parent,x,y,z,w,h,d){return box(parent,x,y,z,w,h,d,0x8a6d1f,0.9);}
   function strap(parent,x,y,z,w,h,d,c){var m=box(parent,x,y,z,w,h,d,c||0x05070a,0.95);return m;}
   function button(parent,x,y,z){return sph(parent,x,y,z,0.011,0.011,0.006,0xc9a227,0.35);}
-  /* v88 human-like skin: subtle pore/noise canvas texture, warm subsurface
+  /* v89 human-like skin: subtle pore/noise canvas texture, warm subsurface
      tint, lower roughness on nose/ears; procedural PWA limit, not a GLB. */
   var skinMat=null;
   try{
@@ -1281,7 +1467,7 @@ function buildCharacter(T,mat){
     var sh=box(torso,0.145*sd,0.545,0,0.13,0.045,0.30,av.vest,0.94);sh.rotation.z=sd*-0.10; /* shoulder strap */
     box(torso,0.145*sd,0.575,0.10,0.09,0.02,0.07,0x2b333d,0.6);    /* strap buckle */
     stitch(torso,0.145*sd,0.57,0,0.10,0.006,0.24);});
-  /* v88 MOLLE grid: horizontal + vertical webbing, front and back */
+  /* v89 MOLLE grid: horizontal + vertical webbing, front and back */
   [0.46,0.38,0.30,0.22].forEach(function(y){
     strap(torso,0,y,0.192,0.37,0.026,0.014);strap(torso,0,y,-0.192,0.37,0.026,0.014);});
   [-0.16,-0.08,0,0.08,0.16].forEach(function(x){
@@ -1348,7 +1534,7 @@ function buildCharacter(T,mat){
   sphSkin(headG,-0.128,0.16,0.004,0.008,0.024,0.016);
   sphSkin(headG,0.115,0.16,-0.002,0.020,0.042,0.030);
   sphSkin(headG,0.128,0.16,0.004,0.008,0.024,0.016);
-  /* v88 range headset: ear cups + head band + mic boom */
+  /* v89 range headset: ear cups + head band + mic boom */
   [-0.125,0.125].forEach(function(x){var cup=cyl(headG,x,0.165,0,0.052,0.052,0.035,0x0a0c0f,0.55,20);
     cup.rotation.z=Math.PI/2;sph(headG,x*1.04,0.165,0,0.012,0.032,0.032,0xc9a227,0.45);});
   try{var band=new T.Mesh(new T.TorusGeometry(0.128,0.016,10,28,Math.PI),M(0x0a0c0f,0.55));
@@ -1379,7 +1565,7 @@ function buildCharacter(T,mat){
   });
   if(av.hair!=="bald"){
     var hair=sph(headG,0,0.235,-0.018,0.122,0.115,0.126,av.hairColor,0.92);
-    hair.scale.y*=av.hair==="buzz"?0.72:0.92; /* v88 fix: was =1, unit-sphere cone head */
+    hair.scale.y*=av.hair==="buzz"?0.72:0.92; /* v89 fix: was =1, unit-sphere cone head */
     sph(headG,0,0.20,-0.075,0.115,0.13,0.07,av.hairColor,0.92);     /* back hair */
     if(av.hair==="short"||av.hair==="mohawk"){
       sph(headG,-0.105,0.19,-0.01,0.035,0.085,0.09,av.hairColor,0.92); /* sides */
@@ -1402,7 +1588,7 @@ function buildCharacter(T,mat){
     sph(procFace,0,-0.055,0.085,0.045,0.03,0.03,0x7d7d7d,0.97);
   }
 
-  /* v88 human hair/beard strands: layered clumps, irregular hairline,
+  /* v89 human hair/beard strands: layered clumps, irregular hairline,
      sideburns and grey-mixed beard strands (not a smooth cartoon cap). */
   if(av.hair!=="bald"){
     var hairShades=[av.hairColor,0x241a12,0x2e2118,0x17120e,0x3a2a1c];
@@ -1470,7 +1656,7 @@ function buildCharacter(T,mat){
     limbSeg(pivot,0.015*side,0,0,0.30,0.082,0.064,av.uniform);      /* muscular upper arm, fitted sleeve */
     var elbow=new T.Group();elbow.position.set(0.02*side,-0.30,0);elbow.rotation.x=-0.18;pivot.add(elbow);
     limbSeg(elbow,0,0,0,0.27,0.058,0.045,av.skin);                  /* bare muscular forearm */
-    /* v88 arm anatomy + sleeve detail (after elbow: animator index safe) */
+    /* v89 arm anatomy + sleeve detail (after elbow: animator index safe) */
     sph(pivot,0.03*side,-0.045,0,0.075,0.085,0.075,av.uniform,0.88);/* deltoid cap */
     sph(pivot,0.015*side,-0.14,0.04,0.072,0.11,0.06,av.uniform,0.86); /* large bicep */
     sph(pivot,0.015*side,-0.16,-0.04,0.055,0.10,0.045,av.uniform,0.9);  /* tricep */
@@ -1484,7 +1670,7 @@ function buildCharacter(T,mat){
     sph(elbow,0,-0.10,0.025,0.056,0.095,0.05,av.skin,0.62);          /* forearm flexors */
     sph(elbow,0,-0.13,-0.03,0.052,0.10,0.045,av.skin,0.62);          /* forearm extensors */
     ring(elbow,0,-0.235,0,0.047,0.008,0x05070a);                    /* glove wrist strap */
-    /* v88 tactical glove: palm, knuckle pad, fingers, thumb */
+    /* v89 tactical glove: palm, knuckle pad, fingers, thumb */
     sph(elbow,0,-0.295,0.012,0.047,0.062,0.038,0x0a0c0f,0.72);
     box(elbow,0,-0.265,0.045,0.075,0.035,0.018,0x171d24,0.65);      /* knuckle guard */
     [-0.033,-0.011,0.011,0.033].forEach(function(fx,fi){
@@ -1496,7 +1682,7 @@ function buildCharacter(T,mat){
     if(side<0){var watch=cyl(elbow,0,-0.215,0,0.054,0.054,0.032,0x14181f,0.4);
       box(elbow,0,-0.215,0.052,0.045,0.045,0.014,0x0b0f14,0.3);     /* watch face */
       box(elbow,0,-0.215,0.061,0.034,0.034,0.004,0x9fd8e8,0.2);}
-    /* German flag patch on the upper arm (v88, per reference image):
+    /* German flag patch on the upper arm (v89, per reference image):
        curved black-red-gold sleeve patch with gold border, wrapped on the
        outer upper arm so it follows arm swing; added last so the elbow
        child index used by the animator stays unchanged. */
@@ -1506,7 +1692,7 @@ function buildCharacter(T,mat){
       fx.fillStyle="#0a0a0a";fx.fillRect(0,0,256,48);
       fx.fillStyle="#dd0000";fx.fillRect(0,48,256,48);
       fx.fillStyle="#ffcc00";fx.fillRect(0,96,256,48);
-      /* Iran flag patch below German patch (v88, per reference) */
+      /* Iran flag patch below German patch (v89, per reference) */
       var ic=document.createElement("canvas");ic.width=256;ic.height=144;
       var ix=ic.getContext("2d");
       ix.fillStyle="#239f40";ix.fillRect(0,0,256,48);
@@ -1539,7 +1725,7 @@ function buildCharacter(T,mat){
     limbSeg(pivot,0,0,0,0.42,0.085,0.062,av.uniform);               /* thigh */
     var knee=new T.Group();knee.position.y=-0.42;pivot.add(knee);
     limbSeg(knee,0,0,0,0.40,0.058,0.042,av.uniform);                /* shin */
-    /* v88 leg anatomy + cargo trousers (after knee: animator index safe) */
+    /* v89 leg anatomy + cargo trousers (after knee: animator index safe) */
     sph(pivot,0,-0.16,0.045,0.078,0.16,0.06,av.uniform,0.88);       /* quadriceps */
     sph(pivot,0,-0.18,-0.05,0.075,0.15,0.055,av.uniform,0.9);       /* hamstrings */
     sph(pivot,-0.055*side,-0.14,0.01,0.045,0.13,0.06,av.uniform,0.9); /* adductors */
@@ -1559,7 +1745,7 @@ function buildCharacter(T,mat){
     seam(knee,0,-0.05,0.085,0.10,0.008,0.006);
     [-0.02,-0.09].forEach(function(y){strap(knee,0,y,-0.01,0.125,0.024,0.11);});
     ring(knee,0,-0.335,0,0.052,0.009,0x05070a);                     /* bloused trouser cuff */
-    /* v88 tactical boot: sole, tread, heel, toe cap, shaft, tongue, laces */
+    /* v89 tactical boot: sole, tread, heel, toe cap, shaft, tongue, laces */
     box(knee,0,-0.472,0.055,0.115,0.032,0.30,0x0a0c0f,0.6);         /* outsole */
     for(var li=0;li<6;li++)box(knee,0,-0.49,-0.055+li*0.045,0.12,0.014,0.028,0x05070a,0.7); /* tread lugs */
     box(knee,0,-0.462,-0.065,0.11,0.055,0.07,0x111417,0.6);         /* heel block */
@@ -1580,7 +1766,7 @@ function buildCharacter(T,mat){
     return pivot;
   }
   var armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
-  /* v88 AK held in hands at the armory/range (low-poly, original) */
+  /* v89 AK held in hands at the armory/range (low-poly, original) */
   var ak=new T.Group();ak.name="ak-in-hands";ak.visible=false;
   box(ak,0,0,0,0.62,0.075,0.055,0x15181c,0.5);                     /* receiver */
   box(ak,-0.42,0.01,0,0.24,0.09,0.05,0x3a2a1a,0.8);               /* stock */
@@ -1594,7 +1780,7 @@ function buildCharacter(T,mat){
   ak.position.set(0.02,0.30,0.30);ak.rotation.set(0.06,-0.12,-0.10);
   torso.add(ak);
   g.scale.setScalar(safeHeight(av.height));
-  /* v88 visibility: no frustum culling on animated scaled parts, every
+  /* v89 visibility: no frustum culling on animated scaled parts, every
      mesh opaque + double-sided (except the feathered photo face shell),
      plus a soft gold rim light so the officer is always readable. */
   g.traverse(function(o){
@@ -1606,7 +1792,7 @@ function buildCharacter(T,mat){
   try{var rim=new T.PointLight(0xffd9a0,0.55,4.5,1.6);rim.position.set(0,2.25,0.7);g.add(rim);}catch(e){}
   return {g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR,ak:ak,elbowL:armL.children[3],elbowR:armR.children[3],kneeL:legL.children[2],kneeR:legR.children[2]};
 }
-/* v88 companion character: same face/hair as the uploaded reference photo
+/* v89 companion character: same face/hair as the uploaded reference photo
    (assets/companion-face.webp crop, or window.COMPANION_FACE standalone),
    long dark-brown wavy hair, professional closed black security shirt,
    vest, trousers and boots — inspired by the photo, not sexualised.
@@ -1869,6 +2055,7 @@ function animateCompanion(dt){
 
 
 var DESTS=[
+ {id:"citizens",fa:"مردم شهر · آموزش Fachkraft",de:"Bürger-Training",zone:"city",x:68,z:-1.8},
  {id:"academy",fa:"آکادمی Fachkraft",de:"Fachkraft-Akademie",zone:"city",x:51.5,z:-4.6},
  {id:"supermarket",fa:"سوپرمارکت",de:"Supermarkt",zone:"city",x:64,z:-4.6},
  {id:"weaponshop",fa:"مغازه اسلحه",de:"Waffengeschäft",zone:"city",x:77,z:-4.6},
@@ -2065,7 +2252,7 @@ function render3D(dt){
     recoverPlayer(p,true);ch.g.position.set(p.x,0,p.z);ch.g.visible=true;}
   ch.g.rotation.y=p.heading;
   ch.g.rotation.x=p.pose==="lie"&&p.sitting?-Math.PI/2.15:0;
-  /* Mature realistic animation (v88): blended walk/run/sprint gait with
+  /* Mature realistic animation (v89): blended walk/run/sprint gait with
      knee lift in swing-through, elbow drive, hip roll/yaw, counter-rotating
      torso, head stabilisation, landing dip, jump/fall pose, idle weight
      shift and breathing. All joints damped — no snapping, not childish. */
@@ -2146,7 +2333,7 @@ function render3D(dt){
     S.navArrow.position.set(p.x,2.62+Math.sin(performance.now()/320)*0.07,p.z);
     S.navArrow.rotation.y=ni3.angle;
     S.navArrow.visible=ni3.dist>=2.2;} /* partner + living city */
-  /* third-person camera v88: safe solver, look at midpoint of both */
+  /* third-person camera v89: safe solver, look at midpoint of both */
   var camTarget,lookX=p.x,lookZ=p.z;
   if(S.comp&&isFinite(S.comp.x)){lookX=(p.x+S.comp.x)/2;lookZ=(p.z+S.comp.z)/2;}
   if(S.faceView){
@@ -2163,7 +2350,7 @@ function render3D(dt){
   S.sun.position.set(p.x+18,26,p.z+12);S.sun.target.position.set(p.x,0,p.z);S.sun.target.updateMatrixWorld();
   var t0=performance.now();
   S.renderer.render(S.scene,S.camera);
-  /* v88 watchdog: if either character projects outside/behind camera,
+  /* v89 watchdog: if either character projects outside/behind camera,
      show 2D couple portraits and snap camera to safe framing. */
   try{
     var fbEl=S.ov.querySelector(".t3d-fallback-couple");
@@ -2203,7 +2390,7 @@ function render2D(){
   c.fillStyle=S.avatar.uniform;c.beginPath();c.arc(0,0,scale*0.34,0,7);c.fill();
   c.fillStyle=S.avatar.skin;c.beginPath();c.arc(0,scale*0.1,scale*0.2,0,7);c.fill();
   c.fillStyle=S.avatar.hairColor;c.beginPath();c.arc(0,-scale*0.05,scale*0.2,Math.PI,0);c.fill();
-  /* German flag sleeve patches (v88) on both upper arms, 2D fallback */
+  /* German flag sleeve patches (v89) on both upper arms, 2D fallback */
   [-1,1].forEach(function(sd){var px2=sd*scale*0.30,py2=-scale*0.10,pw=scale*0.13,ph=scale*0.045;
     c.fillStyle="#0a0a0a";c.fillRect(px2-pw/2,py2,pw,ph);
     c.fillStyle="#dd0000";c.fillRect(px2-pw/2,py2+ph,pw,ph);
@@ -2284,7 +2471,7 @@ function claimWorldReward(key,xp,euro,domain,fa,de){
   if(givenEuro)parts.push("+"+walletFmt(givenEuro));
   return {xp:givenXp,euro:givenEuro,msg:parts.length?(" · جایزه: "+parts.join(" · ")):""};
 }
-/* ---------- training armory + optional shooting range (v88) ----------
+/* ---------- training armory + optional shooting range (v89) ----------
    Integrated from the uploaded house/range prototype: armory cabinet in the
    apartment, buy/select/sell training guns, 60s moving-target canvas range
    with ADS zoom, reload, spare mags, recoil/flash/shells and sounds.
@@ -2428,7 +2615,7 @@ function rangeSound(kind,gunIdx){
   }
   function clickAt(at,freq,vol){noiseAt(at,freq,freq*0.55,0.045,vol,"bandpass",0.15);}
   if(kind==="shot"){
-    /* v88 realistic layered shot: supersonic crack + muzzle blast body +
+    /* v89 realistic layered shot: supersonic crack + muzzle blast body +
        chest thump + indoor reverb + action cycle + ejected shell tink.
        Pistol = sharp/short, AK = deeper/metallic, scoped = long boom. */
     var dur=k===2?0.55:(k===1?0.30:0.20);
@@ -2625,7 +2812,7 @@ function drawRangeGun(c,G,w,H){
   }
 }
 function drawRangeOfficer(c,G,w,H){
-  /* v88: officer at the range — black tactical uniform, headset, German+Iran
+  /* v89: officer at the range — black tactical uniform, headset, German+Iran
      sleeve patches, side profile facing the target (original canvas art) */
   var x=w*0.90,y=H*0.60,s=Math.min(w,H)/420;
   c.save();c.translate(x,y);c.scale(s,s);
@@ -2642,7 +2829,7 @@ function drawRangeOfficer(c,G,w,H){
   c.fillStyle="#0a0c0f";c.beginPath();c.arc(-8,-60,17,0,7);c.fill(); /* headset cup */
   c.strokeStyle="#0a0c0f";c.lineWidth=8;c.beginPath();c.arc(2,-62,34,Math.PI*1.05,Math.PI*1.9);c.stroke();
   c.fillStyle="#c9a227";c.beginPath();c.arc(-8,-60,5,0,7);c.fill();
-  /* v88 legs, cargo trousers, knee pad, laced boot, belt, backpack */
+  /* v89 legs, cargo trousers, knee pad, laced boot, belt, backpack */
   c.fillStyle="#0d1116";c.fillRect(-58,20,26,150);                 /* backpack */
   c.fillStyle="#171d24";c.fillRect(-58,80,26,52);
   c.strokeStyle="#c9a227";c.lineWidth=2;c.strokeRect(-58,80,26,52);
@@ -2673,7 +2860,7 @@ function drawRangeOfficer(c,G,w,H){
 }
 
 function drawRangeCompanion(c,G,w,H){
-  /* v88: partner beside the officer at the range — long dark-brown hair,
+  /* v89: partner beside the officer at the range — long dark-brown hair,
      professional closed black uniform/trousers, headset, German+Iran
      sleeve patches; she watches the target and encourages, never a target. */
   var x=w*0.765,y=H*0.615,s=Math.min(w,H)/470;
@@ -2805,7 +2992,7 @@ function drawRange(ts){
   if(G.time<=0){endRange();return;}
   G.raf=requestAnimationFrame(drawRange);
 }
-/* ---------- v88 cinematic: 24s officer enters, equips, shoots ---------- */
+/* ---------- v89 cinematic: 24s officer enters, equips, shoots ---------- */
 var CINEMA_CUES=[
  {t:0.15,kind:"door"},{t:0.6,kind:"step"},{t:1.15,kind:"step"},{t:1.7,kind:"step"},{t:2.25,kind:"step"},
  {t:3.8,kind:"equip"},{t:4.7,kind:"equip"},{t:5.5,kind:"equip"},
@@ -3023,7 +3210,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v88 · مرد و زن همیشه با هم · خانه، شهر، بازار، ماشین، اتاق اسلحه و تیراندازی · 3D-Welt · Third-Person</button>'+companionHtml();
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v89 · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان شهر · 3D-Welt · Third-Person</button>'+companionHtml();
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;

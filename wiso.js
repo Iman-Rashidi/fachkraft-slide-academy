@@ -1,5 +1,5 @@
 "use strict";
-/* WiSo Dual Exam Learning v88 — gebundene + ungebundene Aufgaben.
+/* WiSo Dual Exam Learning v89 — gebundene + ungebundene Aufgaben.
    Learning: simple German + Persian, realistic photos, 9-step cycle.
    Exam simulation: 60 minutes, German only, no hints before submission. */
 const WKEY="wiso-dual-v29";
@@ -200,7 +200,7 @@ WT("grundbegriffe","Wirtschaftliche Grundbegriffe","مفاهیم پایه اقت
 ];
 
 
-/* v88: simple Persian under every German WiSo question, option, open task and model answer. */
+/* v89: simple Persian under every German WiSo question, option, open task and model answer. */
 const WFA={
 arbeitsrecht:{q:"حقوق کار عمدتاً چه چیزی را تنظیم می‌کند؟",o:["حقوق و وظایف در رابطه کاری","فقط قیمت‌های سوپرمارکت","فقط ترافیک جاده"],open:"توضیح بده چرا حقوق کار از کارگر حمایت می‌کند.",model:"حقوق کار از کارگر حمایت می‌کند، چون کارفرما از نظر اقتصادی قوی‌تر است. قرارداد کار، دستمزد، ساعت کار، مرخصی و اخراج تنظیم می‌شود تا حقوق و وظایف روشن باشد.",missed:["کارگر","کارفرما/شرکت","حقوق/وظایف","قرارداد کار","دستمزد/مرخصی/ساعت کار"]},
 ausbildungsvertrag:{q:"کدام اطلاعات باید در قرارداد آموزش باشد؟ چند پاسخ درست است.",o:["حرفه آموزشی و مدت آموزش","حقوق آموزش و مرخصی","رنگ مورد علاقه کارآموز","دوره آزمایشی"],open:"سه مورد از محتوای قرارداد آموزش را توضیح بده.",model:"در قرارداد آموزش، حرفه، شروع و مدت آموزش و حقوق آموزش نوشته می‌شود. دوره آزمایشی، مرخصی و وظیفه رفتن به مدرسه حرفه‌ای هم در قرارداد است.",missed:["حرفه آموزشی","مدت/شروع/پایان","حقوق آموزش","مرخصی","دوره آزمایشی/مدرسه حرفه‌ای"]},

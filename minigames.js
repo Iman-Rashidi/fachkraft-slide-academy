@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-games v88: safe target range (targets only, no people) and
+/* Mini-games v89: safe target range (targets only, no people) and
    driving course with the bought/equipped car. Touch controls, energy
    cost, XP + fictional euro rewards, Persian/German. */
 (function(){
@@ -173,7 +173,7 @@ function ringPointsAt(px,py,el){
  return dist<=.18?10:dist<=.38?8:dist<=.62?6:dist<=.85?4:dist<=1?2:0;
 }
 function shootAt(ev,el){
- /* v88: click/tap shoots exactly at the aim point under the finger/mouse */
+ /* v89: click/tap shoots exactly at the aim point under the finger/mouse */
  if(!shoot||shoot.done||shoot.lock)return;
  el=el||ev.currentTarget;
  aimMove(ev,el);

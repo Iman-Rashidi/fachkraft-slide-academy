@@ -1,3 +1,10 @@
+## v89 — Citizen Fachkraft Training + City Missions
+
+- Officer and girlfriend together interact with citizens in the city and run Fachkraft training scenarios with townspeople: de-escalation, Hausrecht, fresh theft with temporary detention/handcuffs only under §127 StPO legal conditions (fresh crime + flight or unknown identity, proportionate, call police immediately and hand over), lost child, blocked emergency exit and first aid.
+- Each scenario has two Persian/German dialogue decisions with citizen speech and companion support; wrong answers explain and allow retry with no XP deduction. Correct completion earns XP + fictional game money with daily anti-farm caps.
+- Daily city mission: three exam-like incidents in sequence, 10 points each, progress/score saved, completion bonus +10 XP and 300 € game money. Citizen training button in HUD, citizen interact points in city, destination arrow to Bürger-Training.
+- One current version **v89**; cache `fachkraft-slides-v89`; companion/snapshot migrate from v88 without orphaning progress. Standalone rebuilt and embeds face photo — share carefully. Not yet phone-verified.
+
 ## v88 — Fachkraft Academy in the City
 
 - New Fachkraft für Schutz und Sicherheit training academy building in the city and on the minimap/destination arrow. Officer and girlfriend enter together into interior lobby/classrooms (Recht, Verhalten, Konzept/WiSo/Kunde) with whiteboards, desks, teachers and mission board. They attend class together; officer answers German/Persian questions and earns XP + fictional game money (daily anti-farm caps, wrong answer no XP deduction). Academy missions included. One current version **v88**; cache `fachkraft-slides-v88`; progress migrates from v88. Not yet phone-verified.

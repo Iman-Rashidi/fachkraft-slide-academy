@@ -1,4 +1,4 @@
-/* Technik & Konzept v88 */
+/* Technik & Konzept v89 */
 .tech-talk .tech-person{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .tech-face{width:64px;height:64px;object-fit:cover;object-position:22% 28%;border-radius:50%;border:2px solid #d4af37;box-shadow:0 10px 24px #000;animation:techBob 2.2s ease-in-out infinite}
 @keyframes techBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
