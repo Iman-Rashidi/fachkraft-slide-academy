@@ -598,3 +598,16 @@ Database design saved as supabase-v2-2/schema_life_sim_v1.sql (profile
 balance/energy/onboarding/apartment, market items, inventory, training
 centres/progress, incident cards/results, RLS read-own/catalogue,
 server-only writes; not live). Cache v73.
+
+## v74 — Officer ID card mirrored-text fix
+The officer ID card front could appear mirrored on the phone: the
+`filter: drop-shadow(...)` on `.officer-id-card` is a grouping
+property that forces `transform-style: flat` in mobile browsers,
+breaking `backface-visibility`. The filter is removed (shadow moved
+to the card faces), front/back faces use
+`rotateY(0/180deg) translateZ(1px)` with
+`backface-visibility: hidden`, dragging snaps back to exactly the
+front or back on release, the flip button always lands on a face,
+and the card height now follows its content with a compact,
+readable phone layout (smaller photo/fields/stats/medals/barcode,
+no clipped bottom row). Persian/German throughout. Cache v74.

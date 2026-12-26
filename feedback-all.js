@@ -157,7 +157,7 @@ function idCardHtml(s){
  const medalHtml=earned.length?earned.map(m=>`<span class="id-medal">${medalImg(m,38)}<small>${m.fa.split(" · ")[0]}</small></span>`).join("")
   :`<span class="id-medal locked-medal">${medalImg(MEDALS[0],38)}<small>مدال برنز با ۲۵۰ XP</small></span>`;
  return `<section class="officer-id-wrap" aria-label="کارت شناسایی افسر · Dienstausweis">
- <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v73</span></h3>
+ <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v74</span></h3>
  <p class="id-hint">کارت را با دست بکش تا ۳۶۰ درجه بچرخد و پشت آن دیده شود · <span dir="ltr">Karte ziehen: 360° drehen</span></p>
  <div class="officer-id-scene" data-angle="0" role="img" aria-label="کارت شناسایی بازی Iman Rashidi، ${s.level.name}، ${s.g.points} XP"
   onpointerdown="ProfileAvatar.idRotateStart(event,this)" onpointermove="ProfileAvatar.idRotateMove(event,this)"
@@ -194,15 +194,24 @@ function idCardHtml(s){
  </section>`;
 }
 function idSetAngle(scene,angle){
- angle=((angle%360)+360)%360;scene.dataset.angle=angle;
+ /* Cumulative angle (not normalised) so flips keep spinning the same
+    way; the visible face is derived from the normalised angle. */
+ scene.dataset.angle=angle;
+ const norm=((angle%360)+360)%360;
+ scene.dataset.face=(norm>90&&norm<270)?"back":"front";
  const card=scene.querySelector(".officer-id-card");
  if(card)card.style.transform=`rotateY(${angle}deg)`;
- scene.style.setProperty("--id-shine",`${15+angle/3.6}%`);
+ scene.style.setProperty("--id-shine",`${15+norm/3.6}%`);
 }
-function idRotateStart(ev,scene){scene.dataset.drag="1";scene.dataset.x=ev.clientX;scene.setPointerCapture&&scene.setPointerCapture(ev.pointerId);}
-function idRotateMove(ev,scene){if(scene.dataset.drag!=="1")return;const dx=ev.clientX-Number(scene.dataset.x||ev.clientX);scene.dataset.x=ev.clientX;idSetAngle(scene,Number(scene.dataset.angle||0)+dx*1.5);}
-function idRotateEnd(ev,scene){scene.dataset.drag="0";}
-function idFlip(btn){const wrap=btn.closest(".officer-id-wrap");const scene=wrap&&wrap.querySelector(".officer-id-scene");if(scene)idSetAngle(scene,Number(scene.dataset.angle||0)+180);}
+function idSnap(scene){
+ /* Always rest exactly on the front (0/360) or the back (180), so the
+    card text is never left at a mirrored in-between angle. */
+ idSetAngle(scene,Math.round(Number(scene.dataset.angle||0)/180)*180);
+}
+function idRotateStart(ev,scene){scene.dataset.drag="1";scene.dataset.x=ev.clientX;scene.classList.add("id-dragging");scene.setPointerCapture&&scene.setPointerCapture(ev.pointerId);}
+function idRotateMove(ev,scene){if(scene.dataset.drag!=="1")return;const dx=ev.clientX-Number(scene.dataset.x||ev.clientX);scene.dataset.x=ev.clientX;idSetAngle(scene,Number(scene.dataset.angle||0)+dx*0.7);}
+function idRotateEnd(ev,scene){scene.dataset.drag="0";scene.classList.remove("id-dragging");idSnap(scene);}
+function idFlip(btn){const wrap=btn.closest(".officer-id-wrap");const scene=wrap&&wrap.querySelector(".officer-id-scene");if(scene)idSetAngle(scene,Math.round(Number(scene.dataset.angle||0)/180)*180+180);}
 function motivationHtml(s){
  s=s||state();const pts=s.g.points;
  const lvlPct=s.next?Math.min(100,Math.round((pts-s.level.need)/(s.next.need-s.level.need)*100)):100;
@@ -1080,12 +1089,12 @@ function starterHtml(){
  <b>🎁 بسته شروع گرفته شد و خرید اول انجام شد ✅</b>
  <span>Starterpaket erhalten · موجودی ${fmt(w.balance)} · انرژی ${w.energy}/۱۰۰</span></section>`;
  if(st.step===1)return `<section class="starter-panel" dir="rtl" aria-label="خرید اول راهنمایی‌شده">
- <h3>🎁 بسته شروع فعال شد · <span dir="ltr">Starterpaket v73</span></h3>
+ <h3>🎁 بسته شروع فعال شد · <span dir="ltr">Starterpaket v74</span></h3>
  <p>موجودی: <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · بی‌سیم و کیف کمک اولیه در تجهیزات توست.</p>
  ${starterChoiceHtml()}</section>`;
  const gear=STARTER_GEAR.map(itemById).filter(Boolean);
  return `<section class="starter-panel" dir="rtl" aria-label="بسته شروع بازی">
- <h3>🎁 بسته شروع بازی · <span dir="ltr">Starterpaket v73</span></h3>
+ <h3>🎁 بسته شروع بازی · <span dir="ltr">Starterpaket v74</span></h3>
  <p><b>فقط یک کلیک:</b> پول، انرژی، تجهیزات و غذا بگیر و خرید اولت را شروع کن.<br>
  <span dir="ltr">Ein Klick: Geld, Energie, Ausrüstung und Essen erhalten.</span></p>
  <div class="starter-contents">
@@ -1171,7 +1180,7 @@ function dailyHtml(){
  <br>فردا کارت‌های جدید می‌آید · <span dir="ltr">Morgen neue Karten</span></span>
  ${d.answered?"":`<button class="gf-col-practice" onclick="GameWallet.openDaily()">سؤال روزانه · Tagesfrage</button>`}</section>`;
  return `<section class="daily-panel" dir="rtl" aria-label="پاداش روزانه">
- <h3>🎴 پاداش روزانه · <span dir="ltr">Tagesbonus v73</span></h3>
+ <h3>🎴 پاداش روزانه · <span dir="ltr">Tagesbonus v74</span></h3>
  <p>یک کارت شانسی انتخاب کن: پول، انرژی یا XP می‌گیری. بعد یک سؤال سریع فاخ‌کرفت برای پاداش اضافه.<br>
  <span dir="ltr">Eine Glückskarte wählen: Geld, Energie oder XP, danach eine schnelle Fachkraft-Frage.</span></p>
  <button class="starter-claim" onclick="GameWallet.openDaily()">🎴 انتخاب کارت روزانه · Tageskarte wählen</button>
@@ -1195,7 +1204,7 @@ function openDaily(){
  if(!el){el=document.createElement("div");el.id="dailyBonus";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="پاداش روزانه">
  <div class="gf-col wallet-col daily-col" dir="rtl">
- <div class="gf-col-top"><b>🎴 پاداش روزانه v73 · <span dir="ltr">Tagesbonus</span></b>
+ <div class="gf-col-top"><b>🎴 پاداش روزانه v74 · <span dir="ltr">Tagesbonus</span></b>
  <button class="gf-col-x" onclick="GameWallet.closeDaily()" aria-label="بستن">✕</button></div>
  <p>موجودی <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · XP دوره ${courseXp()}/۱۰۰۰</p>
  ${d.picked<0?`<p><b>یک کارت را لمس کن</b> · <span dir="ltr">Tippe eine Karte an</span></p>`:
@@ -1261,14 +1270,14 @@ function summaryHtml(){
  <h3>💶 کیف پول بازی · <span dir="ltr">Spiel-Geldbeutel &amp; Shop</span></h3>
  <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
  <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)}</small></p>
- <p>💶 درآمد v73: هر XP = ۲۰ € · برد +۵۰۰ € · روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € ·
+ <p>💶 درآمد v74: هر XP = ۲۰ € · برد +۵۰۰ € · روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € ·
  قبولی امتحان +۲٫۰۰۰ € · حقوق ماهانه کامل درجه: <b dir="ltr">${fmt(salaryAmount())}</b>.
- <span dir="ltr">Einkommen v73: 1 XP = 20 € · volles Spiel-Gehalt ${fmt(salaryAmount())}/Monat.</span>
+ <span dir="ltr">Einkommen v74: 1 XP = 20 € · volles Spiel-Gehalt ${fmt(salaryAmount())}/Monat.</span>
  برای تجهیزات، لباس، غذا، انرژی، خودرو و خانه خرج کن.</p>
  ${starterHtml()}${dailyHtml()}${energyHtml()}${equippedHtml()}${garageHtml()}
  <div class="wallet-actions">
  <button class="gf-col-btn" onclick="GameWallet.open()">فروشگاه بازی · Shop</button>
- <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v73 · Mein Haus</button>
+ <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v74 · Mein Haus</button>
  <button class="gf-col-btn" onclick="GameWallet.claimRest()">استراحت رایگان +۵۰ انرژی</button>
  <button class="gf-col-btn" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
  ${canSalary?"💶 حقوق ماهانه بازی +"+fmt(salaryAmount()):"✅ حقوق این ماه گرفته شد"}</button></div>
@@ -1363,11 +1372,11 @@ function open(cat){
  <button class="gf-col-x" onclick="GameWallet.close()" aria-label="بستن">✕</button></div>
  <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
  <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)} · XP تو ${courseXp()}/۱۰۰۰</small></p>
- <p>💶 درآمد جدید v73: هر XP = ۲۰ € بازی (جواب درست ۱۰ XP = ۲۰۰ €) · برد +۵۰۰ € ·
+ <p>💶 درآمد جدید v74: هر XP = ۲۰ € بازی (جواب درست ۱۰ XP = ۲۰۰ €) · برد +۵۰۰ € ·
  مأموریت روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € · قبولی مأموریت امتحان +۲٫۰۰۰ € ·
  مدال برنز/نقره/طلا/اصلی +۲٫۵۰۰/+۵٫۰۰۰/+۷٫۵۰۰/+۱۵٫۰۰۰ € ·
  حقوق ماهانه کامل درجه پرداخت می‌شود و ارتقای درجه پاداش بزرگ دارد.
- <span dir="ltr">Neues Einkommen v73: 1 XP = 20 €, Sieg +500 €, Tagesmission +1.000 €,
+ <span dir="ltr">Neues Einkommen v74: 1 XP = 20 €, Sieg +500 €, Tagesmission +1.000 €,
  Wochenmission +3.000 €, Prüfungsmission +2.000 €, volles Monatsgehalt.</span>
  جواب غلط پول کم نمی‌کند.</p>
  <button class="gf-col-practice" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>

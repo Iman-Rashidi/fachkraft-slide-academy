@@ -246,39 +246,57 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .house-placed img{width:100%;height:76px;object-fit:cover;border-radius:10px}
 @media(max-width:560px){.house-room-photo{height:230px}.house-exterior{height:190px}}
 
-/* v67 chic realistic officer ID card, drag rotate 360 */
+/* v74 officer ID card: mirrored-text fix + compact phone layout.
+   IMPORTANT: no filter/opacity/overflow/clip on .officer-id-card —
+   grouping properties force transform-style:flat in mobile browsers,
+   which breaks backface-visibility and mirrors the front text. */
 .officer-id-wrap{margin:14px 0}.officer-id-wrap h3{margin:0 0 4px}.id-hint{margin:0 0 10px;color:#d8e8dc}
-.officer-id-scene{position:relative;perspective:1200px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;--id-shine:25%}
+.officer-id-scene{position:relative;max-width:560px;margin-inline:auto;perspective:1400px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;--id-shine:25%}
 .officer-id-scene:active{cursor:grabbing}
-.officer-id-card{position:relative;height:430px;transform-style:preserve-3d;transition:transform .22s ease;filter:drop-shadow(0 24px 38px rgba(0,0,0,.62))}
-.officer-id-face{position:absolute;inset:0;overflow:hidden;border:2px solid #e8c766;border-radius:26px;padding:18px;color:#fff;background:radial-gradient(circle at 88% 8%,rgba(255,215,94,.34),transparent 28%),linear-gradient(145deg,#071a10,#050505 48%,#2a1d05);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -18px 34px rgba(0,0,0,.55)}
+.officer-id-card{position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.3,1);will-change:transform}
+.officer-id-scene.id-dragging .officer-id-card{transition:none}
+.officer-id-face{overflow:hidden;border:2px solid #e8c766;border-radius:22px;padding:14px;color:#fff;background:radial-gradient(circle at 88% 8%,rgba(255,215,94,.34),transparent 28%),linear-gradient(145deg,#071a10,#050505 48%,#2a1d05);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 24px 38px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -18px 34px rgba(0,0,0,.55)}
+.officer-id-front{position:relative;transform:rotateY(0deg) translateZ(1px)}
+.officer-id-back{position:absolute;inset:0;transform:rotateY(180deg) translateZ(1px)}
 .officer-id-face::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent calc(var(--id-shine) - 18%),rgba(255,255,255,.28) var(--id-shine),transparent calc(var(--id-shine) + 18%));pointer-events:none}
-.officer-id-face::after{content:"IDK";position:absolute;right:-8px;bottom:28px;font-size:7rem;font-weight:1000;color:rgba(255,215,94,.07);letter-spacing:.08em;pointer-events:none}
-.officer-id-back{transform:rotateY(180deg)}
-.id-top{position:relative;z-index:1;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,215,94,.55);padding-bottom:10px}
-.id-top>span:nth-child(2){display:flex;flex-direction:column;flex:1}.id-top b{color:#ffd75e;letter-spacing:.16em}.id-top small{color:#d8e8dc}
-.id-crest{display:grid;place-items:center;width:52px;height:52px;border:2px solid #ffd75e;border-radius:50%;color:#ffd75e;font-size:1.7rem;background:radial-gradient(circle,#24402c,#050505)}
-.id-chip{width:54px;height:40px;border-radius:9px;background:linear-gradient(145deg,#ffe27a,#b8860b);box-shadow:inset 0 0 0 2px rgba(80,55,0,.55),inset 18px 0 0 rgba(80,55,0,.25),inset 0 14px 0 rgba(80,55,0,.22)}
-.id-main{position:relative;z-index:1;display:grid;grid-template-columns:150px 1fr;gap:16px;margin-top:14px}
-.id-photo{margin:0;border:3px solid #e8c766;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 14px 28px rgba(0,0,0,.6)}
-.id-photo img{display:block;width:100%;height:198px;object-fit:cover;object-position:center 15%}
-.id-photo figcaption{padding:6px;background:#050505;color:#ffd75e;text-align:center;font-weight:1000}
-.id-fields{display:grid;gap:7px;align-content:start}.id-fields>div{display:flex;flex-direction:column;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:5px}
-.id-fields small{color:#c9d8cc}.id-fields b{font-size:1.03rem;line-height:1.35}
-.id-fields .id-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;border:0}
-.id-stats span{display:flex;flex-direction:column;padding:7px;border:1px solid rgba(255,215,94,.5);border-radius:12px;background:rgba(0,0,0,.38);text-align:center}.id-stats b{color:#ffd75e}
-.id-medals{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:12px;min-height:66px}
+.officer-id-face::after{content:"IDK";position:absolute;right:-8px;bottom:20px;font-size:6rem;font-weight:1000;color:rgba(255,215,94,.07);letter-spacing:.08em;pointer-events:none}
+.id-top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,215,94,.55);padding-bottom:8px}
+.id-top>span:nth-child(2){display:flex;flex-direction:column;flex:1;min-width:0}.id-top b{color:#ffd75e;letter-spacing:.14em}.id-top small{color:#d8e8dc}
+.id-crest{display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border:2px solid #ffd75e;border-radius:50%;color:#ffd75e;font-size:1.45rem;background:radial-gradient(circle,#24402c,#050505)}
+.id-chip{flex:0 0 auto;width:46px;height:34px;border-radius:8px;background:linear-gradient(145deg,#ffe27a,#b8860b);box-shadow:inset 0 0 0 2px rgba(80,55,0,.55),inset 15px 0 0 rgba(80,55,0,.25),inset 0 12px 0 rgba(80,55,0,.22)}
+.id-main{position:relative;z-index:1;display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;margin-top:11px}
+.id-photo{margin:0;border:3px solid #e8c766;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 14px 28px rgba(0,0,0,.6);align-self:start}
+.id-photo img{display:block;width:100%;height:152px;object-fit:cover;object-position:center 15%}
+.id-photo figcaption{padding:5px 4px;background:#050505;color:#ffd75e;text-align:center;font-weight:1000;font-size:.85rem;overflow-wrap:anywhere}
+.id-fields{display:grid;gap:5px;align-content:start;min-width:0}.id-fields>div{display:flex;flex-direction:column;min-width:0;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:4px}
+.id-fields small{color:#c9d8cc;font-size:.78rem}.id-fields b{font-size:.95rem;line-height:1.32;overflow-wrap:anywhere}
+.id-fields .id-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;padding-bottom:0}
+.id-stats span{display:flex;flex-direction:column;padding:5px 3px;border:1px solid rgba(255,215,94,.5);border-radius:11px;background:rgba(0,0,0,.38);text-align:center;font-size:.85rem}.id-stats b{color:#ffd75e}.id-stats small{font-size:.68rem}
+.id-medals{position:relative;z-index:1;display:flex;align-items:center;gap:9px;margin-top:9px;min-height:52px}
 .id-medal{display:flex;align-items:center;gap:5px}.id-medal small{max-width:76px;line-height:1.25}
-.id-salary{margin-inline-start:auto;display:flex;flex-direction:column;text-align:end}.id-salary b{color:#ffd75e;font-size:1.25rem}.id-salary small{color:#d8e8dc}
-.id-bottom{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-top:10px;color:#e8e2cf;font-size:.78rem;letter-spacing:.08em}
-.id-barcode{flex:1;height:34px;border-radius:5px;background:repeating-linear-gradient(90deg,#fff 0 2px,#111 2px 5px,#fff 5px 6px,#111 6px 11px,#fff 11px 13px,#111 13px 15px)}
-.id-holo{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#111;font-weight:1000;background:conic-gradient(#ffd75e,#7ee2a0,#6ec6ff,#ff9ad5,#ffd75e);box-shadow:0 0 22px rgba(255,215,94,.55)}
-.id-back-grid{position:relative;z-index:1;display:grid;grid-template-columns:132px 1fr auto;gap:16px;align-items:center;margin-top:22px;line-height:1.65}
-.id-qr{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:132px;height:132px;padding:9px;background:#fff;border-radius:14px}
+.id-salary{margin-inline-start:auto;display:flex;flex-direction:column;text-align:end}.id-salary b{color:#ffd75e;font-size:1.18rem}.id-salary small{color:#d8e8dc}
+.id-bottom{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:8px;color:#e8e2cf;font-size:.74rem;letter-spacing:.06em}
+.id-barcode{flex:1;min-width:40px;height:27px;border-radius:5px;background:repeating-linear-gradient(90deg,#fff 0 2px,#111 2px 5px,#fff 5px 6px,#111 6px 11px,#fff 11px 13px,#111 13px 15px)}
+.id-holo{display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;border-radius:50%;color:#111;font-weight:1000;background:conic-gradient(#ffd75e,#7ee2a0,#6ec6ff,#ff9ad5,#ffd75e);box-shadow:0 0 22px rgba(255,215,94,.55)}
+.id-back-grid{position:relative;z-index:1;display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:16px;line-height:1.6}
+.id-back-grid p{margin:.35em 0;overflow-wrap:anywhere}
+.id-qr{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:116px;height:116px;padding:8px;background:#fff;border-radius:13px}
 .id-qr i{background:#fff}.id-qr i.on{background:#111;border-radius:2px}
-.id-note{position:relative;z-index:1;margin-top:24px;padding:12px;border:1px solid rgba(255,215,94,.5);border-radius:14px;background:rgba(0,0,0,.36);line-height:1.7}
+.id-note{position:relative;z-index:1;margin-top:16px;padding:10px;border:1px solid rgba(255,215,94,.5);border-radius:13px;background:rgba(0,0,0,.36);line-height:1.65;font-size:.9rem}
 .officer-id-wrap>.act{width:100%;margin-top:10px}
-@media(max-width:560px){.officer-id-card{height:500px}.id-main{grid-template-columns:112px 1fr;gap:11px}.id-photo img{height:172px}.id-fields b{font-size:.92rem}.id-medals{flex-wrap:wrap}.id-salary{margin-inline-start:0}.id-back-grid{grid-template-columns:104px 1fr}.id-qr{width:104px;height:104px}.id-back-grid>.medal-photo{display:none}}
+@media(max-width:560px){
+ .officer-id-face{padding:11px;border-radius:19px}
+ .id-crest{width:38px;height:38px;font-size:1.25rem}.id-chip{width:38px;height:28px}
+ .id-main{grid-template-columns:94px minmax(0,1fr);gap:10px;margin-top:9px}
+ .id-photo img{height:124px}.id-photo figcaption{font-size:.76rem}
+ .id-fields{gap:4px}.id-fields small{font-size:.72rem}.id-fields b{font-size:.88rem;line-height:1.3}
+ .id-stats span{font-size:.78rem;padding:4px 2px}.id-stats small{font-size:.62rem}
+ .id-medals{flex-wrap:wrap;min-height:46px;margin-top:7px}.id-salary{margin-inline-start:0}.id-salary b{font-size:1.05rem}
+ .id-bottom{font-size:.68rem;gap:8px}.id-barcode{height:23px}.id-holo{width:34px;height:34px}
+ .id-back-grid{grid-template-columns:92px minmax(0,1fr);gap:11px;margin-top:12px;font-size:.9rem}
+ .id-qr{width:92px;height:92px}.id-back-grid>.medal-photo{display:none}
+ .id-note{margin-top:12px;font-size:.84rem}
+}
 @media(prefers-reduced-motion:reduce){.officer-id-card{transition:none}}
 
 /* v68 interactive house presence: animated officer, walk/sit/lie */
