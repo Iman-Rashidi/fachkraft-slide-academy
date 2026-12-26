@@ -18,7 +18,7 @@
 @media(prefers-reduced-motion:reduce){.arcade-card:active{transform:none}*{animation:none!important;transition:none!important}}
 
 .arcade-qfa{display:block;direction:rtl;text-align:right;line-height:1.9;margin-top:8px;color:#5a3d00}
-/* v105 shared feedback law: RICHTIG/FALSCH banner, star/crown fly, minus */
+/* v107 shared feedback law: RICHTIG/FALSCH banner, star/crown fly, minus */
 .gf-banner{position:relative;border-radius:18px;padding:12px 14px;margin:8px 0;text-align:center;line-height:1.75;box-shadow:0 14px 30px rgba(0,0,0,.4);animation:gfPop .45s ease both;overflow:hidden}
 .gf-banner>span[dir=ltr]{display:block;font-size:1.9rem;font-weight:1000;letter-spacing:.04em;line-height:1.15}
 .gf-banner>b{display:block;font-size:1.3rem}
@@ -34,7 +34,7 @@
 .gf-score span{background:rgba(255,255,255,.08);border-radius:999px;padding:3px 10px}
 .gf-score b{color:#ffd75e}.gf-score small{width:100%;text-align:center;color:#cfe8d6}
 @media(prefers-reduced-motion:reduce){.gf-banner,.gf-reward{animation:none!important}}
-/* v105 saved collections: correct / wrong review + practice */
+/* v107 saved collections: correct / wrong review + practice */
 .gf-col-btn{background:#ffd75e;color:#161616;border:0;border-radius:999px;padding:7px 12px;font-weight:1000;cursor:pointer;min-height:40px}
 .gf-col-backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:12px}
 .gf-col{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#12351f,#07130b);color:#fff;border:2px solid #d4af37;border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);line-height:1.8}
@@ -48,7 +48,7 @@
 .gf-col-item p{margin:4px 0}.gf-col-item small{color:#666;font-weight:800}
 .gf-col-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .gf-col small{color:#cfe8d6}
-/* v105 feedback toast for every app section (star/crown/minus) */
+/* v107 feedback toast for every app section (star/crown/minus) */
 #fbAllToast{position:fixed;inset-inline:0;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;display:grid;place-items:center;pointer-events:none;padding:0 14px}
 .fb-toast{text-align:center;border-radius:20px;padding:12px 22px;line-height:1.5;box-shadow:0 18px 44px rgba(0,0,0,.5);animation:gfPop .45s ease both;max-width:min(440px,100%)}
 .fb-toast.ok{background:linear-gradient(145deg,#eaffea,#b9f0c2);color:#075e27;border:3px solid #1e9e4a}
@@ -58,7 +58,7 @@
 .fb-toast b{display:block;font-size:1.15rem}.fb-toast small{font-weight:1000}
 .fb-toast.still,.fb-toast.still .fb-toast-icon{animation:none!important}
 @media(prefers-reduced-motion:reduce){.fb-toast,.fb-toast-icon{animation:none!important}}
-/* v105 profile avatar progression */
+/* v107 profile avatar progression */
 .avatar-home{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .avatar-home-tx{flex:1;min-width:min(260px,100%)}
 .avatar-svg{border-radius:24px;box-shadow:0 14px 34px rgba(0,0,0,.45);flex:none}
@@ -73,7 +73,7 @@
 .mission-row{background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.5);border-radius:14px;padding:9px 12px;margin:7px 0;line-height:1.7}
 .mission-row.done{border-color:#1e9e4a;background:rgba(30,158,74,.16)}
 .mission-row p{margin:2px 0}
-/* v105 design proposals: module colours, lifelines, Offene Akten, bot bubble */
+/* v107 design proposals: module colours, lifelines, Offene Akten, bot bubble */
 .module-legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .module-chip{color:#fff;border-radius:999px;padding:6px 11px;font-weight:900;font-size:.86rem}
 .lifeline-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;background:#101418;color:#ffd75e;border:1px solid #c9a227;border-radius:14px;padding:8px 10px;margin:8px 0;font-weight:900}
@@ -85,7 +85,7 @@
 .hk-botbubble .hk-bubble-ava{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#14264c;color:#ffd75e;font-weight:1000;font-size:1.1rem}
 .hk-botbubble .hk-golden{flex:1;line-height:1.55}
 .hk-botbubble .hk-golden b{color:#8a6d1a}
-/* v105 officer rank ladder: simple -> vest -> suit -> Sergeant..General */
+/* v107 officer rank ladder: simple -> vest -> suit -> Sergeant..General */
 .rank-ladder{display:grid;gap:7px;margin:8px 0}
 .rank-step{display:flex;gap:10px;align-items:center;text-align:start;width:100%;min-height:56px;border-radius:15px;border:2px solid rgba(212,175,55,.45);background:rgba(255,255,255,.05);color:#fff;padding:9px 12px;cursor:pointer;font:inherit}
 .rank-step.unlocked{border-color:#1e9e4a;background:rgba(30,158,74,.14)}
@@ -99,7 +99,7 @@
 .rank-poster img{width:100%;border-radius:12px;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.rank-step{transition:none}}
 
-/* v105 realistic officer photos + exact cropped medals */
+/* v107 realistic officer photos + exact cropped medals */
 .avatar-photo-wrap{position:relative;display:inline-block;flex:none;border-radius:22px;overflow:hidden;border:3px solid #d4af37;box-shadow:0 14px 34px rgba(0,0,0,.55);background:#050505}
 .avatar-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 18%}
 .avatar-photo-rank{position:absolute;inset-inline:0;bottom:0;padding:7px 8px;background:linear-gradient(transparent,rgba(0,0,0,.92));color:#ffd75e;font-weight:1000;text-align:center;font-size:.82rem}
@@ -113,7 +113,7 @@
 .rank-photo.locked-img{filter:grayscale(1) brightness(.55)}
 .avatar-center{text-align:center}
 
-/* v105 participants realistic avatars/ranks/medals/XP */
+/* v107 participants realistic avatars/ranks/medals/XP */
 .participants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .participant-card{display:flex;gap:8px;align-items:center;padding:8px;border:2px solid rgba(212,175,55,.5);border-radius:16px;background:linear-gradient(145deg,rgba(18,53,31,.72),rgba(0,0,0,.55));color:#fff;min-width:0}
 .participant-card.active{border-color:#ffd700;box-shadow:0 0 0 2px rgba(255,215,0,.35)}
@@ -129,7 +129,7 @@
 .hk-bubble-photo{width:48px;height:60px;flex:none;object-fit:cover;object-position:center 15%;border-radius:12px;border:2px solid #c9a227}
 @media(max-width:560px){.participants{grid-template-columns:1fr 1fr}.participant-photo{width:44px;height:60px}.participant-medal{max-width:40px}.participant-medal img{width:34px;height:42px}.participant-medal small{display:none}}
 
-/* v105 natural realistic medals (no emoji/sticker look) */
+/* v107 natural realistic medals (no emoji/sticker look) */
 .medal-photo{width:var(--medal-size,54px);height:calc(var(--medal-size,54px)*1.18);object-fit:cover;object-position:center;border:0;border-radius:12px;box-shadow:0 10px 22px rgba(0,0,0,.58),0 2px 5px rgba(0,0,0,.45)}
 .medal-inline{display:inline-block;width:var(--medal-size,28px);height:calc(var(--medal-size,28px)*1.18);object-fit:cover;object-position:center;vertical-align:middle;border-radius:7px;box-shadow:0 6px 14px rgba(0,0,0,.55);margin-inline:2px}
 .medal-chip{background:linear-gradient(160deg,rgba(35,28,10,.88),rgba(0,0,0,.62));box-shadow:inset 0 1px 0 rgba(255,215,94,.25),0 8px 18px rgba(0,0,0,.35)}
@@ -138,7 +138,7 @@
 .celebration-medal img{width:112px;height:132px;object-fit:cover;border-radius:20px;box-shadow:0 18px 38px rgba(0,0,0,.68)}
 .locked-medal .medal-photo{filter:grayscale(.85) brightness(.62)}
 
-/* v105 motivation panel */
+/* v107 motivation panel */
 .motivation-panel{margin:12px 0;padding:12px;border:1px solid rgba(212,175,55,.55);border-radius:16px;background:linear-gradient(145deg,rgba(212,175,55,.14),rgba(0,60,40,.18))}
 .motivation-panel h3{margin:0 0 10px}
 .motivation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
@@ -147,7 +147,7 @@
 .motivation-medal>div{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
 .motivation-box .bar{margin:4px 0}
 
-/* v105 wallet, market, energy, garage, realistic rotating photos */
+/* v107 wallet, market, energy, garage, realistic rotating photos */
 .wallet-panel{margin:12px 0;padding:14px;border:2px solid rgba(212,175,55,.65);border-radius:18px;background:linear-gradient(145deg,rgba(212,175,55,.16),rgba(0,60,40,.22));line-height:1.8}
 .wallet-balance{font-size:1.15rem}.wallet-balance b{color:#ffd75e;font-size:1.45rem}
 .wallet-balance small{display:block;color:#d8e8dc}
@@ -193,7 +193,7 @@ body[data-table-theme="table-navy"] .nd-board{outline-color:#4da3ff}
 body[data-table-theme="table-purple"] .nd-board{outline-color:#b07fe8}
 body[data-table-theme="table-crimson"] .nd-board{outline-color:#ff5a68}
 body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
-/* v105 mini-games */
+/* v107 mini-games */
 .mini-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .mini-head h1{margin:4px 0}.mini-wallet{font-weight:1000;color:#ffd75e;text-align:end}
 .mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
@@ -215,7 +215,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .mini-result-car{width:min(520px,100%);height:240px;object-fit:cover;border-radius:18px;border:2px solid #d4af37}
 @media(prefers-reduced-motion:reduce){.shoot-target{animation:none}.shop-photo img,.drive-car{transition:none}}
 
-/* v105 shooting range exact graphic, aim, recoil, hit marker, archery */
+/* v107 shooting range exact graphic, aim, recoil, hit marker, archery */
 .shoot-range{cursor:crosshair}
 .shoot-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
 .shoot-range.recoil{animation:shootRecoil .28s ease both}
@@ -236,7 +236,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .archery-draw{width:100%;min-height:72px;touch-action:none;user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.shoot-range.recoil,.hit-marker{animation:none}}
 
-/* v105 officer house */
+/* v107 officer house */
 .house-panel .house-exterior{height:220px}
 .house-exterior{height:240px}
 .house-room{margin:12px 0;padding:12px;border:2px solid rgba(212,175,55,.6);border-radius:18px;background:rgba(0,0,0,.34);line-height:1.7}
@@ -246,7 +246,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .house-placed img{width:100%;height:76px;object-fit:cover;border-radius:10px}
 @media(max-width:560px){.house-room-photo{height:230px}.house-exterior{height:190px}}
 
-/* v105 officer ID card: mirrored-text fix + compact phone layout.
+/* v107 officer ID card: mirrored-text fix + compact phone layout.
    IMPORTANT: no filter/opacity/overflow/clip on .officer-id-card —
    grouping properties force transform-style:flat in mobile browsers,
    which breaks backface-visibility and mirrors the front text. */
@@ -299,7 +299,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 }
 @media(prefers-reduced-motion:reduce){.officer-id-card{transition:none}}
 
-/* v105 interactive house presence: animated officer, walk/sit/lie */
+/* v107 interactive house presence: animated officer, walk/sit/lie */
 .house-scene{position:relative;height:380px;border:3px solid #d4af37;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .house-scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .house-scene::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
@@ -336,7 +336,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 @media(max-width:560px){.house-scene{height:340px}.house-char{width:112px;left:40%}.house-char img{width:112px;height:150px}.house-char.act-sleep{left:14%;bottom:27%}.house-bubble{max-width:86%;font-size:.9rem}.house-hotspot{font-size:.88rem;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.house-char,.house-hotspot,.house-zzz{animation:none;transition:none}}
 
-/* v105 character actions: walk / shop / shooting pose / driving cockpit */
+/* v107 character actions: walk / shop / shooting pose / driving cockpit */
 .char-hub{line-height:1.7}.char-stage{position:relative;height:340px;border:3px solid #d4af37;border-radius:20px;overflow:hidden;background:#000}
 .char-stage-bg,.char-walk-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .char-figure{margin:0;text-align:center;filter:drop-shadow(0 16px 22px rgba(0,0,0,.75))}
@@ -404,7 +404,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 @media(max-width:560px){.char-stage{height:320px}.char-stage .char-figure{left:34%}.char-pose-fig img{width:72px;height:98px}.drive-cockpit{grid-template-columns:1fr}.drive-dash{grid-template-columns:1fr 1fr}.char-seated img{width:96px;height:124px}.drive-wheel{width:88px;height:88px;margin-left:-44px}}
 @media(prefers-reduced-motion:reduce){.char-walking,.char-shopping,.char-shop-item,.char-recoil .char-pose-fig,.char-stage .char-figure{animation:none}.char-walking{left:42%}}
 
-/* v105 virtual life */
+/* v107 virtual life */
 .life-col{max-width:760px}
 .life-wrap{display:grid;gap:14px}
 .life-hero{position:relative;border-radius:18px;overflow:hidden;border:2px solid #c9a227;background:#0b0b0b;color:#fff;min-height:230px}
@@ -447,7 +447,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 @media(prefers-reduced-motion:reduce){.life-hero-fig img{animation:none}}
 
 
-/* v105 starter pack + daily bonus */
+/* v107 starter pack + daily bonus */
 .starter-panel,.daily-panel{margin:12px 0;padding:16px;border:3px solid #ffd700;border-radius:20px;background:linear-gradient(150deg,rgba(255,215,0,.22),rgba(0,60,40,.35) 55%,rgba(0,0,0,.55));color:#fff;line-height:1.75;box-shadow:0 14px 36px rgba(0,0,0,.45)}
 .starter-panel h3,.daily-panel h3{margin:0 0 8px;color:#ffd75e}
 .starter-panel.done,.daily-panel.done{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-color:#35d07f}
@@ -490,7 +490,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 @media(max-width:560px){.daily-cards{gap:8px}.daily-card,.daily-card-inner{min-height:160px;height:160px}.daily-card-back{font-size:2.4rem}.starter-contents img{height:88px}.bonus-card{padding:16px}}
 @media(prefers-reduced-motion:reduce){.starter-claim,.bonus-crown,.bonus-confetti i,.bonus-card{animation:none}.daily-card-inner{transition:none}}
 
-/* v105 IHK Security Life Sim */
+/* v107 IHK Security Life Sim */
 .ls-wrap{display:grid;gap:16px}
 .ls-panel{background:linear-gradient(160deg,#151a12,#0b0b0b);border:2px solid #c9a227;border-radius:18px;padding:16px;color:#f5ecd2;line-height:1.75}
 .ls-panel h3{color:#ffd75e;margin-top:0}
@@ -529,10 +529,10 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .ls-center img{width:100%;height:150px;object-fit:cover;border-radius:14px}
 .ls-center h4{margin:4px 0;color:#ffd75e}.ls-center p{margin:2px 0}
 
-/* v105 optional collection badge */
+/* v107 optional collection badge */
 .shop-optional-badge{display:block;margin:6px 0;padding:7px 9px;border:1px solid #d4af37;border-radius:12px;background:rgba(212,175,55,.14);color:#ffe9a8;line-height:1.6}
 
-/* v105 exact-aim mini range: hand + pistol follow the aim, flash + shell */
+/* v107 exact-aim mini range: hand + pistol follow the aim, flash + shell */
 .shoot-range{touch-action:none}
 .shoot-target{pointer-events:none}
 .shoot-hand{position:absolute;right:4%;bottom:6%;width:150px;height:54px;z-index:6;pointer-events:none;transform-origin:88% 70%;transition:transform .06s linear;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))}
@@ -545,7 +545,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 @keyframes shellEject{0%{transform:translate(0,0) rotate(0)}45%{transform:translate(64px,-118px) rotate(340deg)}78%{transform:translate(112px,26px) rotate(620deg)}100%{transform:translate(128px,8px) rotate(760deg);opacity:.85}}
 @media(prefers-reduced-motion:reduce){.shoot-flash,.shoot-shell{animation:none}.shoot-hand{transition:none}}
 
-/* v105 luxury house: visible tiers, lighting glow, placed decor in scene */
+/* v107 luxury house: visible tiers, lighting glow, placed decor in scene */
 .house-luxury{margin:10px 0;padding:12px;border:2px solid #d4af37;border-radius:16px;background:linear-gradient(160deg,rgba(40,30,5,.92),rgba(0,0,0,.9));color:#fff;line-height:1.7;display:flex;flex-direction:column;gap:5px}
 .house-luxury b{color:#ffd75e}
 .house-scene.tier-2{border-color:#e8c766;box-shadow:0 18px 44px rgba(212,175,55,.28)}
@@ -563,14 +563,14 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 @media(max-width:560px){.house-decor img{height:64px}.house-decor figcaption{font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){.house-glow{mix-blend-mode:normal}}
 
-/* v105 companion profile card */
+/* v107 companion profile card */
 .companion-card{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#141820,#080c12);color:#fff;border:1px solid #c9a227;border-radius:18px;padding:12px;margin:10px 0;text-align:start}
 .companion-card img{width:86px;height:86px;border-radius:16px;object-fit:cover;object-position:center 16%;border:2px solid #c9a227;flex:0 0 auto}
 .companion-card b{color:#f5d76e}
 .companion-card p{margin:4px 0;font-size:13px;line-height:1.55}
 .companion-card small{opacity:.9;font-size:12px}
 
-/* v105 couple everywhere: officer + partner always together */
+/* v107 couple everywhere: officer + partner always together */
 .couple-card{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#141820,#080c12);color:#fff;border:1px solid #c9a227;border-radius:18px;padding:12px;margin:10px 0;text-align:start;box-shadow:0 10px 28px rgba(0,0,0,.28)}
 .couple-card .couple-poster{width:150px;max-width:42vw;aspect-ratio:1080/642;object-fit:cover;object-position:center 18%;border-radius:14px;border:2px solid #c9a227;flex:0 0 auto;background:#080c12}
 .couple-card.compact{padding:8px;border-radius:14px}.couple-card.compact .couple-poster{width:104px;border-radius:10px}
@@ -583,7 +583,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .life-home>img[src*="couple"],.ls-home>img[src*="couple"]{object-fit:cover;object-position:center 18%}
 @media(max-width:560px){.couple-card{align-items:flex-start}.couple-card .couple-poster{width:112px}.couple-card.compact .couple-poster{width:84px}.couple-card p{font-size:12px}.couple-figure .couple-pair{height:150px}.couple-house-char .couple-pair,.couple-ls-char .couple-pair{height:132px;min-width:124px}.couple-hero-fig .couple-pair{height:160px;min-width:140px}}
 
-/* v105 in-house weapon room + shooting room */
+/* v107 in-house weapon room + shooting room */
 .house-armory,.house-range{margin:12px 0;padding:12px;border:1px solid #c9a227;border-radius:18px;background:linear-gradient(160deg,#141820,#080c12);color:#fff}
 .house-armory h4,.house-range h4{color:#f5d76e;margin:6px 0}.house-armory p,.house-range p{line-height:1.6}
 .house-weapon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
@@ -607,7 +607,7 @@ body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
 .house-range-couple{position:absolute;left:10px;bottom:10px;display:flex}.house-range-couple img{width:62px;height:82px;object-fit:cover;object-position:center 12%;border:2px solid #c9a227;background:#080c12}.house-range-couple img:first-child{border-radius:12px 0 0 12px}.house-range-couple img:last-child{border-radius:0 12px 12px 0;border-inline-start:0}
 @media(max-width:560px){.house-range-stage{height:54vh;min-height:320px}.house-range-target{width:76px;height:76px}.house-range-weapon{width:112px}.house-range-weapon.weapon-ak,.house-range-weapon.weapon-scoped{width:168px}.house-range-couple img{width:48px;height:64px}}
 
-/* v105 house furniture: bright realistic items, no overlap with couple */
+/* v107 house furniture: bright realistic items, no overlap with couple */
 .house-scene{background:#dfeaf5}
 .house-scene-bg{filter:brightness(1.22) saturate(1.08);z-index:0}
 .house-scene::after{display:none}

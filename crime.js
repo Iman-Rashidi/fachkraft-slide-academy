@@ -1,10 +1,10 @@
 "use strict";
-/* v105 Crime Observation — security sees a crime in a realistic game
+/* v107 Crime Observation — security sees a crime in a realistic game
    environment and executes the response step by step:
    observe -> assess -> alarm -> de-escalate -> §127 decision ->
    handcuff decision -> macro report -> police handover. XP reward. */
 (function(){
-var KEY="ihk-crime-observation-v105";var OLD_KEY="ihk-crime-observation-v104";
+var KEY="ihk-crime-observation-v107";var OLD_KEY="ihk-crime-observation-v106";
 var STEPS=[
  {id:"observe",icon:"👀",fa:"۱) مشاهده جرم",de:"1. Tat beobachten"},
  {id:"assess",icon:"🧠",fa:"۲) ارزیابی خطر و جرم",de:"2. Gefahr und Tat bewerten"},
@@ -173,7 +173,7 @@ function render(){
   '<small>امتیاز مرحله‌ها: '+S.score+'/80 · تلاش‌ها: '+S.attempts+' · جواب غلط XP کم نمی‌کند؛ توضیح را بخوان و دوباره تلاش کن.</small></section>';
  document.getElementById("crimeObservation").innerHTML=
  '<div class="crime-back"><div class="crime-box" dir="rtl" role="dialog" aria-label="مشاهده جرم و اجرای مرحله‌به‌مرحله">'+
- '<div class="crime-top"><b>👀 مشاهده جرم و اجرای امنیت v105<br><small dir="ltr">Tat beobachten & Schritt für Schritt handeln</small></b>'+
+ '<div class="crime-top"><b>👀 مشاهده جرم و اجرای امنیت v107<br><small dir="ltr">Tat beobachten & Schritt für Schritt handeln</small></b>'+
  '<button onclick="CrimeObservation.close()">✕ بستن · Zu</button></div>'+
  cityMapHtml(c)+sceneHtml(c,Math.min(S.step,7))+
  '<div class="crime-steps">'+STEPS.map(function(x,i){return '<span class="'+(i<S.step||S.finished?"done":i===S.step?"on":"")+'">'+x.icon+' '+esc(x.fa)+'</span>';}).join("")+'</div>'+
@@ -187,7 +187,7 @@ function close(){persist();var el=document.getElementById("crimeObservation");if
 function start(id){S.scenario=id;S.step=0;S.attempts=0;S.score=0;S.finished=false;S.cuffed=false;S.msg="";persist();render();}
 function saveMacroToReport(c){
  try{
-  var key="ihk-incident-reports-v105",old="ihk-incident-reports-v104";
+  var key="ihk-incident-reports-v107",old="ihk-incident-reports-v105";
   var data=JSON.parse(localStorage.getItem(key)||localStorage.getItem(old)||"null")||{reports:[],rewardDay:"",rewarded:{},draft:{}};
   data.draft=Object.assign({},data.draft||{},{
    template:c.id==="theft"||c.id==="assault"||c.id==="burglary"?"theft127":c.id==="vandalism"||c.id==="drunk"?"hausrecht":"deescalation",

@@ -1,3 +1,52 @@
+# Fachkraft Slide Academy v107 — Open World RP City + priority systems
+
+Priority systems first (before further 3D upgrades):
+- Radio teammate HUD: partner status, Elias dispatch / Julia police
+  channel, district, server-score queue, quick position/backup/report.
+- Mission tablet (📱): home, missions, security contracts, team/radio,
+  server scoring. Five security contracts with objectives, reputation
+  requirement and once-per-day idempotent payment.
+- Server scoring with idempotency: every scored mission/event/story/
+  contract is written to a persistent outbox with one stable
+  `client_attempt_id`; retries reuse the same key. SQL migration
+  `supabase-v2-2/schema_city_rp_v1.sql` (`submit_city_mission_v1`)
+  recomputes rewards from an allowlist, unique (user, key) and
+  (user, kind, ref, day), replay returns `idempotent_replay=true`.
+  Not live: needs Supabase Project URL + anon key + user JWT through
+  the secure flow; never service_role in the frontend. Offline scores
+  stay safely queued locally and are never double-awarded.
+
+Open world RP city (existing three3d extended, progress preserved):
+- Districts centre/commercial/security/residential/industrial/
+  transport/park; 24 registry buildings drive 3D, colliders, minimap,
+  navigation and missions. Enterable police/fire/hospital/café/
+  restaurant/warehouse/bus station with interiors; park/plaza/parking.
+- Modern realistic minimalism, PBR materials (glass/metal/painted),
+  muted palette, clean signs, shared materials for phone performance.
+- 22 intelligent citizens: identity, job, personality, daily routine,
+  memory/attitude, contextual Persian/German dialogue, incident
+  reactions, LOD labels/animation. Traffic routes with traffic-light
+  and pedestrian stopping; taxi/ambulance/fire/police vehicles.
+- 10 city missions with legal basis, career/story chapters, team
+  radio, reputation, economy, random events.
+- Day/night + clear/cloudy/rain/fog, lamps, rain points, faces stay
+  readable at night. Minimap zoom 1/2/3 with real coordinates.
+- Optional GLB characters under `assets/characters/` with silent
+  procedural fallback (see that folder's README). No GLB files yet.
+- Characters bigger (scale 1.62, head 1.95); woman clearly feminine:
+  long hair to the waist, A-line skirt with gold hem, fitted jacket,
+  narrower shoulders/waist; officer broad chest/shoulders, trousers.
+- Wardrobe & equipment clearly visible in the house (hanging uniforms,
+  vest, radio, handcuffs, torch, first aid, boots) plus a wardrobe
+  panel; exit to the city clearly marked with glowing green frame,
+  sign, floor arrows, quickbar button and minimap marker.
+- HUD no-overlap layout: stats top-left, minimap top-centre,
+  close/face top-right, quickbar left, actions right, radio HUD
+  bottom-centre above controls; redundant buttons moved into tablet.
+- Save migration from v105 (`ihk-city-rp-v107` in unified save);
+  XP/money/stage untouched. Legal content NEEDS_LEGAL_REVIEW,
+  not official IHK. NOT published yet — phone/cloud test first.
+
 # Fachkraft Slide Academy v105 — Steal a police car, drive & escape
 
 - Officer + partner can steal either parked blue police car in the
@@ -796,3 +845,25 @@ Realistic game environment with full city map at the top, house/shooting room as
 ## v101 beautiful house + training weapons
 
 Bright house rooms/walls, TV, vases, daylight window, entrance/exit door, rugs, dining table, kitchen, bathroom/toilet and fridge. Officer and partner both carry holstered training weapons in normal mode, hold training weapons at the armory/range and shoot targets only. Handcuffs are used in missions only when the §127 StPO conditions are legally met and proportionate.
+
+## v107 — Apartment / Exit / Face modules (local, not published)
+
+- `apartment-v107.js`: single fixture registry (bed, desk, TV, window,
+  wardrobe/equipment, sofa, dining, kitchen, fridge, armory, bathroom,
+  toilet, door), bilingual fa/de labels, one exit coordinate set.
+- `apartment-exit-v107.js`: animated hinged door at x=0, z=6.6; frame,
+  interact point (0, 5.9), threshold (z=6.35), wall gap and dynamic
+  collider all aligned; closed door blocks, open door lets both cross
+  to the city, return via home door closes it.
+- `character-face-v107.js`: one shared procedural face standard for
+  officer (beard) and partner (lashes, long hair): eyelids, iris/pupil/
+  highlight, brows, nose wings/nostrils, lips, ears. Base face stays
+  visible under the photo shell, so identity never depends on the image.
+- Duplicates removed: second rug, duplicate window, duplicate closed
+  wardrobe/mirror, static door panel/frame/sign, duplicate room labels;
+  kitchen shrunk so it no longer overlaps fridge/armory; equipment
+  shelf moved out of the bathroom into the wardrobe wall.
+- Save migration from v106 preserved; XP/money/stage untouched.
+- Tests: `npm test` PASS incl. v107 apartment/exit/face; precache 168.
+- Honest limit: procedural face/geometry, not photoreal GLB; cloud and
+  Samsung S23 Ultra phone confirmation still needed before publishing.
