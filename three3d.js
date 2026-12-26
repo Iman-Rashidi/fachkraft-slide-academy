@@ -968,13 +968,14 @@ function trafficStopSignDecision130(car,ctx,fx,fz,dt){
   if(lon>0&&lon<9&&lat<2.8&&(!nearest||lon<nearest.distance))
    nearest={id:String(s.id||"stop-sign"),distance:lon};
  });
- if(!nearest)return false;
+ if(!nearest){car.stopSignPassed130=null;return false;}
  if(car.stopSignPassed130===nearest.id)return false;
  if(car.stopSignApproach130!==nearest.id){
   car.stopSignApproach130=nearest.id;
   car.stopSignHold130=TRAFFIC_LAWS130.stopSignHoldSeconds;
  }
- if(nearest.distance>4.2)return true;
+ if(nearest.distance>trafficStoppingDistance130(car.speed,
+   ctx.grip130==null?1:ctx.grip130))return false;
  if(Math.abs(finiteOr(car.speed,0))>0.15)return true;
  car.stopSignHold130=Math.max(0,finiteOr(car.stopSignHold130,0)-Math.max(0,dt));
  if(car.stopSignHold130>0)return true;
@@ -1005,7 +1006,7 @@ function trafficStep(car,dt,ctx){
   var lat=(car.x-prev[0])*uz-(car.z-prev[1])*ux; /* + = left of travel */
   car.laneOffset130=Math.round(lat*100)/100;
   car.lane130=laneFor130(ux,uz,car.x,car.z);
-  var corr=Math.max(-0.55,Math.min(0.55,-(lat-targetLat)*0.9)); /* legal lane centre / emergency pull-right */
+  var targetLat=0; /* emergency pull-right offset, normally lane centre */
   /* v130 indicator before the turn at the next waypoint */
   car.indicator130=null;
   if(route.length>2&&dist<13){
@@ -1059,8 +1060,9 @@ function trafficStep(car,dt,ctx){
   /* Siren approaching from behind: move toward the right edge and yield. */
   var emergency=trafficEmergencyYield130(car,ctx.vehicles,fx,fz);
   car.emergencyYield130=!!emergency;
-  var targetLat=emergency?-0.48:0;
+  targetLat=emergency?-0.48:0;
   if(emergency)want=Math.min(want,emergency.distance<9?0:2.2);
+  var corr=Math.max(-0.55,Math.min(0.55,-(lat-targetLat)*0.9)); /* m/s toward legal lane position */
   /* Pedestrian priority: never drive through a crossing pedestrian,
      including when a simulated driver distraction event is active. */
   (ctx.people||[]).forEach(function(p){
