@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v80 — third-person 3D prototype UI (phone-first) */
+/* IHK Security Life Sim v81 — third-person 3D prototype UI (phone-first) */
 .t3d-overlay{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none;font-family:inherit}
 .t3d-stage{position:absolute;inset:0}
 .t3d-stage canvas{display:block;width:100%;height:100%}
@@ -31,7 +31,7 @@
 .t3d-done{margin-top:16px;width:100%;background:#c9a227;color:#14100c}
 @media (max-width:480px){.t3d-joy{width:118px;height:118px}.t3d-btns{grid-template-columns:repeat(2,66px)}.t3d-btns button{width:66px;height:66px}.t3d-btns .t3d-act{width:142px}.t3d-hud{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.t3d-prompt,.t3d-toast{transition:none}}
-/* v80 training armory + optional range + face view */
+/* v81 training armory + optional range + face view */
 .t3d-face-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);inset-inline-end:10px;background:rgba(8,12,18,.75);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:4}
 .t3d-face-btn.on{background:#c9a227;color:#14100c}
 .t3d-armory{position:absolute;inset:0;z-index:8;background:rgba(5,8,12,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px}

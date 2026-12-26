@@ -1,3 +1,13 @@
+## v81 — Urgent Fix: Touch Direction, Cone Head, Black Tactical Officer
+
+- Left/right touch fixed: joystick right now moves to camera/screen right (movement X sign was mirrored; tap-floor inverse corrected to match). Camera swipe unchanged (drag right = look right, as in the uploaded prototype).
+- Huge cone head fixed: hair sphere scale.y was overwritten to 1 (unit sphere), producing the tall cone in the phone screenshot; now scaled proportionally, fringe reduced, saved mohawk migrates to short hair.
+- Childish blue/green uniform removed: default and saved-avatar migration to black tactical uniform/vest (old non-black colours reset), black MOLLE vest with mag pouches and backpack, black gloves, knee pads, range headset with mic, radio kept.
+- German flag patch kept on both upper arms and Iran flag patch added below it on both arms (3D curved patches + 2D fallback), per reference image.
+- AK now held in hands in 3D near the armory/range with aiming pose; range canvas is now an indoor black-gold range with the officer (headset, patches, black uniform) holding the selected gun with black gloves.
+- Walking footstep sounds synced to gait phase (alternate feet, louder/sharper when running/sprinting, silent while sitting/airborne/UI open); door open/close sounds (latch, hinge creak, thud) on apartment door, home door, wardrobe and armory cabinet. WebAudio, respects mute.
+- Version/cache bumped to v81; storage keys unchanged. Honest limit: still procedural low-poly PWA character, not a photorealistic GLB/PUBG model; real face photo shell kept. Not yet phone-verified.
+
 ## v80 — German Flag Sleeve Patch
 
 - German flag patch (black-red-gold, gold border) added on both upper arms of the 3D character, curved around the outer sleeve so it follows arm swing/animation; placement/colours per the reference image (procedural canvas texture, reference image itself not embedded). Also drawn on both arms in the 2D offline fallback and in standalone `ihk-wohnung-3d.html`.
