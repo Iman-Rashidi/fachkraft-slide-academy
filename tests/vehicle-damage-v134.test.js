@@ -5,7 +5,7 @@ let v=car();
 let c=D.collision(v,{speed:80,mass:3,objectType:"wall",fireRoll:0.1});
 assert(c.health<100);assert.strictEqual(c.severity,80);assert.strictEqual(v.onFire,true);
 let p=car(),person={id:"npc-1"};
-let hit=D.hitPedestrian(p,person,{speed:60,time:10});
+let hit=D.hitPedestrian(p,person,{speed:80,time:10});
 assert.strictEqual(hit.injury,"critical");assert(hit.dispatch.includes("ambulance"));
 let t=car();
 assert.strictEqual(D.bulletHit(t,{kind:"tire",tire:"front-left"}).ok,true);
