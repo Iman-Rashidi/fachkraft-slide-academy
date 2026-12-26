@@ -8,7 +8,7 @@
    German + Persian. Normal move: vocab/concept/paragraph card, correct
    confirms the move (+10 XP, hint +5, free-hint token keeps +10), wrong
    cancels ONLY that move (die is spent, checker stays, no penalty) with a
-   Persian explanation. Hit move: legal/trap paragraph challenge (+15 XP).
+   Persian explanation. Hit move: legal/trap paragraph challenge (+10 XP, hint +5).
    Win: bear off all 7 (+20 XP). No timer. Dice shake in a bowl (کاسه),
    pour out, tumble and settle, with generated WebAudio rattle + subtle
    Iranian music (arcade-audio.js). Offline MVP; online server state/RPC in
@@ -175,7 +175,7 @@ const saveT=()=>{try{localStorage.setItem(KEY,JSON.stringify(T));}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const wrap=()=>document.getElementById("gameWrap");
 const GF=()=>window.GameFeedback;
-const fb=(ok,fa,milestone,item)=>{const g=GF();if(g)g.record("nard",ok,fa,{milestone:!!milestone,item});};
+const fb=(ok,fa,milestone,item,opts)=>{const g=GF();if(g)g.record("nard",ok,fa,{milestone:!!milestone,item,...(opts||{})});};
 const fbHtml=()=>{const g=GF();return g?g.score("nard")+g.banner("nard"):"";};
 
 const reduced=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -227,7 +227,7 @@ window.nardStart=function(){
  const a=audio();if(a){a.unlock();a.startMusic();}
  const seq=++gameSeq;
  G={seq,b:initialBoard(),turn:"w",dice:[],rolled:[],phase:"roll",selected:null,
-  pending:null,hintUsed:false,freeHints:0,xp:0,msg:"نوبت توست؛ تاس‌ها را در کاسه تکان بده و بریز.",
+  pending:null,hintUsed:false,freeHints:0,xp:0,botXp:0,msg:"نوبت توست؛ تاس‌ها را در کاسه تکان بده و بریز.",
   explain:"",rolling:null,lastRoll:null,botRunning:false,progressAt:Date.now(),recoveries:0};
  startWatchdog(seq);render();
 };
@@ -287,17 +287,21 @@ function boardHtml(){
  </div>`;
 }
 function scoreHtml(){
- return `<div class="nd-score" dir="rtl">
+ const participants=window.Participants?window.Participants.html({
+  user:{xp:G.xp,tricks:G.b.offW,active:G.turn==="w"},
+  sara:{xp:G.botXp||0,tricks:G.b.offB,active:G.turn==="b"},
+  murat:{},lena:{}}):"";
+ return participants+`<div class="nd-score" dir="rtl">
  <span>⚪ تو · اقدام امنیتی<b>${G.b.offW}/7 خارج</b>Bar: ${G.b.barW}</span>
  <span>⭐ دانش این دور<b>${G.xp} XP</b>توکن راهنمای رایگان: ${G.freeHints} 🎁</span>
- <span>⚫ ربات · خطرها<b>${G.b.offB}/7 خارج</b>Bar: ${G.b.barB}</span></div>`;
+ <span>⚫ Sara · خطرها<b>${G.b.offB}/7 خارج</b>Bar: ${G.b.barB} · دانش Sara ${G.botXp||0} XP</span></div>`;
 }
 function questionHtml(){
  if(!G.pending)return"";
  const q=G.pending.q;
  return `<div class="nd-q" dir="rtl">
  <div class="nd-q-head" dir="ltr"><b>${G.pending.move.hit?"⚔️ Recht · Legal/Trap Challenge":"📚 Modul: "+esc(q.domainDe)}</b><span dir="rtl">${esc(q.domainFa)}${q.pointLabel?" · "+esc(q.pointLabel):""}</span>
- <span>${esc(q.term)} · +${G.pending.move.hit?15:(G.hintUsed&&!G.pending.freeHint?5:10)} XP</span></div>
+ <span>${esc(q.term)} · +${G.hintUsed&&!G.pending.freeHint?5:10} XP</span></div>
  <p class="de" dir="ltr">${esc(q.qDe)}
  <button class="nd-mini" onclick="nardSpeak()" aria-label="تلفظ آلمانی">🔊</button></p>
  <p class="fa">${esc(q.qFa)}</p>
@@ -435,16 +439,16 @@ window.nardAnswer=async function(idx){
  const {move,q,freeHint}=G.pending;const ok=q.options[idx].ok;
  spendDie(move.die);G.pending=null;G.selected=null;
  if(ok){
-  const xp=move.hit?15:(G.hintUsed&&!freeHint?5:10);
+  const xp=(G.hintUsed&&!freeHint?5:10);
   G.b=applyMove(G.b,"w",move);G.xp+=xp;T.xp+=xp;saveT();
   G.explain=`✅ درست! +${xp} XP. <b dir="ltr">${esc(q.correctDe)}</b><br>${esc(q.explainFa)}`;
   G.msg=move.hit?"زیدی! مهره سیاه به Bar رفت. ⚔️":
    move.to==="off"?"مهره خارج شد! 🏁":"حرکت انجام شد.";
-  fb(true,q.explainFa,move.hit,{term:q.term,de:q.qDe,fa:q.qFa,correctDe:q.correctDe,explainFa:q.explainFa});
+  fb(true,q.explainFa,false,{term:q.term,de:q.qDe,fa:q.qFa,correctDe:q.correctDe,explainFa:q.explainFa,domainId:q.domainId},{hint:!!(G.hintUsed&&!freeHint),domainId:q.domainId});
  }else{
   G.explain=`❌ اشتباه، جریمه نیست؛ فقط همین حرکت لغو شد. پاسخ درست: <b dir="ltr">${esc(q.correctDe)}</b><br>${esc(q.explainFa)}`;
   G.msg="مهره سر جایش ماند؛ با تاس‌های مانده ادامه بده.";
-  fb(false,q.explainFa,false,{term:q.term,de:q.qDe,fa:q.qFa,correctDe:q.correctDe,explainFa:q.explainFa});
+  fb(false,q.explainFa,false,{term:q.term,de:q.qDe,fa:q.qFa,correctDe:q.correctDe,explainFa:q.explainFa,domainId:q.domainId},{domainId:q.domainId});
  }
  if(winner(G.b)==="w")return finish("w");
  if(!G.dice.length||!legalMoves(G.b,"w",G.dice).length){
@@ -479,7 +483,7 @@ async function aiTurn(seq){
    if(!moves.length){G.msg="ربات حرکت قانونی ندارد.";G.dice=[];break;}
    const m=aiChoose(moves);spendDie(m.die);
    const correct=Math.random()<(m.hit?.62:.78);
-   if(correct){G.b=applyMove(G.b,"b",m);
+   if(correct){G.botXp=(G.botXp||0)+10;G.b=applyMove(G.b,"b",m);
     G.msg=m.hit?"ربات مهره سفیدت را زد و به Bar فرستاد! ⚔️":
      m.to==="off"?"ربات یک مهره خارج کرد.":"ربات حرکت کرد.";}
    else G.msg="ربات سؤال را اشتباه جواب داد؛ حرکتش لغو شد. 🎉";

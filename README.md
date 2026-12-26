@@ -407,3 +407,48 @@ profile dashboard tracks mastery of the five official IHK domains
 independently (Verhalten, Recht, Konzept, WiSo, Kundengespräch);
 Prüfungsbereit is an internal learning rank only, not an official title
 or qualification.
+
+## v61 — Officer rank ladder: simple officer to General
+Profile ranks redesigned as a beautiful 14-step internal game ladder with
+Persian/German labels: Einfacher Offizier (افسر ساده, simple shirt) →
+Westenträger (جلیقه‌پوش, tactical vest) → Sergeant (گروهبان, vest +
+insignia) → Anzugträger (کت‌وشلوارپوش, suit) → Leutnant (ستوان) →
+Oberleutnant (ستوان‌یکم) → Hauptmann (سروان) → Major (سرگرد) →
+Oberstleutnant (سرهنگ دوم) → Oberst (سرهنگ) → Brigadegeneral (سرتیپ) →
+Generalmajor (سرلشکر) → Generalleutnant (سپهبد) → General (ژنرال تمام,
+crown). Each rank unlocks by learning points (correct answers, crowns,
+mission XP) with its own SVG outfit stage (simple shirt / vest with
+SECURITY patch and pockets / suit with tie / gala uniform with gold braid),
+shoulder epaulettes with stars, rank stripes, gear and medals. Profile
+shows the full rank ladder (current highlighted with crown, unlocked
+tappable to wear, locked with points needed), next-unlock progress, and
+the generated officer career poster (assets/officer-ranks-poster.webp) as
+a collapsible reference. These are INTERNAL GAME RANKS ONLY — clearly
+labelled in Persian/German as not official military ranks and not IHK
+titles or certificates. Cache v61.
+
+## v62 — Whole course rescaled to 1000 XP + realistic officer photos
+The whole course is now exactly 1000 XP, divided by module caps:
+Verhalten 200 + Recht 300 + WiSo 150 + Konzept 200 + Kundengespräch 150
+= 1000. Awards: correct answer +10 XP, correct with hint +5, trick /
+milestone +20, daily mission +30, weekly mission +100; wrong answers
+give 0 XP and never deduct XP. Module XP never exceeds its cap and
+total XP never exceeds 1000; mission XP fills the least-filled modules.
+Existing progress is migrated into the new scale, capped at 1000.
+Medals: bronze at 250 XP, silver at 500, gold at 750, main medal +
+crown at 1000. The 14 internal ranks now use thresholds within
+0–1000 XP: Praktikant (simple university trainee, casual shirt,
+backpack and books — no suit/uniform) 0, Westenträger 50, Sergeant 100,
+Anzugträger (suit only from this later rank) 150, Leutnant 225,
+Oberleutnant 300, Hauptmann 400, Major 500, Oberstleutnant 600,
+Oberst 700, Brigadegeneral 800, Generalmajor 875, Generalleutnant 950,
+General 1000. Profile shows total XP/1000, each module's XP/cap and
+progress bar, mastery, medals and next medal. The cartoon SVG avatar
+is replaced by realistic officer photos cropped per stage from the
+generated rank poster (assets/officer-stage-0..5.webp; stage 0 is the
+university trainee) and exact medal crops from the generated medals
+sheet (assets/medal-bronze/silver/gold/crown/star.webp) in home,
+profile, rank ladder and unlock celebration. Every participant (user + Murat/Sara/Lena bots) has a realistic avatar
+photo, rank, uniform stage, medal and XP progression shown in the
+Hokm/Nard scoreboards and profile (assets/participant-murat/sara/lena.webp;
+user photo changes with rank/medal stage). Cache v62.
