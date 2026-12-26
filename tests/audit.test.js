@@ -694,3 +694,15 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'panel touch scroll');
  console.log('v114 cloud fixes tests PASS');
 })();
+
+// v115 city asset catalog: candidates are documented but never enabled without binaries
+const cityAssetCatalog=JSON.parse(fs.readFileSync(path.join(root,'assets/buildings/ASSET_CATALOG.json'),'utf8'));
+assert.strictEqual(cityAssetCatalog.status,'catalog-only-assets-not-vendored');
+assert.strictEqual(cityAssetCatalog.sourcePack.license,'CC0-1.0');
+assert.ok(cityAssetCatalog.candidates.some(a=>a.id==='kenney_building_d'&&a.mallSuitable===false));
+for(const a of cityAssetCatalog.candidates){
+  assert.strictEqual(a.status,'candidate-not-downloaded',a.id+' must not be enabled without a committed binary');
+  assert.ok(a.source&&a.format==='GLB',a.id+' source metadata');
+}
+assert.ok(cityAssetCatalog.activationRules.some(x=>x.includes('collision')));
+console.log('v115 city asset catalog tests PASS');
