@@ -9,15 +9,15 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=123'));assert.ok(!idx.includes('?v=122'));
+assert.ok(idx.includes('?v=124'));assert.ok(!idx.includes('?v=122'));
 // save schema/validation/corrupt/export-import in fake storage
 let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v114':JSON.stringify({version:'v114',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}},addEventListener(){}};
 delete require.cache[require.resolve('../save.js')];
 const save=require('../save.js');
-assert.strictEqual(save.VERSION,'v123');assert.strictEqual(save.SCHEMA_VERSION,2);
+assert.strictEqual(save.VERSION,'v124');assert.strictEqual(save.SCHEMA_VERSION,2);
 assert.strictEqual(JSON.parse(store['ihk-course-xp-v1']).modules.recht,135,'corrupt entry restored');
-assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v123']).entries),'unknown key filtered');
+assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v124']).entries),'unknown key filtered');
 assert.strictEqual(save.validEntry('ihk-course-xp-v1','{bad'),false);
 assert.strictEqual(save.validateSnapshot({schemaVersion:99,entries:{}}),false);
 const api=global.window.UnifiedSave;assert.ok(api.exportBackup&&api.importBackup);
@@ -253,7 +253,7 @@ for(const marker of ['apartmentV107','S.exit107','createApartmentExit','wallColl
  assert.ok(t3src.includes(marker),'missing '+marker);
 assert.ok(!t3src.includes('var door=box(-0.88,1.42,6.18'),'duplicate static door panel removed');
 assert.ok(!t3src.includes('box(-5.6,1.15,1.8,1.4,2.3,2.6'),'duplicate closed wardrobe removed');
-assert.ok(idx.includes('apartment-v107.js?v=123')&&idx.includes('apartment-exit-v107.js?v=123')&&idx.includes('character-face-v107.js?v=123'),'modules loaded before three3d');
+assert.ok(idx.includes('apartment-v107.js?v=124')&&idx.includes('apartment-exit-v107.js?v=124')&&idx.includes('character-face-v107.js?v=124'),'modules loaded before three3d');
 assert.ok(idx.indexOf('apartment-v107.js')<idx.indexOf('three3d.js'),'module order');
 console.log('v107 apartment/exit/face tests PASS');
 
@@ -429,7 +429,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'equipmentEquipped("holster-training")'])
    assert.ok(t.includes(m),'missing '+m);
  assert.ok(idx.indexOf('equipment-v112.js')<idx.indexOf('three3d.js'),'equipment loads first');
- assert.ok(sw.includes('equipment-v112.js?v=123'),'precache equipment');
+ assert.ok(sw.includes('equipment-v112.js?v=124'),'precache equipment');
  assert.ok(save.includes('ihk-equipment-v112'),'unified save includes equipment');
  console.log('v112 equipment tests PASS');
 })();
@@ -535,7 +535,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
        sw=fs.readFileSync('sw.js','utf8');
  assert.ok(idx.indexOf('characters-v113.js')<idx.indexOf('three3d.js'),
    'characters load before three3d');
- assert.ok(sw.includes('characters-v113.js?v=123'),'precache characters');
+ assert.ok(sw.includes('characters-v113.js?v=124'),'precache characters');
  for(const m of ['v113 stylized reference officer (male)',
    'v113 stylized reference officer (female)','v113 stylized citizen',
    'v113 stylized police','v113 punch via animation manager',
@@ -882,7 +882,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
        readme=fs.readFileSync('assets/buildings/README.md','utf8');
  assert.ok(idx.indexOf('buildings-v115.js')<idx.indexOf('three3d.js'),
    'buildings module loads before three3d');
- assert.ok(sw.includes('buildings-v115.js?v=123'),'precache buildings module');
+ assert.ok(sw.includes('buildings-v115.js?v=124'),'precache buildings module');
  for(const marker of ['BuildingsV115','BUILDING_GLB_REGISTRY',
    'BUILDING_GLB_AUDIT','createBuildingManager','createBuildingLoader',
    'building GLB LOD','Planned/unverified',
@@ -918,10 +918,10 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'bottom:calc(env(safe-area-inset-bottom,0px) + 236px)',
    'width:min(760px,calc(100vw - 16px))'])
    assert.ok(css.includes(m),'v116 css '+m);
- assert.ok(idx.includes('three3d.js?v=123')&&sw.includes('three3d.js?v=123'),
-   'v123 cache bust');
- assert.ok(t.includes('Kleiderschrank v123')&&t.includes('SECURITY LIFE SIM · v123'),
-   'v123 visible labels');
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'),
+   'v124 cache bust');
+ assert.ok(t.includes('Kleiderschrank v124')&&t.includes('SECURITY LIFE SIM · v124'),
+   'v124 visible labels');
  console.log('v116 cloud buildings/cars/characters/wardrobe/prison/HUD tests PASS');
 })();
 
@@ -946,8 +946,8 @@ console.log('v110 separate scenes / one renderer tests PASS');
    '.t3d-prison{top:calc(env(safe-area-inset-top,0px) + 92px)',
    '.t3d-ward-preview{position:sticky'])
    assert.ok(css.includes(m),'v117 css '+m);
- assert.ok(idx.includes('three3d.js?v=123')&&sw.includes('three3d.js?v=123'),'v123 cache');
- assert.ok(sw.includes('fachkraft-slides-v123'),'v123 sw cache name');
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'),'v124 cache');
+ assert.ok(sw.includes('fachkraft-slides-v124'),'v124 sw cache name');
  console.log('v117 cloud buildings/cars/mirrored/enter/characters/wardrobe/prison/HUD tests PASS');
 })();
 
@@ -1014,7 +1014,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'smaller roof inset','corner pillars inside footprint','v118 car reads as car',
    'wheels at body edge','carTextAngle118(heading)','long hair BEHIND torso',
    'HEAD118.radius','freshest source, never stale','one balance snapshot',
-   'balances never stale','Kleiderschrank v123','v118-platform-gleis-',
+   'balances never stale','Kleiderschrank v124','v118-platform-gleis-',
    'v118-departure-board','v118-train-exterior','v118-train-interior',
    'v118-police-station','v118-cell-','StGB-Akademie','Entlassungsprotokoll (Simulation)',
    'v118-court','Staatsanwaltschaft','Geldstrafe in Tagessätzen',
@@ -1026,8 +1026,8 @@ console.log('v110 separate scenes / one renderer tests PASS');
    assert.ok(t.includes(m),'v118 marker '+m);
  for(const m of ['v118 cloud fixes','.t3d-in118','t3d-ward-figure{width:72px'])
    assert.ok(css.includes(m),'v118 css '+m);
- assert.ok(idx.includes('three3d.js?v=123')&&sw.includes('three3d.js?v=123'),'v123 cache');
- assert.ok(sw.includes('fachkraft-slides-v123'),'v123 sw cache name');
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'),'v124 cache');
+ assert.ok(sw.includes('fachkraft-slides-v124'),'v124 sw cache name');
  console.log('v118 Hbf/train/police/StGB/court/living/scale/cloud tests PASS');
 }
 
@@ -1079,9 +1079,9 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(character.includes('v119 Hbf/police in 3D city'));
  // unified visible labels
  assert.ok(!life.includes(' v112')&&!life.includes(' v116'),'life labels unified');
- assert.ok(life.includes('Virtuelles Leben v123'));
- assert.ok(app.includes('Virtuelles Leben v123')&&!app.includes(' v119'));
- assert.ok(crime.includes('امنیت v123')&&!crime.includes('امنیت v107'));
+ assert.ok(life.includes('Virtuelles Leben v124'));
+ assert.ok(app.includes('Virtuelles Leben v124')&&!app.includes(' v119'));
+ assert.ok(crime.includes('امنیت v124')&&!crime.includes('امنیت v107'));
  // HUD css
  for(const m of ['v119 cloud fixes','.t3d-hbf-btn{','.t3d-nav-label{display:block!important',
    '.t3d-minimap{pointer-events:auto;cursor:pointer}','.t3d-mode119{'])
@@ -1089,9 +1089,9 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(games.includes('v119: virtual-life hero text never covered'));
  assert.ok(games.includes('padding-inline-start:262px'));
  // cache/version unified
- assert.ok(idx.includes('three3d.js?v=123')&&sw.includes('three3d.js?v=123'));
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'));
  assert.ok(!idx.includes('?v=119')&&!sw.includes('?v=119'));
- assert.ok(sw.includes('fachkraft-slides-v123'));
+ assert.ok(sw.includes('fachkraft-slides-v124'));
  console.log('v119 Hbf pin/labels/HUD/text/keys tests PASS');
 }
 
@@ -1136,15 +1136,15 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'rewardDialog120','dialogPriority120','showReward120','t3d-reward120',
    't3d-route120','gold route line','labels laid out v121',
    'never burn the daily claim','one dialog at a time',
-   'toast replaces companion','Kleiderschrank v123',
-   'SECURITY LIFE SIM · v123'])
+   'toast replaces companion','Kleiderschrank v124',
+   'SECURITY LIFE SIM · v124'])
    assert.ok(t.includes(m),'v120 marker '+m);
  for(const m of ['v121 cloud fixes','.t3d-reward120{','.t3d-route120{',
    '.t3d-map-pin119{white-space:normal!important'])
    assert.ok(css.includes(m),'v120 css '+m);
- assert.ok(idx.includes('three3d.js?v=123')&&sw.includes('three3d.js?v=123'));
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'));
  assert.ok(!idx.includes('?v=122')&&!sw.includes('?v=122'));
- assert.ok(sw.includes('fachkraft-slides-v123'));
+ assert.ok(sw.includes('fachkraft-slides-v124'));
  console.log('v120 map labels/route/reward/dialog tests PASS');
 }
 
@@ -1206,16 +1206,16 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'freshest source, never stale','destination label in the same layout'])
    assert.ok(t.includes(m),'v121 marker '+m);
  for(const m of ['function reload()','ihk-wallet-changed','w.updatedAt=Date.now()',
-   'Dienstausweis v123','Tagesbonus v123'])
+   'Dienstausweis v124','Tagesbonus v124'])
    assert.ok(fb.includes(m),'v121 wallet marker '+m);
  assert.ok(!fb.includes('Dienstausweis v107'),'no stale v107 label');
  for(const m of ['v121 cloud fixes','.t3d-route-cards121{',
    '.t3d-route-pin121{','-webkit-line-clamp:2'])
    assert.ok(css.includes(m),'v121 css '+m);
- assert.ok(idx.includes('three3d.js?v=123')&&sw.includes('three3d.js?v=123'));
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'));
  assert.ok(!idx.includes('?v=122')&&!sw.includes('?v=122'));
- assert.ok(sw.includes('fachkraft-slides-v123'));
- assert.ok(saveSrc.includes('ihk-unified-save-v123')&&
+ assert.ok(sw.includes('fachkraft-slides-v124'));
+ assert.ok(saveSrc.includes('ihk-unified-save-v124')&&
    saveSrc.includes('ihk-unified-save-v121')&&
    saveSrc.includes('ihk-unified-save-v120'),'save migrates v121/v120');
  console.log('v121 fresh balances/labels/route cards tests PASS');
@@ -1265,8 +1265,8 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'dedupeCards122(MAP_PINS119.map','dedupeLabels122(mapLabels120)',
    'no duplicate destination/building label',
    'no fixed Hbf box duplicating','no fixed Gericht box duplicating',
-   'canvas labels never mirrored by RTL page','Kleiderschrank v123',
-   'SECURITY LIFE SIM · v123'])
+   'canvas labels never mirrored by RTL page','Kleiderschrank v124',
+   'SECURITY LIFE SIM · v124'])
    assert.ok(t.includes(m),'v122 marker '+m);
  for(const m of ['v122 cloud fixes: RTL panels/cards',
    '.t3d-panel,.t3d-route120,.t3d-route-cards121',
@@ -1277,20 +1277,20 @@ console.log('v110 separate scenes / one renderer tests PASS');
  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
  const academy=fs.readFileSync(path.join(root,'academy.js'),'utf8');
  const fb=fs.readFileSync(path.join(root,'feedback-all.js'),'utf8');
- assert.ok(app.includes('MASTER BUSINESS v123')&&!app.includes(' v122'));
- assert.ok(academy.includes('MASTER BUSINESS v123')&&!academy.includes('MASTER BUSINESS v107'));
- assert.ok(!fb.includes('Einkommen v107')&&fb.includes('Einkommen v123'));
+ assert.ok(app.includes('MASTER BUSINESS v124')&&!app.includes(' v122'));
+ assert.ok(academy.includes('MASTER BUSINESS v124')&&!academy.includes('MASTER BUSINESS v107'));
+ assert.ok(!fb.includes('Einkommen v107')&&fb.includes('Einkommen v124'));
  assert.ok(saveSrc.includes('ihk-equipment-v112'),'storage key preserved');
- assert.ok(idx.includes('three3d.js?v=123')&&sw.includes('three3d.js?v=123'));
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'));
  assert.ok(!idx.includes('?v=122')&&!sw.includes('?v=122'));
- assert.ok(sw.includes('fachkraft-slides-v123'));
- assert.ok(saveSrc.includes('ihk-unified-save-v123')&&
+ assert.ok(sw.includes('fachkraft-slides-v124'));
+ assert.ok(saveSrc.includes('ihk-unified-save-v124')&&
    saveSrc.includes('ihk-unified-save-v122'),'save migrates v122');
  console.log('v122 cloud labels/duplicate cards/RTL tests PASS');
 }
 
 
-/* v123: cloud RTL bidi / ID card / backup import */
+/* v124: cloud RTL bidi / ID card / backup import */
 {
  const fb=fs.readFileSync(path.join(root,'feedback-all.js'),'utf8');
  const styles=fs.readFileSync(path.join(root,'styles.css'),'utf8');
@@ -1299,17 +1299,17 @@ console.log('v110 separate scenes / one renderer tests PASS');
  const idx2=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const sw2=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  // global bidi isolation + ID card
- for(const m of ['v123 cloud RTL/bidi','[dir="ltr"],[dir="rtl"]{unicode-bidi:isolate}','bdi{unicode-bidi:isolate}','.save-import'])
-   assert.ok(styles.includes(m),'v123 styles '+m);
- for(const m of ['v123 ID card RTL/bidi','.officer-id-wrap{direction:rtl;text-align:start}',
+ for(const m of ['v124 cloud RTL/bidi','[dir="ltr"],[dir="rtl"]{unicode-bidi:isolate}','bdi{unicode-bidi:isolate}','.save-import'])
+   assert.ok(styles.includes(m),'v124 styles '+m);
+ for(const m of ['v124 ID card RTL/bidi','.officer-id-wrap{direction:rtl;text-align:start}',
    '.officer-id-wrap [dir="ltr"]{unicode-bidi:isolate}','.officer-id-back{overflow-y:auto',
    '.officer-id-scene:focus-visible'])
-   assert.ok(gamesCss.includes(m),'v123 games css '+m);
- for(const m of ['faNum123','Dienstausweis v123','dir="rtl" lang="fa" aria-label="کارت شناسایی افسر',
+   assert.ok(gamesCss.includes(m),'v124 games css '+m);
+ for(const m of ['faNum123','Dienstausweis v124','de124',
    '<span dir="ltr" lang="de">Vorname</span>','<bdi dir="ltr">250 XP</bdi>',
    '${faNum123(s.li+1)}/۱۴','${faNum123(s.g.points)}/۱۰۰۰','${faNum123(energy)}/۱۰۰',
    'tabindex="0"','ProfileAvatar.idKey(event,this)','function idKey(ev,scene)'])
-   assert.ok(fb.includes(m),'v123 ID marker '+m);
+   assert.ok(fb.includes(m),'v124 ID marker '+m);
  const idSlice=fb.slice(fb.indexOf('function idCardHtml'),fb.indexOf('function idSetAngle'));
  assert.ok(!idSlice.includes('${s.li+1}/۱۴')&&!idSlice.includes('${s.g.points}/۱۰۰۰'),
    'no mixed Latin/Persian digit fractions on ID card');
@@ -1322,7 +1322,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
  delete require.cache[require.resolve('../save.js')];
  const save123=require('../save.js');
  const api123=global.window.UnifiedSave;
- assert.strictEqual(save123.VERSION,'v123');
+ assert.strictEqual(save123.VERSION,'v124');
  assert.ok(api123.importFile,'importFile exported');
  const entries123={'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}})};
  const backup123=JSON.stringify({app:'fachkraft-slide-academy',version:'v122',
@@ -1348,12 +1348,28 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.strictEqual(JSON.parse(store2['ihk-wallet-shop-v1']).balance,777,'rollback restored previous wallet');
  delete global.window;
  // import UI markers + version unification
- for(const m of ['function importFile(input)','accept=".json,application/json"',
+ for(const m of ['function importFile(input)','accept=".json,application/json,text/plain"',
    'UnifiedSave.importFile(this)','FileReader','input.value=""',
-   'ihk-unified-save-v123','ihk-unified-save-v122','fachkraft-save-v123.json'])
-   assert.ok(saveSrc.includes(m),'v123 save marker '+m);
- assert.ok(idx2.includes('three3d.js?v=123')&&sw2.includes('three3d.js?v=123'));
- assert.ok(!idx2.includes('?v=122')&&!sw2.includes('?v=122'));
- assert.ok(sw2.includes('fachkraft-slides-v123'));
- console.log('v123 cloud RTL bidi/ID card/import tests PASS');
+   'ihk-unified-save-v124','ihk-unified-save-v123','fachkraft-save-v124.json'])
+   assert.ok(saveSrc.includes(m),'v124 save marker '+m);
+ assert.ok(idx2.includes('three3d.js?v=124')&&sw2.includes('three3d.js?v=124'));
+ assert.ok(!idx2.includes('?v=123')&&!sw2.includes('?v=123'));
+ assert.ok(sw2.includes('fachkraft-slides-v124'));
+ // v124: import button / language / ID overlay
+ const app124=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ for(const m of ['save-actions','save-export','save-card124','impLbl','expLbl','Backup importieren'])
+   assert.ok(saveSrc.includes(m),'v124 import marker '+m);
+ assert.ok(!saveSrc.includes('max-width:190px'),'native file input no longer visible-width');
+ for(const m of ['.save-actions{display:flex','.save-actions .save-import input{position:absolute',
+   'clip-path:inset(50%)','.save-actions .save-import:focus-within','@media(max-width:420px)'])
+   assert.ok(styles.includes(m),'v124 import css '+m);
+ for(const m of ['aria-pressed','state.lang===\"de\"','if(l!==\"fa\"&&l!==\"de\")return'])
+   assert.ok(app124.includes(m),'v124 language '+m);
+ assert.ok(idx2.includes('id="langFa" type="button" lang="fa" aria-pressed="true"'),'langFa pressed state');
+ assert.ok(idx2.includes('id="langDe" type="button" lang="de" aria-pressed="false"'),'langDe pressed state');
+ for(const m of ['.officer-id-scene .shop-360{position:static','.officer-id-back{min-height:100%}',
+   '.officer-id-wrap[dir="ltr"]{direction:ltr'])
+   assert.ok(gamesCss.includes(m),'v124 ID overlay css '+m);
+ assert.ok(fb.includes('document.documentElement.lang==="de"'),'ID follows UI language');
+ console.log('v124 cloud import button/language/ID overlay tests PASS');
 }
