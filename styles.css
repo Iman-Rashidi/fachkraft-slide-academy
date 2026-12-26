@@ -51,3 +51,13 @@ button.ghost{background:#1d1d1d;color:#f5f0e1;border:1px solid #d4af37;border-ra
 .lab b{display:block;font-size:13px;direction:ltr}.lab small{color:#cfc7ae;font-size:12px}
 
 .para{display:inline-block;background:#d4af37;color:#111;border-radius:999px;padding:3px 10px;font-size:14px;vertical-align:middle;direction:ltr}
+.card.guard{border-color:#22c55e}.card.trick{border-color:#f59e0b}.card.memory{border-color:#d4af37;background:linear-gradient(135deg,#1d1808,#141414)}
+
+.photo-wrap{position:relative;margin:0;border:1px solid #d4af37;border-radius:18px;overflow:hidden;background:#121212}
+.photo-wrap img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.photo-wrap figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.78);color:#f5d76e;border:1px solid #d4af37;border-radius:999px;padding:4px 10px;font-size:12px;direction:ltr}
+.chip{position:absolute;background:rgba(0,0,0,.78);color:#fff;border:1px solid #d4af37;border-radius:999px;padding:3px 8px;font-size:11px;line-height:1.35;max-width:46%;direction:ltr;text-align:left;backdrop-filter:blur(2px)}
+.chip b{color:#f5d76e}
+.chip.p0{top:8px;left:8px}.chip.p1{top:8px;right:8px}.chip.p2{top:42%;left:8px}.chip.p3{top:42%;right:8px}.chip.p4{bottom:38px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.diagram-note{color:#f5d76e;font-size:13px;text-align:center;margin:6px 0 0;line-height:1.7}
+@media(max-width:420px){.chip{font-size:10px;padding:2px 6px}}

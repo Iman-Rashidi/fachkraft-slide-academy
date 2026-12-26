@@ -77,10 +77,31 @@ function renderMenu(){
 }
 window.goSlide=idx=>{const m=MODULES[view.mi];state.pos[m.id]=idx;state.max[m.id]=Math.max(state.max[m.id]||0,idx);save();answered=null;view={name:"slide",mi:view.mi,idx};render();};
 
-function diagram(m,ci,scene,slideLabels){
+/* Real scenario photos (beautiful, realistic) with labelled overlay chips German→Persian.
+   Selbsthilfe has no photo yet: clearly captioned labelled scene diagram. */
+const PHOTOS={
+"Diebstahl":{src:"assets/theft.webp",altFa:"دزد در فروشگاه گوشی را در جیب می‌گذارد و نگهبان از دور می‌بیند",altDe:"Dieb steckt im Supermarkt ein Handy in die Tasche, Sicherheit beobachtet aus der Distanz"},
+"Hausfriedensbruch":{src:"assets/forced-entry.webp",altFa:"مرد خشمگین به‌زور وارد دفتر می‌شود و نگهبان فاصله می‌گیرد و پلیس خبر می‌کند",altDe:"Wütender Mann dringt gewaltsam ins Büro ein, Sicherheit hält Abstand und ruft Polizei"},
+"Ablauf bei Feuer":{src:"assets/fire.webp",altFa:"آتش کوچک در انبار، نگهبان مردم را تخلیه و امن خاموش می‌کند",altDe:"Kleines Feuer im Lager, Sicherheit evakuiert Personen und löscht sicher"},
+"Vorläufige Festnahme":{src:"assets/arrest-127.webp",altFa:"نگهبان دزد در حال فرار را در خروجی نگه می‌دارد و پلیس می‌رسد",altDe:"Sicherheit hält fliehenden Dieb am Ausgang fest, Polizei trifft ein"},
+"Alkohol und Drogen":{src:"assets/drunk-schuld.webp",altFa:"مرد مست و پرخاشگر در راهرو و تیم امنیت با فاصله آرام‌سازی می‌کند",altDe:"Betrunkener aggressiver Mann im Flur, Sicherheitsteam deeskaliert mit Abstand"},
+"Vollrausch":{src:"assets/drunk-schuld.webp",altFa:"مرد مست و پرخاشگر در راهرو و تیم امنیت با فاصله آرام‌سازی می‌کند",altDe:"Betrunkener aggressiver Mann im Flur, Sicherheitsteam deeskaliert mit Abstand"},
+"Notwehr":{src:"assets/notwehr.webp",altFa:"مهاجم مشت می‌زند و نگهبان حمله فعلی را متناسب دفع می‌کند",altDe:"Angreifer schlägt zu, Sicherheitskraft wehrt den gegenwärtigen Angriff verhältnismäßig ab"},
+"Nothilfe":{src:"assets/nothilfe.webp",altFa:"نگهبان با سپر زن را از سگ مهاجم حفظ می‌کند",altDe:"Sicherheitskraft schützt eine Frau mit Schild vor angreifendem Hund"},
+"Rechtfertigender Notstand":{src:"assets/notstand-34.webp",altFa:"نگهبان در شیشه‌ای را برای نجات شخص بیهوش از اتاق پر دود و آتش می‌شکند",altDe:"Sicherheitskraft bricht Glastür auf, um bewusstlose Person aus Rauch und Feuer zu retten"},
+"Aggressiver Notstand":{src:"assets/aggressiver-notstand-904.webp",altFa:"مرد نردبان همسایه را برای نجات کودک از بالکن خانه در آتش می‌آورد",altDe:"Mann bringt Leiter des Nachbarn, um Kind vom Balkon eines brennenden Hauses zu retten"},
+"Defensiver Notstand":{src:"assets/nothilfe.webp",altFa:"سگ مهاجم به سپر نگهبان حمله می‌کند و زن روی زمین در خطر است",altDe:"Angreifender Hund springt gegen Schild der Sicherheitskraft, Frau am Boden ist in Gefahr"}};
+function isDiagramOnly(sl){return !!sl&&(/Selbsthilfe|Notwehrexzess|Entschuldigender Notstand|Notwehr im BGB/.test(sl.hDe||"")||["§ 33 StGB","§ 35 StGB","§ 227 BGB","§ 229 BGB"].includes(sl.para));}
+function diagram(m,ci,scene,slideLabels,sl){
   const labels=slideLabels||CHAPTER_LABELS[m.id+"-"+ci]||LABELS[m.id]||[];
   const arrows=["↙","↓","↘","↖","↑"];
-  return `<div class="diagram"><div class="scene">${esc(scene||m.icon)}</div>
+  const photo=sl&&PHOTOS[sl.hDe];
+  const chips=labels.map((l,i)=>`<span class="chip p${i}"><b>${esc(l[0])}</b> → ${esc(l[1])}</span>`).join("");
+  const visual=photo
+    ?`<figure class="photo-wrap"><img src="${photo.src}" alt="${esc(t(photo.altFa,photo.altDe))}" loading="lazy">${chips}
+      <figcaption>📷 ${t("عکس واقعی سناریو","Reales Szenariofoto")}${sl.para?` · <b>${esc(sl.para)}</b>`:""}</figcaption></figure>`
+    :`<div class="scene">${esc(scene||m.icon)}</div>${isDiagramOnly(sl)?`<p class="diagram-note">🧩 ${t("نمودار صحنه با برچسب اجزا — هنوز عکس واقعی ندارد","Beschriftetes Szenendiagramm — noch kein reales Foto")}${sl.para?` · <b>${esc(sl.para)}</b>`:""}</p>`:""}`;
+  return `<div class="diagram">${visual}
   <div class="labels">${labels.map((l,i)=>`<span class="lab"><i>${arrows[i]}</i><b>${esc(l[0])}</b><small>${esc(l[1])}</small></span>`).join("")}</div></div>`;
 }
 function voiceBar(faText,deText,auto){
@@ -154,9 +175,12 @@ function renderSlide(){
   }else if(sl.type==="teach"){
     const c=m.chapters[sl.chapter];
     h+=`<p class="sub">${t("فصل","Chapter")} ${sl.chapter+1}: ${esc(t(c.titleFa,c.titleDe))}</p>
-    <h1>${esc(t(sl.hFa,sl.hDe))} ${sl.para?`<span class="para">${esc(sl.para)}</span>`:""}</h1>${diagram(m,sl.chapter,sl.scene||c.scene,sl.labels)}
+    <h1>${esc(t(sl.hFa,sl.hDe))} ${sl.para?`<span class="para">${esc(sl.para)}</span>`:""}</h1>${diagram(m,sl.chapter,sl.scene||c.scene,sl.labels,sl)}
     <div class="card"><p>${esc(sl.fa)}</p><p class="de">${esc(sl.de)}</p></div>
-    <div class="formula">${esc(sl.formula)}</div>${voiceBar(sl.fa,sl.de,true)}
+    ${sl.guardFa?`<div class="card guard"><p>🛡️ <b>${t("رفتار درست نگهبان","Richtiges Verhalten der Sicherheitskraft")}</b></p><p>${esc(sl.guardFa)}</p><p class="de">${esc(sl.guardDe)}</p></div>`:""}
+    ${sl.trickFa?`<div class="card trick"><p>⚠️ <b>${t("نکته انحرافی امتحان","Prüfungsfalle")}</b></p><p>${esc(sl.trickFa)}</p><p class="de">${esc(sl.trickDe)}</p></div>`:""}
+    ${sl.memoryFa?`<div class="card memory"><p>💡 <b>${t("کلک یادگیری","Merkhilfe")}</b></p><p>${esc(sl.memoryFa)}</p><p class="de">${esc(sl.memoryDe)}</p></div>`:""}
+    <div class="formula">${esc(sl.formula)}</div>${voiceBar(sl.fa+" "+(sl.guardFa||""),sl.de+" "+(sl.guardDe||""),true)}
     ${sl.q?`<h2>❓ ${t("سؤال این جرم/موضوع","Frage zu diesem Thema")}</h2>${questionHTML(sl.q,false)}`:""}`;
     if(sl.q)canNext=answered===sl.q.answer;
   }else if(sl.type==="kc"){

@@ -1,4 +1,4 @@
-const C="fachkraft-slides-v1",F=["./","index.html","styles.css?v=1","data.js?v=1","app.js?v=1","manifest.webmanifest","icon-192.png","icon-512.png"];
+const C="fachkraft-slides-v4",F=["./","index.html","styles.css?v=4","data.js?v=4","law.js?v=4","app.js?v=4","manifest.webmanifest","icon-192.png","icon-512.png","assets/theft.webp","assets/forced-entry.webp","assets/fire.webp","assets/arrest-127.webp","assets/drunk-schuld.webp","assets/notwehr.webp","assets/notstand-34.webp","assets/aggressiver-notstand-904.webp","assets/nothilfe.webp"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener("fetch",e=>{e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r;}).catch(()=>caches.match(e.request)));});

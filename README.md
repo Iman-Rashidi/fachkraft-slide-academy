@@ -6,3 +6,19 @@ module list 1-5 → chapter menu (Welcome / Module Introduction / Chapters / Mod
 knowledge-check question per chapter, final exam, progress bar, Back/Next, Save & Close, locked sequential modules.
 
 No certificate, no registration, no extra modes. Internal training only — kein offizielles IHK-Zertifikat.
+
+Law module expanded: StGB property/person/public-order crimes, Rechtfertigungsgründe, BGB rights, Schuldfähigkeit (underage, alcohol/drugs, mental illness, Vollrausch). Each law slide has labelled German→Persian scene parts, paragraph, Persian+German explanation, correct guard behaviour, exam trick and its own question.
+
+## Real scenario photos
+Beautiful realistic photos with German→Persian labelled overlay chips, paragraph and guard behaviour:
+`assets/theft.webp` (Diebstahl §242), `assets/forced-entry.webp` (Hausfriedensbruch §123),
+`assets/fire.webp` (Feuer/Notruf 112), `assets/arrest-127.webp` (vorläufige Festnahme §127 StPO),
+`assets/drunk-schuld.webp` (Alkohol/Schuldfähigkeit §§20–21, Vollrausch §323a),
+`assets/notwehr.webp` (Notwehr §32 StGB), `assets/nothilfe.webp` (Nothilfe §32 StGB and Defensiver Notstand §228 BGB, dog danger),
+`assets/notstand-34.webp` (Rechtfertigender Notstand §34 StGB, rescue through glass door),
+`assets/aggressiver-notstand-904.webp` (Aggressiver Notstand §904 BGB, neighbour's ladder).
+Separate individual slides: Notwehr §32, Nothilfe §32, Notstand §34, Aggressiver Notstand §904 BGB,
+Defensiver Notstand §228 BGB, Selbsthilfe §229 BGB, vorläufige Festnahme §127 StPO — each with labelled
+German→Persian parts, paragraph, explanation, guard behaviour, exam trick, memory shortcut and question.
+Selbsthilfe §229 uses a clearly captioned labelled scene diagram until a real photo exists.
+Cache/service worker: v4, photos included for offline use.
