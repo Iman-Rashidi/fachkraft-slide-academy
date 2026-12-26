@@ -584,3 +584,27 @@
  .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 208px)}
  .t3d-prison{top:calc(env(safe-area-inset-top,0px) + 70px)}
 }
+
+/* ===== v118 cloud fixes: HUD stacks, wardrobe figures, panels ===== */
+.t3d-stats,.t3d-zone{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,230px)}
+.t3d-hud{max-width:min(48vw,240px)}
+.t3d-toast{max-width:min(66vw,360px);white-space:normal}
+.t3d-wanted{max-width:min(72vw,400px)}
+.t3d-steal-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 300px);z-index:20}
+.t3d-panel{max-width:min(94vw,560px);box-sizing:border-box}
+.t3d-panel .t3d-in118{display:block;width:100%;box-sizing:border-box;margin:4px 0 10px;
+ padding:10px;border-radius:10px;border:1px solid #c9a227;background:rgba(0,0,0,.35);color:#fff;font-size:15px}
+.t3d-ward-preview{max-width:100%;box-sizing:border-box;overflow:hidden}
+.t3d-ward-figure{width:72px;height:144px;position:relative}
+.t3d-ward-figure .wf-head{width:34px;height:34px;border-radius:50%;margin:0 auto}
+.t3d-ward-figure.female .wf-hair{width:44px;height:86px;border-radius:22px}
+@media (max-width:480px){
+ .t3d-stats,.t3d-zone{max-width:42vw;font-size:11px}
+ .t3d-steal-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 292px);font-size:12px}
+ .t3d-ward-figure{width:58px;height:124px}
+ .t3d-panel{max-width:96vw}
+}
+@media (max-height:500px){
+ .t3d-steal-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 252px)}
+ .t3d-ward-figure{width:52px;height:108px}
+}

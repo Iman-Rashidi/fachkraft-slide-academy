@@ -10,7 +10,8 @@ var DEFAULT_AVATAR={hair:"short",hairColor:"#17120e",beard:true,beardColor:"#241
    uploaded reference (1000306774): oversized egg head with blue band,
    slate-blue uniform, gold epaulettes/cuffs/buckle, chest pockets + tie,
    big pale C-hands, segmented shin guards, big rounded blue shoes. */
-var SECURITY103={scale:1.38,headScale:1.18,blue:0x2f4d7d,darkBlue:0x243d66,gold:0xd9a441,paleHand:0xf3e3d3,partnerSameScale:true};
+var CHAR118={factor:1.17,scale:1.62,headScale:1.12,collision:0.37,cameraCity:5.9,cameraInterior:[4.0,3.6,3.1,2.7]}; /* v118 characters +17%, natural head/camera/collision */
+var SECURITY103={scale:1.62,headScale:1.12,blue:0x2f4d7d,darkBlue:0x243d66,gold:0xd9a441,paleHand:0xf3e3d3,partnerSameScale:true};
 var HAIR_STYLES=["short","buzz","mohawk","bald"];
 var SKINS=["#f2c9a4","#e0ac7e","#c98e64","#a06a42","#6f4527"];
 var UNIFORMS=["#2f4d7d","#243d66","#37598c","#1f3557","#2b4a73"]; /* v107 blue uniform shades */
@@ -48,7 +49,7 @@ var APT107=ApartmentV107?{exit:ApartmentV107.EXIT,bounds:ApartmentV107.BOUNDS,
    is rendered/updated; academy + prison belong to CityScene. Player,
    companion, outfit, mission and progress objects are never recreated
    by a scene switch, so their state survives the transfer. */
-var SCENE_FOR_ZONE={apartment:"apartment",city:"city",academy:"city",prison:"city"};
+var SCENE_FOR_ZONE={apartment:"apartment",city:"city",academy:"city",prison:"city",hbf:"city",train:"city",polizei:"city",gericht:"city"}; /* v118 Hbf+train in CityScene */
 function sceneIdForZone(zone){return SCENE_FOR_ZONE[zone]||"apartment";}
 function createSceneState(zone,shared){
  shared=shared||{};
@@ -99,7 +100,37 @@ var INTERACTS=[
  {id:"class-recht",fa:"کلاس Recht · درس و سؤال §32 و §127",de:"Klasse Recht · §32 und §127 lernen",x:101.5,z:-3.4,r:2.0,seat:[101.5,0.55,-1.8],pose:"sit"},
  {id:"class-verhalten",fa:"کلاس Verhalten · تنش‌زدایی و رفتار حرفه‌ای",de:"Klasse Verhalten · Deeskalation",x:106,z:-3.4,r:2.0,seat:[106,0.55,-1.8],pose:"sit"},
  {id:"class-konzept",fa:"کلاس Konzept/WiSo/Kunde · مفهوم امنیت و مشتری",de:"Klasse Konzept/WiSo/Kunde",x:110.5,z:-3.4,r:2.0,seat:[110.5,0.55,-1.8],pose:"sit"},
- {id:"academy-mission",fa:"تابلوی مأموریت آکادمی · مأموریت امروز",de:"Missionsbrett der Akademie",x:106,z:1.8,r:1.9}
+ {id:"academy-mission",fa:"تابلوی مأموریت آکادمی · مأموریت امروز",de:"Missionsbrett der Akademie",x:106,z:1.8,r:1.9},
+ {id:"hbf-exit",fa:"خروج Hbf · برگرد به خیابان شهر",de:"Hbf-Ausgang · Zurück auf die Straße",x:140,z:5.2,r:1.9},
+ {id:"hbf-board",fa:"تابلوی حرکت قطارها · برنامه و سکوها",de:"Abfahrtstafel · Fahrplan und Gleise",x:140,z:-5.0,r:2.1},
+ {id:"hbf-zugbegleiter",fa:"Zugbegleiterin Julia · مأموریت‌های قطار و سکو",de:"Zugbegleiterin Julia · Zug- und Bahnsteigmissionen",x:136,z:-1.5,r:2.0},
+ {id:"hbf-passengers",fa:"مسافران سکو · کمک و راهنمایی",de:"Fahrgäste am Bahnsteig · Hilfe und Auskunft",x:134.5,z:1.5,r:2.2},
+ {id:"train-enter",fa:"سوار قطار سکوی ۲ شوید · داخل قطار",de:"In den Zug an Gleis 2 einsteigen · Zug innen",x:144,z:-1.5,r:2.2},
+ {id:"train-exit",fa:"خروج از قطار · برگرد به سکوی Hbf",de:"Aus dem Zug aussteigen · Zurück zum Bahnsteig",x:165,z:1.7,r:1.9},
+ {id:"train-passengers",fa:"مسافران داخل قطار · کمک و کنترل بلیت",de:"Fahrgäste im Zug · Hilfe und Ticketkontrolle",x:160,z:0,r:2.4},
+ {id:"train-zugbegleiter",fa:"Zugbegleiter در قطار · مأموریت بلیت و در قطار",de:"Zugbegleiter im Zug · Ticket- und Türmissionen",x:170,z:0,r:2.2},
+ {id:"gericht-enter-city",fa:"دادگاه و دادستانی · Staatsanwaltschaft و Gericht",de:"Gericht und Staatsanwaltschaft",x:38.5,z:-19.4,r:2.0},
+ {id:"polizei-exit",fa:"خروج پاسگاه پلیس · برگرد به خیابان",de:"Polizeiwache-Ausgang · Zurück auf die Straße",x:185,z:5.2,r:1.9},
+ {id:"polizei-desk",fa:"میز نگهبانی پلیس · پرونده کیفری و بازداشت",de:"Wachhabender · Strafakte und Festnahme",x:185,z:-4.6,r:2.1},
+ {id:"polizei-cells",fa:"سلول‌های بازداشت · حقوق متهم و قاضی",de:"Gewahrsamszellen · Rechte und Richter",x:179,z:0,r:2.4},
+ {id:"polizei-stgb",fa:"آکادمی StGB · قانون کیفری آلمان",de:"StGB-Akademie · Strafgesetzbuch lernen",x:191,z:-1.5,r:2.2},
+ {id:"polizei-release",fa:"سند آزادی شبیه‌سازی · صورت‌جلسه ترخیص",de:"Entlassungsprotokoll (Simulation)",x:188,z:2.5,r:2.1},
+ {id:"polizei-gericht",fa:"برو دادگاه و دادستانی · پرونده و جریمه",de:"Zum Gericht und zur Staatsanwaltschaft",x:191,z:3.5,r:2.0},
+ {id:"gericht-exit",fa:"خروج دادگاه · برگرد به پاسگاه پلیس",de:"Gericht-Ausgang · Zurück zur Polizeiwache",x:205,z:5.2,r:1.9},
+ {id:"gericht-staatsanwalt",fa:"دادستانی · تصمیم کیفرخواست یا Strafbefehl",de:"Staatsanwaltschaft · Anklage oder Strafbefehl",x:200,z:-3.5,r:2.3},
+ {id:"gericht-saal",fa:"سالن دادگاه · جلسه و حکم",de:"Gerichtssaal · Hauptverhandlung und Urteil",x:205,z:-3.8,r:2.3},
+ {id:"gericht-geldstrafe",fa:"ماشین‌حساب جریمه · Tagessätze",de:"Geldstrafe-Rechner · Tagessätze",x:210,z:-3.5,r:2.2},
+ {id:"gericht-einspruch",fa:"اعتراض Einspruch · مهلت ۲ هفته",de:"Einspruch · 2-Wochen-Frist",x:200,z:2.5,r:2.2},
+ {id:"gericht-case",fa:"پروفایل پرونده · مسیر پلیس تا دادگاه",de:"Fallprofil · Von Polizei bis Gericht",x:210,z:2.5,r:2.2},
+ {id:"living-hospital",fa:"بیمارستان · پرستار سارا و مأموریت اورژانس",de:"Krankenhaus · Pflegerin Sara, Notaufnahme-Mission",x:52,z:-19.6,r:2.4},
+ {id:"living-rathaus",fa:"شهرداری Rathaus · خانم وبر و مأموریت مراجعه",de:"Rathaus · Frau Weber, Publikumsmission",x:65,z:16.8,r:2.4},
+ {id:"living-fire",fa:"آتش‌نشانی · مارکو و مأموریت دود",de:"Feuerwache · Marco, Rauchmission",x:34,z:-1.8,r:2.4},
+ {id:"living-cinema",fa:"سینما · لنا و خروجی اضطراری",de:"Kino · Lena, Notausgang",x:68,z:-20,r:2.4},
+ {id:"living-disco",fa:"دیسکو · دنیز و کنترل در",de:"Disco · Deniz, Türkontrolle",x:80,z:-20,r:2.4},
+ {id:"living-airport",fa:"فرودگاه · یولیا و چمدان بی‌صاحب",de:"Flughafen · Julia, herrenloser Koffer",x:86,z:22,r:2.6},
+ {id:"living-harbor",fa:"بندر · عمر و جرثقیل",de:"Hafen · Omar, Kran",x:84,z:-29,r:2.6},
+ {id:"living-refugee",fa:"اقامتگاه پناهجویان · مریم و تنش‌زدایی",de:"Flüchtlingsunterkunft · Maryam, Deeskalation",x:40,z:22,r:2.6},
+ {id:"living-stadthalle",fa:"سالن شهر Stadthalle · پتر و کنسرت",de:"Stadthalle · Peter, Konzert",x:58,z:16.8,r:2.4}
 ];
 
 /* =====================================================================
@@ -172,7 +203,7 @@ var CITY_BUILDINGS=[
  {id:"park",district:"park",fa:"پارک و زمین بازی",de:"Park & Spielplatz",x:52,z:13,w:11,d:6,h:0.4,color:0x9fbf94,accent:0x5a8a52,open:true,sign:"PARK · پارک"},
  {id:"plaza",district:"center",fa:"میدان مرکزی",de:"Zentralplatz",x:65,z:13.5,w:10,d:6.4,h:0.4,color:0xd8d2c4,accent:0x9a8a6a,open:true,sign:"PLATZ · میدان"},
  {id:"parking",district:"residential",fa:"پارکینگ",de:"Parkplatz",x:52,z:28.5,w:11,d:5.4,h:0.4,color:0xb9bec2,accent:0x6b7280,open:true,sign:"PARKEN · پارکینگ"},
- {id:"bus",district:"transport",fa:"ایستگاه اتوبوس",de:"Busbahnhof",x:92,z:13,w:9,d:6,h:3.6,color:0xdde4e8,accent:0x3d6b8b,enterable:true,sign:"BUSBAHNHOF · اتوبوس"},
+ {id:"bus",district:"transport",fa:"ایستگاه مرکزی Hbf و اتوبوس",de:"Hauptbahnhof (Hbf) · Bus",x:92,z:13,w:9,d:6,h:3.6,color:0xdde4e8,accent:0x3d6b8b,enterable:true,sign:"HAUPTBAHNHOF Hbf · ایستگاه مرکزی"},
  {id:"gas",district:"transport",fa:"پمپ بنزین",de:"Tankstelle",x:92,z:28.5,w:9,d:5.4,h:3.2,color:0xe6e2d8,accent:0xb08a3d,sign:"TANKSTELLE · پمپ بنزین"},
  {id:"taxi",district:"transport",fa:"ایستگاه تاکسی",de:"Taxistand",x:74,z:28.5,w:8,d:5.4,h:3,color:0xe8e4d4,accent:0xc9a227,sign:"TAXI · تاکسی"},
  {id:"garage",district:"transport",fa:"پارکینگ طبقاتی",de:"Parkhaus",x:74,z:13,w:9,d:6,h:6.4,color:0xc6ccd0,accent:0x5a646e,sign:"PARKHAUS · پارکینگ طبقاتی"}];
@@ -664,6 +695,408 @@ function economyState(balance,rank,day){
     prices:{coffee:4,meal:14,energyDrink:3,repair:120},
     day:day||""};
 }
+/* ===== v118 cloud fixes: labels / car text / head / balances (pure) ===== */
+function clampLabel118(cx,cy,tw,w,h){
+  tw=Math.min(Math.max(40,tw||40),Math.max(48,(w||320)-8));
+  return {x:Math.max(tw/2+4,Math.min((w||320)-tw/2-4,finiteOr(cx,0))),
+    y:Math.max(14,Math.min((h||480)-14,finiteOr(cy,14))),w:tw};
+}
+function carTextAngle118(heading){
+  var a=finiteOr(heading,0);
+  var n=Math.atan2(Math.sin(a),Math.cos(a));
+  if(Math.cos(n)<0)n+=Math.PI; /* along the body, never upside-down/mirrored */
+  return n-a;
+}
+function clampBalance118(n){return Math.max(0,Math.min(10000000,Math.round(finiteOr(n,0))));}
+var HEAD118={radius:0.52,capY:-1.62,eyeX:0.19}; /* v118 readable head, not tiny/huge */
+
+/* ===== v118 Hauptbahnhof (Hbf): platforms, schedule, passengers,
+   Zugbegleiter missions. Fictional training timetable (not DB live data),
+   educational only, NEEDS_LEGAL_REVIEW / not official IHK. ===== */
+var HBF118={
+ center:{x:140,z:0},trainCenter:{x:165,z:0},
+ platforms:[
+  {gleis:1,z:-4.5,fa:"سکوی ۱",de:"Gleis 1"},
+  {gleis:2,z:-1.5,fa:"سکوی ۲",de:"Gleis 2"},
+  {gleis:3,z:1.5,fa:"سکوی ۳",de:"Gleis 3"},
+  {gleis:4,z:4.5,fa:"سکوی ۴",de:"Gleis 4"}],
+ departures:[
+  {id:"re7",train:"RE 7",destFa:"دوسلدورف",destDe:"Düsseldorf Hbf",time:605,gleis:2,delay:0},
+  {id:"s1",train:"S 1",destFa:"اسن",destDe:"Essen Hbf",time:618,gleis:1,delay:5},
+  {id:"ice",train:"ICE 612",destFa:"کلن",destDe:"Köln Hbf",time:632,gleis:3,delay:0},
+  {id:"re10",train:"RE 10",destFa:"کرفلد",destDe:"Krefeld Hbf",time:647,gleis:2,delay:12},
+  {id:"s8",train:"S 8",destFa:"مونشن‌گلادباخ",destDe:"Mönchengladbach Hbf",time:665,gleis:4,delay:0},
+  {id:"rb33",train:"RB 33",destFa:"آخن",destDe:"Aachen Hbf",time:690,gleis:1,delay:3},
+  {id:"re7b",train:"RE 7",destFa:"دوسلدورف",destDe:"Düsseldorf Hbf",time:725,gleis:2,delay:0},
+  {id:"ice2",train:"ICE 614",destFa:"فرانکفورت",destDe:"Frankfurt (Main) Hbf",time:752,gleis:3,delay:8}],
+ passengers:[
+  {id:"ayse",name:"Ayşe",fa:"عایشه",gleis:2,x:134.5,z:-1.5,female:true,
+   needFa:"سکو و قطار دوسلدورف را پیدا نمی‌کنم.",needDe:"Ich finde Gleis und Zug nach Düsseldorf nicht.",
+   helpFa:"سکوی ۲، تابلو را با هم چک می‌کنیم؛ پشت خط زرد بمانید.",helpDe:"Gleis 2, wir prüfen die Anzeige; bitte hinter der gelben Linie bleiben."},
+  {id:"peter",name:"Peter",fa:"پتر",gleis:1,x:137,z:4.5,female:false,
+   needFa:"قطارم تأخیر دارد، کجا اطلاع بگیرم؟",needDe:"Mein Zug hat Verspätung, wo informiere ich mich?",
+   helpFa:"تابلوی حرکت و اعلام ایستگاه؛ برای بلیت به مرکز سفر راهنمایی‌تان می‌کنم.",helpDe:"Abfahrtstafel und Durchsage; fürs Ticket zeige ich das Reisezentrum."},
+  {id:"marta",name:"Marta",fa:"مارتا",gleis:3,x:143,z:1.5,female:true,
+   needFa:"چمدانم سنگین است و آسانسور را نمی‌بینم.",needDe:"Mein Koffer ist schwer, ich sehe den Aufzug nicht.",
+   helpFa:"همراهتان تا آسانسور می‌آیم؛ از لبه سکو فاصله بگیرید.",helpDe:"Ich begleite Sie zum Aufzug; Abstand zur Bahnsteigkante."},
+  {id:"deniz",name:"Deniz",fa:"دنیز",gleis:4,x:146,z:4.5,female:false,
+   needFa:"بلیتم در موبایل است، کنترل چطور انجام می‌شود؟",needDe:"Mein Ticket ist im Handy, wie läuft die Kontrolle?",
+   helpFa:"در قطار Zugbegleiter آن را اسکن می‌کند؛ آماده نگه دارید.",helpDe:"Im Zug scannt der Zugbegleiter es; bitte bereithalten."},
+  {id:"lena-hbf",name:"Lena",fa:"لنا",gleis:2,x:158,z:0,female:true,train:true,
+   needFa:"جای نشستن و واگن آرام کجاست؟",needDe:"Wo sind Sitzplätze und der Ruhebereich?",
+   helpFa:"واگن بعدی بخش آرام است؛ راهرو و درها را آزاد نگه دارید.",helpDe:"Der nächste Wagen ist Ruhebereich; Gang und Türen freihalten."},
+  {id:"omar-hbf",name:"Omar",fa:"عمر",gleis:2,x:168,z:0,female:false,train:true,
+   needFa:"ایستگاه بعدی را نشنیدم.",needDe:"Ich habe den nächsten Halt nicht gehört.",
+   helpFa:"ایستگاه بعدی روی نمایشگر است؛ Zugbegleiter هم اعلام می‌کند.",helpDe:"Der nächste Halt steht auf dem Display; der Zugbegleiter sagt ihn an."}],
+ missions:[
+  {id:"ticket",icon:"🎫",domain:"kunde",xp:15,euro:300,place:"train",
+   fa:"مسافر بدون بلیت در قطار",de:"Fahrgast ohne Ticket im Zug",
+   legal:"Beförderungsbedingungen · erhöhtes Beförderungsentgelt · Bundespolizei",
+   sFa:"مسافری بلیت ندارد، عصبانی است و می‌گوید پول نمی‌دهم؛ حمله نمی‌کند و راهرو را بسته است.",
+   sDe:"Ein Fahrgast ohne Ticket ist laut, greift aber nicht an und blockiert den Gang.",
+   qFa:"اقدام حرفه‌ای Zugbegleiter و امنیت چیست؟",qDe:"Professionelle Maßnahme von Zugbegleiter und Sicherheit?",
+   opts:[["فاصله امن، آرام و محترمانه توضیح، راهرو را باز کن، طبق مقررات جریمه/ثبت و در صورت امتناع پلیس فدرال در ایستگاه بعدی؛ بدون گرفتن کیف یا پول به زور","Abstand, ruhig erklären, Gang freimachen, nach Regeln erhöhtes Entgelt/Notiz, bei Weigerung Bundespolizei am nächsten Halt; keine Tasche/Geld mit Zwang",1],
+         ["کیف او را نگه دار تا پول بدهد","Tasche festhalten, bis er zahlt",0],
+         ["او را از قطار در حال حرکت پیاده کن","Aus dem fahrenden Zug werfen",0]],
+   whyFa:"بدون حمله، زور و نگه‌داشتن اموال مجاز نیست؛ مقررات حمل‌ونقل و پلیس فدرال مسیر قانونی است.",
+   whyDe:"Ohne Angriff kein Zwang an Sachen; Beförderungsregeln und Bundespolizei sind der Weg."},
+  {id:"drunk-train",icon:"🍺",domain:"verhalten",xp:15,euro:300,place:"hbf",
+   fa:"مسافر مست کنار لبه سکو",de:"Betrunkener Fahrgast an der Bahnsteigkante",
+   legal:"Hausrecht · Gleissicherheit · Polizei 110",
+   sFa:"مردی مست نزدیک لبه سکو فریاد می‌زند و بطری دارد؛ مسافران نزدیک ریل ایستاده‌اند.",
+   sDe:"Ein Betrunkener schreit nahe der Kante mit Flasche; Fahrgäste stehen am Gleis.",
+   qFa:"اولویت و اقدام درست چیست؟",qDe:"Priorität und richtige Maßnahme?",
+   opts:[["مسافران را از لبه دور کن، فاصله امن و تنش‌زدایی، Zugbegleiter/مرکز و پلیس؛ او را هل نده و بین او و ریل نایست","Fahrgäste von der Kante weg, Abstand und Deeskalation, Zugbegleiter/Zentrale und Polizei; nicht stoßen, nicht zwischen Mann und Gleis",1],
+         ["او را بگیر و از سکو بیرون بکش","Packen und vom Bahnsteig ziehen",0],
+         ["به او بگو روی ریل راه برود تا آرام شود","Ihn aufs Gleis schicken",0]],
+   whyFa:"ایمنی ریل و جان مردم اول است؛ هل‌دادن کنار قطار می‌تواند مرگبار شود.",
+   whyDe:"Gleissicherheit zuerst; Stoßen am Zug kann tödlich sein."},
+  {id:"bag-platform",icon:"🎒",domain:"konzept",xp:20,euro:400,place:"hbf",
+   fa:"کیف بی‌صاحب روی سکو",de:"Herrenlose Tasche auf dem Bahnsteig",
+   legal:"Gefahrenabwehr · Bundespolizei 110",
+   sFa:"کوله‌ای بی‌صاحب کنار نیمکت سکوی ۲ است و صاحبش معلوم نیست.",
+   sDe:"Ein herrenloser Rucksack steht an Gleis 2, Besitzer unbekannt.",
+   qFa:"اقدام امن چیست؟",qDe:"Sichere Maßnahme?",
+   opts:[["دست نزن، محدوده را خالی و فاصله امن، اعلام به مرکز و پلیس فدرال 110، مشاهده از دور و گزارش","Nicht anfassen, Bereich räumen und Abstand, Zentrale und Bundespolizei 110, aus der Ferne beobachten, Bericht",1],
+         ["کیف را باز کن و داخلش را بگرد","Tasche öffnen und durchsuchen",0],
+         ["آن را به دفتر گمشده‌ها ببر","Zum Fundbüro tragen",0]],
+   whyFa:"بسته مشکوک را باز یا جابه‌جا نکن؛ تخلیه محدوده و پلیس متخصص.",
+   whyDe:"Verdächtiges Gepäck nie öffnen/bewegen; räumen und Polizei."},
+  {id:"door-blocked",icon:"🚪",domain:"verhalten",xp:15,euro:300,place:"train",
+   fa:"در قطار بسته نمی‌شود",de:"Zugtür schließt nicht",
+   legal:"Betriebssicherheit · Zugbegleiter/Lokführer",
+   sFa:"چمدانی در درِ قطار گیر کرده و مسافر می‌خواهد با زور در را ببندد؛ قطار آماده حرکت است.",
+   sDe:"Ein Koffer klemmt in der Tür, ein Fahrgast drückt gewaltsam; Abfahrt steht bevor.",
+   qFa:"چه می‌کنی؟",qDe:"Was tust du?",
+   opts:[["مسافران را عقب نگه دار، به Zugbegleiter و راننده اطلاع بده، فقط با دستور آن‌ها و بدون خطر چمدان را آزاد کن؛ در را با زور نبند","Fahrgäste zurückhalten, Zugbegleiter/Lokführer informieren, Koffer nur nach Anweisung und gefahrlos lösen; Tür nicht mit Gewalt schließen",1],
+         ["با پا در را فشار بده تا بسته شود","Tür mit dem Fuß zudrücken",0],
+         ["به مسافر بگو کنار ریل پیاده شود","Fahrgast ans Gleis schicken",0]],
+   whyFa:"در قطار وسیله ایمنی است؛ فقط خدمه قطار درباره حرکت و در تصمیم می‌گیرد.",
+   whyDe:"Die Tür ist Sicherheitstechnik; nur das Zugpersonal entscheidet."},
+  {id:"lost-child-hbf",icon:"🧒",domain:"verhalten",xp:15,euro:300,place:"hbf",
+   fa:"کودک گمشده در Hbf",de:"Verlorenes Kind im Hbf",
+   legal:"Kindessicherheit · Bundespolizei/Zentrale",
+   sFa:"کودکی تنها کنار تابلوی حرکت گریه می‌کند و نام والدین را نمی‌داند.",
+   sDe:"Ein Kind weint allein an der Abfahrtstafel und kennt die Elternnamen nicht.",
+   qFa:"اولین اقدام چیست؟",qDe:"Erster Schritt?",
+   opts:[["کنار کودک بمان، آرام‌سازی، اعلام به مرکز ایستگاه و پلیس فدرال، مشخصات را ثبت و تحویل فقط با بررسی هویت","Beim Kind bleiben, beruhigen, Bahnhofszentrale und Bundespolizei, Daten notieren, Übergabe nur mit Identitätsprüfung",1],
+         ["کودک را به اولین بزرگسال تحویل بده","Kind dem ersten Erwachsenen geben",0],
+         ["از کودک عکس بگیر و در شبکه اجتماعی بگذار","Foto in Social Media stellen",0]],
+   whyFa:"کودک را تنها نگذار و به فرد بررسی‌نشده تحویل نده.",
+   whyDe:"Kind nicht allein lassen und nicht ungeprüft übergeben."}]};
+function hbfSchedule118(minutes){
+  var m=((finiteOr(minutes,600)%1440)+1440)%1440;
+  return HBF118.departures.map(function(d){
+    var eff=d.time+(d.delay||0);
+    var status=eff<m-2?"departed":(eff<=m+5?"boarding":(d.delay?"delayed":"ontime"));
+    return {id:d.id,train:d.train,destFa:d.destFa,destDe:d.destDe,
+      time:d.time,effective:eff,gleis:d.gleis,delay:d.delay||0,status:status,
+      inMin:eff-m};
+  }).sort(function(a,b){return a.effective-b.effective;});
+}
+function nextDeparture118(minutes,gleis){
+  var list=hbfSchedule118(minutes).filter(function(d){
+    return d.status!=="departed"&&(gleis==null||d.gleis===gleis);});
+  return list[0]||null;
+}
+function zugMissionById118(id){
+  for(var i=0;i<HBF118.missions.length;i++)if(HBF118.missions[i].id===id)return HBF118.missions[i];
+  return null;
+}
+function hbfPassengerById118(id){
+  for(var i=0;i<HBF118.passengers.length;i++)if(HBF118.passengers[i].id===id)return HBF118.passengers[i];
+  return null;
+}
+/* ===== v118 Polizeiwache: detention, criminal case, StGB academy,
+   release simulation document. Educational simulation only,
+   NEEDS_LEGAL_REVIEW, not an official document / not legal advice. ===== */
+var POLICE118={center:{x:185,z:0},
+ cells:[{id:"zelle1",x:179,z:-3,fa:"سلول ۱",de:"Zelle 1"},
+        {id:"zelle2",x:179,z:0,fa:"سلول ۲",de:"Zelle 2"},
+        {id:"zelle3",x:179,z:3,fa:"سلول ۳",de:"Zelle 3"}],
+ caseFile:{aktenzeichen:"SIM-118/26",beschuldigter:"Max Muster (fiktiv)",
+  vorwurfFa:"دزدی از سوپرمارکت و هل‌دادن نگهبان",vorwurfDe:"Diebstahl im Supermarkt und Stoßen des Wachmanns",
+  paragraphen:"§242 StGB Diebstahl · §223 StGB Körperverletzung · §127 StPO vorläufige Festnahme",
+  beweiseFa:"فیلم دوربین، کالای پیدا شده، گزارش نگهبان، صورت‌جلسه اموال",
+  beweiseDe:"Video, aufgefundene Ware, Bericht des Wachmanns, Sicherstellungsprotokoll"},
+ detentionSteps:[
+  {id:"grund",fa:"دلیل بازداشت و حقوق",de:"Grund und Rechte (Belehrung)",
+   qFa:"متهم موقتاً دستگیر شده است؛ اولین کار حرفه‌ای چیست؟",
+   qDe:"Vorläufig festgenommen — erster professioneller Schritt?",
+   opts:[["دلیل را روشن بگو، حقوق را اعلام کن: سکوت، وکیل، تماس با نزدیکان، مترجم و پزشک در صورت نیاز؛ همه را ثبت کن","Grund klar nennen, Rechte belehren: Schweigen, Anwalt, Angehörige, Dolmetscher, Arzt bei Bedarf; alles dokumentieren",1],
+         ["اول از او اعتراف بگیر، حقوق بعداً","Erst Geständnis, Rechte später",0],
+         ["بدون توضیح در سلول بگذار","Ohne Erklärung in die Zelle",0]],
+   whyFa:"Belehrung و ثبت زمان/دلیل، پایه قانونی بازداشت و پرونده است.",
+   whyDe:"Belehrung und Dokumentation von Grund/Zeit sind die Basis."},
+  {id:"richter",fa:"قاضی و مهلت",de:"Richter und Frist",
+   qFa:"بازداشت موقت تا کی بدون قاضی می‌تواند ادامه یابد؟",
+   qDe:"Wie lange darf vorläufige Festnahme ohne Richter dauern?",
+   opts:[["بدون تأخیر و حداکثر تا پایان روز بعد نزد قاضی؛ قاضی درباره ادامه بازداشت تصمیم می‌گیرد (Art. 104 GG, §128 StPO)","Unverzüglich, spätestens am Folgetag zum Richter; der Richter entscheidet (Art. 104 GG, §128 StPO)",1],
+         ["یک هفته در پاسگاه کافی است","Eine Woche auf der Wache reicht",0],
+         ["تا وقتی اعتراف کند","Bis zum Geständnis",0]],
+   whyFa:"آزادی شخص فقط با تصمیم قاضی محدود می‌شود؛ مهلت کوتاه و قطعی است.",
+   whyDe:"Freiheitsentzug braucht den Richter; kurze, feste Frist."},
+  {id:"sachen",fa:"اموال و سلامت",de:"Sachen und Gesundheit",
+   qFa:"هنگام ورود به بازداشت با اموال و سلامت متهم چه می‌کنی؟",
+   qDe:"Sachen und Gesundheit bei der Aufnahme?",
+   opts:[["صورت‌جلسه اموال با رسید، اشیای خطرناک جدا، معاینه/پزشک و دارو در صورت نیاز، سلول امن و کنترل منظم","Sachenprotokoll mit Quittung, gefährliche Gegenstände getrennt, Arzt/Medikamente bei Bedarf, sichere Zelle, regelmäßige Kontrolle",1],
+         ["پول و موبایل را بدون رسید نگه دار","Geld/Handy ohne Quittung behalten",0],
+         ["دارو را خودسرانه قطع کن","Medikamente eigenmächtig stoppen",0]],
+   whyFa:"اموال و سلامت امانت است؛ رسید و ثبت از هر دو طرف محافظت می‌کند.",
+   whyDe:"Sachen und Gesundheit sind anvertraut; Protokoll schützt alle."},
+  {id:"freilassung",fa:"آزادی و سند",de:"Entlassung und Dokument",
+   qFa:"دلیل بازداشت از بین رفته است؛ اقدام درست چیست؟",
+   qDe:"Der Haftgrund ist weggefallen — richtige Maßnahme?",
+   opts:[["بدون تأخیر آزاد کن، اموال را با رسید برگردان، سند آزادی شبیه‌سازی/صورت‌جلسه با زمان و امضا بده","Unverzüglich entlassen, Sachen gegen Quittung zurück, Entlassungsprotokoll mit Zeit und Unterschrift",1],
+         ["یک شب دیگر برای تنبیه نگه دار","Noch eine Nacht zur Strafe behalten",0],
+         ["بدون برگرداندن اموال بیرون کن","Ohne Sachenrückgabe entlassen",0]],
+   whyFa:"وقتی دلیل بازداشت نیست، ادامه نگه‌داشتن غیرقانونی است.",
+   whyDe:"Ohne Haftgrund ist weiteres Festhalten rechtswidrig."}],
+ stgb:[
+  {id:"242",para:"§242 StGB",fa:"دزدی",de:"Diebstahl",xp:10,euro:200,
+   lessonFa:"گرفتن مال متعلق به دیگری با قصد تصاحب غیرقانونی؛ نگهبان خصوصی حق بازرسی اجباری ندارد.",
+   lessonDe:"Wegnahme einer fremden beweglichen Sache mit Zueignungsabsicht; private Sicherheit darf nicht zwangsweise durchsuchen.",
+   qFa:"مشتری کالا را در کیف گذاشته و از صندوق رد شده است؛ اقدام نگهبان؟",
+   qDe:"Kunde steckt Ware in die Tasche und passiert die Kasse — Maßnahme?",
+   opts:[["مشاهده و ثبت، در خروج محترمانه توقف و پلیس؛ §127 StPO فقط با شرایط و بدون زور اضافی","Beobachten/dokumentieren, am Ausgang höflich anhalten, Polizei; §127 StPO nur unter Bedingungen, ohne übermäßigen Zwang",1],
+         ["کیف را به زور باز کن","Tasche gewaltsam öffnen",0],
+         ["او را در انبار حبس کن","Im Lager einsperren",0]],
+   whyFa:"Hausrecht و §127 محدود است؛ بازرسی اجباری کار پلیس است.",
+   whyDe:"Hausrecht und §127 sind begrenzt; Durchsuchung ist Polizeisache."},
+  {id:"223",para:"§223 StGB",fa:"آسیب بدنی",de:"Körperverletzung",xp:10,euro:200,
+   lessonFa:"آسیب رساندن به بدن یا سلامت دیگری؛ دفاع مشروع §32 فقط در برابر حمله فعلی و غیرقانونی و متناسب.",
+   lessonDe:"Körperliche Misshandlung oder Gesundheitsschädigung; Notwehr §32 nur gegen gegenwärtigen rechtswidrigen Angriff, verhältnismäßig.",
+   qFa:"مهاجم عقب کشیده و فرار می‌کند؛ تعقیب و زدن او؟",
+   qDe:"Angreifer zieht sich zurück und flieht — verfolgen und schlagen?",
+   opts:[["نه؛ حمله تمام شده، فاصله، کمک و پلیس و گزارش","Nein; Angriff beendet, Abstand, Hilfe, Polizei, Bericht",1],
+         ["بله، تنبیه حق توست","Ja, Strafe ist dein Recht",0],
+         ["فقط یک مشت مجاز است","Ein Schlag ist erlaubt",0]],
+   whyFa:"بعد از پایان حمله، زدن دیگر Notwehr نیست و خودش جرم است.",
+   whyDe:"Nach Angriffsende ist Schlagen keine Notwehr mehr."},
+  {id:"123",para:"§123 StGB",fa:"ورود غیرمجاز",de:"Hausfriedensbruch",xp:10,euro:200,
+   lessonFa:"ورود یا ماندن در ملک دیگری برخلاف اراده صاحب حق؛ Hausrecht یعنی درخواست ترک و در صورت امتناع پلیس.",
+   lessonDe:"Eindringen oder Verweilen gegen den Willen des Berechtigten; Hausrecht: zum Gehen auffordern, bei Weigerung Polizei.",
+   qFa:"فردی بعد از درخواست ترک در فروشگاه می‌ماند و فریاد می‌زند؛ اقدام؟",
+   qDe:"Person bleibt trotz Aufforderung und schreit — Maßnahme?",
+   opts:[["درخواست روشن ترک، فاصله امن، شاهد و پلیس؛ بدون هل‌دادن بی‌دلیل","Klare Aufforderung, Abstand, Zeugen, Polizei; kein grundloses Stoßen",1],
+         ["او را روی زمین بکش","Über den Boden ziehen",0],
+         ["درها را قفل و برق را قطع کن","Türen sperren, Licht aus",0]],
+   whyFa:"Hausrecht مجوز خشونت نامتناسب نیست.",
+   whyDe:"Hausrecht erlaubt keine unverhältnismäßige Gewalt."},
+  {id:"303",para:"§303 StGB",fa:"تخریب مال",de:"Sachbeschädigung",xp:10,euro:200,
+   lessonFa:"تخریب یا آسیب به مال دیگری؛ ثبت خسارت، عکس، شاهد و گزارش برای پلیس و بیمه مهم است.",
+   lessonDe:"Beschädigung einer fremden Sache; Schaden, Fotos, Zeugen und Bericht für Polizei/Versicherung sichern.",
+   qFa:"جوانی شیشه ورودی را شکسته و فرار می‌کند؛ اولویت نگهبان؟",
+   qDe:"Jugendlicher zerschlägt die Eingangsscheibe und flieht — Priorität?",
+   opts:[["ایمنی مردم و محدوده شیشه، پلیس، عکس و گزارش؛ تعقیب خطرناک نه","Sicherheit und Scherbenbereich, Polizei, Fotos, Bericht; keine gefährliche Verfolgung",1],
+         ["با ماشین دنبالش برو","Mit dem Auto verfolgen",0],
+         ["شیشه را بی‌ثبت تمیز کن","Scherben ohne Dokumentation weg",0]],
+   whyFa:"جان مردم و دلیل پرونده از تعقیب مهم‌تر است.",
+   whyDe:"Menschen und Beweise gehen vor Verfolgung."},
+  {id:"241",para:"§241 StGB",fa:"تهدید",de:"Bedrohung",xp:10,euro:200,
+   lessonFa:"تهدید جدی به جرم علیه شخص یا نزدیکان؛ متن دقیق تهدید، زمان، شاهد و خطر فعلی را ثبت و پلیس را خبر کن.",
+   lessonDe:"Ernstliche Drohung mit einem Verbrechen; genauen Wortlaut, Zeit, Zeugen und Gefahr dokumentieren, Polizei rufen.",
+   qFa:"مشتری می‌گوید «برمی‌گردم و همه را می‌کشم»؛ اقدام؟",
+   qDe:"Kunde droht: „Ich komme zurück und bringe alle um“ — Maßnahme?",
+   opts:[["جدی بگیر، فاصله و امنیت، متن دقیق و شاهد، پلیس 110 و گزارش فوری","Ernst nehmen, Abstand/Sicherheit, Wortlaut und Zeugen, Polizei 110, sofort Bericht",1],
+         ["بخند و فراموش کن","Lachen und vergessen",0],
+         ["در شبکه اجتماعی منتشر کن","In Social Media posten",0]],
+   whyFa:"تهدید را دست‌کم نگیر؛ ثبت دقیق برای پلیس و دادگاه حیاتی است.",
+   whyDe:"Drohung ernst nehmen; genauer Wortlaut ist entscheidend."},
+  {id:"127",para:"§127 StPO",fa:"دستگیری موقت شهروندی",de:"Vorläufige Festnahme",xp:15,euro:300,
+   lessonFa:"فقط وقتی فرد در حین جرم یا بلافاصله بعد دیده شده و فرار/هویت نامعلوم مطرح است؛ تحویل فوری به پلیس، بدون تنبیه.",
+   lessonDe:"Nur bei frischer Tat und Flucht-/Identitätsgefahr; sofort Polizei übergeben, keine Strafe.",
+   qFa:"دزد در حال فرار است و هویتش معلوم نیست؛ حد اقدام نگهبان؟",
+   qDe:"Dieb flieht, Identität unbekannt — Grenze der Maßnahme?",
+   opts:[["توقف متناسب و کوتاه تا رسیدن پلیس، بدون ضرب و بازرسی اجباری","Verhältnismäßiges kurzes Festhalten bis Polizei, ohne Schläge/Zwangsdurchsuchung",1],
+         ["بازجویی و تنبیه در دفتر","Verhör und Strafe im Büro",0],
+         ["تا فردا در سلول نگه دار","Bis morgen in der Zelle",0]],
+   whyFa:"§127 پل تحویل به پلیس است، نه زندان خصوصی.",
+   whyDe:"§127 ist Übergabe an Polizei, kein Privatgefängnis."}]};
+function stgbById118(id){for(var i=0;i<POLICE118.stgb.length;i++)if(POLICE118.stgb[i].id===id)return POLICE118.stgb[i];return null;}
+function releaseDocument118(d){
+  d=d||{};var c=POLICE118.caseFile;
+  function v(k,def){return (d[k]!=null&&String(d[k]).trim())?String(d[k]).trim():def;}
+  return ["SIMULATION / آموزش — سند رسمی نیست · KEIN amtliches Dokument",
+   "Entlassungsprotokoll (Simulation) · صورت‌جلسه آزادی (شبیه‌سازی)",
+   "Aktenzeichen / شماره پرونده: "+v("aktenzeichen",c.aktenzeichen),
+   "Person (fiktiv) / شخص (خیالی): "+v("person",c.beschuldigter),
+   "Vorwurf / اتهام: "+v("vorwurf",c.vorwurfDe),
+   "Paragraphen / مواد قانونی: "+v("paragraphen",c.paragraphen),
+   "Festnahme / زمان دستگیری: "+v("festnahme","—"),
+   "Belehrung Rechte / اعلام حقوق: "+v("belehrung","Schweigen, Anwalt, Angehörige, Dolmetscher, Arzt"),
+   "Richter / قاضی: "+v("richter","unverzüglich, spätestens Folgetag (Art. 104 GG, §128 StPO)"),
+   "Sachen zurück / اموال برگشتی: "+v("sachen","gegen Quittung / با رسید"),
+   "Gesundheit / سلامت: "+v("gesundheit","Arzt bei Bedarf / پزشک در صورت نیاز"),
+   "Entlassung / زمان آزادی: "+v("entlassung","—"),
+   "Grund / دلیل آزادی: "+v("grund","Haftgrund entfallen / دلیل بازداشت از بین رفت"),
+   "Unterschriften / امضاها: Beamter __________  Person __________",
+   "Hinweis: Nur Training für Fachkraft-Prüfung, NEEDS_LEGAL_REVIEW. / فقط تمرین امتحان، مشاوره حقوقی نیست."
+  ].join("\n");
+}
+/* ===== v118 Staatsanwaltschaft + Gericht: case profile, Geldstrafe
+   Tagessätze calculator, Einspruch gegen Strafbefehl. Simulation. ===== */
+var COURT118={center:{x:205,z:0},
+ profile:{aktenzeichen:"SIM-118/26",person:"Max Muster (fiktiv)",
+  vorwurfFa:"دزدی §242 و آسیب بدنی §223",vorwurfDe:"Diebstahl §242 StGB und Körperverletzung §223 StGB",
+  standFa:"پرونده نزد دادستانی؛ تصمیم: کیفرخواست یا حکم جریمه (Strafbefehl)",
+  standDe:"Akte bei der Staatsanwaltschaft; Entscheidung: Anklage oder Strafbefehl",
+  beweiseFa:"فیلم، کالای پیدا شده، گزارش نگهبان، گواهی پزشک نگهبان",
+  beweiseDe:"Video, Ware, Wachbericht, ärztliches Attest des Wachmanns",
+  verlauf:["Polizei: Anzeige und Ermittlung / پلیس: شکایت و تحقیق",
+   "Staatsanwaltschaft: Anklage, Einstellung oder Strafbefehl / دادستانی: کیفرخواست، بستن پرونده یا حکم جریمه",
+   "Gericht: Hauptverhandlung oder Strafbefehl / دادگاه: جلسه اصلی یا حکم جریمه",
+   "Einspruch: 2 Wochen nach Zustellung (§410 StPO) / اعتراض: ۲ هفته پس از ابلاغ",
+   "Urteil / Rechtsmittel: Berufung oder Revision / حکم و تجدیدنظر"]},
+ decisions:[
+  {id:"anklage",fa:"تصمیم دادستانی",de:"Entscheidung der Staatsanwaltschaft",
+   qFa:"دلیل کافی برای جرم هست و متهم سابقه دارد؛ دادستانی چه می‌کند؟",
+   qDe:"Genug Beweise, Vorstrafen vorhanden — was tut die Staatsanwaltschaft?",
+   opts:[["کیفرخواست (Anklage) به دادگاه یا در پرونده ساده درخواست Strafbefehl؛ تصمیم نهایی با دادگاه","Anklage ans Gericht oder bei einfachem Fall Strafbefehl beantragen; Gericht entscheidet",1],
+         ["خودش متهم را زندانی می‌کند","Sie sperrt den Beschuldigten selbst ein",0],
+         ["پرونده را بدون ثبت می‌بندد","Akte ohne Vermerk schließen",0]],
+   whyFa:"دادستانی تحقیق و اتهام را هدایت می‌کند، حکم را دادگاه می‌دهد.",
+   whyDe:"Staatsanwaltschaft ermittelt/klagt an, Gericht urteilt."},
+  {id:"einspruch",fa:"اعتراض به حکم جریمه",de:"Einspruch gegen Strafbefehl",
+   qFa:"Strafbefehl ابلاغ شده و متهم قبول ندارد؛ مهلت و اثر Einspruch چیست؟",
+   qDe:"Strafbefehl zugestellt, Beschuldigter widerspricht — Frist und Wirkung?",
+   opts:[["ظرف ۲ هفته پس از ابلاغ Einspruch (§410 StPO)؛ بعد جلسه دادگاه برگزار می‌شود و حکم می‌تواند بهتر یا بدتر شود","Innerhalb von 2 Wochen nach Zustellung Einspruch (§410 StPO); dann Hauptverhandlung, Urteil kann besser oder schlechter werden",1],
+         ["تا یک سال وقت هست و جریمه خودکار حذف می‌شود","Ein Jahr Zeit, Strafe verschwindet automatisch",0],
+         ["اعتراض ممنوع است","Einspruch ist verboten",0]],
+   whyFa:"مهلت ۲ هفته قطعی است؛ بدون اعتراض Strafbefehl مثل حکم قطعی می‌شود.",
+   whyDe:"2-Wochen-Frist ist fest; ohne Einspruch wird der Strafbefehl rechtskräftig."},
+  {id:"tagessatz",fa:"جریمه روزانه",de:"Geldstrafe in Tagessätzen",
+   qFa:"Geldstrafe چطور عادلانه محاسبه می‌شود؟",
+   qDe:"Wie wird die Geldstrafe fair berechnet?",
+   opts:[["تعداد روزها بر اساس شدت جرم، مبلغ هر روز بر اساس درآمد خالص روزانه؛ مثال ۳۰ روز × ۴۰ یورو = ۱۲۰۰ یورو","Anzahl der Tagessätze nach Schuld, Höhe nach täglichem Nettoeinkommen; z. B. 30 × 40 € = 1.200 €",1],
+         ["برای همه یک مبلغ ثابت","Für alle derselbe Festbetrag",0],
+         ["بر اساس قیمت کالای دزدیده فقط","Nur nach Warenwert",0]],
+   whyFa:"Tagessätze یعنی ثروتمند و فقیر هر دو درد برابر حس کنند.",
+   whyDe:"Tagessätze treffen Arm und Reich gleich spürbar."}]};
+function geldstrafe118(tagessaetze,monthlyNet){
+  var days=Math.max(5,Math.min(360,Math.round(finiteOr(tagessaetze,30))));
+  var net=Math.max(0,finiteOr(monthlyNet,1200));
+  var rate=Math.max(1,Math.min(30000,Math.round(net/30)));
+  return {tagessaetze:days,monthlyNet:Math.round(net),rate:rate,total:days*rate,
+   noteFa:"مبلغ هر روز ≈ درآمد خالص ماهانه ÷ ۳۰؛ پرداخت اقساطی ممکن است درخواست شود؛ نپرداختن می‌تواند به Ersatzfreiheitsstrafe (§43 StGB) برسد — تبدیل دقیق را از قانون روز بررسی کن.",
+   noteDe:"Tagessatz ≈ Monatsnetto ÷ 30; Ratenzahlung kann beantragt werden; Nichtzahlung kann Ersatzfreiheitsstrafe (§43 StGB) folgen — genaue Umrechnung aktuell prüfen."};
+}
+function einspruchFrist118(zustellungISO){
+  var d=new Date(zustellungISO);if(isNaN(d.getTime()))return null;
+  var end=new Date(d.getTime()+14*86400000);
+  return {start:d.toISOString().slice(0,10),end:end.toISOString().slice(0,10),days:14,
+   fa:"مهلت Einspruch: ۲ هفته پس از ابلاغ (§410 StPO)",de:"Einspruchsfrist: 2 Wochen nach Zustellung (§410 StPO)"};
+}
+/* ===== v118 living city districts: hospital, Rathaus, fire, cinema,
+   disco, airport, harbor, refugee accommodation, Stadthalle.
+   NPC + lawful mission each, Persian under German, educational. ===== */
+var LIVING118=[
+ {id:"hospital",icon:"🏥",fa:"بیمارستان",de:"Krankenhaus",x:52,z:-19.6,npcFa:"پرستار سارا",npcDe:"Pflegerin Sara",female:true,domain:"verhalten",
+  lineFa:"ورودی اورژانس باید همیشه آزاد بماند.",lineDe:"Die Notaufnahme-Zufahrt muss frei bleiben.",
+  qFa:"ماشینی جلوی ورودی اورژانس پارک کرده و راننده نیست؛ اقدام نگهبان؟",qDe:"Auto blockiert die Notaufnahme, Fahrer weg — Maßnahme?",
+  opts:[["فوراً مرکز و پلیس/یدک‌کش، مسیر جایگزین آمبولانس را امن کن، ثبت و عکس؛ ماشین را خودسرانه جابه‌جا نکن","Sofort Zentrale und Polizei/Abschlepper, Ersatzweg für Rettungswagen sichern, dokumentieren; Auto nicht eigenmächtig bewegen",1],
+        ["شیشه ماشین را بشکن و هل بده","Scheibe einschlagen und schieben",0],
+        ["صبر کن تا راننده برگردد","Warten, bis der Fahrer kommt",0]],
+  whyFa:"مسیر اورژانس جان نجات می‌دهد؛ اقدام سریع و قانونی، بدون خسارت خودسرانه.",
+  whyDe:"Rettungswege retten Leben; schnell und rechtmäßig handeln."},
+ {id:"rathaus",icon:"🏛️",fa:"شهرداری",de:"Rathaus",x:65,z:16.8,npcFa:"کارمند شهرداری خانم وبر",npcDe:"Frau Weber, Rathaus",female:true,domain:"kunde",
+  lineFa:"امروز جلسه شورا و مراجعه زیاد است.",lineDe:"Heute Ratssitzung und viel Publikum.",
+  qFa:"شهروندی عصبانی بدون نوبت می‌خواهد وارد دفتر شهردار شود؛ اقدام؟",qDe:"Wütender Bürger will ohne Termin ins Bürgermeisterbüro — Maßnahme?",
+  opts:[["محترمانه توقف، دلیل و نوبت/فرم اعتراض را توضیح بده، فاصله امن، در صورت تهدید پلیس؛ Hausrecht را اعلام کن","Höflich stoppen, Termin/Beschwerdeweg erklären, Abstand, bei Drohung Polizei; Hausrecht aussprechen",1],
+        ["او را هل بده بیرون","Ihn hinausschubsen",0],
+        ["بدون بررسی راه بده","Ohne Prüfung durchlassen",0]],
+  whyFa:"Hausrecht و گفت‌وگوی محترمانه، بدون خشونت.",
+  whyDe:"Hausrecht und respektvolles Gespräch, keine Gewalt."},
+ {id:"fire",icon:"🚒",fa:"آتش‌نشانی",de:"Feuerwache",x:34,z:-1.8,npcFa:"آتش‌نشان مارکو",npcDe:"Feuerwehrmann Marco",female:false,domain:"konzept",
+  lineFa:"مسیر خروج ماشین آتش‌نشانی خط قرمز ماست.",lineDe:"Die Ausfahrt der Feuerwehr ist tabu.",
+  qFa:"دود از انبار کنار ایستگاه می‌آید و مردم جمع شده‌اند؛ اولویت نگهبان؟",qDe:"Rauch aus dem Lager, Menschen sammeln sich — Priorität?",
+  opts:[["112 و آتش‌نشانی، مردم را از دود و مسیر ماشین دور کن، برق/گاز فقط اگر امن است، گزارش","112/Feuerwehr, Menschen von Rauch und Ausfahrt weg, Strom/Gas nur wenn sicher, Bericht",1],
+        ["خودت وارد دود شو و دنبال مال بگرد","Selbst in den Rauch nach Sachen suchen",0],
+        ["فیلم بگیر و در شبکه بگذار","Filmen und posten",0]],
+  whyFa:"Eigenschutz و تخلیه محدوده قبل از هر مال.",
+  whyDe:"Eigenschutz und Räumen gehen vor Sachen."},
+ {id:"cinema",icon:"🎬",fa:"سینما",de:"Kino",x:68,z:-20,npcFa:"مسئول سینما لنا",npcDe:"Lena, Kino",female:true,domain:"verhalten",
+  lineFa:"سالن پر است؛ خروجی اضطراری را چک کن.",lineDe:"Saal voll; bitte Notausgang prüfen.",
+  qFa:"جعبه‌ها جلوی خروجی اضطراری سینما را بسته‌اند و فیلم شروع شده؛ اقدام؟",qDe:"Kartons blockieren den Kino-Notausgang, Film läuft — Maßnahme?",
+  opts:[["فوراً مسیر را باز کن، مسئول سالن و ثبت نقص؛ اگر باز نمی‌شود نمایش را با مسئول متوقف کن","Weg sofort freimachen, Saalleitung und Mangel dokumentieren; wenn nicht möglich, Vorführung mit Leitung stoppen",1],
+        ["تا پایان فیلم صبر کن","Bis Filmende warten",0],
+        ["در اضطراری را قفل کن","Notausgang abschließen",0]],
+  whyFa:"Fluchtweg همیشه آزاد؛ آتش منتظر پایان فیلم نمی‌ماند.",
+  whyDe:"Fluchtwege immer frei; Feuer wartet nicht."},
+ {id:"disco",icon:"🪩",fa:"دیسکو",de:"Disco",x:80,z:-20,npcFa:"درْبان دیسکو دنیز",npcDe:"Deniz, Türsteher",female:false,domain:"verhalten",
+  lineFa:"امشب شلوغ است؛ سن و ظرفیت را کنترل می‌کنیم.",lineDe:"Heute voll; Alter und Kapazität kontrollieren.",
+  qFa:"نوجوان مست می‌خواهد وارد شود و دوستش او را هل می‌دهد؛ اقدام دربان؟",qDe:"Betrunkener Jugendlicher will rein, Freund schubst — Maßnahme?",
+  opts:[["ورود نه، آرام و محترمانه، آب و کمک/تاکسی یا والدین، در صورت خطر پلیس؛ بدون هل‌دادن متقابل","Kein Einlass, ruhig und respektvoll, Wasser/Hilfe/Taxi oder Eltern, bei Gefahr Polizei; nicht zurückschubsen",1],
+        ["او را به خیابان پرت کن","Auf die Straße werfen",0],
+        ["با پول بیشتر راه بده","Für mehr Geld reinlassen",0]],
+  whyFa:"Jugendschutz و تنش‌زدایی؛ دربان پلیس نیست.",
+  whyDe:"Jugendschutz und Deeskalation; Türsteher ist keine Polizei."},
+ {id:"airport",icon:"✈️",fa:"فرودگاه",de:"Flughafen",x:86,z:22,npcFa:"مأمور فرودگاه یولیا",npcDe:"Julia, Flughafen",female:true,domain:"konzept",
+  lineFa:"کیف بی‌صاحب در ترمینال یعنی توقف و پلیس فدرال.",lineDe:"Herrenlose Tasche im Terminal: Stopp und Bundespolizei.",
+  qFa:"چمدان بی‌صاحب کنار چک‌این است؛ اقدام نگهبان فرودگاه؟",qDe:"Herrenloser Koffer am Check-in — Maßnahme?",
+  opts:[["دست نزن، محدوده را ببند و تخلیه کن، Bundespolizei و مرکز، مشاهده از دور","Nicht anfassen, Bereich sperren/räumen, Bundespolizei und Zentrale, aus der Ferne beobachten",1],
+        ["چمدان را باز کن","Koffer öffnen",0],
+        ["آن را به پارکینگ ببر","Zum Parkplatz tragen",0]],
+  whyFa:"در فرودگاه بسته مشکوک = فاصله، تخلیه، متخصص.",
+  whyDe:"Am Flughafen: Abstand, Räumen, Spezialisten."},
+ {id:"harbor",icon:"⚓",fa:"بندر",de:"Hafen",x:84,z:-29,npcFa:"مسئول بندر عمر",npcDe:"Omar, Hafen",female:false,domain:"konzept",
+  lineFa:"کنار آب و جرثقیل، کلاه و جلیقه اجباری است.",lineDe:"Am Wasser und Kran: Helm und Weste Pflicht.",
+  qFa:"بازدیدکننده بدون کلاه زیر بار جرثقیل راه می‌رود؛ اقدام؟",qDe:"Besucher ohne Helm unter Kranlast — Maßnahme?",
+  opts:[["فوراً از زیر بار بیرون، توقف کار با مسئول جرثقیل، کلاه/جلیقه و ثبت؛ زیر بار هرگز نایست","Sofort aus dem Lastbereich, Kranarbeit mit Verantwortlichem stoppen, Helm/Weste, dokumentieren; nie unter Last stehen",1],
+        ["عکس بگیر و ادامه بده","Foto machen und weiter",0],
+        ["او را زیر بار نگه دار تا یاد بگیرد","Unter der Last stehen lassen",0]],
+  whyFa:"بار معلق می‌کشد؛ محدوده خطر را فوراً خالی کن.",
+  whyDe:"Schwebende Last tötet; Gefahrenbereich sofort räumen."},
+ {id:"refugee",icon:"🏠",fa:"اقامتگاه پناهجویان",de:"Flüchtlingsunterkunft",x:40,z:22,npcFa:"مددکار مریم",npcDe:"Maryam, Sozialarbeit",female:true,domain:"verhalten",
+  lineFa:"اینجا خانه مردم است؛ احترام و آرامش اول است.",lineDe:"Das ist Zuhause der Menschen; Respekt und Ruhe zuerst.",
+  qFa:"دو ساکن در راهرو فریاد می‌زنند و کودک‌ها ترسیده‌اند؛ اقدام نگهبان؟",qDe:"Zwei Bewohner schreien im Flur, Kinder haben Angst — Maßnahme?",
+  opts:[["فاصله امن، تنش‌زدایی با مترجم/مددکار، کودک‌ها را دور کن، در صورت خشونت پلیس و گزارش دقیق","Abstand, Deeskalation mit Dolmetscher/Sozialarbeit, Kinder wegbringen, bei Gewalt Polizei, genauer Bericht",1],
+        ["هر دو را از ساختمان بیرون کن","Beide aus dem Haus werfen",0],
+        ["در اتاق‌ها را قفل کن","Zimmertüren abschließen",0]],
+  whyFa:"اقامتگاه خانه است؛ کرامت، مترجم و گزارش، نه تنبیه جمعی.",
+  whyDe:"Unterkunft ist Zuhause; Würde, Dolmetscher, Bericht."},
+ {id:"stadthalle",icon:"🎤",fa:"سالن شهر",de:"Stadthalle",x:58,z:16.8,npcFa:"مسئول سالن پتر",npcDe:"Peter, Stadthalle",female:false,domain:"konzept",
+  lineFa:"کنسرت امشب؛ ظرفیت و خروجی‌ها را می‌شماریم.",lineDe:"Konzert heute; Kapazität und Ausgänge zählen.",
+  qFa:"جمعیت جلوی در بیشتر از ظرفیت سالن است و فشار می‌آورد؛ اقدام؟",qDe:"Mehr Menschen als Kapazität drängen am Eingang — Maßnahme?",
+  opts:[["ورود را متوقف و صف را پخش کن، اعلام آرام، خروجی‌ها آزاد، مسئول برگزاری و در خطر پلیس/آتش‌نشانی","Einlass stoppen, Schlange entzerren, ruhige Durchsage, Ausgänge frei, Veranstalter und bei Gefahr Polizei/Feuerwehr",1],
+        ["درها را باز کن تا همه جا شوند","Türen auf, alle rein",0],
+        ["جمعیت را به عقب هل بده","Menge zurückdrücken",0]],
+  whyFa:"فشار جمعیت می‌کشد؛ ظرفیت و Fluchtweg خط قرمز است.",
+  whyDe:"Menschendruck tötet; Kapazität und Fluchtwege sind tabu."}];
+function livingById118(id){for(var i=0;i<LIVING118.length;i++)if(LIVING118[i].id===id)return LIVING118[i];return null;}
+function caseProfileText118(){
+  var p=COURT118.profile;
+  return ["SIMULATION / آموزش — پرونده واقعی نیست · KEINE echte Akte",
+   "Fallprofil / پروفایل پرونده: "+p.aktenzeichen,
+   "Person (fiktiv): "+p.person,
+   "Vorwurf: "+p.vorwurfDe+" · "+p.vorwurfFa,
+   "Stand: "+p.standDe+" · "+p.standFa,
+   "Beweise: "+p.beweiseDe+" · "+p.beweiseFa,
+   "Verlauf / مسیر:"].concat(p.verlauf.map(function(s){return "- "+s;}))
+   .concat(["Geldstrafe Beispiel: 30 Tagessätze × 40 € = 1.200 €",
+    "Einspruch: 2 Wochen nach Zustellung (§410 StPO)",
+    "Nur Training, NEEDS_LEGAL_REVIEW, keine Rechtsberatung."]).join("\n");
+}
 var RANDOM_EVENTS=[
  {id:"blocked-exit",building:"mall",icon:"🚪",fa:"خروجی اضطراری بسته",de:"Blockierter Notausgang",xp:10,euro:250,
   sFa:"رادیو: جلوی خروجی اضطراری مرکز خرید جعبه گذاشته‌اند.",sDe:"Funk: Kisten blockieren den Notausgang.",
@@ -956,14 +1389,14 @@ var CITIZEN_SCENARIOS={
          ["بگو چیزی مهمی نبود و برو","Sagen, es war nichts, und gehen",0,"اطلاعات پزشکی و حادثه مهم است.","Medizinische Infos sind wichtig."],
          ["تشخیص قطعی پزشکی بده","Sichere Diagnose stellen",0,"تشخیص وظیفه پزشک است، نه نگهبان.","Diagnose ist Arztsache."]]}]}
 };
-var BOUNDS={apartment:APT107.bounds,city:{minX:CITY_BOUNDS.minX,maxX:CITY_BOUNDS.maxX,minZ:CITY_BOUNDS.minZ,maxZ:CITY_BOUNDS.maxZ},academy:{minX:99.8,maxX:112.2,minZ:-4.6,maxZ:5.8},prison:{minX:116.6,maxX:123.4,minZ:-4.4,maxZ:3.35} /* v112 walk inside, behind bars z=3.8 */};
+var BOUNDS={apartment:APT107.bounds,city:{minX:CITY_BOUNDS.minX,maxX:CITY_BOUNDS.maxX,minZ:CITY_BOUNDS.minZ,maxZ:CITY_BOUNDS.maxZ},academy:{minX:99.8,maxX:112.2,minZ:-4.6,maxZ:5.8},prison:{minX:116.6,maxX:123.4,minZ:-4.4,maxZ:3.35},hbf:{minX:131.2,maxX:148.8,minZ:-5.6,maxZ:5.6},train:{minX:155.6,maxX:174.4,minZ:-2.1,maxZ:2.1},polizei:{minX:176.6,maxX:193.4,minZ:-5.6,maxZ:5.6},gericht:{minX:196.6,maxX:213.4,minZ:-5.6,maxZ:5.6} /* v118 Hbf platforms + train interior */ /* v112 walk inside, behind bars z=3.8 */};
 /* Pure movement physics (unit-testable without a browser).
    v107 urgent visibility fix: a corrupt/NaN y, vy, dt, heading or camera
    yaw must never leave the officer below the floor, invisible with only
    a shadow, or stuck in Fallen. Every frame is sanitised, gravity is
    clamped, airborne time is capped and the character auto-recovers to
    the floor (y=0, grounded) whenever anything is impossible. */
-var SPAWN={apartment:{x:0,z:1.5,heading:Math.PI},city:{x:60,z:4.6,heading:Math.PI},academy:{x:106,z:4.6,heading:Math.PI},prison:{x:120,z:1.2,heading:Math.PI}};
+var SPAWN={apartment:{x:0,z:1.5,heading:Math.PI},city:{x:60,z:4.6,heading:Math.PI},academy:{x:106,z:4.6,heading:Math.PI},prison:{x:120,z:1.2,heading:Math.PI},hbf:{x:140,z:4.6,heading:Math.PI},train:{x:165,z:0,heading:Math.PI/2},polizei:{x:185,z:4.6,heading:Math.PI},gericht:{x:205,z:4.6,heading:Math.PI}};
 function finiteOr(v,fallback){v=parseFloat(v);return isFinite(v)?v:fallback;}
 function recoverPlayer(s,forceFloor){
   if(!BOUNDS[s.zone])s.zone="apartment";
@@ -1070,22 +1503,22 @@ function safeCamera(p){
   var pitch=Math.max(0.24,Math.min(0.48,finiteOr(p.camPitch,0.34)));
   var yaw0=finiteOr(p.camYaw,Math.PI);
   if(p.zone==="city"){
-    var d0=5.3; /* v107 close camera: characters fill the phone screen */return {x:p.x-Math.sin(yaw0)*Math.cos(pitch)*d0,
-      y:1.7+Math.sin(pitch)*d0,z:p.z-Math.cos(yaw0)*Math.cos(pitch)*d0,
+    var d0=5.9; /* v118 camera back for +17% characters */ /* v107 close camera: characters fill the phone screen */return {x:p.x-Math.sin(yaw0)*Math.cos(pitch)*d0,
+      y:1.95+Math.sin(pitch)*d0,z:p.z-Math.cos(yaw0)*Math.cos(pitch)*d0,
       yaw:yaw0,pitch:pitch,dist:d0};}
   var offs=[0,0.35,-0.35,0.7,-0.7,1.05,-1.05,1.4,-1.4,1.75,-1.75,2.1,-2.1,2.45,-2.45,2.8,-2.8,Math.PI];
-  var dists=[3.6,3.2,2.8,2.45];
+  var dists=[4.0,3.6,3.1,2.7]; /* v118 interior camera */
   for(var di=0;di<dists.length;di++){
     var dist=dists[di],horiz=dist*Math.cos(pitch);
     for(var oi=0;oi<offs.length;oi++){
       var yaw=yaw0+offs[oi];
       var cx=p.x-Math.sin(yaw)*horiz,cz=p.z-Math.cos(yaw)*horiz;
-      var cb=BOUNDS[p.zone]||BOUNDS.apartment;if(cx>=cb.minX-0.15&&cx<=cb.maxX+0.15&&cz>=-4.45&&cz<=6.05){
+      var cb=BOUNDS[p.zone]||BOUNDS.apartment;if(cx>=cb.minX-0.15&&cx<=cb.maxX+0.15&&cz>=cb.minZ-0.15&&cz<=cb.maxZ+0.15){ /* v118 camera fits Hbf/train too */
         return {x:cx,y:Math.min(2.75,1.75+Math.sin(pitch)*dist),z:cz,
           yaw:yaw,pitch:pitch,dist:dist,horiz:horiz};}
     }
   }
-  var fb=BOUNDS[p.zone]||BOUNDS.apartment;return {x:(fb.minX+fb.maxX)/2,y:2.6,z:6.0,yaw:0,pitch:pitch,dist:4.5,horiz:4.1};
+  var fb=BOUNDS[p.zone]||BOUNDS.apartment;return {x:(fb.minX+fb.maxX)/2,y:2.6,z:Math.min(fb.maxZ,6.0),yaw:0,pitch:pitch,dist:4.5,horiz:4.1};
 }
 /* v107 companion: the officer's partner is always beside him — apartment,
    city, armory and range. Same face/hair/black uniform as the uploaded
@@ -1124,7 +1557,7 @@ function companionTarget(p){
   /* always on the officer's right side, slightly behind his shoulder */
   var fx=Math.sin(p.heading),fz=Math.cos(p.heading);
   var rx=Math.cos(p.heading),rz=-Math.sin(p.heading);
-  var side=p.sitting?0.78:0.88,back=p.sitting?0.05:0.28;
+  var side=p.sitting?0.90:1.02,back=p.sitting?0.06:0.32; /* v118 companion spacing for bigger characters */
   return {x:p.x+rx*side-fx*back,z:p.z+rz*side-fz*back};
 }
 function companionStep(c,p,dt){
@@ -1271,7 +1704,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -1405,11 +1838,11 @@ function courseXpAward111(amount,domain){
    tablet, standalone). Priority GameWallet > ihk-wallet-shop-v1 >
    range save; standalone earn/spend syncs wallet-shop so no surface
    can contradict another (cloud v112 balance mismatch). */
-function readBalance114(){
-  try{if(window.GameWallet)return Math.round(GameWallet.balance());}catch(e){}
+function readBalance114(){ /* v118 one clamped balance everywhere */
+  try{if(window.GameWallet)return clampBalance118(GameWallet.balance());}catch(e){}
   try{var w=JSON.parse(localStorage.getItem("ihk-wallet-shop-v1")||"null");
-    if(w&&typeof w.balance==="number")return Math.round(w.balance);}catch(e){}
-  try{return Math.round(loadRangeSave().money);}catch(e){return 500;}
+    if(w&&typeof w.balance==="number")return clampBalance118(w.balance);}catch(e){}
+  try{return clampBalance118(loadRangeSave().money);}catch(e){return 500;}
 }
 function readEnergy114(){
   try{if(window.GameWallet)return GameWallet.energy().energy;}catch(e){}
@@ -1701,7 +2134,7 @@ function updatePrisonPanel(){
   var mm=Math.floor(left/60),ss=("0"+(left%60)).slice(-2);
   elx.textContent="زمان آزادی: "+mm+":"+ss+" · Entlassung in "+mm+":"+ss;
   var bal=S.ov.querySelector(".t3d-prison-balance");
-  if(bal)bal.textContent="💶 موجودی: "+walletFmt(walletBalance())+" · جریمه آزادی: "+walletFmt(WANTED_FINE)+" · Spielgeld / Strafe: "+walletFmt(walletBalance())+" / "+walletFmt(WANTED_FINE); /* v115 same balance + fine, one currency */
+  var bal118=walletBalance();if(bal)bal.textContent="💶 موجودی: "+walletFmt(bal118)+" · جریمه آزادی: "+walletFmt(WANTED_FINE)+" · Spielgeld / Strafe: "+walletFmt(bal118)+" / "+walletFmt(WANTED_FINE); /* v118 one balance snapshot */ /* v115 same balance + fine, one currency */
 }
 function enterPrison(){
   if(!S)return;
@@ -2047,6 +2480,12 @@ function enterCityBuilding(b){
     openCityMissionQuestion(active.id);return;
   }
   var todays=CITY_MISSIONS.filter(function(m){return m.building===b.id&&!S.cityRp.done[m.id];})[0];
+  if(b.id==="bus"){doorSound(true);teleport("hbf",140,4.6);
+    toast("🚉 با هم وارد ایستگاه مرکزی Hbf شدید؛ سکوهای ۱ تا ۴، تابلوی حرکت و قطار سکوی ۲ · Zusammen im Hauptbahnhof: Gleis 1–4, Abfahrtstafel, Zug an Gleis 2");
+    companionSay("city",true);return;} /* v118 Hbf */
+  if(b.id==="police"){doorSound(true);teleport("polizei",185,4.6);
+    toast("🚔 با هم وارد پاسگاه پلیس شدید؛ میز نگهبانی، سلول بازداشت، آکادمی StGB و سند آزادی · Zusammen in der Polizeiwache: Wache, Zellen, StGB-Akademie, Entlassung");
+    companionSay("city",true);return;} /* v118 police station */
   if(b.enterable){
     doorSound(true);
     teleport("city",b.x,b.z+b.d/2-1.6);
@@ -2432,14 +2871,14 @@ function openWardrobeEquipment(){
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
   var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v117</h3>"+
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v118</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
    "<div class='t3d-ward-figures' aria-hidden='true'>"+
    "<span class='t3d-ward-figure male'><i class='wf-head'></i><i class='wf-cap'></i><i class='wf-body'></i><i class='wf-belt'></i><i class='wf-legs'></i><b>ایمان · Iman</b></span>"+
    "<span class='t3d-ward-figure female'><i class='wf-hair'></i><i class='wf-head'></i><i class='wf-body'></i><i class='wf-skirt'></i><i class='wf-legs'></i><b>همراه · Partnerin</b></span></div>"+
    "<img src='"+companionImgSrc()+"' alt=''>"+
-   "<div><b>👮 افسر + همراه · Offizier + Partnerin</b>"+
+   "<div><b>👮 افسر + همراه · Offizier + Partnerin</b><div>💶 موجودی: <span dir=\"ltr\">"+walletFmt(walletBalance())+"</span> · Spielgeld</div>"+
    "<div class='t3d-ward-icons'>"+equippedIcons+"</div>"+
    "<small>"+equippedNames+"</small></div></div>"+
    "<p><small>XP دوره: "+xp+"/1000 · هر اسلات یک آیتم؛ آیتم قفل با XP باز می‌شود. تجهیزات روی افسر و همراه در بازی دیده می‌شود و خودکار ذخیره می‌شود.</small></p>"+
@@ -2480,7 +2919,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v117</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v118</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -2728,8 +3167,8 @@ function teleport(zone,x,z){
   recoverPlayer(S.p,true);
   if(S.comp){var t=companionTarget(S.p);S.comp.x=t.x;S.comp.z=t.z;S.comp.zone=zone;
     S.comp.heading=S.p.heading;S.comp.sitting=false;S.comp.pose=null;saveCompanion();}
-  S.zoneEl.textContent=zone==="city"?("🏙️ "+districtAt(x,z).fa+" · "+districtAt(x,z).de):(zone==="academy"?"🎓 آکادمی Fachkraft · Akademie":(zone==="prison"?"⛓️ زندان پلیس RP · Gefängnis":"🏠 آپارتمان · Wohnung"));
-  companionSay(zone==="city"?"city":(zone==="academy"?"study":"home"),true);
+  S.zoneEl.textContent=zone==="city"?("🏙️ "+districtAt(x,z).fa+" · "+districtAt(x,z).de):(zone==="academy"?"🎓 آکادمی Fachkraft · Akademie":(zone==="prison"?"⛓️ زندان پلیس RP · Gefängnis":(zone==="hbf"?"🚉 ایستگاه مرکزی · Hauptbahnhof Hbf":(zone==="train"?"🚆 داخل قطار · Im Zug":(zone==="polizei"?"🚔 پاسگاه پلیس · Polizeiwache":(zone==="gericht"?"⚖️ دادگاه و دادستانی · Gericht & Staatsanwaltschaft":"🏠 آپارتمان · Wohnung")))))); /* v118 zone labels */
+  companionSay((zone==="city"||zone==="hbf"||zone==="train"||zone==="polizei"||zone==="gericht")?"city":(zone==="academy"?"study":"home"),true);
 }
 
 function openAcademyClass(id){
@@ -2859,6 +3298,178 @@ function openCitizenScenario(id,step){
   p.querySelector(".t3d-citizen-back").addEventListener("click",openCitizenTraining);
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
 }
+
+/* ===== v118 panels: Hbf / train / police / court (Persian under German) ===== */
+function panel118(html){if(!S)return null;S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
+  var p=S.panel;p.hidden=false;p.innerHTML=html+
+   "<button type='button' class='t3d-chip t3d-done118' style='display:block;width:100%;margin-top:10px'>بستن · Schließen</button>";
+  p.querySelector(".t3d-done118").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;refreshHudStats();});
+  p.scrollTop=0;return p;}
+function quiz118(p,item,rewardKey,xp,euro,domain){
+  p.querySelectorAll("[data-opt118]").forEach(function(b){b.addEventListener("click",function(){
+    var o=item.opts[+b.dataset.opt118],res=p.querySelector(".t3d-res118");
+    if(o[2]){var rw=claimWorldReward(rewardKey,xp,euro,domain,item.fa||item.de,item.de||item.fa);
+      res.innerHTML="<p>✅ Super! Toll! Fantastisch! درست است."+rw.msg+"<br>"+item.whyFa+"<br><small>Richtig! "+item.whyDe+"</small></p>";
+      refreshHudStats();}
+    else res.innerHTML="<p>❌ درست نیست؛ XP کم نمی‌شود، توضیح را بخوان و دوباره تلاش کن.<br>"+item.whyFa+"<br><small>Falsch, kein XP-Abzug. "+item.whyDe+"</small></p>";
+  });});}
+function opts118(item){return item.opts.map(function(o,i){
+  return "<button type='button' class='t3d-chip' data-opt118='"+i+"' style='display:block;width:100%;text-align:start;margin:8px 0'>"+o[0]+"<br><small>"+o[1]+"</small></button>";}).join("");}
+function openHbfSchedule(){
+  var mins=S.cityRp?S.cityRp.minutes:600,list=hbfSchedule118(mins);
+  var rows=list.map(function(d){
+    var st={boarding:"🟢 سوار شوید · Einsteigen",delayed:"🟠 تأخیر "+d.delay+" دقیقه · Verspätung "+d.delay+" Min",
+      ontime:"⚪ سر وقت · pünktlich",departed:"⚫ حرکت کرده · abgefahren"}[d.status];
+    return "<div style='border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px;margin:6px 0'>"+
+     "<b dir='ltr'>"+clockText(d.effective)+" · "+d.train+" → "+d.destDe+"</b><br>"+
+     d.destFa+" · سکوی "+d.gleis+" · <span dir='ltr'>Gleis "+d.gleis+"</span> · "+st+
+     (d.inMin>=0?" · "+d.inMin+" دقیقه دیگر · in "+d.inMin+" Min":"")+"</div>";}).join("");
+  var nx=nextDeparture118(mins);
+  panel118("<h3>🚉 تابلوی حرکت Hbf · Abfahrtstafel</h3>"+
+   "<p>ساعت شهر <b dir='ltr'>"+clockText(mins)+"</b> · برنامه آموزشی خیالی، اطلاعات زنده DB نیست.<br><small>Stadtzeit "+clockText(mins)+" · Fiktiver Trainingsfahrplan, keine DB-Livedaten.</small></p>"+
+   (nx?"<p>قطار بعدی: <b dir='ltr'>"+nx.train+" "+clockText(nx.effective)+" Gleis "+nx.gleis+"</b> · "+nx.destFa+"</p>":"")+
+   rows+"<p>قطار قابل سوار شدن روی سکوی ۲ است؛ ACT کنار قطار.<br><small>Einsteigbarer Zug an Gleis 2; ACT am Zug.</small></p>");
+}
+function openZugMissions(where){
+  var list=HBF118.missions.filter(function(m){return !where||m.place===where;});
+  var p=panel118("<h3>👮 Zugbegleiter · مأموریت قطار و سکو</h3>"+
+   "<p>با Zugbegleiterin Julia کار کن؛ جواب غلط XP کم نمی‌کند.<br><small>Mit Zugbegleiterin Julia; falsche Antwort kostet kein XP.</small></p>"+
+   list.map(function(m){return "<button type='button' class='t3d-chip' data-zug='"+m.id+
+     "' style='display:block;width:100%;text-align:start;margin:8px 0'>"+m.icon+" "+m.fa+"<br><small>"+m.de+" · "+m.legal+"</small></button>";}).join(""));
+  p.querySelectorAll("[data-zug]").forEach(function(b){b.addEventListener("click",function(){openZugMission(b.dataset.zug);});});
+}
+function openZugMission(id){
+  var m=zugMissionById118(id);if(!m)return;
+  var p=panel118("<h3>"+m.icon+" "+m.fa+"</h3><p><small>"+m.de+" · "+m.legal+"</small></p>"+
+   "<p>"+m.sFa+"<br><small>"+m.sDe+"</small></p><p><b>"+m.qFa+"</b><br><small>"+m.qDe+"</small></p>"+
+   opts118(m)+"<div class='t3d-res118'></div>");
+  quiz118(p,m,"zug-"+m.id,m.xp,m.euro,m.domain);
+}
+function openHbfPassengers(where){
+  var list=HBF118.passengers.filter(function(x){return where==="train"?x.train:!x.train;});
+  var p=panel118("<h3>🧳 مسافران · Fahrgäste</h3>"+
+   list.map(function(x){return "<div style='border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px;margin:6px 0'>"+
+     "<b>"+x.fa+" · "+x.name+"</b> · سکوی "+x.gleis+" · Gleis "+x.gleis+"<br>«"+x.needFa+"»<br><small>„"+x.needDe+"“</small>"+
+     "<button type='button' class='t3d-chip' data-pass='"+x.id+"' style='display:block;margin-top:6px'>کمک کن · Helfen</button>"+
+     "<div class='t3d-pass-res' id='pass-"+x.id+"'></div></div>";}).join(""));
+  p.querySelectorAll("[data-pass]").forEach(function(b){b.addEventListener("click",function(){
+    var x=hbfPassengerById118(b.dataset.pass);
+    var rw=claimWorldReward("hbf-pass-"+x.id,5,100,"kunde","کمک به مسافر Hbf: "+x.fa,"Fahrgast im Hbf geholfen: "+x.name);
+    p.querySelector("#pass-"+x.id).innerHTML="<p>✅ "+x.helpFa+"<br><small>"+x.helpDe+"</small>"+rw.msg+"</p>";
+    refreshHudStats();});});
+}
+function openPoliceDesk(){
+  var c=POLICE118.caseFile;
+  var p=panel118("<h3>🚔 میز نگهبانی پلیس · Wachhabender</h3>"+
+   "<p>پرونده کیفری شبیه‌سازی <b dir='ltr'>"+c.aktenzeichen+"</b> · متهم خیالی: "+c.beschuldigter+"<br>"+
+   c.vorwurfFa+"<br><small>"+c.vorwurfDe+"<br>"+c.paragraphen+"</small></p>"+
+   "<p>دلیل‌ها: "+c.beweiseFa+"<br><small>Beweise: "+c.beweiseDe+"</small></p>"+
+   "<p>مراحل بازداشت قانونی را انجام بده؛ غلط XP کم نمی‌کند.<br><small>Rechtmäßige Festnahme-Schritte; falsch kostet kein XP.</small></p>"+
+   POLICE118.detentionSteps.map(function(s){return "<button type='button' class='t3d-chip' data-det='"+s.id+
+     "' style='display:block;width:100%;text-align:start;margin:8px 0'>"+s.fa+"<br><small>"+s.de+"</small></button>";}).join(""));
+  p.querySelectorAll("[data-det]").forEach(function(b){b.addEventListener("click",function(){
+    var s=POLICE118.detentionSteps.filter(function(x){return x.id===b.dataset.det;})[0];
+    var pp=panel118("<h3>🚔 "+s.fa+"</h3><p><small>"+s.de+"</small></p><p><b>"+s.qFa+"</b><br><small>"+s.qDe+"</small></p>"+
+      opts118(s)+"<div class='t3d-res118'></div>");
+    quiz118(pp,s,"detention-"+s.id,15,300,"recht");});});
+}
+function openStgbAcademy(){
+  var p=panel118("<h3>📚 آکادمی StGB · Strafgesetzbuch</h3>"+
+   "<p>قانون کیفری برای نگهبان: حد اختیار خودت را بشناس.<br><small>Strafrecht für Sicherheit: eigene Befugnisse kennen.</small></p>"+
+   POLICE118.stgb.map(function(s){return "<button type='button' class='t3d-chip' data-stgb='"+s.id+
+     "' style='display:block;width:100%;text-align:start;margin:8px 0'><b dir='ltr'>"+s.para+"</b> "+s.fa+"<br><small>"+s.de+"</small></button>";}).join(""));
+  p.querySelectorAll("[data-stgb]").forEach(function(b){b.addEventListener("click",function(){
+    var s=stgbById118(b.dataset.stgb);
+    var pp=panel118("<h3>📚 <span dir='ltr'>"+s.para+"</span> "+s.fa+"</h3><p><small>"+s.de+"</small></p>"+
+      "<p>"+s.lessonFa+"<br><small>"+s.lessonDe+"</small></p><p><b>"+s.qFa+"</b><br><small>"+s.qDe+"</small></p>"+
+      opts118(s)+"<div class='t3d-res118'></div>");
+    quiz118(pp,s,"stgb-"+s.id,s.xp,s.euro,"recht");});});
+}
+function docTools118(p,text,filename){
+  var pre=p.querySelector(".t3d-doc118");
+  p.querySelector("[data-doc-copy]").addEventListener("click",function(){
+    try{navigator.clipboard.writeText(pre.textContent);toast("سند کپی شد · Dokument kopiert");}catch(e){toast("کپی نشد؛ متن را دستی انتخاب کن · Bitte manuell kopieren");}});
+  p.querySelector("[data-doc-dl]").addEventListener("click",function(){
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pre.textContent],{type:"text/plain;charset=utf-8"}));
+    a.download=filename;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);});
+  p.querySelector("[data-doc-print]").addEventListener("click",function(){
+    var w2=window.open("","_blank");if(!w2){toast("پنجره چاپ باز نشد · Druckfenster blockiert");return;}
+    w2.document.write("<pre style='font-family:sans-serif;white-space:pre-wrap'>"+pre.textContent.replace(/</g,"&lt;")+"</pre>");
+    w2.document.close();w2.print();});
+}
+function openReleaseDoc(){
+  var saved={};try{saved=JSON.parse(localStorage.getItem("ihk-release-sim-v118")||"{}");}catch(e){}
+  var p=panel118("<h3>📄 سند آزادی شبیه‌سازی · Entlassungsprotokoll (Simulation)</h3>"+
+   "<p>آموزش است، سند رسمی نیست. زمان‌ها را وارد کن و سند بساز.<br><small>Training, kein amtliches Dokument. Zeiten eintragen und erstellen.</small></p>"+
+   "<label>زمان دستگیری · Festnahme <input class='t3d-in118' data-f='festnahme' value='"+(saved.festnahme||"")+"' placeholder='2026-12-26 10:00'></label>"+
+   "<label>زمان آزادی · Entlassung <input class='t3d-in118' data-f='entlassung' value='"+(saved.entlassung||"")+"' placeholder='2026-12-26 14:30'></label>"+
+   "<label>اموال برگشتی · Sachen <input class='t3d-in118' data-f='sachen' value='"+(saved.sachen||"")+"' placeholder='Handy, Schlüssel / با رسید'></label>"+
+   "<button type='button' class='t3d-chip' data-doc-make style='display:block;width:100%;margin:8px 0'>ساخت سند · Dokument erstellen</button>"+
+   "<pre class='t3d-doc118' dir='auto' style='white-space:pre-wrap;background:rgba(0,0,0,.35);padding:10px;border-radius:12px'>"+releaseDocument118(saved)+"</pre>"+
+   "<div class='t3d-row'><button type='button' class='t3d-chip' data-doc-copy>کپی · Kopieren</button>"+
+   "<button type='button' class='t3d-chip' data-doc-dl>دانلود TXT</button>"+
+   "<button type='button' class='t3d-chip' data-doc-print>چاپ · Drucken</button></div>");
+  p.querySelector("[data-doc-make]").addEventListener("click",function(){
+    var d={};p.querySelectorAll(".t3d-in118").forEach(function(i){d[i.dataset.f]=i.value;});
+    try{localStorage.setItem("ihk-release-sim-v118",JSON.stringify(d));}catch(e){}
+    p.querySelector(".t3d-doc118").textContent=releaseDocument118(d);
+    var rw=claimWorldReward("release-doc",10,200,"recht","سند آزادی شبیه‌سازی کامل شد","Entlassungsprotokoll (Simulation) erstellt");
+    if(rw.msg)toast("سند ساخته شد"+rw.msg);refreshHudStats();});
+  docTools118(p,null,"entlassung-simulation-v118.txt");
+}
+function openCourtDecision(id){
+  var d=COURT118.decisions.filter(function(x){return x.id===id;})[0];if(!d)return;
+  var p=panel118("<h3>⚖️ "+d.fa+"</h3><p><small>"+d.de+"</small></p><p><b>"+d.qFa+"</b><br><small>"+d.qDe+"</small></p>"+
+    opts118(d)+"<div class='t3d-res118'></div>");
+  quiz118(p,d,"court-"+d.id,15,300,"recht");
+}
+function openGeldstrafe(){
+  var p=panel118("<h3>💶 جریمه روزانه · Geldstrafe in Tagessätzen</h3>"+
+   "<p>تعداد روز = شدت جرم؛ مبلغ روز = درآمد خالص روزانه.<br><small>Tagessätze nach Schuld, Höhe nach Nettoeinkommen.</small></p>"+
+   "<label>تعداد Tagessätze <input class='t3d-in118' data-g='days' type='number' value='30' min='5' max='360'></label>"+
+   "<label>درآمد خالص ماهانه € · Monatsnetto <input class='t3d-in118' data-g='net' type='number' value='1200' min='0'></label>"+
+   "<button type='button' class='t3d-chip' data-g-calc style='display:block;width:100%;margin:8px 0'>محاسبه · Berechnen</button>"+
+   "<div class='t3d-g-res'></div>");
+  function calc(){var g=geldstrafe118(+p.querySelector("[data-g='days']").value,+p.querySelector("[data-g='net']").value);
+    p.querySelector(".t3d-g-res").innerHTML="<p><b dir='ltr'>"+g.tagessaetze+" Tagessätze × "+g.rate+" € = "+g.total.toLocaleString("de-DE")+" €</b></p>"+
+     "<p>"+g.noteFa+"<br><small>"+g.noteDe+"</small></p>";}
+  p.querySelector("[data-g-calc]").addEventListener("click",function(){calc();
+    var rw=claimWorldReward("geldstrafe-calc",10,200,"recht","محاسبه Geldstrafe Tagessätze","Geldstrafe in Tagessätzen berechnet");
+    if(rw.msg)toast("محاسبه شد"+rw.msg);refreshHudStats();});
+  calc();
+}
+function openEinspruch(){
+  var today=new Date().toISOString().slice(0,10);
+  var p=panel118("<h3>✉️ اعتراض Einspruch · Strafbefehl</h3>"+
+   "<p>مهلت: <b>۲ هفته پس از ابلاغ</b> (§410 StPO). بدون اعتراض، حکم قطعی می‌شود.<br><small>Frist: 2 Wochen nach Zustellung (§410 StPO). Ohne Einspruch rechtskräftig.</small></p>"+
+   "<label>تاریخ ابلاغ · Zustellung <input class='t3d-in118' data-e='date' type='date' value='"+today+"'></label>"+
+   "<button type='button' class='t3d-chip' data-e-calc style='display:block;width:100%;margin:8px 0'>مهلت را حساب کن · Frist berechnen</button>"+
+   "<div class='t3d-e-res'></div>");
+  p.querySelector("[data-e-calc]").addEventListener("click",function(){
+    var f=einspruchFrist118(p.querySelector("[data-e='date']").value);
+    p.querySelector(".t3d-e-res").innerHTML=f?("<p>"+f.fa+"<br><small>"+f.de+"</small><br><b dir='ltr'>"+f.start+" → "+f.end+"</b></p>"):"<p>تاریخ درست وارد کن · Gültiges Datum eingeben</p>";
+    var rw=claimWorldReward("einspruch-frist",10,200,"recht","مهلت Einspruch محاسبه شد","Einspruchsfrist berechnet");
+    if(rw.msg)toast("مهلت حساب شد"+rw.msg);refreshHudStats();});
+}
+function openCaseProfile(){
+  var p=panel118("<h3>🗂️ پروفایل پرونده · Fallprofil</h3>"+
+   "<pre class='t3d-doc118' dir='auto' style='white-space:pre-wrap;background:rgba(0,0,0,.35);padding:10px;border-radius:12px'>"+caseProfileText118()+"</pre>"+
+   "<div class='t3d-row'><button type='button' class='t3d-chip' data-doc-copy>کپی · Kopieren</button>"+
+   "<button type='button' class='t3d-chip' data-doc-dl>دانلود TXT</button>"+
+   "<button type='button' class='t3d-chip' data-doc-print>چاپ · Drucken</button></div>");
+  docTools118(p,null,"fallprofil-simulation-v118.txt");
+  var rw=claimWorldReward("case-profile",5,100,"recht","پروفایل پرونده خوانده شد","Fallprofil gelesen");
+  if(rw.msg)toast("پروفایل پرونده"+rw.msg);
+}
+
+function openLivingDistrict(id){
+  var d=livingById118(id);if(!d)return;
+  var p=panel118("<h3>"+d.icon+" "+d.fa+" · "+d.de+"</h3>"+
+   "<p><b>"+d.npcFa+" · "+d.npcDe+"</b><br>«"+d.lineFa+"»<br><small>„"+d.lineDe+"“</small></p>"+
+   "<p><b>"+d.qFa+"</b><br><small>"+d.qDe+"</small></p>"+opts118(d)+"<div class='t3d-res118'></div>");
+  quiz118(p,d,"living-"+d.id,15,300,d.domain);
+  companionSay("city",true);
+}
 function act(){
   if(S.wanted&&S.wanted.phase==="prison"){toast("در زندان هستی؛ صبر کن یا جریمه $50 بده · Im Gefängnis: warten oder $50 zahlen");return;}
   S.p.interacting=true;setTimeout(function(){if(S)S.p.interacting=false;},650);
@@ -2898,6 +3509,27 @@ function act(){
   if(it.id==="academy-mission"){openAcademyMission();return;}
   if(it.id==="citizens"){openCitizenTraining();return;}
   if(CITIZEN_SCENARIOS[it.id]){openCitizenScenario(it.id,0);return;}
+  /* v118 Hbf / train / police / court */
+  if(it.id==="hbf-exit"){doorSound(false);teleport("city",92,17.8);toast("از Hbf برگشتید به خیابان شهر · Zurück auf der Straße");return;}
+  if(it.id==="hbf-board"){openHbfSchedule();return;}
+  if(it.id==="hbf-zugbegleiter"){openZugMissions("hbf");return;}
+  if(it.id==="hbf-passengers"){openHbfPassengers("hbf");return;}
+  if(it.id==="train-enter"){doorSound(true);teleport("train",165,0);toast("🚆 با هم سوار قطار شدید؛ مسافران، Zugbegleiter و کنترل بلیت داخل قطار · Zusammen im Zug: Fahrgäste und Ticketkontrolle");return;}
+  if(it.id==="train-exit"){doorSound(false);teleport("hbf",144,-1.5);toast("از قطار پیاده شدید، سکوی ۲ Hbf · Ausgestiegen an Gleis 2");return;}
+  if(it.id==="train-passengers"){openHbfPassengers("train");return;}
+  if(it.id==="train-zugbegleiter"){openZugMissions("train");return;}
+  if(it.id==="gericht-enter-city"||it.id==="polizei-gericht"){doorSound(true);teleport("gericht",205,4.6);toast("⚖️ با هم وارد دادگاه و دادستانی شدید · Zusammen in Gericht und Staatsanwaltschaft");return;}
+  if(it.id==="polizei-exit"){doorSound(false);teleport("city",34,-18.8);toast("از پاسگاه پلیس برگشتید به خیابان · Zurück auf der Straße");return;}
+  if(it.id==="polizei-desk"||it.id==="polizei-cells"){openPoliceDesk();return;}
+  if(it.id==="polizei-stgb"){openStgbAcademy();return;}
+  if(it.id==="polizei-release"){openReleaseDoc();return;}
+  if(it.id==="gericht-exit"){doorSound(false);teleport("polizei",185,4.6);toast("برگشتید به پاسگاه پلیس · Zurück zur Polizeiwache");return;}
+  if(it.id==="gericht-staatsanwalt"){openCourtDecision("anklage");return;}
+  if(it.id==="gericht-saal"){openCourtDecision("tagessatz");return;}
+  if(it.id==="gericht-geldstrafe"){openGeldstrafe();return;}
+  if(it.id==="gericht-einspruch"){openEinspruch();return;}
+  if(it.id==="gericht-case"){openCaseProfile();return;}
+  if(it.id.indexOf("living-")===0){openLivingDistrict(it.id.slice(7));return;} /* v118 living districts */
   if(it.id.indexOf("police-car-")===0){stealPoliceCar(parseInt(it.id.slice(11),10));return;}
   if(it.id==="car"){
     if(S.driving){exitCarCommon();toast("هر دو پیاده شدید · Beide ausgestiegen");return;}
@@ -3118,7 +3750,7 @@ function loop(ts){
   }else S.stepIdx=null;
   S.p.state=nextState(S.p,S.input);if(S.stateEl)S.stateEl.textContent=STATE_FA[S.p.state]||S.p.state;if((S.saveTick=(S.saveTick||0)+dt)>1){S.saveTick=0;saveProgress();}
   if(S.mode==="3d")render3D(dt);else if(S.mode==="2d")render2D();
-  if((S.mapTick=(S.mapTick||0)+dt)>0.2){S.mapTick=0;drawMinimap();refreshCarUi();
+  if((S.mapTick=(S.mapTick||0)+dt)>0.2){S.mapTick=0;drawMinimap();refreshCarUi();refreshHudStats(); /* v118 balances never stale */
     var nl=S.ov.querySelector(".t3d-nav-label");
     if(nl){var ni2=navInfo();
       nl.textContent=ni2.dist<2.2?("رسیدی: "+ni2.target.fa+" ✓ · Angekommen"):
@@ -3130,7 +3762,7 @@ function loop(ts){
   var eb=S.ov.querySelector(".t3d-enter-btn"); /* v117 enter button follows nearest interact */
   if(eb){var showEnter=!!it&&!S.uiOpen&&!S.driving&&S.wanted.phase!=="prison";
     eb.hidden=!showEnter;
-    if(showEnter)eb.textContent=(it.id.indexOf("city-exit-")===0||it.id==="door"||it.id==="academy-exit")
+    if(showEnter)eb.textContent=(it.id.indexOf("city-exit-")===0||it.id==="door"||it.id==="academy-exit"||it.id==="hbf-exit"||it.id==="train-exit"||it.id==="polizei-exit"||it.id==="gericht-exit")
       ?"🚪 خروج · Ausgang":"🚪 ورود · Eintreten";}
 }
 /* ---------- Three.js scene ---------- */
@@ -3729,7 +4361,7 @@ function init3D(){
           profile:{gender:i%3===2?"female":"male",
             hairStyle:i%3===2?"ponytail":"short",skirt:false},
           expression:"serious"});
-        var pg=po.g;pg.visible=false;pg.scale.setScalar(1.06);
+        var pg=po.g;pg.visible=false;pg.scale.setScalar(1.24); /* v118 +17% */
         scene.add(pg);
         var pauto=new T.Group();pauto.position.set(0.12,1.12,0.36);
         pauto.rotation.x=0.12;pg.add(pauto);
@@ -3755,7 +4387,7 @@ function init3D(){
       var g=new T.Group();g.visible=false;scene.add(g);
       var skins=[0xf2c9a4,0xe0ac7e,0xc98e64,0xa06a42];
       var BLUE=0x1246c8,GOLD=0xf2b705;
-      g.scale.setScalar(1.42);                              /* big, clearly visible police */
+      g.scale.setScalar(1.66); /* v118 +17% */                              /* big, clearly visible police */
       box(0,1.08,0,0.56,0.74,0.32,BLUE,g);                  /* royal-blue uniform shirt */
       box(-0.15,1.02,0.18,0.20,0.24,0.04,0x0e3aa8,g);       /* chest pockets */
       box(0.15,1.02,0.18,0.20,0.24,0.04,0x0e3aa8,g);
@@ -4185,6 +4817,146 @@ function init3D(){
       pbox(px,0.08,pz+0.05,3.1,0.14,0.1,0x9aa3ad,0.6,0.3);
       sign2(px,3.25,pz+0.15,"⛓️ GEFÄNGNIS · زندان پلیس",3.6);
     })();
+
+    /* ===== v118 3D: Hbf platforms/train, police detention/StGB,
+       prosecutor/court, living district props (CityScene) ===== */
+    (function v118Zones(){
+      function fig118(x,z,color,female,cap){
+        var g=new T.Group();g.position.set(x,0,z);scene.add(g);
+        function part(m){g.add(m);return m;}
+        var legs=new T.Mesh(new T.BoxGeometry(0.52,0.85,0.34),pbr(0x232830,0.9,0));
+        legs.position.y=0.45;part(legs);
+        if(female){var skirt=new T.Mesh(new T.CylinderGeometry(0.34,0.55,0.55,14),pbr(color,0.9,0));
+          skirt.position.y=0.95;part(skirt);}
+        var torso=new T.Mesh(new T.BoxGeometry(0.72,0.85,0.42),pbr(color,0.85,0.05));
+        torso.position.y=1.28;torso.castShadow=true;part(torso);
+        var stripe=new T.Mesh(new T.BoxGeometry(0.74,0.10,0.44),pbr(0xf5d76e,0.6,0.2));
+        stripe.position.y=1.35;part(stripe);
+        var head=new T.Mesh(new T.SphereGeometry(0.34,18,14),pbr(0xe0ac7e,0.75,0));
+        head.position.y=2.02;head.castShadow=true;part(head); /* v118 bigger natural head */
+        var hair=new T.Mesh(new T.SphereGeometry(0.36,18,12,0,Math.PI*2,0,Math.PI*0.55),pbr(0x241a12,0.95,0));
+        hair.position.y=2.08;part(hair);
+        if(female){var long=new T.Mesh(new T.BoxGeometry(0.55,1.05,0.16),pbr(0x241a12,0.95,0));
+          long.position.set(0,1.55,-0.28);part(long);} /* long hair behind */
+        if(cap){var cp=new T.Mesh(new T.CylinderGeometry(0.38,0.40,0.18,16),pbr(cap,0.8,0.05));
+          cp.position.y=2.34;part(cp);
+          var band=new T.Mesh(new T.CylinderGeometry(0.405,0.405,0.06,16),pbr(0xd9a441,0.5,0.4));
+          band.position.y=2.27;part(band);}
+        g.scale.setScalar(1.17); /* v118 characters +17% */
+        return g;
+      }
+      /* --- Hbf hall, platforms Gleis 1-4, tracks, board, train --- */
+      pbox(140,0.03,0,18,0.06,12,0xd8dde3,0.9,0).name="v118-hbf-floor";
+      pbox(140,3.6,-5.9,18,0.25,0.3,0x33526b,0.8,0.1);
+      for(var pil=0;pil<6;pil++)pcyl(132.5+pil*3,1.8,-5.6,0.14,3.6,0x8a929c);
+      sign2(140,3.15,-5.7,"🚉 HAUPTBAHNHOF Hbf · ایستگاه مرکزی",7);
+      HBF118.platforms.forEach(function(pl){
+        pbox(140,0.22,pl.z,17,0.44,1.7,0xb9c4cc,0.9,0).name="v118-platform-gleis-"+pl.gleis;
+        glowBox(140,0.46,pl.z-0.72,17,0.04,0.16,0xf2c14e,0.5); /* safety line */
+        pbox(140,0.05,pl.z+1.05,17,0.1,0.55,0x3a3f47,0.95,0); /* track bed */
+        [-0.16,0.16].forEach(function(off){pbox(140,0.16,pl.z+1.05+off,17,0.07,0.07,0xd8dde3,0.35,0.7);});
+        for(var sl2=0;sl2<16;sl2++)pbox(132.2+sl2*1.05,0.11,pl.z+1.05,0.22,0.05,0.5,0x5a4632,0.95,0);
+        sign2(133.2,2.5,pl.z,"Gleis "+pl.gleis+" · "+pl.fa,2.6);
+        pbox(137,0.65,pl.z,1.6,0.12,0.45,0x8a6a42,0.85,0); /* bench */
+        pbox(146,0.65,pl.z,1.6,0.12,0.45,0x8a6a42,0.85,0);
+        pcyl(140,1.6,pl.z,0.06,3.2,0x2a2f36);});
+      /* departure board + clock + ticket machines */
+      pbox(140,1.9,-5.0,4.8,1.5,0.18,0x14181d,0.5,0.3).name="v118-departure-board";
+      sign2(140,2.15,-4.88,"Abfahrt · حرکت قطارها",4.2);
+      sign2(140,1.55,-4.88,"RE7 Düsseldorf Gleis 2",4.2);
+      var clock=new T.Mesh(new T.CylinderGeometry(0.42,0.42,0.08,24),pbr(0xffffff,0.5,0.1));
+      clock.rotation.x=Math.PI/2;clock.position.set(136,2.9,-5.6);scene.add(clock);
+      [134,146].forEach(function(tx){pbox(tx,0.95,-5.2,0.8,1.9,0.5,0xc0392b,0.7,0.2);
+        glowBox(tx,1.35,-4.93,0.55,0.6,0.04,0x7fc6e8,0.8);});
+      /* train exterior at Gleis 2 */
+      var trainG=new T.Group();trainG.position.set(142,0,-0.45);scene.add(trainG);
+      function tpart(m){trainG.add(m);return m;}
+      var tbody=new T.Mesh(new T.BoxGeometry(13,2.5,1.5),pbr(0xc0392b,0.55,0.25));
+      tbody.position.y=1.55;tbody.castShadow=true;tpart(tbody).name="v118-train-exterior";
+      var tst=new T.Mesh(new T.BoxGeometry(13,0.35,1.54),pbr(0xf4f6f8,0.6,0.1));
+      tst.position.y=1.15;tpart(tst);
+      for(var tw2=0;tw2<9;tw2++){var twin=new T.Mesh(new T.BoxGeometry(0.85,0.75,0.06),pbr(0x9fd8f2,0.15,0.4));
+        twin.position.set(-5.4+tw2*1.35,1.95,0.78);tpart(twin);}
+      [-3.5,-0.5,2.5,5].forEach(function(dx){var door=new T.Mesh(new T.BoxGeometry(0.8,2.0,0.07),pbr(0x7a1f1f,0.6,0.2));
+        door.position.set(dx,1.35,0.79);tpart(door);});
+      for(var wh2=0;wh2<6;wh2++){var wheel=new T.Mesh(new T.CylinderGeometry(0.34,0.34,0.18,16),pbr(0x14181d,0.9,0.2));
+        wheel.rotation.x=Math.PI/2;wheel.position.set(-5.5+wh2*2.2,0.34,0.55);tpart(wheel);}
+      sign2(142,3.15,-0.45,"RE 7 → Düsseldorf Hbf",5);
+      HBF118.passengers.filter(function(x){return !x.train;}).forEach(function(x,i){
+        fig118(x.x,x.z,[0x7a2e35,0x274156,0x2e5a44,0x8a6a1a][i%4],x.female,null);
+        pbox(x.x+0.6,0.4,x.z+0.35,0.45,0.8,0.35,0x5a4632,0.9,0);}); /* luggage */
+      fig118(136,-1.5,0x1246c8,true,0x1246c8); /* Zugbegleiterin Julia */
+      sign2(136,2.95,-1.5,"Zugbegleiterin Julia",3);
+      /* --- train interior --- */
+      pbox(165,0.03,0,19,0.06,4.8,0xdfe6ec,0.9,0).name="v118-train-interior";
+      pbox(165,0.06,0,19,0.04,1.1,0xb9c4cc,0.9,0); /* aisle */
+      for(var seat2=0;seat2<9;seat2++){var sx3=157.2+seat2*1.95;
+        [-1.55,1.55].forEach(function(sz){
+          pbox(sx3,0.55,sz,1.25,0.18,0.95,0x2a4a73,0.9,0);
+          pbox(sx3,1.05,sz+(sz<0?-0.42:0.42),1.25,0.95,0.16,0x2a4a73,0.9,0);});
+        glowBox(sx3,1.75,-2.32,1.25,0.85,0.05,0x9fd8f2,0.45);
+        glowBox(sx3,1.75,2.32,1.25,0.85,0.05,0x9fd8f2,0.45);}
+      pbox(165,2.45,-2.2,19,0.1,0.5,0x8a6a42,0.85,0); /* luggage racks */
+      pbox(165,2.45,2.2,19,0.1,0.5,0x8a6a42,0.85,0);
+      [159,165,171].forEach(function(dx){pbox(dx,1.35,0,0.14,2.7,4.6,0x7a8a99,0.7,0.2);});
+      sign2(165,2.95,-2.35,"RE 7 · nächster Halt Düsseldorf",6);
+      glowBox(172.5,1.5,2.3,0.5,0.7,0.08,0xd42a2a,0.9); /* Notruf */
+      sign2(172.5,2.25,2.3,"Notruf · اضطراری",2.4);
+      HBF118.passengers.filter(function(x){return x.train;}).forEach(function(x,i){
+        fig118(x.x,x.z,i?0x5a4632:0x6b3a4a,x.female,null);});
+      fig118(170,0,0x1246c8,true,0x1246c8);
+      sign2(170,2.95,0,"Zugbegleiter · کنترل بلیت",3.4);
+      /* --- police station: desk, cells, StGB academy --- */
+      pbox(185,0.03,0,17,0.06,12,0xdfe5ea,0.9,0).name="v118-police-station";
+      pbox(185,3.4,-5.9,17,0.25,0.3,0x2f4d7d,0.8,0.1);
+      sign2(185,3.0,-5.7,"🚔 POLIZEIWACHE · پاسگاه پلیس",7);
+      pbox(185,0.75,-4.6,4.4,1.1,1.0,0x33526b,0.8,0.1); /* desk */
+      fig118(183.5,-3.6,0x1246c8,false,0x1246c8);
+      POLICE118.cells.forEach(function(cell){
+        pbox(cell.x,0.05,cell.z,3.4,0.1,2.5,0xc8cfd6,0.9,0).name="v118-cell-"+cell.id;
+        pbox(cell.x-1.7,1.4,cell.z,0.18,2.8,2.5,0x5b6672,0.85,0.1);
+        for(var cb3=0;cb3<7;cb3++)pcyl(cell.x+1.7,1.35,cell.z-1.2+cb3*0.4,0.045,2.7,0xd8dde3);
+        pbox(cell.x+1.7,2.75,cell.z,0.1,0.14,2.6,0x9aa3ad,0.6,0.3);
+        pbox(cell.x-0.8,0.4,cell.z-0.7,1.5,0.35,0.7,0x2c4a6b,0.9,0); /* bed */
+        sign2(cell.x,3.05,cell.z,cell.de+" · "+cell.fa,2.6);});
+      fig118(179.2,0,0x8a6a42,false,null); /* fictional detainee */
+      pbox(191,1.5,-3.2,3.8,3.0,0.2,0x0e3b2e,0.85,0); /* StGB board */
+      sign2(191,2.6,-3.05,"StGB-Akademie · قانون کیفری",4);
+      sign2(191,1.8,-3.05,"§242 §223 §123 §303 §241",4);
+      sign2(188,2.6,2.5,"Entlassung · سند آزادی",3.6);
+      sign2(191,2.6,3.5,"Gericht → دادگاه",3.2);
+      /* --- prosecutor + court --- */
+      pbox(205,0.03,0,17,0.06,12,0xe8e2da,0.9,0).name="v118-court";
+      pbox(205,3.4,-5.9,17,0.25,0.3,0x4a3826,0.8,0.1);
+      sign2(205,3.0,-5.7,"⚖️ GERICHT · دادگاه و دادستانی",7);
+      pbox(205,0.85,-4.2,5.2,1.3,1.1,0x5a4632,0.8,0.05); /* judge bench */
+      fig118(205,-3.2,0x14181d,true,null);
+      sign2(205,2.9,-4.2,"Richterin · قاضی",3);
+      pbox(200,0.75,-3.5,3.4,1.1,1.4,0x4a3826,0.85,0);
+      fig118(200,-2.0,0x2e333b,true,null);
+      sign2(200,2.9,-3.5,"Staatsanwaltschaft · دادستانی",4.4);
+      for(var bn=0;bn<3;bn++)pbox(203.2+bn*1.8,0.55,-1.6,1.4,0.5,0.55,0x8a6a42,0.9,0);
+      sign2(210,2.9,-3.5,"Geldstrafe Tagessätze · جریمه",4.4);
+      sign2(200,2.9,2.5,"Einspruch 2 Wochen · اعتراض",4.4);
+      sign2(210,2.9,2.5,"Fallprofil · پروفایل پرونده",4.4);
+      /* --- living district props + NPCs in city --- */
+      LIVING118.forEach(function(d){
+        sign2(d.x,3.1,d.z,d.icon+" "+d.de+" · "+d.fa,4.2);
+        fig118(d.x+0.7,d.z+0.5,0x33526b,d.female,null);
+        glowBox(d.x,0.08,d.z,2.2,0.05,2.2,0xc9a227,0.35);});
+      /* airport plane + harbor crane silhouettes */
+      var plane=new T.Group();plane.position.set(88,1.2,25.5);plane.rotation.y=0.6;scene.add(plane);
+      var fus=new T.Mesh(new T.CylinderGeometry(0.55,0.55,5.5,16),pbr(0xf4f6f8,0.5,0.3));
+      fus.rotation.z=Math.PI/2;plane.add(fus);
+      var wing=new T.Mesh(new T.BoxGeometry(1.4,0.08,4.6),pbr(0x2a5a9e,0.6,0.2));
+      plane.add(wing);
+      var tail=new T.Mesh(new T.BoxGeometry(0.9,1.1,0.08),pbr(0xc0392b,0.6,0.2));
+      tail.position.set(-2.6,0.6,0);plane.add(tail);
+      pcyl(82,2.6,-29,0.16,5.2,0xf2c14e); /* harbor crane */
+      pbox(84,5.1,-29,4.6,0.22,0.3,0xf2c14e,0.7,0.2);
+      pbox(86,3.6,-29,0.7,0.7,0.7,0x8a6a42,0.9,0); /* suspended crate */
+      pcyl(86,4.5,-29,0.03,1.1,0x232830);
+    })();
     cityColliders().forEach(function(c){colliders.push(c);});
     /* ---- wardrobe & equipment clearly visible in the house ---- */
     (function wardrobeEquipment(){
@@ -4258,7 +5030,7 @@ function init3D(){
           char113=CharactersV113.buildCharacter113(T,mat,
             female?"citizen-female":"citizen-male",{variant:variant113,
             expression:i%3===0?"happy":"neutral"});
-          g=char113.g;g.scale.setScalar(0.86*variant113.height);
+          g=char113.g;g.scale.setScalar(1.01*variant113.height); /* v118 citizens +17% */
           armL=char113.armL;armR=char113.armR;
           legL=char113.legL;legR=char113.legR;
         }else{ /* v107 primitive fallback */
@@ -5340,7 +6112,19 @@ var DESTS=[
  {id:"weaponshop",fa:"مغازه اسلحه",de:"Waffengeschäft",zone:"city",x:77,z:-4.6},
  {id:"mall",fa:"مرکز خرید",de:"Einkaufszentrum",zone:"city",x:72,z:-4.6},
  {id:"office",fa:"دفتر امنیت",de:"Sicherheitsbüro",zone:"city",x:56,z:-4.6},
- {id:"home",fa:"خانه",de:"Zuhause",zone:"apartment",x:60,z:5.8}];
+ {id:"home",fa:"خانه",de:"Zuhause",zone:"apartment",x:60,z:5.8},
+ {id:"hbf",fa:"ایستگاه مرکزی Hbf · سکو و قطار",de:"Hauptbahnhof Hbf · Gleise und Zug",zone:"city",x:92,z:17.1},
+ {id:"polizei",fa:"پاسگاه پلیس · بازداشت و StGB",de:"Polizeiwache · Gewahrsam und StGB",zone:"city",x:34,z:-19.4},
+ {id:"gericht",fa:"دادگاه و دادستانی · جریمه و اعتراض",de:"Gericht & Staatsanwaltschaft · Geldstrafe/Einspruch",zone:"city",x:38.5,z:-19.4},
+ {id:"living-hospital",fa:"بیمارستان",de:"Krankenhaus",zone:"city",x:52,z:-19.6},
+ {id:"living-rathaus",fa:"شهرداری",de:"Rathaus",zone:"city",x:65,z:16.8},
+ {id:"living-fire",fa:"آتش‌نشانی",de:"Feuerwache",zone:"city",x:34,z:-1.8},
+ {id:"living-cinema",fa:"سینما",de:"Kino",zone:"city",x:68,z:-20},
+ {id:"living-disco",fa:"دیسکو",de:"Disco",zone:"city",x:80,z:-20},
+ {id:"living-airport",fa:"فرودگاه",de:"Flughafen",zone:"city",x:86,z:22},
+ {id:"living-harbor",fa:"بندر",de:"Hafen",zone:"city",x:84,z:-29},
+ {id:"living-refugee",fa:"اقامتگاه پناهجویان",de:"Flüchtlingsunterkunft",zone:"city",x:40,z:22},
+ {id:"living-stadthalle",fa:"سالن شهر",de:"Stadthalle",zone:"city",x:58,z:16.8}];
 /* v107 navigation destinations: every district building is a real,
    walkable destination (door coordinates from the registry). */
 CITY_BUILDINGS.forEach(function(b){
@@ -5354,6 +6138,10 @@ function navTarget(){
   if(S.p.zone==="apartment"&&d.zone==="city")return {x:0,z:5.6,fa:"در خروج به خیابان",de:"Ausgang zur Straße",final:d};
   if(S.p.zone==="city"&&d.zone==="apartment")return {x:60,z:5.8,fa:"در خانه",de:"Haustür",final:d};
   if(S.p.zone==="academy")return {x:106,z:5.6,fa:"خروج آکادمی به خیابان",de:"Akademie-Ausgang",final:d};
+  if(S.p.zone==="hbf")return {x:140,z:5.2,fa:"خروج Hbf",de:"Hbf-Ausgang",final:d};
+  if(S.p.zone==="train")return {x:165,z:1.7,fa:"در قطار · خروج",de:"Zugtür · Aussteigen",final:d};
+  if(S.p.zone==="polizei")return {x:185,z:5.2,fa:"خروج پاسگاه پلیس",de:"Polizeiwache-Ausgang",final:d};
+  if(S.p.zone==="gericht")return {x:205,z:5.2,fa:"خروج دادگاه",de:"Gericht-Ausgang",final:d};
   return {x:d.x,z:d.z,fa:d.fa,de:d.de,final:d};
 }
 function navInfo(){
@@ -5440,11 +6228,15 @@ function drawMinimap(){
   c.fillStyle="rgba(10,16,24,.92)";c.beginPath();c.arc(W/2,H/2,W/2-3,0,7);c.fill();
   c.strokeStyle="#c9a227";c.lineWidth=5;c.stroke();
   c.save();c.beginPath();c.arc(W/2,H/2,W/2-6,0,7);c.clip();
-  var city=S.p.zone==="city",academy=S.p.zone==="academy",prison=S.p.zone==="prison";
+  var city=S.p.zone==="city",academy=S.p.zone==="academy",prison=S.p.zone==="prison",hbf=S.p.zone==="hbf",train=S.p.zone==="train",polizei=S.p.zone==="polizei",gericht=S.p.zone==="gericht"; /* v118 */
   var view={zoom:S.cityRp?S.cityRp.zoom||1:1,cx:S.p.x,cz:S.p.z};
   function mp(x,z){
     if(city)return mapProject(x,z,view,W,H);
-    if(prison)return {x:(x-115)/10*W,y:(z+6)/13*H}; /* v112 prison cell mapping */
+    if(prison)return {x:(x-115)/10*W,y:(z+6)/13*H}; /* prison cell mapping */
+    if(hbf)return {x:(x-130)/20*W,y:(z+6)/12*H}; /* v118 Hbf mapping */
+    if(train)return {x:(x-154)/22*W,y:(z+3)/6*H};
+    if(polizei)return {x:(x-175)/20*W,y:(z+6)/12*H};
+    if(gericht)return {x:(x-195)/20*W,y:(z+6)/12*H};
     if(academy)return {x:(x-99)/14*W,y:(z+5.5)/12*H};
     return {x:(x+7)/14*W,y:(z+5.5)/12*H};
   }
@@ -5480,6 +6272,13 @@ function drawMinimap(){
     c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(pq2.x-13,pq2.y-10,26,20);
     c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";
     c.fillText("⛓️ زندان",pq2.x,pq2.y+4);
+    var hq2=mp(92,13);c.fillStyle="#c0392b";c.fillRect(hq2.x-16,hq2.y-11,32,22);
+    c.fillStyle="#fff";c.font="bold 11px sans-serif";c.fillText("🚉 Hbf",hq2.x,hq2.y+4);
+    var gq2=mp(38.5,-19.4);c.fillStyle="#4a3826";c.fillRect(gq2.x-20,gq2.y-11,40,22);
+    c.fillStyle="#fff";c.fillText("⚖️ Gericht",gq2.x,gq2.y+4); /* v118 findable */
+    LIVING118.forEach(function(d){var q=mp(d.x,d.z);
+      c.fillStyle="#c9a227";c.beginPath();c.arc(q.x,q.y,7,0,7);c.fill();
+      c.fillStyle="#14100c";c.font="bold 10px sans-serif";c.fillText(d.icon,q.x,q.y+3);});
     /* active mission / event marker */
     var mark=null;
     if(S.cityRp&&S.cityRp.active){var m=missionById(S.cityRp.active);
@@ -5499,6 +6298,25 @@ function drawMinimap(){
       S.cityLife.citizens.forEach(function(ci){
         var q=mp(ci.x,ci.z);
         c.fillStyle="#ffd9a0";c.beginPath();c.arc(q.x,q.y,3.5,0,7);c.fill();});}
+  }else if(hbf||train||polizei||gericht){ /* v118 minimap interiors */
+    c.fillStyle="#243447";c.fillRect(0,0,W,H);
+    c.fillStyle="#fff";c.font="bold 16px sans-serif";c.textAlign="center";
+    c.fillText(hbf?"🚉 Hbf · Gleis 1–4":(train?"🚆 Im Zug · داخل قطار":(polizei?"🚔 Polizeiwache · پاسگاه":"⚖️ Gericht · دادگاه")),W/2,34);
+    c.font="bold 13px sans-serif";
+    if(hbf)HBF118.platforms.forEach(function(pl){var q=mp(140,pl.z);
+      c.fillStyle="#f2c14e";c.fillRect(18,q.y-3,W-36,6);
+      c.fillStyle="#fff";c.fillText(pl.de+" · "+pl.fa,W/2,q.y-8);});
+    if(train){c.fillStyle="#c0392b";c.fillRect(16,H/2-26,W-32,52);
+      c.fillStyle="#fff";c.fillText("RE 7 · Zugbegleiter · کنترل بلیت",W/2,H/2+5);}
+    if(polizei)POLICE118.cells.forEach(function(cell){var q=mp(cell.x,cell.z);
+      c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(q.x-24,q.y-16,48,32);
+      c.fillStyle="#fff";c.fillText(cell.de,q.x,q.y+4);});
+    if(gericht){c.fillStyle="#fff";
+      c.fillText("Staatsanwaltschaft · دادستانی",W/2,H*0.38);
+      c.fillText("Geldstrafe Tagessätze · جریمه",W/2,H*0.55);
+      c.fillText("Einspruch 2 Wochen · اعتراض",W/2,H*0.72);}
+    c.fillStyle="#2eff6a";c.fillRect(W/2-28,H-30,56,10);
+    c.fillStyle="#fff";c.fillText("🚪 خروج ↓",W/2,H-36);
   }else if(academy){
     c.fillStyle="#1d2a3a";c.fillRect(mx(99.2),mz(-5),mx(112.8)-mx(99.2),mz(6.4)-mz(-5));
     c.fillStyle="#fff";c.font="bold 17px sans-serif";c.textAlign="center";
@@ -5687,10 +6505,10 @@ function render3D(dt){
   if(S.exitCollider&&S.exit107)S.exitCollider.enabled=!S.exit107.isOpen;
   if(!p.sitting&&S.colliders)S.colliders.forEach(function(c){
     if(c.dynamic&&c.enabled===false)return;
-    if(p.x>c.minX-0.32&&p.x<c.maxX+0.32&&p.z>c.minZ-0.32&&p.z<c.maxZ+0.32){
-      var dl=p.x-(c.minX-0.32),dr=(c.maxX+0.32)-p.x,dn=p.z-(c.minZ-0.32),df=(c.maxZ+0.32)-p.z;
+    if(p.x>c.minX-0.37&&p.x<c.maxX+0.37&&p.z>c.minZ-0.37&&p.z<c.maxZ+0.37 /* v118 collision radius +17% */){
+      var dl=p.x-(c.minX-0.37),dr=(c.maxX+0.37)-p.x,dn=p.z-(c.minZ-0.37),df=(c.maxZ+0.37)-p.z;
       var m=Math.min(dl,dr,dn,df);
-      if(m===dl)p.x=c.minX-0.32;else if(m===dr)p.x=c.maxX+0.32;else if(m===dn)p.z=c.minZ-0.32;else p.z=c.maxZ+0.32;
+      if(m===dl)p.x=c.minX-0.37;else if(m===dr)p.x=c.maxX+0.37;else if(m===dn)p.z=c.minZ-0.37;else p.z=c.maxZ+0.37;
     }});
   var ch=S.char,crouch=S.input.crouch&&!p.sitting;
   if(!ch||!ch.g){if(S.rebuildChar)S.rebuildChar();ch=S.char;if(!ch)return;}
@@ -5843,18 +6661,29 @@ function render2D(){
   var ox=w/2-p.x*scale,oy=h/2-p.z*scale;
   c.fillStyle=p.zone==="city"?"#a8c69a":"#d9b98a";c.fillRect(0,0,w,h); /* v112 bright city */
   function rect(x,z,rw,rd,col){c.fillStyle=col;c.fillRect(ox+(x-rw/2)*scale,oy+(z-rd/2)*scale,rw*scale,rd*scale);}
+  function labelPill118(text,sx,sy,fg){ /* v118 labels clamped on screen, never clipped/mirrored */
+    c.save();c.direction="ltr";c.textAlign="center";c.textBaseline="middle";
+    var fs=text.length>34?9:(text.length>24?10:11);
+    c.font="bold "+fs+"px Tahoma,sans-serif";
+    var tw=c.measureText(text).width+16,pos=clampLabel118(sx,sy,tw,w,h);
+    c.fillStyle="rgba(10,14,20,.9)";c.beginPath();
+    if(c.roundRect)c.roundRect(pos.x-pos.w/2,pos.y-10,pos.w,20,10);
+    else c.rect(pos.x-pos.w/2,pos.y-10,pos.w,20);c.fill();
+    c.strokeStyle="#c9a227";c.lineWidth=1.5;c.stroke();
+    c.fillStyle=fg||"#f5d76e";c.fillText(text,pos.x,pos.y,pos.w-8);c.restore();
+  }
   /* v112 top-down car that reads as a car: rounded body, glass cabin,
      4 wheels, headlights/taillights, stripe/badge for police. */
   function drawCar2D(x,z,heading,color,police,kind){ /* v115 kind: police/taxi/ambulance/fire/car */
     var sx=ox+x*scale,sy=oy+z*scale;
     if(sx<-90||sx>w+90||sy<-90||sy>h+90)return; /* v115 offscreen cull */
     c.save();c.translate(ox+x*scale,oy+z*scale);c.rotate(heading);
-    var L=scale*2.65,Wd=scale*1.28; /* v117 cars read as cars */
+    var L=scale*2.95,Wd=scale*1.42; /* v118 car reads as car */ /* v117 cars read as cars */
     c.fillStyle="rgba(0,0,0,.28)";c.beginPath();
     c.ellipse(scale*0.06,scale*0.10,L*0.52,Wd*0.55,0,0,7);c.fill(); /* shadow */
     c.fillStyle="#111318";
-    [[-0.68,-0.5],[0.68,-0.5],[-0.68,0.5],[0.68,0.5]].forEach(function(wh){
-      c.beginPath();c.ellipse(wh[0]*scale,wh[1]*scale,scale*0.20,scale*0.13,0,0,7);c.fill();
+    [[-0.98,-0.62],[0.98,-0.62],[-0.98,0.62],[0.98,0.62]] /* v118 wheels at body edge */.forEach(function(wh){
+      c.beginPath();c.ellipse(wh[0]*scale,wh[1]*scale,scale*0.24,scale*0.15,0,0,7);c.fill();
       c.fillStyle="#d8dde3";c.beginPath();
       c.arc(wh[0]*scale,wh[1]*scale,scale*0.075,0,7);c.fill();c.fillStyle="#111318";});
     c.fillStyle=color;c.strokeStyle="rgba(0,0,0,.55)";c.lineWidth=2;
@@ -5886,10 +6715,13 @@ function render2D(){
     [-0.05,0.22].forEach(function(dx){c.beginPath();
       c.moveTo(dx*scale,-Wd*0.40);c.lineTo(dx*scale,Wd*0.40);c.stroke();});
     c.fillStyle="#f4f6f8";c.fillRect(L/2-scale*0.16,-scale*0.16,scale*0.13,scale*0.32); /* plate */
+    c.fillStyle="#14181d";c.fillRect(L/2-scale*0.05,-Wd*0.30,scale*0.07,Wd*0.60); /* grille */
+    c.fillRect(L/2,-Wd/2,scale*0.09,Wd);c.fillRect(-L/2-scale*0.09,-Wd/2,scale*0.09,Wd); /* bumpers */
+    c.fillStyle="#7fc6e8";c.fillRect(-L*0.34,-Wd*0.32,scale*0.09,Wd*0.64); /* rear window */
     c.fillStyle="#14100c";c.font="bold "+Math.max(8,scale*0.20)+"px sans-serif";
     c.textAlign="center";c.textBaseline="middle";c.direction="ltr";
     /* v117 car text upright, never mirrored/upside-down */
-    c.save();c.rotate(-heading);
+    c.save();c.rotate(carTextAngle118(heading)); /* v118 text along body, readable, never mirrored */
     if(police||kind==="police")c.fillText("POLIZEI",0,0);
     else if(kind==="taxi"){c.fillStyle="#14100c";
       c.fillRect(-scale*0.22,-scale*0.16,scale*0.44,scale*0.32);
@@ -5911,7 +6743,7 @@ function render2D(){
     var bob=Math.sin(performance.now()/180)*scale*0.02;
     /* v117 characters always upright (heading PI no longer flips/mirrors figure) */
     c.save();c.translate(ox+x*scale,oy+z*scale-bob);
-    var u=scale*0.42; /* v117 bigger readable characters */
+    var u=scale*0.49; /* v118 characters +17% in 2D too */
     c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(0,u*0.55,u*0.85,u*0.35,0,0,7);c.fill();
     c.fillStyle="#f5d76e";c.beginPath(); /* v117 heading arrow at feet */
     var ha=(heading||0)-Math.PI/2;
@@ -5919,6 +6751,8 @@ function render2D(){
     c.lineTo(Math.cos(ha+2.5)*u*0.55,u*0.55+Math.sin(ha+2.5)*u*0.30);
     c.lineTo(Math.cos(ha-2.5)*u*0.55,u*0.55+Math.sin(ha-2.5)*u*0.30);
     c.closePath();c.fill();
+    if(female){c.fillStyle=hair;c.beginPath(); /* v118 long hair BEHIND torso/vest */
+      c.ellipse(0,-u*0.55,u*0.46,u*0.95,0,0,7);c.fill();}
     c.strokeStyle="#232830";c.lineWidth=u*0.34;c.lineCap="round";
     c.beginPath();c.moveTo(-u*0.28,u*0.25);c.lineTo(-u*0.34,u*0.95);c.stroke(); /* legs */
     c.beginPath();c.moveTo(u*0.28,u*0.25);c.lineTo(u*0.34,u*0.95);c.stroke();
@@ -5954,11 +6788,9 @@ function render2D(){
       c.fillStyle="#f4f6f8";c.fillRect(sd*u*0.34-u*0.24,u*1.06,u*0.48,u*0.07);
       c.fillStyle="#14181d";});
     c.fillStyle="#c9a227";c.beginPath();c.arc(u*0.30,-u*0.55,u*0.14,0,7);c.fill(); /* badge */
-    if(female){c.fillStyle=hair;c.beginPath();
-      c.ellipse(0,-u*0.85,u*0.52,u*0.95,0,0,7);c.fill();} /* long hair back */
-    c.fillStyle=skin;c.beginPath();c.arc(0,-u*1.22,u*0.46,0,7);c.fill(); /* head */
+    c.fillStyle=skin;c.beginPath();c.arc(0,-u*1.22,u*HEAD118.radius,0,7);c.fill(); /* v118 readable head */
     c.strokeStyle="rgba(0,0,0,.35)";c.lineWidth=1.5;c.stroke();
-    c.fillStyle=hair;c.beginPath();c.arc(0,-u*1.34,u*0.46,Math.PI,0);c.fill();
+    c.fillStyle=hair;c.beginPath();c.arc(0,-u*1.34,u*HEAD118.radius,Math.PI,0);c.fill();
     if(opts&&opts.cap){c.fillStyle=opts.cap;c.beginPath();
       c.ellipse(0,-u*1.48,u*0.58,u*0.30,0,Math.PI,0);c.fill();
       c.fillRect(-u*0.58,-u*1.50,u*1.16,u*0.14);
@@ -5983,14 +6815,7 @@ function render2D(){
     c.fillStyle="rgba(255,130,150,.45)";[-0.30,0.30].forEach(function(ex){
       c.beginPath();c.ellipse(ex*u,-u*1.05,u*0.10,u*0.06,0,0,7);c.fill();});
     c.restore();
-    if(label){c.font="bold 11px Tahoma,sans-serif";c.textAlign="center";
-      c.textBaseline="middle";
-      c.direction="ltr";var lw=c.measureText(label).width+14,ly=oy+z*scale-scale*0.95; /* v117 label above bigger figure */
-      c.fillStyle="rgba(10,14,20,.88)";c.beginPath();
-      if(c.roundRect)c.roundRect(ox+x*scale-lw/2,ly-9,lw,18,9);
-      else c.rect(ox+x*scale-lw/2,ly-9,lw,18);c.fill();
-      c.strokeStyle="#c9a227";c.lineWidth=1;c.stroke();
-      c.fillStyle="#fff";c.fillText(label,ox+x*scale,ly);}
+    if(label)labelPill118(label,ox+x*scale,oy+z*scale-scale*1.05,"#fff"); /* v118 clamped person label */
   }
   if(p.zone==="prison"){ /* v115 cell first; characters + bars drawn after */
     rect(120,0.6,8.4,12,"#8a929c");rect(120,0.6,6.8,9.6,"#c8cfd6");
@@ -6063,6 +6888,84 @@ function render2D(){
     rect(0,6.4,2.2,0.55,"#2eff6a"); /* exit to city, clearly marked */
     c.fillStyle="#0b3d20";c.font="bold 15px sans-serif";
     c.fillText("🚪 خروج به شهر ↓",ox,oy+6.45*scale);}
+  else if(p.zone==="hbf"){ /* v118 platforms, tracks, train, passengers */
+    rect(140,0,18,12,"#d8dde3");
+    HBF118.platforms.forEach(function(pl){
+      rect(140,pl.z,17,1.7,"#b9c4cc"); /* platform */
+      rect(140,pl.z-0.95,17,0.18,"#f2c14e"); /* yellow safety line */
+      rect(140,pl.z+1.05,17,0.55,"#3a3f47"); /* track bed */
+      c.strokeStyle="#8a929c";c.lineWidth=3;
+      [-0.16,0.16].forEach(function(off){c.beginPath();
+        c.moveTo(ox+131.5*scale,oy+(pl.z+1.05+off)*scale);
+        c.lineTo(ox+148.5*scale,oy+(pl.z+1.05+off)*scale);c.stroke();});
+      for(var sl=0;sl<16;sl++)rect(132.2+sl*1.05,pl.z+1.05,0.22,0.5,"#5a4632");
+      labelPill118("🚉 "+pl.fa+" · "+pl.de,ox+133.2*scale,oy+(pl.z-0.55)*scale);
+      rect(137,pl.z,1.6,0.45,"#8a6a42");rect(146,pl.z,1.6,0.45,"#8a6a42");}); /* benches */
+    /* train at Gleis 2 */
+    rect(142,-0.45,13,1.15,"#c0392b");rect(142,-0.45,13,0.28,"#f4f6f8");
+    for(var twd=0;twd<9;twd++)rect(136.6+twd*1.35,-0.45,0.85,0.55,"#9fd8f2");
+    [138.5,141.5,144.5,147].forEach(function(dx){rect(dx,-0.45,0.65,1.0,"#7a1f1f");});
+    labelPill118("🚆 RE 7 Düsseldorf · قطار سکوی ۲ — ACT سوار شوید",ox+142*scale,oy-1.35*scale);
+    rect(140,-5.0,4.6,0.7,"#14181d");
+    labelPill118("🕐 Abfahrtstafel · تابلوی حرکت",ox+140*scale,oy-5.0*scale,"#7fc6e8");
+    HBF118.passengers.filter(function(x){return !x.train;}).forEach(function(x,i){
+      drawPerson2D(x.x,x.z,Math.PI,["#7a2e35","#274156","#2e5a44","#8a6a1a"][i%4],
+        "#e0ac7e","#241a12",x.female,x.fa+" · "+x.name);
+      rect(x.x+0.55,x.z+0.35,0.42,0.55,"#5a4632");}); /* luggage */
+    drawPerson2D(136,-1.5,Math.PI/2,"#1246c8","#f2c9a4","#4a2e1a",true,
+      "Zugbegleiterin Julia · مأمور قطار",{cap:"#1246c8"});
+    rect(140,5.55,2.4,0.5,"#2eff6a");
+    labelPill118("🚪 خروج Hbf · Ausgang",ox+140*scale,oy+5.55*scale,"#b6ffc9");}
+  else if(p.zone==="train"){ /* v118 train interior */
+    rect(165,0,19,4.6,"#dfe6ec");rect(165,0,19,1.1,"#b9c4cc"); /* aisle */
+    for(var seat=0;seat<9;seat++){var sx2=157.2+seat*1.95;
+      rect(sx2,-1.55,1.25,0.95,"#2a4a73");rect(sx2,1.55,1.25,0.95,"#2a4a73");
+      rect(sx2,-2.25,1.25,0.32,"#9fd8f2");rect(sx2,2.25,1.25,0.32,"#9fd8f2");} /* seats+windows */
+    rect(165,-2.45,19,0.22,"#8a6a42");rect(165,2.45,19,0.22,"#8a6a42"); /* luggage racks */
+    [159,165,171].forEach(function(dx){rect(dx,0,0.18,4.4,"#7a8a99");}); /* doors/partitions */
+    labelPill118("🚆 داخل قطار RE 7 · Im Zug — راهرو آزاد · Gang freihalten",ox+165*scale,oy-2.85*scale);
+    labelPill118("🆘 Notruf · اینترکام اضطراری",ox+172.5*scale,oy+1.9*scale,"#ffb3ab");
+    HBF118.passengers.filter(function(x){return x.train;}).forEach(function(x,i){
+      drawPerson2D(x.x,x.z,i?Math.PI:0,i?"#5a4632":"#6b3a4a","#e0ac7e","#241a12",x.female,x.fa+" · "+x.name);});
+    drawPerson2D(170,0,-Math.PI/2,"#1246c8","#f2c9a4","#4a2e1a",true,
+      "Zugbegleiter · کنترل بلیت",{cap:"#1246c8"});
+    rect(165,2.05,2.2,0.45,"#2eff6a");
+    labelPill118("🚪 خروج از قطار · Aussteigen",ox+165*scale,oy+2.05*scale,"#b6ffc9");}
+  else if(p.zone==="polizei"){ /* v118 police station + detention cells */
+    rect(185,0,17,12,"#dfe5ea");
+    POLICE118.cells.forEach(function(cell){
+      rect(cell.x,cell.z,3.4,2.5,"#c8cfd6");
+      c.strokeStyle="#232830";c.lineWidth=4;
+      for(var cb2=0;cb2<7;cb2++){c.beginPath();
+        c.moveTo(ox+(cell.x+1.7)*scale,oy+(cell.z-1.2+cb2*0.4)*scale);
+        c.lineTo(ox+(cell.x+1.7)*scale,oy+(cell.z-1.2+cb2*0.4)*scale+8);c.stroke();}
+      rect(cell.x-0.8,cell.z-0.7,1.5,0.7,"#2c4a6b"); /* bed */
+      labelPill118("⛓️ "+cell.fa+" · "+cell.de,ox+cell.x*scale,oy+(cell.z+1.45)*scale);});
+    drawPerson2D(179.2,0,Math.PI/2,"#8a6a42","#e0ac7e","#241a12",false,"متهم خیالی · Beschuldigter (fiktiv)");
+    rect(185,-4.6,4.4,1.0,"#33526b");
+    labelPill118("🚔 میز نگهبانی · Wachhabender — پرونده "+POLICE118.caseFile.aktenzeichen,ox+185*scale,oy-4.6*scale,"#bcd8ff");
+    rect(191,-1.5,3.6,2.6,"#0e3b2e");
+    labelPill118("📚 آکادمی StGB · Strafgesetzbuch",ox+191*scale,oy-1.5*scale,"#b6ffc9");
+    labelPill118("📄 سند آزادی · Entlassungsprotokoll",ox+188*scale,oy+2.5*scale);
+    labelPill118("⚖️ دادگاه و دادستانی · Gericht",ox+191*scale,oy+3.5*scale);
+    drawPerson2D(183.5,-3.6,0,"#1246c8","#f2c9a4","#241a12",false,"POLIZEI",{cap:"#1246c8"});
+    rect(185,5.55,2.4,0.5,"#2eff6a");
+    labelPill118("🚪 خروج پاسگاه · Ausgang",ox+185*scale,oy+5.55*scale,"#b6ffc9");}
+  else if(p.zone==="gericht"){ /* v118 prosecutor + court */
+    rect(205,0,17,12,"#e8e2da");
+    rect(200,-3.5,4.2,2.6,"#4a3826");
+    labelPill118("⚖️ دادستانی · Staatsanwaltschaft",ox+200*scale,oy-3.5*scale);
+    rect(205,-4.2,5.2,1.1,"#5a4632"); /* judge bench */
+    labelPill118("👩‍⚖️ قاضی · Richterin — سالن دادگاه · Gerichtssaal",ox+205*scale,oy-4.2*scale);
+    for(var bench=0;bench<3;bench++)rect(203.2+bench*1.8,-1.6,1.4,0.55,"#8a6a42");
+    rect(210,-3.5,3.8,2.4,"#274156");
+    labelPill118("💶 جریمه Tagessätze · Geldstrafe",ox+210*scale,oy-3.5*scale,"#bcd8ff");
+    labelPill118("✉️ Einspruch · اعتراض ۲ هفته",ox+200*scale,oy+2.5*scale);
+    labelPill118("🗂️ پروفایل پرونده · Fallprofil "+COURT118.profile.aktenzeichen,ox+210*scale,oy+2.5*scale);
+    drawPerson2D(200,-2.0,0,"#2e333b","#f2c9a4","#4a2e1a",true,"Staatsanwältin · دادستان");
+    drawPerson2D(205,-3.2,0,"#14181d","#e0ac7e","#5a5a5a",true,"Richterin · قاضی");
+    rect(205,5.55,2.4,0.5,"#2eff6a");
+    labelPill118("🚪 خروج دادگاه · Ausgang",ox+205*scale,oy+5.55*scale,"#b6ffc9");}
   else{ /* open-world city: districts, roads, registry buildings */
     CITY_DISTRICTS.forEach(function(d){rect((d.x1+d.x2)/2,(d.z1+d.z2)/2,d.x2-d.x1,d.z2-d.z1,d.color);});
     CITY_ROADS.forEach(function(r){
@@ -6118,16 +7021,18 @@ function render2D(){
         /* v117 full building footprint: body fills plot, roof inset, door south */
         c.fillStyle=FAC2[b.id]||"#b8c2cc";c.fillRect(bx,bz,bw,bd);
         c.strokeStyle="rgba(0,0,0,.55)";c.lineWidth=2.5;c.strokeRect(bx,bz,bw,bd);
-        c.fillStyle="#2e333b";c.fillRect(bx+7,bz+7,Math.max(8,bw-14),Math.max(8,bd*0.42));
+        c.fillStyle="rgba(0,0,0,.25)";c.fillRect(bx+8,bz+8,bw,bd); /* v118 shadow behind body */
+        c.fillStyle=FAC2[b.id]||"#b8c2cc";c.fillRect(bx,bz,bw,bd);
+        c.strokeStyle="rgba(0,0,0,.55)";c.lineWidth=2.5;c.strokeRect(bx,bz,bw,bd);
+        c.fillStyle="#2e333b";c.fillRect(bx+bw*0.14,bz+6,Math.max(8,bw*0.72),Math.max(8,bd*0.30)); /* smaller roof inset */
         c.strokeStyle="#c9a227";c.lineWidth=2;
-        c.strokeRect(bx+7,bz+7,Math.max(8,bw-14),Math.max(8,bd*0.42));
-        c.fillStyle="rgba(0,0,0,.22)";c.fillRect(bx+6,bz+bd-lift+6,bw,lift); /* shadow */
-        c.fillStyle="#6b7280"; /* side wall */
-        c.beginPath();c.moveTo(bx+bw,bz+bd-lift);c.lineTo(bx+bw+lift*0.45,bz+bd-lift*1.7);
-        c.lineTo(bx+bw+lift*0.45,bz-lift*0.7);c.lineTo(bx+bw,bz);c.closePath();c.fill();
+        c.strokeRect(bx+bw*0.14,bz+6,Math.max(8,bw*0.72),Math.max(8,bd*0.30));
+        /* v118 no side-wall/roof polygon above footprint (was overlapping neighbours) */
         c.fillStyle=FAC2[b.id]||"#b8c2cc"; /* front facade */
         c.fillRect(bx,bz+bd-lift,bw,lift);
         c.strokeStyle="rgba(0,0,0,.5)";c.lineWidth=2;c.strokeRect(bx,bz+bd-lift,bw,lift);
+        c.fillStyle="rgba(0,0,0,.28)"; /* v118 corner pillars inside footprint */
+        c.fillRect(bx,bz+bd-lift,6,lift);c.fillRect(bx+bw-6,bz+bd-lift,6,lift);
         c.fillStyle="#2e333b"; /* roof */
         c.beginPath();c.moveTo(bx,bz+bd-lift);c.lineTo(bx+lift*0.45,bz+bd-lift*1.7);
         c.lineTo(bx+bw+lift*0.45,bz+bd-lift*1.7);c.lineTo(bx+bw,bz+bd-lift);c.closePath();c.fill();
@@ -6170,28 +7075,25 @@ function render2D(){
           c.fillStyle="#3e7d46";c.beginPath();c.arc(tx2,ty2-scale*0.55,scale*0.30,0,7);c.fill();});
       }
       /* v115 sign pill ON the building (fa · de), never loose on the road */
-      var signY=b.open?bz+bd*0.72:bz+bd*0.24; /* v117 sign on roof, inside footprint */
-      c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";c.direction="ltr"; /* v117 building sign not mirrored */
-      var label=b.de+" · "+b.fa,tw=Math.min(bw+30,c.measureText(label).width+16);
-      c.fillStyle="rgba(10,14,20,.88)";
-      c.beginPath();if(c.roundRect)c.roundRect(ox+b.x*scale-tw/2,signY-10,tw,20,10);
-      else c.rect(ox+b.x*scale-tw/2,signY-10,tw,20);c.fill();
-      c.strokeStyle="#c9a227";c.lineWidth=1.5;c.stroke();
-      c.fillStyle="#f5d76e";
-      c.fillText(label,ox+b.x*scale,signY,tw-8);});
+      var signY=b.open?bz+bd*0.72:bz+bd*0.24;
+      var label=bw>150?(b.de+" · "+b.fa):b.de; /* v118 no squeezed sign */
+      labelPill118(label,ox+b.x*scale,signY);});
     /* prison annex marker in 2D city */
     c.fillStyle="#3a3f47";c.fillRect(ox+36.2*scale,oy-21.6*scale,2.8*scale,1.6*scale);
     c.strokeStyle="#fff";c.lineWidth=2;
     for(var pb=0;pb<6;pb++){c.beginPath();
       c.moveTo(ox+(36.5+pb*0.45)*scale,oy-21.6*scale);
       c.lineTo(ox+(36.5+pb*0.45)*scale,oy-20.0*scale);c.stroke();}
-    c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";
-    var pLab="⛓️ زندان پلیس · Gefängnis",pTw=c.measureText(pLab).width+16;
-    c.fillStyle="rgba(10,14,20,.9)";c.beginPath();
-    if(c.roundRect)c.roundRect(ox+37.6*scale-pTw/2,oy-19.9*scale-10,pTw,20,10);
-    else c.rect(ox+37.6*scale-pTw/2,oy-19.9*scale-10,pTw,20);c.fill();
-    c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
-    c.fillText(pLab,ox+37.6*scale,oy-19.9*scale); /* v115 prison label pill */
+    labelPill118("⛓️ زندان پلیس · Gefängnis",ox+37.6*scale,oy-19.9*scale); /* v118 clamped */
+    LIVING118.forEach(function(d){ /* v118 living district markers + NPC */
+      var sx3=ox+d.x*scale,sy3=oy+d.z*scale;
+      if(sx3<-90||sx3>w+90||sy3<-90||sy3>h+90)return;
+      c.fillStyle="rgba(201,162,39,.25)";c.beginPath();
+      c.arc(sx3,sy3,scale*0.85,0,7);c.fill();
+      c.strokeStyle="#c9a227";c.lineWidth=2;c.stroke();
+      labelPill118(d.icon+" "+d.fa+" · "+d.de,sx3,sy3-scale*1.15);
+      drawPerson2D(d.x+0.7,d.z+0.5,Math.PI,"#33526b","#e0ac7e","#241a12",d.female,
+        Math.hypot(d.x-p.x,d.z-p.z)<8?d.npcFa:null);});
     if(S.cityLife){S.cityLife.citizens.forEach(function(ci,ciIdx){
         /* v116 citizen variety: gender/skin/hair/clothes by identity */
         var cid=(ci.identity&&ci.identity.id)||("c"+ciIdx);
@@ -6216,7 +7118,9 @@ function render2D(){
         c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-6,ry+16);c.stroke();}}
     if(env2.dayF<0.4){c.fillStyle="rgba(10,16,40,"+Math.max(0,0.22-env2.dayF*0.4)+")";c.fillRect(0,0,w,h);} /* v112 never pitch dark */
   }
-  INTERACTS.forEach(function(it){if(p.zone==="city"&&!(it.x>40&&it.x<90))return;if(p.zone==="academy"&&it.x<90)return;if(p.zone==="apartment"&&it.x>40)return;
+  var ZR118={apartment:[-8,20],city:[20,99],academy:[99,114],prison:[114,128],hbf:[128,152],train:[152,176],polizei:[176,195],gericht:[195,215]};
+  INTERACTS.forEach(function(it){var zr=ZR118[p.zone]||[0,999];
+    if(it.x<zr[0]||it.x>=zr[1])return; /* v118 rings only in own zone */
     c.strokeStyle="rgba(201,162,39,.8)";c.beginPath();c.arc(ox+it.x*scale,oy+it.z*scale,it.r*scale*0.55,0,7);c.stroke();});
   drawPerson2D(p.x,p.z,p.heading,S.avatar.uniform,S.avatar.skin,S.avatar.hairColor,false,"ایمان · Iman",{cap:"#2f4d7d"});
   if(S.comp)drawPerson2D(S.comp.x,S.comp.z,S.comp.heading,"#2f4d7d","#e0ac7e","#241610",true,COMPANION_NAME_FA);
@@ -6224,13 +7128,7 @@ function render2D(){
     if(!S.driving){ /* v116 own patrol car visible in cloud too */
       drawCar2D(S.carX||64,S.carZ||2.6,Math.PI/2-(S.carHeading||Math.PI/2),
         "#1d3a5f",true,"police");
-      c.font="bold 11px sans-serif";c.textAlign="center";
-      c.fillStyle="rgba(10,14,20,.88)";
-      var plw=118,plx=ox+(S.carX||64)*scale,ply=oy+(S.carZ||2.6)*scale-scale*0.85;
-      c.beginPath();if(c.roundRect)c.roundRect(plx-plw/2,ply-9,plw,18,9);
-      else c.rect(plx-plw/2,ply-9,plw,18);c.fill();
-      c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
-      c.fillText("🚔 ماشین گشت · Streife",plx,ply);}
+      labelPill118("🚔 ماشین گشت · Streife",ox+(S.carX||64)*scale,oy+(S.carZ||2.6)*scale-scale*0.95);} /* v118 clamped */
     PARKED_POLICE.forEach(function(pc,i){
       if(S.driving&&S.stolenCar===i)return;
       c.strokeStyle="rgba(245,215,110,.9)";c.lineWidth=3;c.setLineDash([7,6]);
@@ -6266,8 +7164,7 @@ function render2D(){
     c.fillStyle="#14100c";[-0.36,0.36].forEach(function(s2){c.beginPath();c.arc(fx+s2*fr,fy-fr*0.08,fr*0.07,0,7);c.fill();});
     c.fillStyle="#fff";c.font="bold 16px sans-serif";c.textAlign="center";
     c.fillText("دیدن چهره · Gesicht",fx,fy+fr+30);}
-  c.fillStyle="#fff";c.font="bold 15px sans-serif";c.textAlign="center";
-  c.fillText(p.sitting?"نشسته · Sitzen":(S.input.crouch?"چمباتمه · Hocken":S.input.run?"دویدن · Laufen":"راه رفتن · Gehen"),w/2,44);
+  /* v118 state text removed from canvas top (was under minimap/HUD) */
 }
 /* ---------- world action rewards: XP + game money, anti-farming ----------
    Every meaningful in-world action/mission/interaction pays XP (CourseXP,
