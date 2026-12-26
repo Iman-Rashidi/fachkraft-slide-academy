@@ -357,6 +357,8 @@ function npcLine(state,idx){
 }
 /* Sidewalk waypoint loops (never through buildings): each route stays on
    pavements beside the road grid. */
+var CityMobilityV119=(typeof window!=="undefined"&&window.CityMobilityV119)||
+  (typeof require!=="undefined"?require("./city-mobility-v119.js"):null);
 var NPC_ROUTES=[
  [[46,-1.6],[80,-1.6],[80,7.2],[46,7.2]],
  [[34,-19.6],[80,-19.6],[80,-12.4],[34,-12.4]],
@@ -364,6 +366,7 @@ var NPC_ROUTES=[
  [[39.2,-24],[39.2,16],[46,16],[46,-24]],
  [[87.6,-24],[87.6,16],[80,16],[80,-24]],
  [[52,9.6],[72,9.6],[72,17.4],[52,17.4]]];
+if(CityMobilityV119){var _pedRoutes119=CityMobilityV119.buildPedestrianRoutes(CITY_ROADS,CITY_BOUNDS);if(_pedRoutes119.length)NPC_ROUTES=_pedRoutes119;}
 function npcStep(n,dt,ctx){
   ctx=ctx||{};dt=Math.max(0,Math.min(0.05,finiteOr(dt,0.016)));
   n.timer=(n.timer||0)-dt;
@@ -527,6 +530,7 @@ var TRAFFIC_ROUTES=[
  [[94,5.15],[32,5.15],[32,21.05],[94,21.05]],
  [[41.05,-28],[41.05,30],[64.15,30],[64.15,-28]],
  [[85,-28],[85,30],[65.85,30],[65.85,-28]]];
+if(CityMobilityV119){var _trafficRoutes119=CityMobilityV119.buildTrafficRoutes(CITY_ROADS,CITY_BOUNDS);if(_trafficRoutes119.length)TRAFFIC_ROUTES=_trafficRoutes119;}
 function trafficStep(car,dt,ctx){
   ctx=ctx||{};dt=Math.max(0,Math.min(0.05,finiteOr(dt,0.016)));
   var wp=car.route[car.wpi||0];
@@ -5019,8 +5023,9 @@ function init3D(){
       var clothes=[0x7a2e35,0x274156,0x2e5a44,0x8a6a1a,0x4a2e5a,0x5a6b7d,0x9e5a2a,0x33526b,0x6b3a4a,0x2a6b6b];
       var roster=S.safe3d?CITIZEN_ROSTER.slice(0,12):CITIZEN_ROSTER;
       roster.forEach(function(idn,i){
-        var route=NPC_ROUTES[i%NPC_ROUTES.length];
-        var wp=route[i%route.length];
+        var routeSlot=CityMobilityV119?CityMobilityV119.spawnSlot(i,NPC_ROUTES):{routeIndex:i%NPC_ROUTES.length,startIndex:i%NPC_ROUTES[i%NPC_ROUTES.length].length};
+        var route=NPC_ROUTES[routeSlot.routeIndex];
+        var wp=route[routeSlot.startIndex];
         var female=["lena","mia","sara","emma","nora","anna","lisa","julia",
           "hanna","sofia","marie"].indexOf(idn.id)>=0;
         var g,armL,armR,legL,legR,char113=null;
@@ -5058,7 +5063,7 @@ function init3D(){
           label=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));
           label.scale.set(1.15,0.25,1);label.position.y=2.25;label.visible=false;g.add(label);}catch(e){}
         L.citizens.push({g:g,x:wp[0],z:wp[1],identity:idn,state:"walking",
-          route:route,wpi:(i+1)%route.length,seed:i,speed:1.05+(i%3)*0.22,phase:i*1.3,
+          route:route,wpi:(routeSlot.startIndex+1)%route.length,seed:i,speed:1.05+(i%3)*0.22,phase:i*1.3,
           heading:0,pauseT:0,armL:armL,armR:armR,legL:legL,legR:legR,label:label,
           stunT:0,walk:true,dir:1,baseYaw:0,routineKey:"",lodTick:i%6,
           char113:char113});
@@ -5069,8 +5074,9 @@ function init3D(){
         {type:"ambulance",color:0xffffff},{type:"car",color:0x2e7d46},
         {type:"fire",color:0xb03030},{type:"police",color:0x2f4d7d}];
       carTypes.forEach(function(ct,i){
-        var route=TRAFFIC_ROUTES[i%TRAFFIC_ROUTES.length];
-        var wp=route[i%route.length];
+        var routeSlot=CityMobilityV119?CityMobilityV119.spawnSlot(i,TRAFFIC_ROUTES):{routeIndex:i%TRAFFIC_ROUTES.length,startIndex:i%TRAFFIC_ROUTES[i%TRAFFIC_ROUTES.length].length};
+        var route=TRAFFIC_ROUTES[routeSlot.routeIndex];
+        var wp=route[routeSlot.startIndex];
         var g=new T.Group();g.position.set(wp[0],0,wp[1]);scene.add(g);
         var big=ct.type==="fire"||ct.type==="ambulance";
         var wheels=realCar111(g,big?4.8:4.0,big?2.0:1.78,ct.color,
@@ -5082,7 +5088,7 @@ function init3D(){
           beacon=new T.MeshStandardMaterial({color:0x2255ff,emissive:0x2255ff,emissiveIntensity:1.4,roughness:0.4});
           var bb=new T.Mesh(new T.BoxGeometry(0.9,0.2,0.5),beacon);
           bb.position.set(big?-0.4:-0.18,big?1.62:1.58,0);g.add(bb);}
-        L.cars.push({g:g,x:wp[0],z:wp[1],route:route,wpi:(i+1)%route.length,
+        L.cars.push({g:g,x:wp[0],z:wp[1],route:route,wpi:(routeSlot.startIndex+1)%route.length,
           speed:0,cruise:4.2+(i%3)*0.7,heading:0,wheels:wheels,type:ct.type,beacon:beacon});
       });
     }
