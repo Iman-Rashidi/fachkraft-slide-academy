@@ -9,15 +9,15 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=117'));assert.ok(!idx.includes('?v=115'));
+assert.ok(idx.includes('?v=118'));assert.ok(!idx.includes('?v=115'));
 // save schema/validation/corrupt/export-import in fake storage
 let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v114':JSON.stringify({version:'v114',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){}};
 delete require.cache[require.resolve('../save.js')];
 const save=require('../save.js');
-assert.strictEqual(save.VERSION,'v117');assert.strictEqual(save.SCHEMA_VERSION,2);
+assert.strictEqual(save.VERSION,'v118');assert.strictEqual(save.SCHEMA_VERSION,2);
 assert.strictEqual(JSON.parse(store['ihk-course-xp-v1']).modules.recht,135,'corrupt entry restored');
-assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v117']).entries),'unknown key filtered');
+assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v118']).entries),'unknown key filtered');
 assert.strictEqual(save.validEntry('ihk-course-xp-v1','{bad'),false);
 assert.strictEqual(save.validateSnapshot({schemaVersion:99,entries:{}}),false);
 const api=global.window.UnifiedSave;assert.ok(api.exportBackup&&api.importBackup);
@@ -68,14 +68,14 @@ assert.strictEqual(paid.stars,0);assert.strictEqual(paid.phase,'free');assert.st
 const t3src=fs.readFileSync(path.join(root,'three3d.js'),'utf8');
 assert.ok(t3src.includes('safeHeight(av.height)*SECURITY103.scale'),'officer big v104 scale');
 assert.ok(t3src.includes('setScalar(SECURITY103.scale)'),'partner same scale as officer');
-assert.ok(t3src.includes('var d0=5.3'),'close city camera');
+assert.ok(t3src.includes('var d0=5.9'),'v118 natural city camera for +17% characters');
 assert.ok(t3src.includes('0x1246c8')&&t3src.includes('gold cap band'),'royal-blue police, gold cap band');
 assert.ok(t3src.includes('startSiren')&&t3src.includes('payWantedFine'),'sirens + $50 fine');
 console.log('audit tests PASS',F.length,'precache entries');
 
 // v104 blue big-head security officer + partner, same scale (uploaded reference)
-assert.strictEqual(t3.SECURITY103.scale,1.38);
-assert.strictEqual(t3.SECURITY103.headScale,1.18);
+assert.strictEqual(t3.SECURITY103.scale,1.62); /* v118 +17% */
+assert.strictEqual(t3.SECURITY103.headScale,1.12); /* v118 natural head */
 assert.strictEqual(t3.SECURITY103.blue,0x2f4d7d);
 assert.strictEqual(t3.SECURITY103.partnerSameScale,true);
 assert.strictEqual(t3.DEFAULT_AVATAR.uniform,'#2f4d7d','blue uniform default');
@@ -253,7 +253,7 @@ for(const marker of ['apartmentV107','S.exit107','createApartmentExit','wallColl
  assert.ok(t3src.includes(marker),'missing '+marker);
 assert.ok(!t3src.includes('var door=box(-0.88,1.42,6.18'),'duplicate static door panel removed');
 assert.ok(!t3src.includes('box(-5.6,1.15,1.8,1.4,2.3,2.6'),'duplicate closed wardrobe removed');
-assert.ok(idx.includes('apartment-v107.js?v=117')&&idx.includes('apartment-exit-v107.js?v=117')&&idx.includes('character-face-v107.js?v=117'),'modules loaded before three3d');
+assert.ok(idx.includes('apartment-v107.js?v=118')&&idx.includes('apartment-exit-v107.js?v=118')&&idx.includes('character-face-v107.js?v=118'),'modules loaded before three3d');
 assert.ok(idx.indexOf('apartment-v107.js')<idx.indexOf('three3d.js'),'module order');
 console.log('v107 apartment/exit/face tests PASS');
 
@@ -338,7 +338,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(c.x>=t3.BOUNDS.prison.minX&&c.x<=t3.BOUNDS.prison.maxX&&c.z<=t3.BOUNDS.prison.maxZ,'partner walks inside prison');
  const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8');
  assert(t.includes('v112 bright city')&&t.includes('v112 street life'),'bright living city');
- assert(t.includes('headScale:1.18'),'natural head');
+ assert(t.includes('headScale:1.12'),'v118 natural head');
  assert(css.includes('.t3d-steal-btn{left:auto;right:8px'),'steal no overlap');
  console.log('v110 prison walk / cloud fixes tests PASS');
 })();
@@ -429,7 +429,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'equipmentEquipped("holster-training")'])
    assert.ok(t.includes(m),'missing '+m);
  assert.ok(idx.indexOf('equipment-v112.js')<idx.indexOf('three3d.js'),'equipment loads first');
- assert.ok(sw.includes('equipment-v112.js?v=117'),'precache equipment');
+ assert.ok(sw.includes('equipment-v112.js?v=118'),'precache equipment');
  assert.ok(save.includes('ihk-equipment-v112'),'unified save includes equipment');
  console.log('v112 equipment tests PASS');
 })();
@@ -535,7 +535,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
        sw=fs.readFileSync('sw.js','utf8');
  assert.ok(idx.indexOf('characters-v113.js')<idx.indexOf('three3d.js'),
    'characters load before three3d');
- assert.ok(sw.includes('characters-v113.js?v=117'),'precache characters');
+ assert.ok(sw.includes('characters-v113.js?v=118'),'precache characters');
  for(const m of ['v113 stylized reference officer (male)',
    'v113 stylized reference officer (female)','v113 stylized citizen',
    'v113 stylized police','v113 punch via animation manager',
@@ -670,8 +670,8 @@ console.log('v110 separate scenes / one renderer tests PASS');
  // prison: non-modal walk, labels, bars over characters, balance+fine
  assert.ok(t.includes('prison panel is non-modal'),'prison walk uiOpen');
  for(const m of ['v115 cell first','bars OVER characters',
-   '🛏️ تخت · Bett','🚽 توالت · WC','v115 prison label pill',
-   'same balance + fine, one currency'])
+   '🛏️ تخت · Bett','🚽 توالت · WC','labelPill118("⛓️ زندان پلیس · Gefängnis"',
+   'one balance snapshot'])
    assert.ok(t.includes(m),'prison '+m);
  const cellAt=t.indexOf('v115 cell first'),personAt=t.indexOf('drawPerson2D(p.x,p.z'),
        barsAt=t.indexOf('bars OVER characters');
@@ -882,7 +882,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
        readme=fs.readFileSync('assets/buildings/README.md','utf8');
  assert.ok(idx.indexOf('buildings-v115.js')<idx.indexOf('three3d.js'),
    'buildings module loads before three3d');
- assert.ok(sw.includes('buildings-v115.js?v=117'),'precache buildings module');
+ assert.ok(sw.includes('buildings-v115.js?v=118'),'precache buildings module');
  for(const marker of ['BuildingsV115','BUILDING_GLB_REGISTRY',
    'BUILDING_GLB_AUDIT','createBuildingManager','createBuildingLoader',
    'building GLB LOD','Planned/unverified',
@@ -903,7 +903,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'Math.min(54,w/26,h/15.5)','c.setTransform(dpr,0,0,dpr,0,0)',
    'v116 lane dashes','v116 crosswalks + traffic lights','v116 painter order',
    'v116 floor bands, side windows, storefront glass, entrance steps',
-   'v117 sign on roof, inside footprint','v116 detailed figure','v116 readable face',
+   'signY=b.open?bz+bd*0.72:bz+bd*0.24','v116 detailed figure','v116 readable face',
    'vest stripes, belt, radio, bodycam, handcuffs, shoes',
    'v116 citizen variety','v116 own patrol car visible in cloud too',
    'ماشین گشت · Streife','v116 prison interior','v116 academy interior',
@@ -918,10 +918,10 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'bottom:calc(env(safe-area-inset-bottom,0px) + 236px)',
    'width:min(760px,calc(100vw - 16px))'])
    assert.ok(css.includes(m),'v116 css '+m);
- assert.ok(idx.includes('three3d.js?v=117')&&sw.includes('three3d.js?v=117'),
-   'v117 cache bust');
- assert.ok(t.includes('Kleiderschrank v117')&&t.includes('SECURITY LIFE SIM · v117'),
-   'v117 visible labels');
+ assert.ok(idx.includes('three3d.js?v=118')&&sw.includes('three3d.js?v=118'),
+   'v118 cache bust');
+ assert.ok(t.includes('Kleiderschrank v118')&&t.includes('SECURITY LIFE SIM · v118'),
+   'v118 visible labels');
  console.log('v116 cloud buildings/cars/characters/wardrobe/prison/HUD tests PASS');
 })();
 
@@ -931,12 +931,12 @@ console.log('v110 separate scenes / one renderer tests PASS');
  const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8'),
        idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  for(const m of ['v117 mirrored text fix','bidiSafe117','c.direction="ltr"',
-   'v117 sign text never mirrored','v117 building sign not mirrored',
+   'v117 sign text never mirrored','labelPill118(label,ox+b.x*scale,signY)',
    't3d-enter-btn','v117 enter button clickable','v117 enter button follows nearest interact',
    '🚪 ورود · Eintreten','🚪 خروج · Ausgang',
-   'v117 full building footprint','v117 sign on roof, inside footprint',
-   'v117 cars read as cars','v117 car text upright','v117 upright car text',
-   'v117 characters always upright','v117 bigger readable characters',
+   'v117 full building footprint','signY=b.open?bz+bd*0.72:bz+bd*0.24',
+   'v118 car reads as car','carTextAngle118(heading)','v118 text along body',
+   'v117 characters always upright','v118 characters +17% in 2D too',
    'v117 heading arrow at feet','v117 interior zoom prison/apartment/academy'])
    assert.ok(t.includes(m),'v117 marker '+m);
  assert.ok(!t.includes('c.translate(ox+x*scale,oy+z*scale-bob);c.rotate(heading)'),
@@ -946,7 +946,87 @@ console.log('v110 separate scenes / one renderer tests PASS');
    '.t3d-prison{top:calc(env(safe-area-inset-top,0px) + 92px)',
    '.t3d-ward-preview{position:sticky'])
    assert.ok(css.includes(m),'v117 css '+m);
- assert.ok(idx.includes('three3d.js?v=117')&&sw.includes('three3d.js?v=117'),'v117 cache');
- assert.ok(sw.includes('fachkraft-slides-v117'),'v117 sw cache name');
+ assert.ok(idx.includes('three3d.js?v=118')&&sw.includes('three3d.js?v=118'),'v118 cache');
+ assert.ok(sw.includes('fachkraft-slides-v118'),'v118 sw cache name');
  console.log('v117 cloud buildings/cars/mirrored/enter/characters/wardrobe/prison/HUD tests PASS');
 })();
+
+/* v118: cloud fixes + Hbf/train + police/StGB/release + court/Geldstrafe/
+   Einspruch/case profile + living districts + character scale/camera */
+{
+ const t=fs.readFileSync(path.join(root,'three3d.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'three3d.css'),'utf8');
+ const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ // pure helpers
+ assert.deepStrictEqual(t3.clampLabel118(-50,10,120,320,480),{x:64,y:14,w:120});
+ assert.strictEqual(t3.clampLabel118(9999,9999,120,320,480).x,256);
+ assert.ok(Math.abs(t3.carTextAngle118(0))<1e-9);
+ assert.ok(Math.abs(Math.cos(t3.carTextAngle118(Math.PI)+Math.PI))>0.99,'car text readable');
+ assert.strictEqual(t3.clampBalance118(-5),0);
+ assert.strictEqual(t3.clampBalance118(99999999),10000000);
+ assert.strictEqual(t3.CHAR118.factor,1.17);
+ assert.ok(t3.CHAR118.factor>=1.15&&t3.CHAR118.factor<=1.20,'15-20% scale');
+ assert.strictEqual(t3.CHAR118.collision,0.37);
+ // Hbf schedule/passengers/missions
+ assert.strictEqual(t3.HBF118.platforms.length,4);
+ assert.strictEqual(t3.hbfSchedule118(600).length,8);
+ assert.strictEqual(t3.nextDeparture118(600).train,'RE 7');
+ assert.strictEqual(t3.nextDeparture118(600,2).gleis,2);
+ assert.strictEqual(t3.HBF118.passengers.length,6);
+ assert.strictEqual(t3.HBF118.missions.length,5);
+ for(const m of t3.HBF118.missions){
+   assert.ok(m.opts.some(o=>o[2]===1)&&m.whyFa&&m.whyDe,m.id);
+   assert.ok(t3.zugMissionById118(m.id)===m);}
+ // police detention/StGB/release
+ assert.strictEqual(t3.POLICE118.cells.length,3);
+ assert.strictEqual(t3.POLICE118.detentionSteps.length,4);
+ assert.strictEqual(t3.POLICE118.stgb.length,6);
+ for(const s of t3.POLICE118.stgb)assert.ok(s.para.includes('St'),s.id);
+ const doc=t3.releaseDocument118({festnahme:'2026-12-26 10:00',entlassung:'2026-12-26 14:30'});
+ assert.ok(doc.includes('SIMULATION')&&doc.includes('KEIN amtliches Dokument'));
+ assert.ok(doc.includes('Art. 104 GG')&&doc.includes('14:30'));
+ // court Geldstrafe/Einspruch/case profile
+ assert.deepStrictEqual(
+   (({tagessaetze,rate,total})=>({tagessaetze,rate,total}))(t3.geldstrafe118(30,1200)),
+   {tagessaetze:30,rate:40,total:1200});
+ assert.strictEqual(t3.einspruchFrist118('2026-12-26').end,'2027-01-09');
+ assert.ok(t3.caseProfileText118().includes('Einspruch: 2 Wochen'));
+ assert.strictEqual(t3.COURT118.decisions.length,3);
+ // living districts
+ assert.deepStrictEqual(t3.LIVING118.map(x=>x.id),
+   ['hospital','rathaus','fire','cinema','disco','airport','harbor','refugee','stadthalle']);
+ for(const d of t3.LIVING118){
+   assert.ok(d.npcFa&&d.npcDe&&d.opts.some(o=>o[2]===1),d.id);}
+ // zones/interacts/navigation
+ for(const z of ['hbf','train','polizei','gericht']){
+   assert.strictEqual(t3.SCENE_FOR_ZONE[z],'city',z);
+   assert.ok(t3.BOUNDS[z]&&t3.SPAWN[z],z);}
+ const ids=t3.INTERACTS.map(i=>i.id);
+ for(const id of ['hbf-board','hbf-zugbegleiter','train-enter','train-exit',
+   'polizei-desk','polizei-cells','polizei-stgb','polizei-release',
+   'gericht-staatsanwalt','gericht-geldstrafe','gericht-einspruch','gericht-case',
+   'living-hospital','living-rathaus','living-fire','living-cinema','living-disco',
+   'living-airport','living-harbor','living-refugee','living-stadthalle'])
+   assert.ok(ids.includes(id),'interact '+id);
+ // markers: labels/buildings/HUD/car/head/wardrobe/prison/balances
+ for(const m of ['labelPill118','clampLabel118','v118 shadow behind body',
+   'smaller roof inset','corner pillars inside footprint','v118 car reads as car',
+   'wheels at body edge','carTextAngle118(heading)','long hair BEHIND torso',
+   'HEAD118.radius','one clamped balance everywhere','one balance snapshot',
+   'balances never stale','Kleiderschrank v118','v118-platform-gleis-',
+   'v118-departure-board','v118-train-exterior','v118-train-interior',
+   'v118-police-station','v118-cell-','StGB-Akademie','Entlassungsprotokoll (Simulation)',
+   'v118-court','Staatsanwaltschaft','Geldstrafe in Tagessätzen',
+   'Einspruchsfrist','Fallprofil','LIVING118.forEach','characters +17%',
+   'collision radius +17%','companion spacing for bigger characters',
+   'openHbfSchedule','openZugMissions','openPoliceDesk','openStgbAcademy',
+   'openReleaseDoc','openGeldstrafe','openEinspruch','openCaseProfile',
+   'openLivingDistrict','state text removed from canvas top'])
+   assert.ok(t.includes(m),'v118 marker '+m);
+ for(const m of ['v118 cloud fixes','.t3d-in118','t3d-ward-figure{width:72px'])
+   assert.ok(css.includes(m),'v118 css '+m);
+ assert.ok(idx.includes('three3d.js?v=118')&&sw.includes('three3d.js?v=118'),'v118 cache');
+ assert.ok(sw.includes('fachkraft-slides-v118'),'v118 sw cache name');
+ console.log('v118 Hbf/train/police/StGB/court/living/scale/cloud tests PASS');
+}
