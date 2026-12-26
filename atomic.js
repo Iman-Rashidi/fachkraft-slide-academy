@@ -1,5 +1,5 @@
 "use strict";
-/* Atomic Skills v58 (v3.0) + Zusatzfragen.
+/* Atomic Skills v59 (v3.0) + Zusatzfragen.
    7-step flow: 1 Diagnostic, 2 Single Skill, 3 Contrast, 4 Rapid Decision,
    5 Speak -> Edit -> Template -> Write, 6 Transfer, 7 Interleaved Timed.
    Zusatzfragen are separate from the 51 past-paper tasks. Local mode. */
@@ -21,9 +21,14 @@ const SKILL_FA={"eigenschutz": {"rapidFa": "تماشاگر از نرده بال�
 const EXTRA_FA={"z1": {"goodFa": "جا زدن به‌عنوان پلیس و انجام عمل رسمی، ماده ۱۳۲ را بررسی کن.", "badFa": "فقط لباس شبیه یونیفرم خودکار ماده ۱۳۲ نیست.", "templateFa": "ماده ۱۳۲ می‌خواهد کسی خود را صاحب مقام رسمی جا بزند یا عمل رسمی انجام دهد؛ من نیروی خصوصی بدون اختیارات دولتی هستم.", "transferFa": "همکار جلیقه پلیس پوشیده و کارت شناسایی می‌خواهد. به او چه می‌گویی؟"}, "z2": {"goodFa": "توافق‌نامه بازرسی داوطلبانه را تنظیم می‌کند؛ زور ممنوع می‌ماند.", "badFa": "توافق‌نامه شرکت اجازه زور بدنی می‌دهد.", "templateFa": "توافق‌نامه می‌تواند بازرسی‌های داوطلبانه را تنظیم کند، اما اجازه زور نمی‌دهد. در صورت رد کردن: منع ورود یا پلیس.", "transferFa": "در انبار کارمند با وجود توافق‌نامه بازرسی را رد می‌کند. اقدام تو چیست؟"}, "z3": {"goodFa": "محل را امن کن، گزارش بده، پیگیری کن؛ تابلو فقط با مسیر جایگزین تأییدشده عوض شود.", "badFa": "تابلو را خودسرانه بپوشان.", "templateFa": "تابلو را خودسرانه نمی‌پوشانم. محل را امن می‌کنم، به سرپرست گزارش می‌دهم و مسیر فرار جایگزین تأییدشده می‌خواهم.", "transferFa": "در مرکز خرید خروجی اضطراری مسدود است. سه اقدام اول؟"}, "z4": {"goodFa": "مرکز هشدار بررسی می‌کند و طبق برنامه هشدار نیرو می‌فرستد؛ حفاظت از خود اول است.", "badFa": "تنها وارد ساختمان شو.", "templateFa": "دزدگیر به مرکز هشدار گزارش می‌دهد. مرکز طبق برنامه هشدار بررسی می‌کند و نیرو می‌فرستد. من حفاظت از خود را رعایت می‌کنم.", "transferFa": "هشدار دزدگیر ساختمان اداری ساعت ۳ صبح؛ جریان در چهار قدم؟"}, "z5": {"goodFa": "جرم مشهود + هویت نامعلوم یا فرار + پلیس فوری.", "badFa": "فقط سوءظن کافی است.", "templateFa": "طبق ماده ۱۲۷: جرم مشهود، هویت نامعلوم یا خطر فرار، بعد فوراً پلیس.", "transferFa": "سارق فروشگاه در مرکز خرید فرار می‌کند و نامش معلوم نیست. چه می‌کنی؟"}};
 let V={view:"home",skill:null,step:1,extra:null,reveal:0,result:null,rapidDone:{},timer:null,left:0};
 const wrap=()=>document.getElementById("gameWrap");
+const GF=()=>window.GameFeedback;
+const fb=(ok,fa,milestone,item)=>{const g=GF();if(g)g.record("atomic",ok,fa,{milestone:!!milestone,item});};
+const fbHtml=()=>{const g=GF();return g?g.score("atomic")+g.banner("atomic"):"";};
+const fbGrade=(total,max,fa,item)=>fb(total>=max*0.7,fa+" امتیاز: "+total+" از "+max+".",total>=max*0.9,item);
+
 function fa(t){return `<div class="mc-fa" dir="rtl"><b>ترجمه ساده:</b> ${esc(t)}</div>`;}
 function de(t){return `<div class="mc-de" dir="ltr">${esc(t)}</div>`;}
-function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🧠 ATOMIC SKILLS v58 · ${esc(t)}</h2><p><span class="mc-local">حالت محلی · Local</span> سطح کمک L${S.level}</p></div>`;}
+function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🧠 ATOMIC SKILLS v59 · ${esc(t)}</h2>`+fbHtml()+`<p><span class="mc-local">حالت محلی · Local</span> سطح کمک L${S.level}</p></div>`;}
 function home(){V.view="home";wrap().innerHTML=head("مهارت‌های اتمی + سؤال اضافه")+
 `<div class="mc-card"><p>مسیر ۷ مرحله‌ای: تشخیص ← یک مهارت ← تضاد ← تصمیم سریع ← گفتن/ویرایش/قالب/نوشتن ← انتقال ← مرور درهم‌تنیده زمان‌دار.</p>
 <button class="mc-btn" onclick="atomicWeekly()">📅 خلاصه هفتگی فارسی</button> <button class="mc-btn" onclick="atomicDashboard()">🗂 داشبورد FSRS</button> <button class="mc-btn" onclick="atomicInterleaved()">⏱ آزمون درهم‌تنیده</button> <button class="mc-btn" onclick="atomicFullExam(60)">📝 شبیه‌سازی Verhalten ۶۰</button> <button class="mc-btn" onclick="atomicFullExam(90)">📝 شبیه‌سازی Recht ۹۰</button></div>
@@ -48,13 +53,15 @@ function renderSkill(){const s=V.skill;let h=head(s.de);
  h+=`</div><div class="mc-actions"><button class="mc-btn ghost" onclick="atomicHome()">فهرست</button>${V.step<7?`<button class="mc-btn" onclick="atomicStep(${V.step+1})">مرحله بعد ➡</button>`:`<button class="mc-btn" onclick="atomicFinish()">تمام و ذخیره تسلط ✅</button>`}</div></div>`;
  wrap().innerHTML=h;}
 window.atomicStep=n=>{V.step=n;renderSkill();window.scrollTo(0,0);};
-window.atomicRapid=i=>{const s=V.skill;const ok=i===s.rapid.correct;document.getElementById("rapidMsg").textContent=(ok?"✅ درست. ":"❌ نه. ")+s.rapid.fa;V.rapidOk=ok;};
-window.atomicInter=(i,j)=>{V.rapidDone[i]=j===SKILLS[i].rapid.correct;};
+window.atomicRapid=i=>{const s=V.skill;const ok=i===s.rapid.correct;V.rapidOk=ok;fb(ok,s.rapid.fa,false,{term:s.de,de:s.rapid.q,fa:SKILL_FA[s.id].rapidFa,correctDe:s.rapid.options[s.rapid.correct],correctFa:SKILL_FA[s.id].optFa[s.rapid.correct],explainFa:s.rapid.fa});renderSkill();};
+window.atomicInter=(i,j)=>{const ok=j===SKILLS[i].rapid.correct;V.rapidDone[i]=ok;
+ fb(ok,SKILLS[i].rapid.fa,false,{term:SKILLS[i].de,de:SKILLS[i].rapid.q,fa:SKILL_FA[SKILLS[i].id].rapidFa,correctDe:SKILLS[i].rapid.options[SKILLS[i].rapid.correct],correctFa:SKILL_FA[SKILLS[i].id].optFa[SKILLS[i].rapid.correct],explainFa:SKILLS[i].rapid.fa});renderSkill();};
 window.atomicStartTimer=()=>{V.left=180;clearInterval(V.timer);V.timer=setInterval(()=>{V.left=Math.max(0,V.left-1);const e=document.getElementById("atomicTimer");if(e)e.textContent=String(Math.floor(V.left/60)).padStart(2,"0")+":"+String(V.left%60).padStart(2,"0");if(!V.left)clearInterval(V.timer);},1000);};
 window.atomicSpeak=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("تشخیص صدا در این مرورگر نیست؛ بنویس.");return;}
  const r=new SR();r.lang="de-DE";r.onresult=e=>{const ta=document.getElementById("atomicWrite");if(ta)ta.value=e.results[0][0].transcript;};r.start();};
 window.atomicFinish=()=>{const s=V.skill;const inter=Object.values(V.rapidDone).filter(Boolean).length;
- S.skills[s.id]=Math.min(100,(S.skills[s.id]||0)+20+inter*4);save();home();};
+ S.skills[s.id]=Math.min(100,(S.skills[s.id]||0)+20+inter*4);save();
+ fb(true,"مهارت "+s.fa+" تمام شد؛ تسلط ذخیره شد.",true);home();};
 window.extraOpen=id=>{V={view:"extra",extra:EXTRA.find(x=>x.id===id),reveal:0,result:null};renderExtra();};
 function gradeExtra(x,text){const n=norm(text);const red=x.red.some(r=>n.includes(norm(r)));
  const hits=x.groups.map(g=>g.some(v=>n.includes(norm(v))));const ratio=hits.filter(Boolean).length/x.groups.length;
@@ -74,7 +81,7 @@ function renderExtra(){const x=V.extra;let h=head("Zusatzfrage · "+x.title);
  h+=`</div><div class="mc-actions"><button class="mc-btn ghost" onclick="atomicHome()">فهرست</button></div></div>`;
  wrap().innerHTML=h;}
 window.extraSubmit=()=>{const x=V.extra;const text=document.getElementById("extraAnswer").value.trim();if(text.length<3){alert("اول بنویس.");return;}
- V.result=gradeExtra(x,text);S.extra[x.id]=Math.max(S.extra[x.id]||0,V.result.total);save();renderExtra();};
+ V.result=gradeExtra(x,text);S.extra[x.id]=Math.max(S.extra[x.id]||0,V.result.total);save();fbGrade(V.result.total,x.points,V.result.red?"پرچم قرمز: اقدام خطرناک در پاسخ هست.":"پاسخ سؤال اضافه تصحیح شد.",{de:x.promptDe,fa:x.promptFa,correctDe:x.exam});renderExtra();};
 window.extraReveal=()=>{V.reveal=Math.min(2,V.reveal+1);renderExtra();};
 window.atomicWeekly=()=>{const attempts=JSON.parse(localStorage.getItem(KEY)||"{}").attempts||[];
  const week=attempts.filter(a=>Date.now()-new Date(a.at).getTime()<7*864e5);
@@ -106,8 +113,10 @@ window.atomicSpeakIx=()=>{const SR=window.SpeechRecognition||window.webkitSpeech
  const r=new SR();r.lang="de-DE";r.onresult=e=>{const ta=document.getElementById("ixAnswer");ta.value+=(ta.value?" ":"")+e.results[0][0].transcript;ta.focus();};r.start();};
 window.ixSubmit=()=>{const it=IX.items[IX.i];const text=document.getElementById("ixAnswer").value.trim();
  const r=it.kind==="micro"?window.microGrade(it.x,text):gradeExtra(it.x,text);
- IX.score+=r.total;IX.max+=it.x.points;IX.i++;ixRender();};
+ IX.score+=r.total;IX.max+=it.x.points;fbGrade(r.total,it.x.points,"سؤال آزمون درهم‌تنیده تصحیح شد.",{de:it.x.promptDe,fa:it.x.promptFa,correctDe:it.x.exam||""});IX.i++;ixRender();};
 function ixFinish(){clearInterval(IX.timer);
+ if(IX.max&&!IX.crowned){IX.crowned=true;
+  fb(IX.score>=IX.max*0.7,"آزمون درهم‌تنیده: "+IX.score+" از "+IX.max+".",IX.score>=IX.max*0.7);}
  wrap().innerHTML=head("نتیجه آزمون درهم‌تنیده")+`<div class="mc-card"><div class="mc-score"><div>امتیاز<b>${IX.score} / ${IX.max}</b></div></div>
  <p dir="rtl">${IX.max&&IX.score/IX.max>=0.7?"✅ قبول؛ حالا سطح کمک را کمتر کن.":"مرور FSRS و مهارت‌های ضعیف را تمرین کن."}</p></div>
  <div class="mc-actions"><button class="mc-btn" onclick="atomicHome()">فهرست</button></div></div>`;}
@@ -139,6 +148,7 @@ window.fxNav=d=>{const ta=document.getElementById("fxAnswer");if(ta)fxAutosave(t
 window.fxFinish=()=>{if(!FX)return;clearInterval(FX.timer);const ta=document.getElementById("fxAnswer");if(ta&&FX.tasks[FX.i])fxAutosave(ta.value);
  let total=0,max=0;const rows=FX.tasks.map(t=>{const r=window.musterScore(FX.answers[t.id]||"",t);total+=r.points;max+=t.points;return{t,r};});
  const domains=[["Verhalten",FX.minutes===60?total:null,FX.minutes===60?max:null],["Recht",FX.minutes===90?total:null,FX.minutes===90?max:null],["WiSo",null,null],["Konzept",null,null],["Kundengespräch",null,null]];
+ fb(max&&total>=max*0.7,"شبیه‌سازی کامل: "+(Math.round(total*10)/10)+" از "+max+".",max&&total>=max*0.7);
  wrap().innerHTML=head("گزارش نهایی آزمون")+`<div class="mc-card"><div class="mc-score"><div>امتیاز<b>${Math.round(total*10)/10} / ${max}</b></div></div>
  <h3>گزارش پنج حوزه</h3>${domains.map(d=>`<div class="mc-crit"><b dir="ltr">${d[0]}</b>: ${d[1]===null?"در این شبیه‌سازی نبود":Math.round(d[1]*10)/10+" / "+d[2]}</div>`).join("")}
  <h3>جزئیات و مدل‌ها (بعد از تحویل)</h3>${rows.map(({t,r})=>`<div class="mc-crit"><b dir="ltr">${esc(t.label)} ${esc(t.caseTitle)}</b> — ${r.points}/${t.points}${r.missed.length?`<br>جاافتاده: ${esc(r.missed.join(", "))}`:""}${de(t.simple)}${fa(t.mf)}</div>`).join("")}

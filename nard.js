@@ -174,6 +174,10 @@ try{Object.assign(T,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
 const saveT=()=>{try{localStorage.setItem(KEY,JSON.stringify(T));}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const wrap=()=>document.getElementById("gameWrap");
+const GF=()=>window.GameFeedback;
+const fb=(ok,fa,milestone,item)=>{const g=GF();if(g)g.record("nard",ok,fa,{milestone:!!milestone,item});};
+const fbHtml=()=>{const g=GF();return g?g.score("nard")+g.banner("nard"):"";};
+
 const reduced=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const delay=ms=>new Promise(r=>setTimeout(r,reduced()?Math.min(ms,120):ms));
 let G=null,qCursor={},gameSeq=0,watchdogTimer=null;
@@ -219,6 +223,7 @@ function home(){
 window.nardHome=home;
 window.openNard=function(){if(typeof openGame==="function")openGame();home();};
 window.nardStart=function(){
+ if(GF())GF().resetSession("nard");
  const a=audio();if(a){a.unlock();a.startMusic();}
  const seq=++gameSeq;
  G={seq,b:initialBoard(),turn:"w",dice:[],rolled:[],phase:"roll",selected:null,
@@ -304,7 +309,7 @@ function questionHtml(){
 function render(){
  if(!G){home();return;}
  G.progressAt=Date.now();
- let h=head(true)+scoreHtml()+boardHtml()+bowlHtml();
+ let h=head(true)+scoreHtml()+fbHtml()+boardHtml()+bowlHtml();
  if(G.msg)h+=`<div class="nd-msg" dir="rtl">${esc(G.msg)}</div>`;
  if(G.explain)h+=`<div class="nd-msg nd-explain" dir="rtl">📖 ${G.explain}</div>`;
  h+=questionHtml();
@@ -435,9 +440,11 @@ window.nardAnswer=async function(idx){
   G.explain=`✅ درست! +${xp} XP. <b dir="ltr">${esc(q.correctDe)}</b><br>${esc(q.explainFa)}`;
   G.msg=move.hit?"زیدی! مهره سیاه به Bar رفت. ⚔️":
    move.to==="off"?"مهره خارج شد! 🏁":"حرکت انجام شد.";
+  fb(true,q.explainFa,move.hit,{term:q.term,de:q.qDe,fa:q.qFa,correctDe:q.correctDe,explainFa:q.explainFa});
  }else{
   G.explain=`❌ اشتباه، جریمه نیست؛ فقط همین حرکت لغو شد. پاسخ درست: <b dir="ltr">${esc(q.correctDe)}</b><br>${esc(q.explainFa)}`;
   G.msg="مهره سر جایش ماند؛ با تاس‌های مانده ادامه بده.";
+  fb(false,q.explainFa,false,{term:q.term,de:q.qDe,fa:q.qFa,correctDe:q.correctDe,explainFa:q.explainFa});
  }
  if(winner(G.b)==="w")return finish("w");
  if(!G.dice.length||!legalMoves(G.b,"w",G.dice).length){
@@ -523,9 +530,11 @@ function finish(w){
  stopWatchdog();G.phase="done";T.rounds++;
  if(w==="w"){T.wins++;G.xp+=20;T.xp+=20;
   G.msg="🏆 بردی! هر ۷ مهره سفید خارج شد؛ +۲۰ XP جایزه برد.";
+  fb(true,"هر ۷ مهره سفید خارج شد؛ برنده نرد تویی.",true);
   const a=audio();if(a)a.winJingle();
   if(navigator.vibrate&&!reduced())navigator.vibrate([80,60,120]);
- }else G.msg="ربات هر ۷ مهره سیاه را خارج کرد. دور بعدی را امتحان کن؛ دانشی که گرفتی ماند. 💪";
+ }else{G.msg="ربات هر ۷ مهره سیاه را خارج کرد. دور بعدی را امتحان کن؛ دانشی که گرفتی ماند. 💪";
+  fb(false,"ربات برنده شد؛ دانشی که گرفتی ماند، دور بعدی را امتحان کن.");}
  saveT();render();
 }
 window.__nardTest={LOGIC,Q,TRAP,pickQuestion,get G(){return G;},

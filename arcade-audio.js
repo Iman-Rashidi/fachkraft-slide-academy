@@ -1,5 +1,5 @@
 "use strict";
-/* Arcade audio v58 — all sound generated locally with WebAudio.
+/* Arcade audio v59 — all sound generated locally with WebAudio.
    No external files, no recordings: dice rattle in a bowl, card shuffle,
    santur/setar-like plucked strings + soft daf rhythm, win jingle.
    Starts only after a user tap. Shared mute/volume for Hokm + Nard. */
@@ -138,12 +138,172 @@ function crowdOh(){
   g.gain.exponentialRampToValueAtTime(.0001,t0+.62);
   o.connect(f);f.connect(g);g.connect(master);o.start(t0+i*.035);o.stop(t0+.68);});
 }
+/* German voice praise via device TTS; shared mute/volume respected.
+   No recording: the phone voice says e.g. "Krass! Super!" or "Oh!". */
+function speakPraise(text){
+ if(prefs.muted||!("speechSynthesis" in window))return;
+ try{
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="de-DE";u.rate=.95;u.pitch=1.15;u.volume=Math.max(0,Math.min(1,prefs.volume));
+  const v=speechSynthesis.getVoices().find(x=>(x.lang||"").toLowerCase().startsWith("de"));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+/* Rotating German praise voice: each star/crown says the next phrase. */
+const PRAISES=["Super!","Toll!","Fantastisch!","Krass!","Weiter so!"];
+let praiseIdx=0;
+function praise(){
+ const phrase=PRAISES[praiseIdx%PRAISES.length];praiseIdx++;
+ speakPraise(phrase);return phrase;
+}
 function setMuted(m){prefs.muted=!!m;save();applyVol();
- if(prefs.muted)stopMusic();else if(prefs.music)startMusic();}
+ if(prefs.muted){stopMusic();try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}else if(prefs.music)startMusic();}
 function setMusic(m){prefs.music=!!m;save();
  if(prefs.music&&!prefs.muted)startMusic();else stopMusic();}
 function setVolume(v){prefs.volume=Math.max(0,Math.min(1,v));save();applyVol();}
-window.ArcadeAudio={unlock,diceRattle,shuffle,startMusic,stopMusic,winJingle,applauseCheer,crowdOh,
+
+/* Shared feedback law for ALL games (Hokm has its own local banner/counts):
+   RICHTIG/FALSCH big banner + Persian, correct = star flying to scoreboard,
+   win/milestone = crown + applause + German TTS "Krass! Super!",
+   wrong = minus + gentle crowd "Oh!". Mute/volume + reduced-motion respected.
+   Session totals per game + persisted global totals. */
+const GF_KEY="ihk-game-feedback-v1";
+let gfGlobal={stars:0,crowns:0,minuses:0,correct:0,wrong:0};
+try{Object.assign(gfGlobal,JSON.parse(localStorage.getItem(GF_KEY)||"{}"));}catch(e){}
+const gfSession={},gfLast={};
+const GF_COL_KEY="ihk-game-collections-v1";
+let gfCol={correct:[],wrong:[]};
+try{const c=JSON.parse(localStorage.getItem(GF_COL_KEY)||"{}");
+ gfCol.correct=Array.isArray(c.correct)?c.correct:[];gfCol.wrong=Array.isArray(c.wrong)?c.wrong:[];}catch(e){}
+function gfColSave(){try{localStorage.setItem(GF_COL_KEY,JSON.stringify(gfCol));}catch(e){}}
+function gfColAdd(scope,ok,item){
+ if(!item||!(item.de||item.term))return;
+ const entry={game:item.game||scope,term:item.term||"",de:item.de||item.term||"",
+  fa:item.fa||"",correctDe:item.correctDe||"",correctFa:item.correctFa||"",
+  explainFa:item.explainFa||"",at:new Date().toISOString()};
+ const key=e=>e.game+"|"+e.de+"|"+e.correctDe;
+ const k=key(entry);
+ gfCol.correct=gfCol.correct.filter(e=>key(e)!==k);
+ gfCol.wrong=gfCol.wrong.filter(e=>key(e)!==k);
+ gfCol[ok?"correct":"wrong"].unshift(entry);
+ gfCol.correct=gfCol.correct.slice(0,200);gfCol.wrong=gfCol.wrong.slice(0,200);
+ gfColSave();
+}
+let gfColTab="wrong",gfPractice=null;
+function gfColHtml(){
+ const list=gfCol[gfColTab];
+ const itemHtml=e=>`<div class="gf-col-item">
+  <small>${gfEsc(e.game)}${e.term?" · "+gfEsc(e.term):""}</small>
+  <p dir="ltr"><b>${gfEsc(e.de)}</b></p>${e.fa?`<p>${gfEsc(e.fa)}</p>`:""}
+  ${e.correctDe?`<p>✅ جواب درست: <span dir="ltr">${gfEsc(e.correctDe)}</span></p>`:""}
+  ${e.correctFa?`<p>${gfEsc(e.correctFa)}</p>`:""}
+  ${e.explainFa?`<p>📖 ${gfEsc(e.explainFa)}</p>`:""}</div>`;
+ let body;
+ if(gfPractice){
+  const e=gfCol.wrong[gfPractice.i];
+  body=e?`<div class="gf-col-item"><small>🎯 تمرین غلط ${gfPractice.i+1} از ${gfCol.wrong.length} · ${gfEsc(e.game)}</small>
+   <p dir="ltr"><b>${gfEsc(e.de)}</b></p>${e.fa?`<p>${gfEsc(e.fa)}</p>`:""}
+   ${gfPractice.show?`${e.correctDe?`<p>✅ <span dir="ltr">${gfEsc(e.correctDe)}</span></p>`:""}
+    ${e.correctFa?`<p>${gfEsc(e.correctFa)}</p>`:""}${e.explainFa?`<p>📖 ${gfEsc(e.explainFa)}</p>`:""}
+    <div class="gf-col-actions">
+     <button onclick="GameFeedback.practiceMark(true)">✅ یاد گرفتم</button>
+     <button onclick="GameFeedback.practiceMark(false)">➡ هنوز نه، بعدی</button></div>`
+   :`<div class="gf-col-actions"><button onclick="GameFeedback.practiceShow()">👀 جواب را نشان بده</button></div>`}
+   </div>`
+  :`<p>🎉 غلطی برای تمرین نمانده است.</p>`;
+ }else{
+  body=list.length?list.map(itemHtml).join("")
+   :`<p>${gfColTab==="wrong"?"هنوز غلطی ذخیره نشده؛ آفرین! 🎉":"هنوز پاسخ درستی ذخیره نشده؛ بازی کن و ستاره بگیر ⭐"}</p>`;
+ }
+ return `<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="مجموعه درست‌ها و غلط‌ها">
+ <div class="gf-col" dir="rtl">
+  <div class="gf-col-top"><b>🗂 مجموعه‌های من</b>
+   <button class="gf-col-x" onclick="GameFeedback.closeCollections()" aria-label="بستن">✕</button></div>
+  <div class="gf-col-tabs">
+   <button class="${gfColTab==="correct"?"on":""}" onclick="GameFeedback.openCollections('correct')">✅ درست‌ها (${gfCol.correct.length})</button>
+   <button class="${gfColTab==="wrong"?"on":""}" onclick="GameFeedback.openCollections('wrong')">❌ غلط‌ها (${gfCol.wrong.length})</button>
+  </div>
+  ${gfColTab==="wrong"&&gfCol.wrong.length&&!gfPractice?`<button class="gf-col-practice" onclick="GameFeedback.practiceWrong()">🎯 تمرین غلط‌ها (${gfCol.wrong.length})</button>`:""}
+  <div class="gf-col-list">${body}</div>
+  <div class="gf-col-actions">
+   <button onclick="GameFeedback.clearCollections('${gfColTab}')">🗑 پاک‌کردن این مجموعه</button>
+   <button onclick="GameFeedback.closeCollections()">بستن</button>
+  </div>
+  <small>روی همین گوشی ذخیره می‌شود (localStorage)؛ حداکثر ۲۰۰ مورد در هر مجموعه.</small>
+ </div></div>`;
+}
+function gfColRender(){
+ let el=document.getElementById("gfCollections");
+ if(!el){el=document.createElement("div");el.id="gfCollections";document.body.appendChild(el);}
+ el.innerHTML=gfColHtml();
+}
+function gfOpenCollections(tab){gfColTab=tab==="correct"?"correct":"wrong";gfPractice=null;gfColRender();}
+function gfCloseCollections(){gfPractice=null;const el=document.getElementById("gfCollections");if(el)el.innerHTML="";}
+function gfClearCollections(tab){
+ const name=tab==="correct"?"درست‌ها":"غلط‌ها";
+ if(typeof confirm==="function"&&!confirm("مجموعه «"+name+"» پاک شود؟ این کار برگشت ندارد."))return;
+ gfCol[tab]=[];gfColSave();gfPractice=null;gfColRender();
+}
+function gfPracticeWrong(){gfColTab="wrong";gfPractice={i:0,show:false};gfColRender();}
+function gfPracticeShow(){if(gfPractice)gfPractice.show=true;gfColRender();}
+function gfPracticeMark(learned){
+ if(!gfPractice)return;
+ if(learned){const e=gfCol.wrong[gfPractice.i];
+  if(e){gfCol.wrong.splice(gfPractice.i,1);gfCol.correct.unshift(e);gfColSave();}
+ }else gfPractice.i++;
+ gfPractice.show=false;
+ if(gfPractice.i>=gfCol.wrong.length)gfPractice=null;
+ gfColRender();
+}
+const gfEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function gfSave(){try{localStorage.setItem(GF_KEY,JSON.stringify(gfGlobal));}catch(e){}}
+function gfCounts(scope){return gfSession[scope]||(gfSession[scope]={stars:0,crowns:0,minuses:0,correct:0,wrong:0});}
+function gfRecord(scope,ok,fa,opts){
+ opts=opts||{};const c=gfCounts(scope);
+ let reward;
+ if(ok){c.correct++;gfGlobal.correct++;
+  if(opts.milestone){c.crowns++;gfGlobal.crowns++;reward="crown";}
+  else{c.stars++;gfGlobal.stars++;reward="star";}}
+ else{c.wrong++;c.minuses++;gfGlobal.wrong++;gfGlobal.minuses++;reward="minus";}
+ gfSave();gfColAdd(scope,ok,opts.item);
+ gfLast[scope]={ok,fa:fa||"",reward,milestone:!!opts.milestone,praise:"",
+  label:opts.label||(opts.milestone?"برد / مرحله کامل شد!":"")};
+ if(!opts.silent){
+  if(ok){applauseCheer();gfLast[scope].praise=praise();}
+  else{crowdOh();speakPraise("Oh!");}
+ }
+ return gfLast[scope];
+}
+function gfBanner(scope){
+ const a=gfLast[scope];if(!a)return"";
+ const icon=a.reward==="crown"?"👑":a.reward==="star"?"⭐":"−";
+ const rewardFa=a.reward==="crown"?"+۱ تاج 👑 · "+(a.praise||"Super!")
+  :a.reward==="star"?"+۱ ستاره ⭐ · "+(a.praise||"Super!"):"−۱ منفی · Oh! جریمه نیست";
+ return `<div class="gf-banner ${a.ok?"ok":"bad"}" role="status" dir="rtl">
+ <span class="gf-reward" aria-hidden="true">${icon}</span>
+ <span dir="ltr">${a.ok?"RICHTIG ✅":"FALSCH ❌"}</span><b>${a.ok?"درست!":"غلط؛ اشکالی ندارد"}</b>
+ ${a.label?`<p><b>${gfEsc(a.label)}</b></p>`:""}
+ ${a.fa?`<p>${gfEsc(a.fa)}</p>`:""}
+ <p class="gf-rewardline">${rewardFa}</p></div>`;
+}
+function gfScore(scope){
+ const c=gfCounts(scope);
+ return `<div class="gf-score" dir="rtl" aria-label="تاج ستاره منفی">
+ <span>👑 تاج <b>${c.crowns}</b></span><span>⭐ ستاره <b>${c.stars}</b></span><span>− منفی <b>${c.minuses}</b></span>
+ <small>مجموع همه بازی‌ها: 👑 ${gfGlobal.crowns} · ⭐ ${gfGlobal.stars} · − ${gfGlobal.minuses}</small>
+ <button class="gf-col-btn" onclick="GameFeedback.openCollections('correct')">✅ درست‌ها (${gfCol.correct.length})</button>
+ <button class="gf-col-btn" onclick="GameFeedback.openCollections('wrong')">❌ غلط‌ها (${gfCol.wrong.length})</button></div>`;
+}
+function gfClear(scope){delete gfLast[scope];}
+function gfResetSession(scope){gfSession[scope]={stars:0,crowns:0,minuses:0,correct:0,wrong:0};delete gfLast[scope];}
+window.GameFeedback={record:gfRecord,banner:gfBanner,score:gfScore,clear:gfClear,
+ resetSession:gfResetSession,counts:gfCounts,global:()=>({...gfGlobal}),
+ openCollections:gfOpenCollections,closeCollections:gfCloseCollections,
+ clearCollections:gfClearCollections,practiceWrong:gfPracticeWrong,
+ practiceShow:gfPracticeShow,practiceMark:gfPracticeMark,
+ collections:()=>JSON.parse(JSON.stringify(gfCol))};
+window.ArcadeAudio={unlock,diceRattle,shuffle,startMusic,stopMusic,winJingle,applauseCheer,crowdOh,speakPraise,praise,PRAISES,
  setMuted,setMusic,setVolume,
  get muted(){return prefs.muted;},get music(){return prefs.music;},
  get volume(){return prefs.volume;}};

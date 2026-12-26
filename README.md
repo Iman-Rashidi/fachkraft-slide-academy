@@ -324,3 +324,26 @@ Won tricks play generated applause/crowd cheer with an animated star to the
 scoreboard (+1 star); lost tricks show a minus marker with a gentle generated
 crowd "oh" (no harsh penalty); mute and reduced-motion respected, totals in
 the end report.
+
+## v59 — Hokm feedback banners and rewards
+After every user answer a big RICHTIG ✅ درست / FALSCH ❌ غلط banner shows the
+Persian explanation and correct answer; bot answers show the same big banner.
+Correct user answer = animated star flying to the top scoreboard (+1 star);
+won trick = animated crown (+1 crown), generated applause/crowd cheer and
+German device-rotating TTS praise; wrong answer or lost trick = minus
+marker with gentle crowd "Oh!" (no harsh penalty). Shared mute/volume and
+reduced-motion respected. Scoreboard and end report total crowns, stars and
+minuses. Hand/table cards are taller with the Persian meaning fully inside
+the card, table smaller, hand rotation clipping removed. The same feedback
+law now applies to ALL games (Hokm, Nard, PuzzleArcade, Trap Analyzer,
+Micro-Cards, Learning Loop, Atomic Skills) via the shared GameFeedback
+helper in arcade-audio.js: big RICHTIG/FALSCH banner with Persian, correct
+answer = animated star, win/milestone = animated crown + applause + rotating German
+TTS praise (Super! Toll! Fantastisch! Krass! Weiter so!), wrong = minus + gentle crowd "Oh!"; per-game session
+totals in the scoreboard plus persisted global crowns/stars/minuses;
+mute/volume and reduced-motion respected. Two saved collections across all
+games, persisted in localStorage: ✅ درست‌ها and ❌ غلط‌ها for
+cards/checkers/questions with German+Persian, correct answer and explanation;
+review screen from every scoreboard and end report, practice-wrong mode
+(reveal answer, mark learned moves it to درست‌ها), clear per collection with
+confirmation, deduplicated, max 200 each. Cache v59.

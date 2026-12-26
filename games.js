@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-Games v58 — gamification, local XP anti-repeat, in-game ranks only.
+/* Mini-Games v59 — gamification, local XP anti-repeat, in-game ranks only.
    4 games: Term Match, Legal Swipe (with DEPENDS), Case Cloze, Sequence.
    Daily 7-minute mission, streak + freeze, thumb-zone bottom actions. */
 (function(){
@@ -33,7 +33,11 @@ const SEQ={title:"Reihenfolge Konzert-Vorfall",titleFa:"ترتیب اقدام د
  steps:[{de:"Eigenschutz und Abstand",fa:"حفاظت از خود و فاصله"},{de:"Ruhig ansprechen",fa:"آرام صحبت کردن"},{de:"Gefahr erklären und Aufforderung",fa:"توضیح خطر و درخواست روشن"},{de:"Unterstützung anfordern",fa:"درخواست کمک"},{de:"Dokumentieren",fa:"ثبت و گزارش کردن"}]};
 let V={view:"home",matchSel:null,matchDone:new Set(),swipe:0,cloze:[],seq:[],dailyEnd:0};
 const wrap=()=>document.getElementById("gameWrap");
-function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🎲 IHKPuzzleArcade v58 · ${esc(t)}</h2>
+const GF=()=>window.GameFeedback;
+const fb=(ok,fa,milestone,item)=>{const g=GF();if(g)g.record("games",ok,fa,{milestone:!!milestone,item});};
+const fbHtml=()=>{const g=GF();return g?g.score("games")+g.banner("games"):"";};
+const crowned=new Set();const crownOnce=id=>{if(crowned.has(id))return false;crowned.add(id);return true;};
+function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🎲 IHKPuzzleArcade v59 · ${esc(t)}</h2>`+fbHtml()+`
 <p>⭐ XP ${S.xp} · رتبه درون‌بازی: <b dir="ltr">${esc(rank())}</b> (رسمی نیست) · 🔥 زنجیره ${S.streak} روز · 🧊 انجماد ${S.freezes}</p></div>`;}
 function home(){V.view="home";wrap().innerHTML=head("بازی‌های کوچک")+
 `<div class="mc-card"><button class="mc-btn" onclick="gameDaily()">⏱ مأموریت روزانه ۷ دقیقه‌ای</button> <button class="mc-btn" onclick="gameModes()">🂡 حالت‌ها: حکم/تخته/مدرک</button> <button class="mc-btn" onclick="gameSimple()">🧩 ۱۰ پازل ساده کنسرت/آتش/ایمنی کار</button>
@@ -78,13 +82,26 @@ function render(){let h=head(V.view);
  h+=`<div class="mc-actions"><button class="mc-btn ghost" onclick="gamesHome()">🎲 بازی‌ها</button></div></div>`;
  wrap().innerHTML=h;}
 window.matchDe=i=>{V.matchSel=i;};
-window.matchFa=i=>{if(V.matchSel===i)V.matchDone.add(i);V.matchSel=null;render();};
+window.matchFa=i=>{if(V.matchSel===null)return;const ok=V.matchSel===i;
+ if(ok)V.matchDone.add(i);
+ fb(ok,ok?MATCH[i][0]+" = "+MATCH[i][1]:"معنی درست را دوباره پیدا کن؛ جریمه نیست.",
+  ok&&V.matchDone.size===MATCH.length&&crownOnce("match"),
+  {term:MATCH[V.matchSel][0],de:MATCH[V.matchSel][0],fa:"معنی فارسی این اصطلاح چیست؟",correctDe:MATCH[V.matchSel][0],correctFa:MATCH[V.matchSel][1]});
+ V.matchSel=null;render();};
 window.swipeAns=a=>{const s=SWIPE[V.swipe];const ok=a===s.a;
- document.getElementById("swipeMsg").innerHTML=(ok?"✅ ":"❌ پاسخ: "+s.a+" — ")+esc(s.fa)+
- ` <button class="mc-btn" onclick="swipeNext()">بعدی</button>`;};
-window.swipeNext=()=>{V.swipe++;render();};
-window.clozePick=o=>{if(o===CLOZE.missing[V.cloze.length])V.cloze.push(o);render();};
-window.seqPick=s=>{if(!V.seq.includes(s))V.seq.push(s);render();};
+ fb(ok,(ok?"":("پاسخ درست: "+s.a+" — "))+s.fa,false,{de:s.q,fa:s.qFa,correctDe:s.a,explainFa:s.fa});render();};
+window.swipeNext=()=>{V.swipe++;
+ if(V.swipe>=SWIPE.length&&crownOnce("swipe"))fb(true,"همه تصمیم‌های حقوقی تمام شد.",true);
+ render();};
+window.clozePick=o=>{const ok=o===CLOZE.missing[V.cloze.length];
+ if(ok)V.cloze.push(o);
+ fb(ok,ok?"جای خالی درست پر شد.":"این کلمه اینجا نمی‌نشیند؛ دوباره تلاش کن.",
+  ok&&V.cloze.length>=CLOZE.missing.length&&crownOnce("cloze"));render();};
+window.seqPick=s=>{if(V.seq.includes(s))return;
+ const ok=SEQ.steps[V.seq.length]&&s===SEQ.steps[V.seq.length].de;
+ if(ok)V.seq.push(s);
+ fb(ok,ok?"قدم بعدی درست انتخاب شد.":"ترتیب را از حفاظت از خود شروع کن؛ دوباره تلاش کن.",
+  ok&&V.seq.length>=SEQ.steps.length&&crownOnce("seq"));render();};
 
 const SIMPLE=[
 {id:"p1",env:"Konzert",envFa:"کنسرت",q:"Besucher klettert über die Absperrung. Was zuerst?",qFa:"تماشاگر از نرده بالا می‌رود. اول چه کار می‌کنی؟",o:["Abstand und ruhig ansprechen","Am Bein ziehen","Wegschauen"],oFa:["فاصله بگیر و آرام صحبت کن","پایش را بکش","نگاه نکن"],a:0,fa:"اول فاصله و صحبت آرام."},
@@ -108,8 +125,12 @@ function simpleRender(){const x=SIMPLE[SP.i];
  <p id="simpleMsg"></p></div>
  <div class="mc-actions"><button class="mc-btn ghost" onclick="gamesHome()">بازی‌ها</button></div></div>`;}
 window.simpleAns=i=>{const x=SIMPLE[SP.i];const ok=i===x.a;
- document.getElementById("simpleMsg").innerHTML=(ok?"✅ ":"دوباره تلاش کن. ")+esc(x.fa)+(ok?` <button class="mc-btn" onclick="simpleNext()">بعدی</button>`:"");};
-window.simpleNext=()=>{SP.i++;simpleRender();};
+ fb(ok,x.fa,false,{de:x.q,fa:x.qFa,correctDe:x.o[x.a],correctFa:x.oFa[x.a],explainFa:x.fa});simpleRender();
+ if(ok){const m=document.getElementById("simpleMsg");
+  if(m)m.innerHTML=`<button class="mc-btn" onclick="simpleNext()">بعدی ➡</button>`;}};
+window.simpleNext=()=>{SP.i++;
+ if(SP.i>=SIMPLE.length&&crownOnce("simple"))fb(true,"هر ۱۰ پازل ساده تمام شد.",true);
+ simpleRender();};
 
 
 window.swipeHint=()=>{document.getElementById("swipeMsg").textContent="راهنما: اول شرایط را چک کن؛ اشتباه جریمه ندارد و XP بعد از راهنما کمتر است.";};
@@ -136,7 +157,9 @@ window.gameEvidence=()=>{wrap().innerHTML=head("کارت مدرک")+`<div class=
  <button class="arcade-card unk" onclick="evidenceAns(false)">📱 Alles posten<small>همه را منتشر کن</small></button></div>
  <p id="evMsg" class="arcade-fa"></p></div></div>
  <div class="mc-actions"><button class="mc-btn ghost" onclick="gamesHome()">بازی‌ها</button></div></div>`;};
-window.evidenceAns=ok=>{document.getElementById("evMsg").textContent=ok?"✅ درست؛ ویدیو و ردها را حفظ کن و گزارش بده.":"نه؛ مدرک را نابود یا منتشر نکن.";if(ok)award("evidence1",20);};
+window.evidenceAns=ok=>{fb(ok,ok?"ویدیو و ردها را حفظ کن و گزارش بده.":"مدرک را نابود یا منتشر نکن.",
+  ok&&crownOnce("evidence"),
+  {de:"Nach einem Diebstahl: Welche Karte sichert Beweise richtig?",fa:"بعد از سرقت، کدام کارت مدرک‌ها را درست حفظ می‌کند؟",correctDe:"Video sichern",correctFa:"ویدیو را حفظ کن و گزارش بده."});if(ok)award("evidence1",20);gameEvidence();};
 
 window.gamesHome=home;
 window.openGames=function(){if(typeof openGame==="function")openGame();home();};

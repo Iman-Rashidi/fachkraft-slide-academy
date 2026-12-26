@@ -1,5 +1,5 @@
 "use strict";
-/* Learning Loop v58 (v2.3) — state machine per question:
+/* Learning Loop v59 (v2.3) — state machine per question:
    WHY -> SCENARIO -> VOCAB -> LAB -> ATTEMPT1 (hint only, no full answer)
    -> DIAGNOSTIC (user chooses root cause) -> REMEDIATION by cause
    -> GRADUAL REVEAL beginner/exam/pro (max 3 new terms, FA gloss)
@@ -30,15 +30,20 @@ const REVEAL_TERMS={
 const CAUSES=[["CONCEPT","مفهوم را نفهمیدم"],["VOCABULARY","کلمه آلمانی نداشتم"],["GRAMMAR","گرامر/جمله‌بندی"],["EXAM_TECHNIQUE","روش امتحان/فعل سؤال"]];
 let V={qid:null,stage:"WHY",attempt:0,result:null,cause:null,reveal:0,transfer:null,retries:0};
 const wrap=()=>document.getElementById("gameWrap");
+const GF=()=>window.GameFeedback;
+const fb=(ok,fa,milestone,item)=>{const g=GF();if(g)g.record("loop",ok,fa,{milestone:!!milestone,item});};
+const fbHtml=()=>{const g=GF();return g?g.score("loop")+g.banner("loop"):"";};
+const fbGrade=(total,max,fa,item)=>fb(total>=max*0.7,fa+" امتیاز: "+total+" از "+max+".",total>=max*0.9,item);
+
 const q=()=>window.MICRO_QUESTIONS.find(x=>x.id===V.qid);
-function head(){return `<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v58 · Aufgabe ${q()?q().num:""}</h2>
+function head(){return `<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v59 · Aufgabe ${q()?q().num:""}</h2>`+fbHtml()+`
 <p><span class="mc-local">حالت محلی · Local — Supabase وصل نیست</span> سطح کمک: <b>L${S.level}</b> · قبولی پیاپی ${S.scaffold.passes}/3 · ناکامی پیاپی ${S.scaffold.failures}/2</p>
 <p dir="ltr" style="font-size:.85rem">WHY → SCENARIO → VOCAB → LAB → ATTEMPT → DIAGNOSTIC → REMEDIATION → REVEAL → TRANSFER</p></div>`;}
 function fa(t){return `<div class="mc-fa" dir="rtl"><b>ترجمه ساده:</b> ${esc(t)}</div>`;}
 function de(t){return `<div class="mc-de" dir="ltr">${esc(t)}</div>`;}
 function actions(back,next,label){return `<div class="mc-actions">${back?`<button class="mc-btn ghost" onclick="loopGo('${back}')">⬅ قبلی</button>`:`<button class="mc-btn ghost" onclick="loopHome()">فهرست</button>`}${next?`<button class="mc-btn" onclick="loopGo('${next}')">${label||"بعدی ➡"}</button>`:""}</div>`;}
 window.loopGo=s=>{V.stage=s;render();window.scrollTo(0,0);};
-function loopHome(){V.qid=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v58</h2>
+function loopHome(){V.qid=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v59</h2>`+fbHtml()+`
 <p>اول «چرا»، بعد سناریو و کلمه در متن، تلاش اول فقط راهنما (بدون جواب کامل)، تشخیص ریشه خطا با انتخاب خودت، درمان همان علت، آشکارسازی تدریجی و در پایان انتقال مستقل به محیط جدید.</p>
 <p><span class="mc-local">حالت محلی · حداکثر ۲ بار تلاش مجدد · ۳ قبولی = سطح کمک کمتر، ۲ ناکامی = کمک بیشتر</span></p></div>`+
 window.MICRO_QUESTIONS.filter(x=>x.status==="COMPLETE").map(x=>`<button class="mc-q" onclick="loopOpen('${x.id}')"><b>Aufgabe ${x.num}</b> · ${esc(x.op)} · ${x.points} Punkte · انتقال: ${esc(TRANSFER[x.id].env)}<br><span dir="ltr">${esc(x.promptDe)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(x.promptFa)}</small></button>`).join("")+"</div>";}
@@ -97,13 +102,13 @@ window.loopSubmit=()=>{const x=q();const text=document.getElementById("loopAnswe
  const pass=V.result.total>=x.points*0.7;
  if(pass){S.scaffold.passes++;S.scaffold.failures=0;if(S.scaffold.passes>=3){S.level=Math.min(3,S.level+1);S.scaffold.passes=0;}}
  else{S.scaffold.failures++;S.scaffold.passes=0;if(S.scaffold.failures>=2){S.level=Math.max(1,S.level-1);S.scaffold.failures=0;}}
- S.loop[x.id]={attempt:V.attempt,total:V.result.total,language:V.result.language,at:new Date().toISOString()};save();
+ S.loop[x.id]={attempt:V.attempt,total:V.result.total,language:V.result.language,at:new Date().toISOString()};save();fbGrade(V.result.total,x.points,V.result.feedbackFa,{de:x.promptDe,fa:x.promptFa,correctDe:x.exam,explainFa:V.result.feedbackFa});
  V.stage="HINT";render();};
 window.loopRetry=()=>{if(V.retries>=2)return;V.retries++;V.stage="ATTEMPT";render();};
 window.loopCause=c=>{V.cause=c;V.stage="REMEDIATION";render();};
 window.loopReveal=()=>{V.reveal=Math.min(2,V.reveal+1);render();};
 window.loopTransferSubmit=()=>{const x=q();const text=document.getElementById("loopTransfer").value.trim();if(text.length<3){alert("اول بنویس.");return;}
- V.transfer=window.microGrade(x,text);render();};
+ V.transfer=window.microGrade(x,text);fbGrade(V.transfer.total,x.points,V.transfer.total>=x.points*0.7?"انتقال به محیط جدید قبول شد.":"انتقال هنوز قبول نیست؛ به درمان علت برگرد.",{de:TRANSFER[x.id].de,fa:TRANSFER[x.id].fa,correctDe:x.exam});render();};
 window.loopHome=loopHome;
 window.openLoop=function(){if(typeof openGame==="function")openGame();loopHome();};
 window.LOOP_TRANSFER=TRANSFER;window.LOOP_WHY=WHY;

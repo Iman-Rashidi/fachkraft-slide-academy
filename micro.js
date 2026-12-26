@@ -1,5 +1,5 @@
 "use strict";
-/* Micro-Cards v58 — v2.2 learning flow, local mode until Supabase is connected.
+/* Micro-Cards v59 — v2.2 learning flow, local mode until Supabase is connected.
    One task per screen: Scenario -> Vocabulary (max 5) -> Language Lab -> Answer -> Result.
    Scaffolding: L1 full Persian, L2 tap-word translation, L3 100% German.
    INCOMPLETE_SOURCE: visible in Learn marked "In Vorbereitung", excluded from Exam.
@@ -91,8 +91,13 @@ const QUESTIONS=[
 const LAB_FA={"s2024-1a": {"builderFa": "از روی حفاظت از خود فاصله ایمنی نگه می‌دارم.", "clozeFa": "آرام با تماشاگران صحبت می‌کنم و خطر را توضیح می‌دهم.", "optFa": {"ruhig": "آرام", "aggressiv": "پرخاشگرانه", "Gefahr": "خطر", "Musik": "موسیقی"}}, "s2024-1b": {"builderFa": "ناکامی یک احساس است، پرخاشگری یک رفتار است.", "clozeFa": "هدف مسدودشده ناکامی می‌سازد، توهین پرخاشگری است.", "optFa": {"Frustration": "ناکامی", "Aggression": "پرخاشگری", "Ruhe": "آرامش", "Hilfe": "کمک"}}, "s2024-2a": {"builderFa": "در هجوم وحشت مردم بی‌کنترل از خطر فرار می‌کنند.", "clozeFa": "هجوم وحشت یعنی فرار، انجماد وحشت یعنی بی‌حرکتی.", "optFa": {"Bewegungslosigkeit": "بی‌حرکتی", "Musik": "موسیقی", "Ruhe": "آرامش"}}, "s2024-2b": {"builderFa": "تنگی، دود، مسیرهای فرار مسدود و نبود اطلاعات وحشت را بیشتر می‌کند.", "clozeFa": "مسیرهای فرار آزاد و اطلاع‌رسانی آرام وحشت را کم می‌کند.", "optFa": {"Fluchtwege": "مسیرهای فرار", "Durchsagen": "اطلاع‌رسانی‌ها", "Musik": "موسیقی", "Alkohol": "الکل"}}};
 let V={mode:"LEARN",qid:null,step:0,built:[],cloze:[],timer:null,left:0,started:0,showFa:false,pop:"",result:null};
 const wrap=()=>document.getElementById("gameWrap");
+const GF=()=>window.GameFeedback;
+const fb=(ok,fa,milestone,item)=>{const g=GF();if(g)g.record("micro",ok,fa,{milestone:!!milestone,item});};
+const fbHtml=()=>{const g=GF();return g?g.score("micro")+g.banner("micro"):"";};
+const fbGrade=(total,max,fa,item)=>fb(total>=max*0.7,fa+" امتیاز: "+total+" از "+max+".",total>=max*0.9,item);
+
 const q=()=>QUESTIONS.find(x=>x.id===V.qid);
-function head(title){return `<div class="mc-wrap"><div class="mc-head"><h2>🧩 MICRO-CARDS v58 · ${esc(title)}</h2>
+function head(title){return `<div class="mc-wrap"><div class="mc-head"><h2>🧩 MICRO-CARDS v59 · ${esc(title)}</h2>`+fbHtml()+`
 <p><span class="mc-local">حالت محلی · Local Mode — Supabase هنوز وصل نیست</span></p>
 <label>کمک فارسی / Scaffolding: <b id="mcLvl">L${S.level}</b></label>
 <input class="mc-slider" type="range" min="1" max="3" step="1" value="${S.level}" oninput="microLevel(this.value)" aria-label="Scaffolding Level">
@@ -160,9 +165,17 @@ function microRender(){if(!V.qid)return microHome();const x=q();const inc=x.stat
   <div class="mc-actions"><button class="mc-btn ghost" onclick="microHome()">فهرست سؤال‌ها</button><button class="mc-btn" onclick="microOpen('${x.id}')">دوباره تمرین</button></div>`;}
  wrap().innerHTML=h+"</div>";
 }
-window.microBlock=i=>{V.built.push(q().lab.builder.blocks[i]);microRender();};
+window.microBlock=i=>{const b=q().lab.builder;const word=b.blocks[i];
+ const order=b.blocks.slice().sort((a,c)=>b.target.indexOf(a)-b.target.indexOf(c));
+ const ok=word===order[V.built.length];
+ if(ok)V.built.push(word);
+ fb(ok,ok?"بلوک درست در جای درست نشست.":"این بلوک الان نمی‌آید؛ ترتیب جمله را چک کن.",
+  ok&&V.built.join(" ")===b.target);microRender();};
 window.microBlockReset=()=>{V.built=[];microRender();};
-window.microCloze=o=>{const m=q().lab.cloze.missing;if(V.cloze.length<m.length&&!V.cloze.includes(o))V.cloze.push(o);microRender();};
+window.microCloze=o=>{const m=q().lab.cloze.missing;const ok=o===m[V.cloze.length];
+ if(ok&&V.cloze.length<m.length)V.cloze.push(o);
+ fb(ok,ok?"جای خالی درست پر شد.":"این کلمه اینجا نمی‌نشیند؛ دوباره تلاش کن.",
+  ok&&V.cloze.length>=m.length);microRender();};
 const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 function startTimer(){stopTimer();V.left=q().sec;V.started=Date.now();V.timer=setInterval(()=>{V.left=Math.max(0,V.left-1);const e=document.getElementById("mcTimer");if(e)e.textContent=fmt(V.left);if(!V.left)stopTimer();},1000);}
 function stopTimer(){if(V.timer)clearInterval(V.timer);V.timer=null;}
@@ -213,7 +226,7 @@ window.microSubmit=()=>{const x=q();const ta=document.getElementById("mcAnswer")
  if(text.length<3){alert("اول پاسخ آلمانی را بنویس.");return;}
  stopTimer();const r=grade(x,text);V.result=r;
  S.attempts.push({qid:x.id,mode:V.mode,level:S.level,text,total:r.total,max:x.points,language:r.language,durationSec:Math.round((Date.now()-V.started)/1000),at:new Date().toISOString(),criteria:r.criteria.map(c=>({code:c.code,status:c.status,points:c.points,max:c.max}))});
- scheduleFSRS(x,r);save();V.step=4;microRender();window.scrollTo(0,0);};
+ scheduleFSRS(x,r);save();fbGrade(r.total,x.points,r.feedbackFa,{de:x.promptDe,fa:x.promptFa,correctDe:x.exam,explainFa:r.feedbackFa});V.step=4;microRender();window.scrollTo(0,0);};
 window.microHome=microHome;window.microRender=microRender;
 window.openMicro=function(){if(typeof openGame==="function")openGame();microHome();};
 window.MICRO_QUESTIONS=QUESTIONS;window.MICRO_LAB_FA=LAB_FA;window.MICRO_SCENARIO=SCENARIO;window.microGrade=grade;

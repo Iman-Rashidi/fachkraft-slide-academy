@@ -1,5 +1,5 @@
 "use strict";
-/* Prüfungsfallen v58 — educational taxonomy, NOT official IHK classification.
+/* Prüfungsfallen v59 — educational taxonomy, NOT official IHK classification.
    Multi-span tap: learner taps suspected trap spans, then why + legal conditions
    + counterfactual. Separate scores: trap detection / legal reasoning / operator.
    Absolute words prompt review, never auto-wrong. Operator scoring from rubric. */
@@ -84,7 +84,11 @@ const TRAP_FA={"t242-127": {"titleFa": "سرقت ماده ۲۴۲ با بازدا
 TRAPS.forEach(t=>{const f=TRAP_FA[t.id];t.titleFa=f.titleFa;t.textFa=f.textFa;t.spans.forEach((sp,i)=>sp.whyFa=f.whyFa[i]);});
 let V={trap:null,tapped:new Set(),checked:false};
 const wrap=()=>document.getElementById("gameWrap");
-function home(){V.trap=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 IHKTrapAnalyzer v58</h2>
+const GF=()=>window.GameFeedback;
+const fb=(ok,fa,milestone,item)=>{const g=GF();if(g)g.record("trap",ok,fa,{milestone:!!milestone,item});};
+const fbHtml=()=>{const g=GF();return g?g.score("trap")+g.banner("trap"):"";};
+
+function home(){V.trap=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 IHKTrapAnalyzer v59</h2>`+fbHtml()+`
 <p><span class="mc-local">طبقه‌بندی آموزشی ما — رسمی IHK نیست · Educational taxonomy, not official IHK</span></p>
 <p>روی عبارت‌های مشکوک بزن، بعد چرا، شرایط قانونی و حالت خلاف واقع را ببین. نمره‌ها جدا: تشخیص دام / استدلال حقوقی / فعل سؤال.</p></div>`+
 TRAPS.map(t=>`<button class="mc-q" onclick="trapOpen('${t.id}')"><b dir="ltr">${esc(t.title)}</b><small class="fa-under" dir="rtl" lang="fa">${esc(t.titleFa)}</small><br><small>${esc(t.cat)} · NEEDS_LEGAL_REVIEW · اطمینان ${Math.round(t.confidence*100)}٪</small></button>`).join("")+"</div>";}
@@ -100,13 +104,19 @@ function render(){const t=V.trap;let text=esc(t.text);
   t.spans.map(s=>`<div class="mc-crit">${s.trap?"🪤":"✅"} <b dir="ltr">${esc(s.t)}</b><br><span dir="ltr">${esc(s.why)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(s.whyFa)}</small></div>`).join("")+
   `<h3>شرایط قانونی</h3><div class="mc-de" dir="ltr">${esc(t.legalDe)}</div><div class="mc-fa" dir="rtl">${esc(t.legalFa)}</div>
    <h3>اگر برعکس بود؟</h3><div class="mc-de" dir="ltr">${esc(t.counterDe)}</div><div class="mc-fa" dir="rtl">${esc(t.counterFa)}</div>`;}
- wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 <span dir="ltr">${esc(t.title)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(t.titleFa)}</small></h2>
+ wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 <span dir="ltr">${esc(t.title)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(t.titleFa)}</small></h2>`+fbHtml()+`
  <p><span class="mc-local">${esc(t.cat)} · AI_VARIANT · NEEDS_LEGAL_REVIEW · طبقه‌بندی آموزشی، نه رسمی IHK</span></p></div>
  <div class="mc-card"><p dir="rtl">عبارت‌های دام را لمس کن:</p><div class="mc-de" dir="ltr">${text}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(t.textFa)}</small></div>${result}</div>
  <div class="mc-actions"><button class="mc-btn ghost" onclick="trapHome()">فهرست دام‌ها</button>
  <button class="mc-btn" onclick="trapCheck()">بررسی ✅</button></div></div>`;}
 window.trapTap=i=>{V.tapped.has(i)?V.tapped.delete(i):V.tapped.add(i);render();};
-window.trapCheck=()=>{V.checked=true;render();};
+window.trapCheck=()=>{if(V.checked)return;V.checked=true;const t=V.trap;
+ const tp=t.spans.filter((s,i)=>s.trap&&V.tapped.has(i)).length;
+ const fp=t.spans.filter((s,i)=>!s.trap&&V.tapped.has(i)).length;
+ const traps=t.spans.filter(s=>s.trap).length;
+ const detect=Math.max(0,Math.round((tp-fp)/traps*100));
+ fb(detect>=70,"تشخیص دام "+detect+"٪؛ دلیل هر عبارت را پایین بخوان.",detect===100,{term:t.title,de:t.text,fa:t.textFa,correctDe:t.legalDe,correctFa:t.legalFa,explainFa:t.counterFa});
+ render();};
 window.trapHome=home;
 window.openTraps=function(){if(typeof openGame==="function")openGame();home();};
 window.EXAM_TRAPS=TRAPS;
