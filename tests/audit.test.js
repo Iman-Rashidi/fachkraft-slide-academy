@@ -1412,4 +1412,25 @@ for(let i=0;i<200;i++)
   fastAI=t3.trafficStep(fastAI,0.05,{t:1,people:[],speedLimitKmh:30});
 assert.ok(fastAI.speed<=30/3.6+0.05,'trafficStep enforces signed speed limit');
 assert.ok(t3.routeLaneAudit130(t3.TRAFFIC_ROUTES).ok,'AI routes stay in right-hand lanes');
+let stopDriving={x:0,z:0,route:[[20,0]],wpi:0,speed:5,cruise:5,heading:Math.PI/2};
+for(let i=0;i<150;i++)
+  stopDriving=t3.trafficStep(stopDriving,0.05,{t:1,people:[],
+    roadSigns:[{id:'STOP-A',type:'stop',x:10,z:0}]});
+assert.strictEqual(stopDriving.stopSignPassed130,'STOP-A',
+  'AI stops at stop line, waits, then proceeds');
+assert.ok(stopDriving.x<10,'AI does not cross the stop sign before stopping');
+let rightPriority={x:0,z:0,route:[[20,0],[20,10],[0,10],[0,0]],wpi:0,
+  speed:2,cruise:5,heading:Math.PI/2};
+rightPriority=t3.trafficStep(rightPriority,0.05,{t:1,people:[],
+  vehicles:[rightPriority,{x:4,z:2,speed:2,heading:0}],
+  uncontrolledIntersections:[{x:4,z:0}]});
+assert.strictEqual(rightPriority.rightOfWayYield130,true,
+  'AI yields to traffic approaching from the right');
+let pullRight={x:5,z:0,route:[[20,0],[20,10],[0,10],[0,0]],wpi:0,
+  speed:2,cruise:5,heading:Math.PI/2};
+pullRight=t3.trafficStep(pullRight,0.05,{t:1,people:[],
+  vehicles:[pullRight,{x:0,z:0,sirenOn130:true}]});
+assert.strictEqual(pullRight.emergencyYield130,true);
+assert.ok(pullRight.z>0,'AI moves to the right to make room for a siren-active emergency vehicle');
+
 console.log('v131 AI traffic law compliance tests PASS');
