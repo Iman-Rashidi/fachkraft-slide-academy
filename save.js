@@ -1,15 +1,15 @@
-/* Unified save v108 — one current version, one automatic backup snapshot.
+/* Unified save v109 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v108";
+var VERSION="v109";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v108";
-var OLD_SNAP_KEY="ihk-unified-save-v107"; /* v108: migrate v107 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v109";
+var OLD_SNAP_KEY="ihk-unified-save-v108"; /* v109: migrate v108 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -61,17 +61,31 @@ function restoreMissing(){
  KEYS.forEach(function(k){
   var cur=ls.getItem(k);
   if((cur===null||!validEntry(k,cur))&&validEntry(k,snap.entries[k])){
-   try{ls.setItem(k,snap.entries[k]);restored.push(k);}catch(e){lastError="Restore failed: "+(e&&e.message||e);}
+   try{ls.setItem(k,clampEntry(k,snap.entries[k]));restored.push(k);}catch(e){lastError="Restore failed: "+(e&&e.message||e);}
   }
  });
  return restored;
+}
+
+/* v109 audit: bound-clamp known numeric progress so edited localStorage
+   cannot inject absurd XP/money/energy. Local data can still be edited;
+   authoritative scoring is the server outbox (submit_city_mission_v1). */
+function clampEntry(k,v){
+ try{
+  var o=JSON.parse(v);if(!o||typeof o!=="object")return v;
+  function cl(n,lo,hi){return typeof n==="number"&&isFinite(n)?Math.max(lo,Math.min(hi,n)):n;}
+  if(k==="ihk-course-xp-v1"&&o.modules){Object.keys(o.modules).forEach(function(m){o.modules[m]=cl(o.modules[m],0,300);});}
+  if(k==="ihk-wallet-shop-v1"){o.balance=cl(o.balance,0,10000000);o.energy=cl(o.energy,0,100);}
+  if(k==="ihk-3d-rewards-v79"){o.xpToday=cl(o.xpToday,0,30);o.euroToday=cl(o.euroToday,0,1500);o.xpTotal=cl(o.xpTotal,0,1000);}
+  return JSON.stringify(o);
+ }catch(e){return v;}
 }
 function collect(){
  var ls=storage(),entries={};
  if(!ls)return entries;
  KEYS.forEach(function(k){
   var v=ls.getItem(k);
-  if(validEntry(k,v))entries[k]=v;
+  if(validEntry(k,v))entries[k]=clampEntry(k,v);
  });
  return entries;
 }
@@ -130,13 +144,13 @@ function importBackup(text){
  var data=parse(text);
  if(!data||data.app!=="fachkraft-slide-academy"||!validateSnapshot(data)){lastError="Import failed: invalid backup file.";return false;}
  var ls=storage();if(!ls){lastError="Import failed: storage unavailable.";return false;}
- try{Object.keys(data.entries).forEach(function(k){ls.setItem(k,data.entries[k]);});lastError="";snapshot(true);return true;}
+ try{if(!data.checksum){lastError="Import failed: checksum missing.";return false;}Object.keys(data.entries).forEach(function(k){ls.setItem(k,clampEntry(k,data.entries[k]));});lastError="";snapshot(true);return true;}
  catch(e){lastError="Import failed: "+(e&&e.message||e);return false;}
 }
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v108.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v109.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();
@@ -179,6 +193,6 @@ if(typeof window!=="undefined"){
  if(saveTimer&&saveTimer.unref)saveTimer.unref();
 }
 if(typeof module!=="undefined"&&module.exports){
- module.exports={VERSION:VERSION,KEYS:KEYS,SNAP_KEY:SNAP_KEY,SCHEMA_VERSION:SCHEMA_VERSION,validEntry:validEntry,validateSnapshot:validateSnapshot,checksum:checksum,XP_POLICY:XP_POLICY,CONTENT_SOURCE_FLAGS:CONTENT_SOURCE_FLAGS};
+ module.exports={VERSION:VERSION,KEYS:KEYS,SNAP_KEY:SNAP_KEY,SCHEMA_VERSION:SCHEMA_VERSION,validEntry:validEntry,validateSnapshot:validateSnapshot,clampEntry:clampEntry,checksum:checksum,XP_POLICY:XP_POLICY,CONTENT_SOURCE_FLAGS:CONTENT_SOURCE_FLAGS};
 }
 })();

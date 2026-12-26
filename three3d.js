@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v108 — Three.js third-person prototype.
+/* IHK Security Life Sim v109 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -28,7 +28,7 @@ var APT107=ApartmentV107?{exit:ApartmentV107.EXIT,bounds:ApartmentV107.BOUNDS,
  fixtures:ApartmentV107.FIXTURES,validate:ApartmentV107.validate}:
  {exit:{x:0,z:6.6,interact:{x:0,z:5.9,r:1.7},thresholdZ:6.35,doorHalf:0.65},
   bounds:{minX:-6.2,maxX:6.2,minZ:-4.6,maxZ:6.45},fixtures:[],validate:function(){return{ok:false,errors:["module missing"]};}};
-/* v108 scene architecture: ApartmentScene and CityScene are separate
+/* v109 scene architecture: ApartmentScene and CityScene are separate
    THREE.Scene instances behind ONE WebGLRenderer. Only the active scene
    is rendered/updated; academy + prison belong to CityScene. Player,
    companion, outfit, mission and progress objects are never recreated
@@ -1876,6 +1876,39 @@ function openCityMissionQuestion(id){
     });});
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
 }
+
+/* v109 audit fix: mall mission is playable — de-escalation decision
+   (wrong = retry, no XP loss), then incident report, only then reward.
+   Arriving at the mall alone never pays. */
+function openMallMission(){
+  S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
+  var p=S.panel;p.hidden=false;
+  p.innerHTML="<h3>🕊️ مأموریت مرکز خرید · <span dir='ltr'>Einkaufszentrum: Deeskalation</span></h3>"+
+   "<p>مشتری عصبانی سر فروشنده داد می‌زند و مردم جمع شده‌اند. اول چه می‌کنی؟</p>"+
+   "<p><small>Ein aggressiver Kunde schreit die Verkäuferin an, Menschen sammeln sich. Was tust du zuerst?</small></p>"+
+   "<button type='button' class='t3d-chip mall-opt' data-ok='0' style='display:block;width:100%;text-align:start;margin:8px 0'>فوری دستبند بزن و بیرونش کن<br><small>Sofort Handschellen und rauswerfen</small></button>"+
+   "<button type='button' class='t3d-chip mall-opt' data-ok='1' style='display:block;width:100%;text-align:start;margin:8px 0'>فاصله امن، آرام صحبت کن، مردم را دور کن و به فروشنده امنیت بده<br><small>Sicherer Abstand, ruhig sprechen, Umstehende weg, Verkäuferin schützen</small></button>"+
+   "<button type='button' class='t3d-chip mall-opt' data-ok='0' style='display:block;width:100%;text-align:start;margin:8px 0'>نادیده بگیر و برو<br><small>Ignorieren und weggehen</small></button>"+
+   "<div class='mall-result'></div>"+
+   "<button type='button' class='t3d-chip t3d-done'>بستن · Schließen</button>";
+  p.querySelectorAll(".mall-opt").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var res=p.querySelector(".mall-result");
+      if(btn.dataset.ok!=="1"){
+        res.innerHTML="<p>❌ دستبند فقط با شرایط قانونی §127 و تناسب؛ بی‌تفاوتی هم وظیفه را رها می‌کند. دوباره تلاش کن، XP کم نمی‌شود.<br><small>Handschellen nur mit §127-Bedingungen und Verhältnismäßigkeit. Kein XP-Abzug, erneut versuchen.</small></p>";return;
+      }
+      res.innerHTML="<p>✅ مشتری آرام شد. حالا گزارش حادثه را ثبت کن: چه کسی، چه، کی، کجا، چطور (5W) + اقدام انجام‌شده.</p>"+
+       "<p><small>Kunde beruhigt. Jetzt Ereignisbericht: Wer, Was, Wann, Wo, Wie + Maßnahme.</small></p>"+
+       "<button type='button' class='t3d-chip mall-report' style='width:100%'>🧾 ثبت گزارش و پایان مأموریت · Bericht speichern, Mission beenden</button>";
+      res.querySelector(".mall-report").addEventListener("click",function(){
+        S.rewards.missionActive=false;saveRewards();
+        var rw=claimWorldReward("mall-mission",20,500,"verhalten","مأموریت مرکز خرید: تنش‌زدایی و گزارش","Mission Einkaufszentrum: Deeskalation und Meldung");
+        res.innerHTML="<p>✅ Super! Toll! Fantastisch! حادثه آرام و گزارش ثبت شد · Vorfall beruhigt und gemeldet"+rw.msg+"</p>";
+        companionSay("city",true);
+      });
+    });});
+  p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
+}
 function nearestCitizen(maxDist){
   if(!S||!S.cityLife)return null;
   var best=null,bd=maxDist||2.6;
@@ -2295,7 +2328,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v108</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v109</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -2690,9 +2723,7 @@ function act(){
     toast("مأموریت گرفتی: برو مرکز خرید، مشتری عصبانی را آرام کن و حادثه را گزارش بده · Mission: Einkaufszentrum, deeskalieren, melden");return;}
   if(it.id==="mall"){
     if(!S.rewards.missionActive){toast("اول از دفتر امنیت مأموریت بگیر · Hole zuerst die Mission im Sicherheitsbüro");return;}
-    S.rewards.missionActive=false;saveRewards();
-    var rw8=claimWorldReward("mall-mission",20,500,"verhalten","مأموریت مرکز خرید: تنش‌زدایی و گزارش","Mission Einkaufszentrum: Deeskalation und Meldung");
-    toast("حادثه آرام شد و گزارش ثبت شد · Vorfall beruhigt und gemeldet"+rw8.msg);return;}
+    openMallMission();return;}
   if(it.id==="supermarket"){doorSound(true);energyAdd(40);var rwS=claimWorldReward("supermarket",5,100,"wiso","خرید سالم از سوپرمارکت","Gesunder Einkauf im Supermarkt");refreshHudStats();if(S.carDamage>0){toast("ماشین تعمیر شد، خسارت صفر شد · Auto repariert");S.carDamage=0;if(S.patrolCar)S.patrolCar.rotation.x=0;}
     toast("از سوپرمارکت غذا و نوشیدنی خریدی، انرژی +۴۰ · Im Supermarkt eingekauft, Energie +40"+rwS.msg);return;}
   if(it.id==="weaponshop"){doorSound(true);companionSay("range",true);openArmory();toast("مغازه اسلحه: فقط اسلحه تمرینی خریده‌شده · Waffengeschäft: nur gekaufte Trainingswaffe");return;}
@@ -2992,7 +3023,7 @@ function init3D(){
   renderer.setPixelRatio(pr);renderer.shadowMap.enabled=!S.safe3d;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.85;}
   S.stage.appendChild(renderer.domElement);S.renderer=renderer;
-  /* v108: two independent scenes, ONE renderer (created above).
+  /* v109: two independent scenes, ONE renderer (created above).
      `scene` is only the current build target; S.scene is the active
      scene and is the only one passed to renderer.render(). */
   var apartmentScene=new T.Scene();apartmentScene.name="ApartmentScene";
