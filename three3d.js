@@ -1076,7 +1076,9 @@ function trafficStep(car,dt,ctx){
         if(!o||o===car)return;
         var ox=o.x-finiteOr(it.x,0),oz=o.z-finiteOr(it.z,0);
         var fromRight=ox*(-fz)+oz*fx;
-        if(fromRight>0.8&&Math.hypot(ox,oz)<7)rightYield=true;
+        var crossTraffic=Math.abs(Math.sin(finiteOr(o.heading,0)-Math.atan2(fx,fz)))>0.45;
+        if(fromRight>0.8&&crossTraffic&&Math.abs(finiteOr(o.speed,0))>0.3&&
+           Math.hypot(ox,oz)<7)rightYield=true;
       });
     }
   });
