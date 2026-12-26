@@ -1,5 +1,5 @@
 "use strict";
-/* Security Business Simulator v31 — Objektschutz, Veranstaltungsschutz, Verkauf.
+/* Security Business Simulator v33 Master Konzept — Objektschutz, Veranstaltungsschutz, Verkauf.
    IHK 6-stage Sicherheitskonzept, calculator, Angebot/Rechnung, customer objections.
    Training simulation only; fictional company, hypothetical rates. */
 const BKEY="security-business-v25";
@@ -130,6 +130,7 @@ function bizHome(){document.getElementById("gameWrap").innerHTML=bizHead()+
 `<section class="biz-hero"><div class="biz-hero-in"><span>💼 SECURITY BUSINESS SIMULATOR · IHK KONZEPT</span><h2>تحلیل کن، طراحی کن، حساب کن، بفروش، دفاع کن</h2>
 <p>نه فروشندگی ساده: نیاز مشتری، خطر، Sicherheitskonzept شش‌مرحله‌ای IHK، قیمت و دفاع فنی/حقوقی/اقتصادی.</p>
 <ol class="biz-six">${BSTAGES.map(s=>`<li><span dir="ltr">${s[0]}</span>${faUnder(s[1])}</li>`).join("")}</ol></div></section>
+<button class="gbtn" onclick="masterHome()">🏆 MASTER KONZEPT v33 · توجیه A–H · TOP · محاسبه · مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button>
 <button class="gbtn" onclick="catalogHome()">📖 کاتالوگ دقیق را به مشتری نشان بده · Personal · Kameras · Technik · Mengen · Preise</button>
 <div class="biz-grid">${BIZ.map((s,i)=>`<button class="biz-card3d" onclick="startBiz(${i})"><span class="biz-photo"><img src="${s.img}" alt=""><i class="biz-shine"></i><em>${s.place}</em></span>
 <span class="biz-cardtx"><b dir="ltr">${s.title}</b><small>${s.fa}</small><small dir="ltr">${s.customer}</small>
@@ -263,3 +264,186 @@ document.getElementById("gameOverlay").scrollTop=0;}
 window.openBiz=openBiz;window.bizHome=bizHome;window.startBiz=startBiz;window.bizGo=bizGo;
 window.bizRisk=bizRisk;window.bizMeasure=bizMeasure;window.bizCalcInput=bizCalcInput;
 window.bizCheckGuess=bizCheckGuess;window.bizDoc=bizDoc;window.bizEvaluate=bizEvaluate;window.bizSpeak=bizSpeak;
+
+/* ===== v33 Master Sicherheitskonzept: justification, TOP, calculation,
+   Angebot/Rechnung, negotiation, 20 cases, 90-minute Konzept exam ===== */
+biz.masterBest=biz.masterBest||0; biz.masterCases=biz.masterCases||{}; biz.masterNeg=biz.masterNeg||{};
+const MASTER_JUSTIFY=[
+["Regelmäßiger nächtlicher Revierkontrolldienst","گشت شبانه منظم","P","Unbefugter Zutritt, Diebstahl und Sachbeschädigung in Leerzeiten.","ورود غیرمجاز، سرقت و تخریب در زمان خالی‌بودن.","Kontrollgänge erkennen offene Türen und auffällige Veränderungen frühzeitig.","گشت، درِ باز و تغییرات مشکوک را زود می‌بیند.","Der Kunde erhält dokumentierte Kontrollnachweise und schnellere Alarmierung.","مشتری مدرک ثبت‌شده گشت و هشدار سریع‌تر می‌گیرد.","Günstiger als eine ständige Nachtwache, aber wirksamer als Technik allein.","از نگهبان ثابت شب ارزان‌تر و از تکنیک تنها مؤثرتر است.","Ohne Kontrolle bleiben Vorfälle bis zum Morgen unbemerkt; das Restrisiko bleibt hoch.","بدون گشت، حادثه تا صبح دیده نمی‌شود و ریسک باقی‌مانده بالاست.","Nur Video oder nur ein Wachmann am Tor.","فقط دوربین یا فقط یک نفر دم در.","Ich empfehle unregelmäßige Kontrollgänge mit Wachbuch, weil Zeiten nicht vorhersehbar sind.","گشت نامنظم با دفتر ثبت را پیشنهاد می‌دهم، چون زمانش قابل پیش‌بینی نیست."],
+["Zutrittskontrolle am Haupteingang","کنترل ورود درِ اصلی","O","Unbefugte Personen gelangen in sensible Bereiche.","افراد غیرمجاز وارد بخش‌های حساس می‌شوند.","Nur berechtigte Personen erhalten Zugang; Besucher werden registriert.","فقط افراد مجاز وارد می‌شوند و مهمان ثبت می‌شود.","Weniger Diebstahl, klare Verantwortung und ruhiger Betriebsablauf.","سرقت کمتر، مسئولیت روشن و روند کار آرام‌تر.","Eine Kraft am Eingang ist wirtschaftlicher als spätere Schadens- und Ermittlungskosten.","یک نیرو در ورودی از هزینه خسارت و پیگیری بعدی اقتصادی‌تر است.","Ohne Kontrolle ist nicht nachweisbar, wer im Gebäude war.","بدون کنترل معلوم نیست چه کسی داخل ساختمان بوده است.","Nur Ausweisleser ohne Personal.","فقط کارت‌خوان بدون نیرو.","Ich empfehle Personal plus Ausweisprüfung, weil Technik allein keine Konflikte deeskaliert.","نیرو همراه بررسی کارت را پیشنهاد می‌دهم، چون تکنیک تنها درگیری را آرام نمی‌کند."],
+["Datenschutzkonforme Videoüberwachung","دوربین مطابق حریم داده","T","Diebstahl, Vandalismus und unklare Vorfälle an gefährdeten Punkten.","سرقت، خرابکاری و حادثه نامشخص در نقاط خطرناک.","Kameras schrecken ab und unterstützen die nachträgliche Aufklärung.","دوربین بازدارنده است و روشن‌شدن حادثه را کمک می‌کند.","Beweise, schnellere Reaktion der Leitstelle und weniger blinde Flecken.","مدرک، واکنش سریع مرکز کنترل و نقطه کور کمتر.","Einmalige Technik senkt laufende Personalkosten, ersetzt aber keine Reaktion.","تکنیک یک‌باره هزینه جاری نیرو را کم می‌کند، ولی جای واکنش را نمی‌گیرد.","Ohne Video fehlen Beweise; mit falscher Planung droht ein DSGVO-Verstoß.","بدون دوربین مدرک کم است؛ با برنامه غلط، نقض حریم داده پیش می‌آید.","Nur Beleuchtung und Kontrollgänge.","فقط نور و گشت.","Ich empfehle Kameras nur an gefährdeten Bereichen, mit Hinweis, Zweckbindung und Löschfrist.","دوربین فقط در نقاط خطرناک، با تابلو، هدف مشخص و مهلت حذف را پیشنهاد می‌دهم."],
+["Ausreichende Beleuchtung und Perimetersicherung","نور کافی و حفاظت پیرامونی","T","Täter nutzen dunkle Ecken, Zaunlücken und offene Tore.","مجرم از گوشه تاریک، سوراخ حصار و درِ باز استفاده می‌کند.","Kontrollbereiche werden sichtbar; Täter werden früher erkannt.","محل کنترل دیده می‌شود و مجرم زودتر شناسایی می‌شود.","Mehr Sicherheit für Mitarbeiter und weniger Sachbeschädigung.","امنیت بیشتر کارمندان و تخریب کمتر.","LED-Beleuchtung ist günstig im Betrieb und senkt Unfall- und Diebstahlrisiko.","نور LED هزینه کمی دارد و خطر حادثه و سرقت را کم می‌کند.","Dunkle Bereiche bleiben Schwachstellen, auch mit Personal.","نقاط تاریک حتی با نیرو نقطه ضعف می‌مانند.","Nur mehr Personal ohne Technik.","فقط نیروی بیشتر بدون تکنیک.","Ich empfehle Beleuchtung, Zaunprüfung und Torsicherung als technische Basis.","نور، بررسی حصار و امن‌کردن درها را به‌عنوان پایه فنی پیشنهاد می‌دهم."],
+["Einbruch- und Brandmeldeanlage zur Leitstelle","دزدگیر و اعلام حریق به مرکز کنترل","T","Einbruch oder Brand wird in Leerzeiten zu spät bemerkt.","سرقت یا آتش در زمان خالی‌بودن دیر فهمیده می‌شود.","Die Anlage meldet sofort an die Leitstelle; Hilfe wird alarmiert.","سیستم فوری به مرکز کنترل خبر می‌دهد و کمک فراخوانده می‌شود.","Schnellere Intervention, weniger Schaden und dokumentierte Meldungen.","مداخله سریع‌تر، خسارت کمتر و گزارش ثبت‌شده.","Monatliche Aufschaltung ist günstiger als ein einziger großer Schaden.","اتصال ماهانه از یک خسارت بزرگ ارزان‌تر است.","Ohne Meldung wächst der Schaden, bis jemand ihn zufällig entdeckt.","بدون هشدار، خسارت تا کشف اتفاقی بزرگ می‌شود.","Nur Sirene vor Ort ohne Leitstelle.","فقط آژیر محل بدون مرکز کنترل.","Ich empfehle eine aufgeschaltete Anlage mit Alarmplan und regelmäßiger Wartung.","سیستم متصل به مرکز، با برنامه هشدار و نگهداری منظم را پیشنهاد می‌دهم."],
+["Einlasskontrolle und Crowd-Management","کنترل ورودی و مدیریت جمعیت","O/P","Gedränge, Panik, Gewalt und blockierte Rettungswege.","ازدحام، وحشت، خشونت و راه نجات بسته.","Getrennte Schleusen, Zählung und Einlassstopp verhindern Überfüllung.","مسیر جدا، شمارش و توقف ورود از پرشدن بیش‌ازحد جلوگیری می‌کند.","Sichere Besucher, geordneter Ablauf und weniger Haftungsrisiko.","مهمان امن، روند منظم و خطر مسئولیت کمتر.","Genug Kräfte am Einlass sind günstiger als Abbruch, Verletzte und Imageschaden.","نیروی کافی در ورودی از لغو مراسم، مجروح و لطمه به اعتبار ارزان‌تر است.","Zu wenig Personal führt zu Gedränge; Rettungswege dürfen nie blockiert sein.","نیروی کم ازدحام می‌سازد؛ راه نجات هرگز نباید بسته شود.","Nur Ticketkontrolle ohne Zählung.","فقط کنترل بلیت بدون شمارش.","Ich empfehle Einlassschleusen, Zählung, freie Rettungswege und Deeskalationskräfte.","مسیر ورود، شمارش، راه نجات باز و نیروی تنش‌زدایی را پیشنهاد می‌دهم."]];
+const MASTER_NEG=[
+["Das ist mir zu teuer.","خیلی گران است.","Ich verstehe Sie. Ich zeige Ihnen die Kostenaufstellung: Personalstunden, Zuschläge, Sachkosten, Verwaltung und Gewinn. Danach biete ich eine kleinere Alternative an, ohne die Schutzziele zu gefährden.","می‌فهمم. جدول هزینه را نشان می‌دهم و بعد گزینه کوچک‌تر امن پیشنهاد می‌کنم."],
+["Warum brauche ich überhaupt einen Sicherheitsdienst?","اصلاً چرا نگهبان لازم دارم؟","Weil Ihre Risiken ohne Kontrolle nicht erkannt werden. Unser Konzept reduziert Diebstahl und unbefugten Zutritt und dokumentiert jeden Vorfall. Es verspricht keine absolute Sicherheit, aber ein deutlich kleineres Restrisiko.","چون خطر بدون کنترل دیده نمی‌شود؛ طرح ما ریسک را کم و هر حادثه را ثبت می‌کند، بدون وعده امنیت مطلق."],
+["Kann ich nicht einfach Kameras installieren?","فقط دوربین نصب نمی‌شود؟","Kameras erkennen und dokumentieren, aber sie reagieren nicht. Nach dem TOP-Prinzip verbinden wir Technik mit Organisation und Personal, damit jemand deeskaliert, alarmiert und hilft.","دوربین می‌بیند و ثبت می‌کند، ولی واکنش نشان نمی‌دهد؛ TOP تکنیک، سازمان و نیرو را وصل می‌کند."],
+["Warum benötigen Sie vier Sicherheitsmitarbeiter?","چرا چهار نیرو لازم دارید؟","Weil Einlass, Kontrollgang, Leitstelle und Pausen gleichzeitig abgedeckt werden müssen. Mit weniger Kräften bleiben Bereiche unbeobachtet und der Eigenschutz ist gefährdet.","چون ورودی، گشت، مرکز کنترل و استراحت هم‌زمان باید پوشش داده شوند."],
+["Ein anderer Anbieter ist günstiger.","دیگری ارزان‌تر است.","Bitte vergleichen Sie nicht nur den Preis, sondern Qualifikation nach §34a GewO, Zuschläge, Dokumentation, Ersatzpersonal und Reaktionszeit. Ein zu niedriger Preis bedeutet oft weniger Leistung oder Rechtsrisiko.","فقط قیمت را مقایسه نکنید؛ صلاحیت، فوق‌العاده، مستندسازی و نیروی جایگزین مهم است."],
+["Was passiert, wenn wir nur zwei Mitarbeiter einsetzen?","اگر فقط دو نفر بگذاریم چه می‌شود؟","Dann müssen wir Leistungen reduzieren und das höhere Restrisiko schriftlich festhalten. Ich empfehle zuerst die kritischen Zeiten und Bereiche zu schützen und die Entscheidung nach der Risikoanalyse zu treffen.","آن‌وقت خدمت کم و ریسک بیشتر کتبی ثبت می‌شود؛ اول زمان و محل بحرانی را حفاظت می‌کنیم."]];
+const MASTER_CASES=[
+["Kleines Bürogebäude","ساختمان اداری کوچک","Objektschutz","assets/reception-forced.webp","Büro mit Empfang, Tiefgarage und wertvollen Daten; abends leer.","دفتر با پذیرش و پارکینگ؛ شب خالی و داده مهم.","Unbefugter Zutritt und Datendiebstahl","Zutrittskontrolle, Besucherliste, EMA, Abendkontrolle",1,4,22,25],
+["Große Fabrik / Werkschutz","کارخانه بزرگ","Werkschutz","assets/customer-needs.webp","Fabrik mit Lager, zwei Toren und wiederholten Diebstählen in der Nacht.","کارخانه با انبار و سرقت شبانه تکراری.","Diebstahl, Zutritt, Brand","Zutritt, Video, Beleuchtung, Nachtstreife",4,8,30,25],
+["Logistiklager","انبار لجستیک","Objektschutz","assets/catalog-personnel.webp","Lager mit vielen Fahrern, wertvoller Ware und unübersichtlichen Rampen.","انبار با راننده زیاد و کالای گران.","Diebstahl und falsche Auslieferung","Tor-Kontrolle, Siegelprüfung, Kamera, Wachbuch",3,12,30,26],
+["Einkaufszentrum","مرکز خرید","Objektschutz","assets/theft.webp","Zentrum mit Ladendiebstahl, Konflikten und vollem Parkplatz.","مرکز خرید با سرقت و درگیری.","Diebstahl, Gewalt, Gedränge","Streifendienst, Deeskalation, Video, Hausrecht",6,10,30,27],
+["Baustelle","کارگاه ساختمانی","Objektschutz","assets/forced-entry.webp","Baustelle mit Maschinen, Kupfer und offenem Zaun am Wochenende.","کارگاه با ماشین‌آلات و حصار باز.","Diebstahl und Vandalismus","Zaun, Beleuchtung, EMA, Revierkontrolle",2,8,30,24],
+["Konzert","کنسرت","Veranstaltungsschutz","assets/stadium-crowd.webp","Konzert mit 3.000 Gästen, Alkohol und engem Einlass.","کنسرت ۳۰۰۰ نفری با الکل و ورودی تنگ.","Gedränge, Gewalt, Notfall","Einlassschleusen, Zählung, Rettungswege, Erste Hilfe",12,6,4,28],
+["Messe / Ausstellung","نمایشگاه","Veranstaltungsschutz","assets/customer-greeting.webp","Messe mit VIP, teuren Exponaten und vielen Besuchern.","نمایشگاه با VIP و کالای گران.","Diebstahl, Zutritt, Gedränge","Akkreditierung, Zutritt, Streife, Leitstelle",8,10,5,27],
+["Fußballveranstaltung","مسابقه فوتبال","Veranstaltungsschutz","assets/stadium-crowd.webp","Stadion mit rivalisierenden Fans und vollem Eingang.","ورزشگاه با هوادار رقیب و ورودی شلوغ.","Gewalt, Gedränge, Pyrotechnik","Fantrennung, Einlasskontrolle, Deeskalation, Polizei-Kontakt",20,6,2,29],
+["Hotel","هتل","Objektschutz","assets/reception-forced.webp","Hotel mit Nachtgästen, Bar und wertvollen Zimmern.","هتل با مهمان شبانه و بار.","Streit, Zutritt, Diebstahl","Nachtdienst, Empfang, Deeskalation, Notfallplan",2,8,30,25],
+["Parkhaus","پارکینگ طبقاتی","Objektschutz","assets/catalog-access-alarm.webp","Parkhaus mit Vandalismus, dunklen Ecken und Schranke.","پارکینگ با خرابکاری و نقاط تاریک.","Vandalismus, Überfall, Brand","Beleuchtung, Kamera, Schranke, Kontrollgang",2,8,30,24],
+["Krankenhaus / Klinik","بیمارستان","Objektschutz","assets/nothilfe.webp","Klinik mit Notaufnahme, aggressiven Besuchern und sensiblen Daten.","بیمارستان با اورژانس و مهمان پرخاشگر.","Gewalt, Datenschutz, Zutritt","Empfang, Deeskalation, Zutritt, Alarmknopf",4,12,30,27],
+["Schule / Campus","مدرسه و دانشگاه","Objektschutz","assets/lost-child.webp","Campus mit vielen Eingängen, Veranstaltungen und Minderjährigen.","محوطه آموزشی با ورودی زیاد و نوجوان.","Zutritt, Streit, verlorenes Kind","Zutritt, Streife, Notfallplan, Ansprechpartner",3,8,22,24],
+["Flüchtlingsunterkunft","محل اقامت پناهندگان","Objektschutz","assets/accommodation-conflict.webp","Unterkunft mit Konflikten, Besuchern und Nachtdienst.","اقامتگاه با درگیری و مهمان.","Konflikt, Gewalt, Brand","Deeskalation, Zutritt, Brandschutz, Wachbuch",4,12,30,26],
+["Bahnhof / ÖPNV","ایستگاه و حمل‌ونقل","Streifendienst","assets/train-drunk.webp","Bahnhof mit Alkohol, Fahrkartenkontrolle und Gedränge.","ایستگاه با الکل و ازدحام.","Gewalt, Hausfriedensbruch, Panik","Streife zu zweit, Deeskalation, Bundespolizei, Hausrecht",6,8,30,27],
+["Diskothek / Club","کلوب شبانه","Veranstaltungsschutz","assets/disco-door.webp","Club mit Einlass, Alkohol und abgewiesenen Gästen.","کلوب با ورودی و الکل.","Gewalt, Zutritt, Drogenverdacht","Türdienst, Einlassregeln, Deeskalation, Polizei",6,8,12,28],
+["Juwelier / Werttransport-nahe Filiale","طلافروشی","Objektschutz","assets/sophia-receipt.webp","Filiale mit hochwertiger Ware und Überfallrisiko.","مغازه با کالای بسیار گران و خطر سرقت مسلحانه.","Überfall, Diebstahl, Betrug","ÜMA, Zutrittsschleuse, Video, Eigenschutz",2,10,26,30],
+["Rechenzentrum","مرکز داده","Objektschutz","assets/arnold-badge.webp","Rechenzentrum mit Serverräumen, Besuchern und Datenschutz.","مرکز داده با اتاق سرور و حریم داده.","Zutritt, Social Engineering, Brand","Biometrie, Begleitung, Protokoll, BMA",3,12,30,29],
+["Stadtfest","جشن شهری","Veranstaltungsschutz","assets/stadium-crowd.webp","Offenes Fest mit Bühne, Ständen und Rettungswegen.","جشن باز با صحنه و غرفه.","Gedränge, Alkohol, Notfall","Absperrung, Zählung, Sanitäter, Funk",15,10,3,27],
+["Autohaus","نمایشگاه خودرو","Objektschutz","assets/catalog-cameras.webp","Autohaus mit teuren Fahrzeugen und großem Außengelände.","نمایشگاه خودرو با محوطه بزرگ.","Diebstahl, Vandalismus, Einbruch","Perimeter, Video, EMA, Nachtkontrolle",2,8,30,25],
+["Pharma-Lager","انبار دارویی","Objektschutz","assets/catalog-equipment.webp","Lager mit sensiblen Medikamenten, Kühlkette und strenger Zutrittsregel.","انبار دارو با قانون ورود سخت.","Diebstahl, Manipulation, Temperaturschaden","Zutritt, Siegel, Kamera, Temperatur-Alarm",3,12,30,28]];
+let masterExamTimer=null,masterExamLeft=5400,masterCaseIdx=1;
+function masterHead(){return bizHead();}
+function masterMedal(s){return s>=85?"🥇 Gold — Konzept selbstständig entwerfen, begründen, berechnen und verteidigen":s>=60?"🥈 Silber — selbstständig erklären und berechnen":"🥉 Bronze — mit Hilfe Maßnahme erkennen";}
+function masterScore(text,groups){return groups.map(g=>{const p=window.SemanticScore?SemanticScore.groupScore(text,g[1],g[2],g[3]||3).points:0;return[g[0],p,g[2]];});}
+function masterRows(rows){return rows.map(r=>`<div class="skillrow"><span dir="ltr">${r[0]}</span><div class="skillbar"><div style="width:${r[2]?r[1]/r[2]*100:0}%;background:#ffd54a"></div></div><b>${r[1]}/${r[2]}</b></div>`).join("");}
+function masterHome(){clearInterval(masterExamTimer);document.getElementById("gameWrap").innerHTML=masterHead()+
+`<section class="biz-hero"><div class="biz-hero-in"><span>🏆 IHK MASTER SECURITY CONCEPT & BUSINESS SIMULATOR · v33</span>
+<h2>چرا این خدمت؟ چرا این راه‌حل؟ چه سودی برای مشتری؟ هزینه چطور حساب شد؟</h2>
+<p dir="ltr">Nicht nur Maßnahmen nennen, sondern Risiko, Begründung, Kundennutzen, Wirtschaftlichkeit und Restrisiko erklären.</p>${faUnder("فقط اسم اقدام کافی نیست؛ خطر، دلیل، فایده مشتری، اقتصادی‌بودن و ریسک باقی‌مانده را توضیح بده.")}
+<p>بهترین نمره Master: <b>${biz.masterBest}/100</b> · ${masterMedal(biz.masterBest)}</p></div></section>
+<button class="gbtn" onclick="masterJustify()">🎯 توجیه هر اقدام A–H · Maßnahme → Risiko → Begründung → Nutzen → Alternative</button>
+<button class="gbtn" onclick="masterCalc()">🧮 محاسبه قدم‌به‌قدم · Lohn ≠ Arbeitgeberkosten ≠ Verrechnungssatz ≠ Gewinn ≠ USt.</button>
+<button class="gbtn" onclick="masterDocs()">📄 Angebot · Kostenvoranschlag · Auftragsbestätigung · Rechnung (§14 UStG)</button>
+<button class="gbtn" onclick="masterNegHome()">🤝 مذاکره با مشتری · اعتراض گران/رقیب/فقط دوربین/نیروی کمتر</button>
+<button class="gbtn" onclick="masterCases()">🗂 ۲۰ پرونده واقعی · Büro bis Pharma-Lager</button>
+<button class="gbtn" onclick="masterExam()">⏱ آزمون Konzept کتبی ۹۰ دقیقه‌ای · مثل بخش کتبی IHK</button>
+<div class="academy-card"><b>فرمول پاسخ کتبی</b><p dir="ltr">Sachverhalt → Problem/Risiko → rechtliche & technische Grundlage → Maßnahme → Begründung → wirtschaftliche Betrachtung → Ergebnis/Empfehlung</p>${faUnder("وضعیت، مشکل و خطر، پایه حقوقی و فنی، اقدام، دلیل، حساب اقتصادی و نتیجه و پیشنهاد.")}
+<p><b>TOP:</b> <span dir="ltr">T = Technische Maßnahmen · O = Organisatorische Maßnahmen · P = Personelle Maßnahmen</span></p>${faUnder("فنی، سازمانی و انسانی؛ ترکیب هر سه معمولاً از یک اقدام تنها قوی‌تر است.")}
+<p dir="ltr">Risiko reduzieren · vermeiden · übertragen (Versicherung) · Restrisiko bewusst akzeptieren. Keine Maßnahme verhindert Kriminalität zu 100 %.</p>${faUnder("ریسک را کم کن، حذف کن، با بیمه منتقل کن یا آگاهانه بپذیر؛ هیچ اقدامی جرم را صددرصد حذف نمی‌کند.")}</div>`;
+document.getElementById("gameOverlay").scrollTop=0;}
+function masterJustify(){document.getElementById("gameWrap").innerHTML=masterHead()+
+`<div class="academy-card"><b>🎯 توجیه حرفه‌ای هر اقدام — A تا H</b><p>برای هر اقدام همین هشت بخش را در امتحان بنویس؛ فقط فهرست تجهیزات نمره کامل نمی‌گیرد.</p></div>`+
+MASTER_JUSTIFY.map(m=>`<div class="academy-card master-just"><span class="biz-top">${m[2]}</span> <b dir="ltr">${m[0]}</b><small> ${m[1]}</small>
+${[["A · Maßnahme / اقدام",m[0],m[1]],["B · Risiko / خطر",m[3],m[4]],["C · Begründung / دلیل",m[5],m[6]],["D · Kundennutzen / فایده مشتری",m[7],m[8]],["E · Wirtschaftlichkeit / اقتصادی‌بودن",m[9],m[10]],["F · Ohne Maßnahme / بدون اقدام",m[11],m[12]],["G · Alternative / گزینه دیگر",m[13],m[14]],["H · Empfehlung / پیشنهاد",m[15],m[16]]].map(x=>`<p><b>${x[0]}:</b> <span dir="ltr">${x[1]}</span>${faUnder(x[2])}</p>`).join("")}
+<button class="gghost" onclick="bizSpeak(${JSON.stringify(m[15])})">🔊 جمله پیشنهاد آلمانی</button></div>`).join("")+
+`<button class="gbtn" onclick="masterHome()">برگشت Master</button>`;document.getElementById("gameOverlay").scrollTop=0;}
+function masterCalc(){document.getElementById("gameWrap").innerHTML=masterHead()+
+`<div class="academy-card"><b>🧮 زنجیره محاسبه — از صفر</b>
+<ol><li>چند نیرو؟ <span dir="ltr">Personalbedarf</span></li><li>چند ساعت پوشش؟ <span dir="ltr">Personalstunden = Kräfte × Stunden × Tage</span></li>
+<li>هزینه واقعی نیرو؟ <span dir="ltr">Bruttolohn + Arbeitgeberkosten + Zuschläge</span></li><li>تجهیزات و مدیریت؟ <span dir="ltr">Sachkosten + Verwaltung/Gemeinkosten</span></li>
+<li>قیمت فروش؟ <span dir="ltr">Stundenverrechnungssatz</span> (نرخ فروش به مشتری، نه حقوق کارگر)</li><li>سود و مالیات؟ <span dir="ltr">Gewinn, dann Netto + 19 % Umsatzsteuer = Brutto</span></li>
+<li>اول <span dir="ltr">Angebot</span>، بعد از انجام خدمت <span dir="ltr">Rechnung</span>.</li></ol>
+<p dir="ltr"><b>Arbeitnehmer-Bruttolohn</b> ist der Lohn des Mitarbeiters. <b>Arbeitgeber-Gesamtkosten</b> sind höher. Der <b>Stundenverrechnungssatz</b> ist der Preis für den Kunden. <b>Gewinn</b> und <b>Umsatzsteuer</b> sind keine Lohnkosten.</p>${faUnder("حقوق کارگر، هزینه کامل کارفرما، نرخ فروش به مشتری، سود و مالیات پنج چیز جدا هستند؛ قاطی نکن.")}
+<p>نرخ‌ها فرضی و قابل تنظیم‌اند؛ نرخ قانونی یا تعرفه‌ای واقعی حدس زده نمی‌شود.</p></div>
+<div class="academy-card biz-calc"><b>مثال آموزشی قدم‌به‌قدم</b><div class="biz-fields">
+<label>Kräfte / نیرو<input id="mStaff" type="number" value="4" min="0" oninput="masterCalcOut()"></label>
+<label>Stunden/Tag / ساعت روز<input id="mHours" type="number" value="8" min="0" oninput="masterCalcOut()"></label>
+<label>Tage / روز<input id="mDays" type="number" value="30" min="0" oninput="masterCalcOut()"></label>
+<label>Verrechnungssatz €/Std. / نرخ فروش<input id="mRate" type="number" value="25" min="0" oninput="masterCalcOut()"></label></div>
+<div id="masterCalcOut"></div></div>
+<button class="gbtn" onclick="bizHome()">ماشین‌حساب کامل Business با Zuschlag/Sachkosten/Verwaltung/Gewinn</button>
+<button class="gghost" onclick="masterHome()">برگشت Master</button>`;masterCalcOut();document.getElementById("gameOverlay").scrollTop=0;}
+function masterCalcOut(){const v=id=>Math.max(0,parseFloat(document.getElementById(id).value)||0);
+const ph=v("mStaff")*v("mHours")*v("mDays"),netto=ph*v("mRate"),ust=netto*.19,brutto=netto+ust;
+document.getElementById("masterCalcOut").innerHTML=`<table class="biz-table"><tr><th>Schritt</th><th>Rechnung</th><th>Ergebnis</th></tr>
+<tr><td dir="ltr">Personalstunden</td><td dir="ltr">${v("mStaff")} × ${v("mHours")} Std. × ${v("mDays")} Tage</td><td dir="ltr"><b>${ph.toLocaleString("de-DE")} Std.</b></td></tr>
+<tr><td dir="ltr">Netto</td><td dir="ltr">${ph} Std. × ${eur(v("mRate"))}</td><td dir="ltr"><b>${eur(netto)}</b></td></tr>
+<tr><td dir="ltr">Umsatzsteuer 19 %</td><td dir="ltr">${eur(netto)} × 0,19</td><td dir="ltr">${eur(ust)}</td></tr>
+<tr><td dir="ltr"><b>Brutto</b></td><td dir="ltr">${eur(netto)} + ${eur(ust)}</td><td dir="ltr"><b>${eur(brutto)}</b></td></tr></table>
+<p>مثال پایه: 4 × 8 × 30 = 960 ساعت؛ 960 × 25 € = 24.000 € Netto؛ مالیات 4.560 €؛ Brutto برابر 28.560 €.</p>`;}
+function masterDocs(){const docs=[
+["Angebot","پیشنهاد قیمت","Vor dem Vertrag: Anbieter, Kunde, Angebotsnummer/-datum, Leistung, Einsatzort, Zeitraum, Personal, Stunden, Stundensatz, Einzel-/Gesamtkosten, Netto, USt., Brutto, Zahlungsbedingungen und Gültigkeit.","قبل از قرارداد؛ خدمت، محل، زمان، نیرو، ساعت، نرخ، جمع خالص و ناخالص، شرایط پرداخت و اعتبار پیشنهاد."],
+["Kostenvoranschlag","برآورد هزینه","Eine unverbindliche Kostenschätzung; der Endpreis kann abweichen und muss erklärt werden.","برآورد غیرقطعی؛ قیمت نهایی ممکن است فرق کند و باید توضیح داده شود."],
+["Auftragsbestätigung","تأیید سفارش","Nach Annahme des Angebots bestätigt der Anbieter Leistung, Zeitraum und Preis schriftlich.","بعد از قبول پیشنهاد، ارائه‌دهنده خدمت، زمان و قیمت را کتبی تأیید می‌کند."],
+["Rechnung","فاکتور","Nach erbrachter Leistung: Rechnungssteller/-empfänger, Rechnungsnummer/-datum, Leistungszeitraum, Beschreibung, Menge, Einzelpreis, Netto, USt., Brutto, Zahlungsfrist und fiktive Bankdaten im Training. Pflichtangaben stehen in §14 UStG; Ausnahmen sind möglich.","بعد از انجام خدمت؛ شماره و تاریخ فاکتور، زمان خدمت، شرح، تعداد، قیمت واحد، خالص، مالیات، ناخالص و مهلت پرداخت. الزام‌های فاکتور در §14 قانون مالیات بر ارزش افزوده است."]];
+document.getElementById("gameWrap").innerHTML=masterHead()+
+`<div class="academy-card"><b>📄 چهار سند را قاطی نکن</b><p dir="ltr">Angebot → Annahme → Auftragsbestätigung → Leistung → Rechnung</p>${faUnder("پیشنهاد، قبول مشتری، تأیید سفارش، انجام خدمت، بعد فاکتور.")}</div>`+
+docs.map(d=>`<div class="academy-card"><b dir="ltr">${d[0]}</b> · ${d[1]}<p dir="ltr">${d[2]}</p>${faUnder(d[3])}</div>`).join("")+
+`<div class="academy-card"><p class="biz-train">⚠️ همه نام‌ها، آدرس‌ها، قیمت‌ها و اسناد این بخش فرضی و آموزشی‌اند؛ فاکتور قانونی واقعی نیستند.</p>
+<button class="gbtn" onclick="bizHome()">ساختن Angebot/Rechnung در سناریوهای Business</button>
+<button class="gghost" onclick="masterHome()">برگشت Master</button></div>`;document.getElementById("gameOverlay").scrollTop=0;}
+function masterNegHome(){document.getElementById("gameWrap").innerHTML=masterHead()+
+`<div class="academy-card"><b>🤝 مذاکره صادقانه و حرفه‌ای</b><p>خطر را بزرگ نکن و خدمت اضافی نفروش؛ با خطر، فایده، قانون و حساب دفاع کن. پاسخ خودت را اول آلمانی بنویس، مدل بعد از تصحیح می‌آید.</p></div>
+<div class="biz-grid">${MASTER_NEG.map((n,i)=>`<button class="biz-card3d" onclick="masterNeg(${i})"><span class="biz-cardtx"><b dir="ltr">„${n[0]}“</b><small>${n[1]}</small><em>${biz.masterNeg[i]?("بهترین "+biz.masterNeg[i]+"/100"):"▶ پاسخ بده"}</em></span></button>`).join("")}</div>
+<button class="gghost" onclick="masterHome()">برگشت Master</button>`;document.getElementById("gameOverlay").scrollTop=0;}
+function masterNeg(i){const n=MASTER_NEG[i];document.getElementById("gameWrap").innerHTML=masterHead()+
+`<div class="krim-dialogue"><span>Kunde / مشتری</span><p dir="ltr">„${n[0]}“</p><small>${n[1]}</small><button class="gghost" onclick="bizSpeak(${JSON.stringify(n[0])})">🔊 Deutsch</button></div>
+<div class="academy-card"><b>✍️ جواب آلمانی تو</b><textarea id="masterText" dir="ltr" rows="7" placeholder="Ich verstehe Sie. ... weil ... Dadurch ..."></textarea>
+<button class="gbtn" onclick="masterNegEval(${i})">✅ تصحیح مذاکره</button><div id="masterEval"></div></div>
+<button class="gghost" onclick="masterNegHome()">اعتراض‌های دیگر</button>`;document.getElementById("gameOverlay").scrollTop=0;}
+function masterNegEval(i){const t=document.getElementById("masterText").value,n=MASTER_NEG[i];
+const rows=masterScore(t,[["Fachlich / فنی",["risiko","maßnahme","top","technisch","organisatorisch","personal","sicherheit"],25,3],
+["Rechtlich / حقوقی",["recht","hausrecht","34a","datenschutz","verhältnismäßig","qualifikation"],20,2],
+["Wirtschaftlich / اقتصادی",["kosten","preis","alternative","wirtschaftlich","restrisiko","schaden"],25,3],
+["Kundennutzen / فایده",["nutzen","dokumentation","schutz","reaktion","vertrauen","qualität"],20,3],
+["Kommunikation / ارتباط",["verstehe","gerne","erkläre","gemeinsam","empfehle","weil"],10,2]]);
+const score=Math.min(100,rows.reduce((a,r)=>a+r[1],0));biz.masterNeg[i]=Math.max(biz.masterNeg[i]||0,score);bsave();
+document.getElementById("masterEval").innerHTML=`<p><b>${score}/100</b> · ${masterMedal(score)}</p>${masterRows(rows)}
+<div class="krim-note"><b>⭐ پاسخ مدل:</b><p dir="ltr">${n[2]}</p>${faUnder(n[3])}</div><p>معنی و جمله‌بندی خودت نمره می‌گیرد؛ کپی عین مدل لازم نیست.</p>`;}
+function masterCases(){clearInterval(masterExamTimer);document.getElementById("gameWrap").innerHTML=masterHead()+
+`<div class="academy-card"><b>🗂 ۲۰ پرونده پیش‌رونده Master Konzept</b><p>هر پرونده: briefing مشتری، جمع‌آوری اطلاعات، خطر، هدف، TOP، توجیه، حساب، Angebot، مذاکره و پاسخ کتبی. همه باز و بدون قفل.</p></div>
+<div class="biz-grid">${MASTER_CASES.map((c,i)=>`<button class="biz-card3d" onclick="masterCase(${i})"><span class="biz-photo"><img src="${c[3]}" alt=""><i class="biz-shine"></i><em>${c[2]}</em></span>
+<span class="biz-cardtx"><b dir="ltr">${i+1}. ${c[0]}</b><small>${c[1]}</small><small dir="ltr">${c[6]}</small><em>${biz.masterCases[i]?("بهترین "+biz.masterCases[i]+"/100"):"▶ پرونده را حل کن"}</em></span></button>`).join("")}</div>
+<button class="gghost" onclick="masterHome()">برگشت Master</button>`;document.getElementById("gameOverlay").scrollTop=0;}
+function masterCase(i){masterCaseIdx=i;const c=MASTER_CASES[i],ph=c[8]*c[9]*c[10],netto=ph*c[11];
+document.getElementById("gameWrap").innerHTML=masterHead()+
+`<section class="biz-hero small"><img src="${c[3]}"><div class="biz-hero-in"><span>${c[2]} · FALL ${i+1}/20</span><h2 dir="ltr">${c[0]}</h2><p>${c[1]}</p></div></section>
+<div class="academy-card"><b>1 · Informationssammlung</b><p dir="ltr">${c[4]}</p>${faUnder(c[5])}
+<p dir="ltr">Fehlende Informationen nicht raten: Objektgröße, Zugänge, Zeiten, Personen, Vorfälle, Technik, Budget und Hausrecht erfragen.</p>${faUnder("اطلاعات ناقص را حدس نزن؛ اندازه، ورودی، زمان، افراد، حادثه قبلی، تکنیک، بودجه و حق محل را بپرس.")}
+<b>2 · Risikoanalyse</b><p dir="ltr">Hauptrisiko: ${c[6]}. Risiko = Eintrittswahrscheinlichkeit × Schadensausmaß.</p>${faUnder("خطر اصلی پرونده؛ ریسک برابر احتمال ضرب شدت خسارت است.")}
+<b>3 · Schutzziel</b><p dir="ltr">Personen, Eigentum, Daten und Betriebsabläufe verhältnismäßig schützen.</p>${faUnder("حفاظت متناسب از افراد، اموال، داده و روند کار.")}
+<b>4 · Maßnahmenkatalog TOP</b><p dir="ltr">${c[7]}</p>${faUnder("اقدام‌های فنی، سازمانی و انسانی پرونده؛ برای هرکدام دلیل و فایده مشتری بنویس.")}
+<b>5 · Kostenrechnung</b><p dir="ltr">${c[8]} Kräfte × ${c[9]} Std. × ${c[10]} Tage = ${ph.toLocaleString("de-DE")} Personalstunden; × ${eur(c[11])} = ${eur(netto)} netto; + 19 % USt. = ${eur(netto*1.19)} brutto.</p>${faUnder("حساب نمونه فرضی: ساعت نیرو، خالص، مالیات نوزده درصد و ناخالص.")}
+<b>6 · Empfehlung & Verhandlung</b><p dir="ltr">Kunde: „Ich möchte meine Kosten möglichst niedrig halten.“</p>${faUnder("مشتری می‌گوید می‌خواهم هزینه را تا حد ممکن پایین نگه دارم؛ با دلیل فنی و اقتصادی جواب بده.")}</div>
+<div class="academy-card"><b>✍️ Konzept کتبی آلمانی تو — هر شش مرحله</b>
+<textarea id="masterText" dir="ltr" rows="12" placeholder="1. Informationssammlung: ... 2. Risikoanalyse: ... 3. Schutzziel: ... 4. Maßnahmen (TOP): ... Begründung/Nutzen: ... 5. Kosten: ... 6. Empfehlung: ..."></textarea>
+<button class="gbtn" onclick="masterCaseEval(${i})">✅ ارزیابی پرونده /100</button><div id="masterEval"></div></div>
+<button class="gghost" onclick="masterCases()">۲۰ پرونده</button> <button class="gbtn" onclick="masterExam(${i})">⏱ همین پرونده در آزمون ۹۰ دقیقه‌ای</button>`;
+document.getElementById("gameOverlay").scrollTop=0;}
+function masterEvalHTML(t,c){const rows=masterScore(t,[
+["Informationssammlung",["informationen","sachverhalt","zugang","zeiten","vorfälle","bedarf","fragen"],12,3],
+["Risikoanalyse",["risiko","wahrscheinlichkeit","schadensausmaß","gefahr","diebstahl","zutritt","gewalt","brand"],16,3],
+["Schutzziel",["schutzziel","personen","eigentum","daten","betrieb","gesundheit"],10,3],
+["TOP-Maßnahmen",["technisch","organisatorisch","personell","top","zutrittskontrolle","kontrollgang","video","beleuchtung"],16,3],
+["Begründung & Nutzen",["weil","dadurch","nutzen","reduziert","restrisiko","alternative","wirtschaftlich"],16,3],
+["Kostenrechnung",["personalstunden","netto","brutto","umsatzsteuer","verrechnungssatz","zuschlag","gewinn"],12,3],
+["Empfehlung",["empfehle","empfehlung","verhältnismäßig","dokumentation","rechtssicherheit","qualität"],10,3]]);
+const words=t.trim()?t.trim().split(/\s+/).length:0,sent=(t.match(/[.!?]/g)||[]).length;
+const lang=Math.min(8,Math.round(words/18)+Math.min(4,sent)+(/weil|dadurch|deshalb|jedoch/i.test(t)?2:0));
+rows.push(["Deutsche Sprache",Math.min(8,lang),8]);
+const score=Math.min(100,rows.reduce((a,r)=>a+r[1],0));
+const model=`Nach der Informationssammlung analysiere ich das Risiko ${c[6]} nach Wahrscheinlichkeit und Schadensausmaß. Schutzziel ist der Schutz von Personen, Eigentum und Betriebsabläufen. Ich empfehle eine TOP-Kombination: ${c[7]}. Dadurch werden Risiken früh erkannt und reduziert; der Kunde erhält Dokumentation und ein kleineres Restrisiko. Die Kosten berechne ich über Personalstunden, Verrechnungssatz, Zuschläge, Sachkosten, Verwaltung und Gewinn zuzüglich Umsatzsteuer. Diese Lösung ist verhältnismäßig und wirtschaftlich, weil sie genau die erkannten Risiken abdeckt.`;
+return{score,rows,model};}
+function masterCaseEval(i){const t=document.getElementById("masterText").value,r=masterEvalHTML(t,MASTER_CASES[i]);
+biz.masterCases[i]=Math.max(biz.masterCases[i]||0,r.score);biz.masterBest=Math.max(biz.masterBest,r.score);bsave();
+document.getElementById("masterEval").innerHTML=`<p><b>${r.score}/100</b> · ${masterMedal(r.score)}</p>${masterRows(r.rows)}
+<div class="krim-note"><b>⭐ مدل کوتاه امتحانی:</b><p dir="ltr">${r.model}</p>${faUnder("بعد از جمع‌آوری اطلاعات، خطر را با احتمال و شدت تحلیل می‌کنم، هدف حفاظت را می‌نویسم، ترکیب TOP را با دلیل و فایده پیشنهاد می‌دهم، هزینه را قدم‌به‌قدم حساب می‌کنم و در پایان توصیه متناسب و اقتصادی می‌دهم.")}</div>
+<p>نمره فنی و زبانی جدا نشان داده شد؛ معنی و جمله‌بندی خودت قبول است.</p>`;}
+function masterExam(i){masterCaseIdx=(typeof i==="number"?i:1);const c=MASTER_CASES[masterCaseIdx];masterExamLeft=5400;clearInterval(masterExamTimer);
+document.getElementById("gameWrap").innerHTML=masterHead()+
+`<div class="academy-card"><b>⏱ IHK Konzept-Prüfung · 90 Minuten</b><p id="masterTimer" dir="ltr">90:00</p>
+<p dir="ltr"><b>Fall: ${c[0]}</b> — ${c[4]}</p>${faUnder(c[5])}
+<ol dir="ltr"><li>Beschreiben Sie die Informationssammlung.</li><li>Analysieren Sie die Risiken (${c[6]}).</li><li>Definieren Sie die Schutzziele.</li>
+<li>Entwickeln Sie einen Maßnahmenkatalog nach TOP und begründen Sie jede Maßnahme mit Kundennutzen und Restrisiko.</li>
+<li>Berechnen Sie: ${c[8]} Kräfte × ${c[9]} Stunden × ${c[10]} Tage × ${eur(c[11])}; Netto, 19 % Umsatzsteuer und Brutto.</li>
+<li>Empfehlen Sie Ihr Konzept und verteidigen Sie es gegen den Einwand: „Das ist zu teuer.“</li></ol>
+<p>حالت آموزش فارسی دارد؛ در آزمون واقعی فقط آلمانی بنویس. ترجمه زیر سؤال فقط برای تمرین اینجاست.</p>
+<textarea id="masterText" dir="ltr" rows="16" placeholder="Sicherheitskonzept: 1. Informationssammlung ..."></textarea>
+<button class="gbtn" onclick="masterExamSubmit()">✅ تحویل آزمون Konzept</button><div id="masterEval"></div></div>
+<button class="gghost" onclick="masterHome()">خروج از آزمون</button>`;
+const tick=()=>{const el=document.getElementById("masterTimer");if(!el){clearInterval(masterExamTimer);return;}
+masterExamLeft--;const m=String(Math.floor(masterExamLeft/60)).padStart(2,"0"),s=String(masterExamLeft%60).padStart(2,"0");el.textContent=m+":"+s;
+if(masterExamLeft<=0){clearInterval(masterExamTimer);masterExamSubmit();}};
+masterExamTimer=setInterval(tick,1000);document.getElementById("gameOverlay").scrollTop=0;}
+function masterExamSubmit(){clearInterval(masterExamTimer);const ta=document.getElementById("masterText");if(!ta)return;
+const r=masterEvalHTML(ta.value,MASTER_CASES[masterCaseIdx]);biz.masterBest=Math.max(biz.masterBest,r.score);
+biz.masterCases[masterCaseIdx]=Math.max(biz.masterCases[masterCaseIdx]||0,r.score);bsave();
+document.getElementById("masterEval").innerHTML=`<p><b>Ergebnis: ${r.score}/100</b> · ${masterMedal(r.score)}</p>${masterRows(r.rows)}
+<div class="krim-note"><b>⭐ مدل کامل Konzept:</b><p dir="ltr">${r.model}</p>${faUnder("مدل کامل: اطلاعات، تحلیل خطر، هدف، اقدام‌های TOP با دلیل و فایده، حساب هزینه و توصیه نهایی متناسب و اقتصادی.")}</div>
+<button class="gbtn" onclick="masterCases()">پرونده بعدی</button> <button class="gghost" onclick="masterHome()">Master</button>`;}
+window.masterHome=masterHome;window.masterJustify=masterJustify;window.masterCalc=masterCalc;window.masterCalcOut=masterCalcOut;
+window.masterDocs=masterDocs;window.masterNegHome=masterNegHome;window.masterNeg=masterNeg;window.masterNegEval=masterNegEval;
+window.masterCases=masterCases;window.masterCase=masterCase;window.masterCaseEval=masterCaseEval;
+window.masterExam=masterExam;window.masterExamSubmit=masterExamSubmit;

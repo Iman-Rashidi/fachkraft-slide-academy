@@ -55,3 +55,8 @@
 @media(max-width:480px){.biz-fields{grid-template-columns:1fr}.biz-risk{grid-template-columns:1fr auto auto 36px;font-size:12px}.biz-stepper button small{display:none}.biz-stepper button{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.biz-card3d,.biz-photo img,.biz-hero>img,.biz-stage-photo img,.biz-shine{animation:none;transform:none}}
 @media print{body *{visibility:hidden}.biz-doc,.biz-doc *{visibility:visible}.biz-doc{position:absolute;inset:0;box-shadow:none}}
+
+/* v33 Master Konzept */
+.master-just p{line-height:1.75;border-top:1px solid #55440f;padding-top:8px}
+#masterText{width:100%;box-sizing:border-box;background:#0b0b0b;color:#fff;border:1px solid #d4af37;border-radius:14px;padding:14px;font-size:16px;line-height:1.65;margin:10px 0}
+#masterTimer{font-size:34px;font-weight:900;color:#ffd54a;text-align:center;margin:8px 0}
