@@ -20,9 +20,9 @@ Beautiful realistic photos with German→Persian labelled overlay chips, paragra
 Separate individual slides: Notwehr §32, Nothilfe §32, Notstand §34, Aggressiver Notstand §904 BGB,
 Defensiver Notstand §228 BGB, Selbsthilfe §229 BGB, vorläufige Festnahme §127 StPO — each with labelled
 German→Persian parts, paragraph, explanation, guard behaviour, exam trick, memory shortcut and question.
-Selbsthilfe §229 uses a clearly captioned labelled scene diagram until a real photo exists.
-Cache/service worker: v5, photos included for offline use.
+No emoji/sticker visuals: every slide shows a topic-mapped real scenario photo (9 assets) or an animated CSS scene with moving guard/thief/fire/alarm/chart/scale/customer figures and German→Persian labels.
+Cache/service worker: v6, photos included for offline use.
 
 
 ## Exam-level written tasks + App No. 2
-Short multiple-choice checks replaced by situational written Fachkraft tasks: Persian+German scenario, sub-questions a/b/c, points, German writing fields, full-sentence model answers with paragraph/reasoning, Persian explanation, common mistakes and self-scoring rubric. Chapter tasks and timed written final exams (official module durations in metadata). Installable as **Fachkraft Slide Academy 2** with distinct gold “2” icon, install button and Chrome/iPhone instructions. Cache v5.
+Short multiple-choice checks replaced by situational written Fachkraft tasks: Persian+German scenario, sub-questions a/b/c, points, German writing fields, full-sentence model answers with paragraph/reasoning, Persian explanation, common mistakes and self-scoring rubric. Chapter tasks and timed written final exams (official module durations in metadata). Installable as **Fachkraft Slide Academy 2** with distinct gold “2” icon, install button and Chrome/iPhone instructions. Cache v6.

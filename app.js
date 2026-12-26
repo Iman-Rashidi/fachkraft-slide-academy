@@ -53,68 +53,111 @@ function render(){
 function renderModules(){
   $("#app").innerHTML=`<h1>${t("آموزش اسلایدی فاخ‌کرفت","Fachkraft Slide Academy")}</h1>
   <p class="sub">${t("فقط آموزش: اسلاید، توضیح فارسی/آلمانی، صدا و سؤال. ماژول‌ها به ترتیب باز می‌شوند.","Nur Lernen: Folien, Erklärung Persisch/Deutsch, Stimme und Fragen. Module öffnen sich der Reihe nach.")}</p>
-  <div class="card install"><b>📲 ${t("اپ شماره ۲ · Fachkraft Slide Academy 2","App Nr. 2 · Fachkraft Slide Academy 2")}</b>
+  <div class="card install"><b>${t("اپ شماره ۲ · Fachkraft Slide Academy 2","App Nr. 2 · Fachkraft Slide Academy 2")}</b>
   <p>${window.matchMedia("(display-mode: standalone)").matches?t("اپ نصب شده است.","App ist installiert."):t("برای دانلود روی گوشی نصب کن؛ آیکون جدا با شماره ۲ دارد.","Auf dem Handy installieren; eigenes Icon mit Nummer 2.")}</p>
-  <button class="act" onclick="installApp()">⬇ ${t("نصب اپ شماره ۲","App Nr. 2 installieren")}</button>
+  <button class="act" onclick="installApp()">${t("نصب اپ شماره ۲","App Nr. 2 installieren")}</button>
   <p class="sub">${t("اگر دکمه نصب نیامد: کروم ⋮ ← نصب برنامه؛ آیفون Safari ← اشتراک‌گذاری ← افزودن به صفحه اصلی.","Falls kein Installationsdialog: Chrome ⋮ → App installieren; iPhone Safari → Teilen → Zum Home-Bildschirm.")}</p></div>`+
   MODULES.map((m,i)=>{
     const done=state.done.includes(m.id), un=moduleUnlocked(i), started=(state.max[m.id]||0)>0;
-    return `<button class="mod" ${un?"":"disabled"} onclick="openMenu(${i})"><span class="ic">${m.icon}</span>
+    return `<button class="mod" ${un?"":"disabled"} onclick="openMenu(${i})"><span class="ic">${i+1}</span>
     <span class="tx"><b>${i+1}. ${esc(t(m.titleFa,m.titleDe))}</b><small>${esc(fa()?m.titleDe:m.titleFa)} · ${esc(t(m.metaFa,m.metaDe))}</small></span>
-    <span class="badge ${done?"done":""}">${done?t("تمام شد ✓","Completed ✓"):!un?"🔒 "+t("قفل","Locked"):started?t("ادامه","Continue"):t("شروع","Start")}</span></button>`;
+    <span class="badge ${done?"done":""}">${done?t("تمام شد ✓","Completed ✓"):!un?t("قفل","Locked"):started?t("ادامه","Continue"):t("شروع","Start")}</span></button>`;
   }).join("");
 }
 window.openMenu=i=>{view={name:"menu",mi:i};render();};
 function chapterStarts(m){const s=buildSlides(m);const starts=[];m.chapters.forEach((c,ci)=>starts.push(s.findIndex(x=>x.chapter===ci)));return{slides:s,starts};}
 function renderMenu(){
   const m=MODULES[view.mi],{slides,starts}=chapterStarts(m),max=state.max[m.id]||0;
-  const item=(label,idx,icon)=>`<button class="chap" ${idx<=max?"":"disabled"} onclick="goSlide(${idx})"><span class="st">${idx<max?"✅":idx===max?"▶️":"🔒"}</span><b>${esc(label)}</b><span>${icon}</span></button>`;
-  let h=`<h1>${m.icon} ${esc(t(m.titleFa,m.titleDe))}</h1><p class="sub">${esc(fa()?m.titleDe:m.titleFa)} · ${esc(t(m.metaFa,m.metaDe))}</p>
+  const item=(label,idx,icon)=>`<button class="chap" ${idx<=max?"":"disabled"} onclick="goSlide(${idx})"><span class="st">${idx<max?"✓":idx===max?"▶":"—"}</span><b>${esc(label)}</b><span>${icon}</span></button>`;
+  let h=`<h1>${esc(t(m.titleFa,m.titleDe))}</h1><p class="sub">${esc(fa()?m.titleDe:m.titleFa)} · ${esc(t(m.metaFa,m.metaDe))}</p>
   <div class="bar"><i style="width:${Math.round(max/(slides.length-1)*100)}%"></i></div>`;
-  h+=item(t("خوش آمدی · Welcome","Welcome · خوش آمدی"),0,"👋");
-  h+=item(t("معرفی · Module Introduction","Module Introduction · معرفی"),1,"📖");
-  m.chapters.forEach((c,ci)=>h+=item(`${t("فصل","Chapter")} ${ci+1}: ${t(c.titleFa,c.titleDe)}`,starts[ci],"🎬"));
-  h+=item(t("جمع‌بندی · Module Conclusion","Module Conclusion · جمع‌بندی"),slides.findIndex(x=>x.type==="conclusion"),"📌");
-  h+=item(t("امتحان نهایی · Final Exam","Final Exam · امتحان نهایی"),slides.findIndex(x=>x.type==="final"),"✅");
-  h+=item(t("پایان · Thank You","Thank You · پایان"),slides.length-1,"🎉");
+  h+=item(t("خوش آمدی · Welcome","Welcome · خوش آمدی"),0,"");
+  h+=item(t("معرفی · Module Introduction","Module Introduction · معرفی"),1,"");
+  m.chapters.forEach((c,ci)=>h+=item(`${t("فصل","Chapter")} ${ci+1}: ${t(c.titleFa,c.titleDe)}`,starts[ci],""));
+  h+=item(t("جمع‌بندی · Module Conclusion","Module Conclusion · جمع‌بندی"),slides.findIndex(x=>x.type==="conclusion"),"");
+  h+=item(t("امتحان نهایی · Final Exam","Final Exam · امتحان نهایی"),slides.findIndex(x=>x.type==="final"),"");
+  h+=item(t("پایان · Thank You","Thank You · پایان"),slides.length-1,"");
   h+=`<div class="voice"><button class="act" onclick="goSlide(${state.pos[m.id]||0})">▶ ${t("ادامه از همان‌جا","Continue")}</button>
-  <button class="ghost" onclick="view={name:'modules'};render()">💾 ${t("ذخیره و بستن","Save & Close")}</button></div>`;
+  <button class="ghost" onclick="view={name:'modules'};render()">${t("ذخیره و بستن","Save & Close")}</button></div>`;
   $("#app").innerHTML=h;
 }
 window.goSlide=idx=>{const m=MODULES[view.mi];state.pos[m.id]=idx;state.max[m.id]=Math.max(state.max[m.id]||0,idx);save();answered=null;view={name:"slide",mi:view.mi,idx};render();};
 
-/* Real scenario photos (beautiful, realistic) with labelled overlay chips German→Persian.
-   Selbsthilfe has no photo yet: clearly captioned labelled scene diagram. */
-const PHOTOS={
-"Diebstahl":{src:"assets/theft.webp",altFa:"دزد در فروشگاه گوشی را در جیب می‌گذارد و نگهبان از دور می‌بیند",altDe:"Dieb steckt im Supermarkt ein Handy in die Tasche, Sicherheit beobachtet aus der Distanz"},
-"Hausfriedensbruch":{src:"assets/forced-entry.webp",altFa:"مرد خشمگین به‌زور وارد دفتر می‌شود و نگهبان فاصله می‌گیرد و پلیس خبر می‌کند",altDe:"Wütender Mann dringt gewaltsam ins Büro ein, Sicherheit hält Abstand und ruft Polizei"},
-"Ablauf bei Feuer":{src:"assets/fire.webp",altFa:"آتش کوچک در انبار، نگهبان مردم را تخلیه و امن خاموش می‌کند",altDe:"Kleines Feuer im Lager, Sicherheit evakuiert Personen und löscht sicher"},
-"Vorläufige Festnahme":{src:"assets/arrest-127.webp",altFa:"نگهبان دزد در حال فرار را در خروجی نگه می‌دارد و پلیس می‌رسد",altDe:"Sicherheit hält fliehenden Dieb am Ausgang fest, Polizei trifft ein"},
-"Alkohol und Drogen":{src:"assets/drunk-schuld.webp",altFa:"مرد مست و پرخاشگر در راهرو و تیم امنیت با فاصله آرام‌سازی می‌کند",altDe:"Betrunkener aggressiver Mann im Flur, Sicherheitsteam deeskaliert mit Abstand"},
-"Vollrausch":{src:"assets/drunk-schuld.webp",altFa:"مرد مست و پرخاشگر در راهرو و تیم امنیت با فاصله آرام‌سازی می‌کند",altDe:"Betrunkener aggressiver Mann im Flur, Sicherheitsteam deeskaliert mit Abstand"},
-"Notwehr":{src:"assets/notwehr.webp",altFa:"مهاجم مشت می‌زند و نگهبان حمله فعلی را متناسب دفع می‌کند",altDe:"Angreifer schlägt zu, Sicherheitskraft wehrt den gegenwärtigen Angriff verhältnismäßig ab"},
-"Nothilfe":{src:"assets/nothilfe.webp",altFa:"نگهبان با سپر زن را از سگ مهاجم حفظ می‌کند",altDe:"Sicherheitskraft schützt eine Frau mit Schild vor angreifendem Hund"},
-"Rechtfertigender Notstand":{src:"assets/notstand-34.webp",altFa:"نگهبان در شیشه‌ای را برای نجات شخص بیهوش از اتاق پر دود و آتش می‌شکند",altDe:"Sicherheitskraft bricht Glastür auf, um bewusstlose Person aus Rauch und Feuer zu retten"},
-"Aggressiver Notstand":{src:"assets/aggressiver-notstand-904.webp",altFa:"مرد نردبان همسایه را برای نجات کودک از بالکن خانه در آتش می‌آورد",altDe:"Mann bringt Leiter des Nachbarn, um Kind vom Balkon eines brennenden Hauses zu retten"},
-"Defensiver Notstand":{src:"assets/nothilfe.webp",altFa:"سگ مهاجم به سپر نگهبان حمله می‌کند و زن روی زمین در خطر است",altDe:"Angreifender Hund springt gegen Schild der Sicherheitskraft, Frau am Boden ist in Gefahr"}};
-function isDiagramOnly(sl){return !!sl&&(/Selbsthilfe|Notwehrexzess|Entschuldigender Notstand|Notwehr im BGB/.test(sl.hDe||"")||["§ 33 StGB","§ 35 StGB","§ 227 BGB","§ 229 BGB"].includes(sl.para));}
+/* Every slide visual: real scenario photo mapped by topic, otherwise an
+   animated CSS scene (moving figures/objects, no emoji/stickers). */
+const PHOTO_ASSETS={
+theft:{src:"assets/theft.webp",altFa:"دزد در فروشگاه گوشی را در جیب می‌گذارد و نگهبان از دور می‌بیند",altDe:"Dieb steckt im Supermarkt ein Handy in die Tasche, Sicherheit beobachtet aus der Distanz"},
+forced:{src:"assets/forced-entry.webp",altFa:"مرد خشمگین به‌زور وارد دفتر می‌شود و نگهبان فاصله می‌گیرد و پلیس خبر می‌کند",altDe:"Wütender Mann dringt gewaltsam ins Büro ein, Sicherheit hält Abstand und ruft Polizei"},
+fire:{src:"assets/fire.webp",altFa:"آتش کوچک در انبار، نگهبان مردم را تخلیه و امن خاموش می‌کند",altDe:"Kleines Feuer im Lager, Sicherheit evakuiert Personen und löscht sicher"},
+arrest:{src:"assets/arrest-127.webp",altFa:"نگهبان دزد در حال فرار را در خروجی نگه می‌دارد و پلیس می‌رسد",altDe:"Sicherheit hält fliehenden Dieb am Ausgang fest, Polizei trifft ein"},
+drunk:{src:"assets/drunk-schuld.webp",altFa:"مرد مست و پرخاشگر در راهرو و تیم امنیت با فاصله آرام‌سازی می‌کند",altDe:"Betrunkener aggressiver Mann im Flur, Sicherheitsteam deeskaliert mit Abstand"},
+notwehr:{src:"assets/notwehr.webp",altFa:"مهاجم مشت می‌زند و نگهبان حمله فعلی را متناسب دفع می‌کند",altDe:"Angreifer schlägt zu, Sicherheitskraft wehrt den gegenwärtigen Angriff verhältnismäßig ab"},
+nothilfe:{src:"assets/nothilfe.webp",altFa:"نگهبان با سپر زن را از سگ مهاجم حفظ می‌کند",altDe:"Sicherheitskraft schützt eine Frau mit Schild vor angreifendem Hund"},
+notstand:{src:"assets/notstand-34.webp",altFa:"نگهبان در شیشه‌ای را برای نجات شخص بیهوش از اتاق پر دود و آتش می‌شکند",altDe:"Sicherheitskraft bricht Glastür auf, um bewusstlose Person aus Rauch und Feuer zu retten"},
+ladder:{src:"assets/aggressiver-notstand-904.webp",altFa:"مرد نردبان همسایه را برای نجات کودک از بالکن خانه در آتش می‌آورد",altDe:"Mann bringt Leiter des Nachbarn, um Kind vom Balkon eines brennenden Hauses zu retten"}};
+const PHOTO_RULES=[
+[/Aggressiver Notstand|904|Leiter|Kind.*Feuer/i,"ladder"],
+[/Defensiver Notstand|228|Hund|Tier/i,"nothilfe"],
+[/Nothilfe/i,"nothilfe"],
+[/Notwehr|Körperverletzung|Angriff|Misshandlung|Schlägerei|231/i,"notwehr"],
+[/Rechtfertigender Notstand|Entschuldigender Notstand|Notstand|Rettung|bewusstlos/i,"notstand"],
+[/Feuer|Brand|Evakuierung|Aufzug|Sammelplatz|306/i,"fire"],
+[/Alkohol|Drogen|Vollrausch|Schuldfähigkeit|Schuld|323a|Rausch|Trunkenheit|316/i,"drunk"],
+[/Festnahme|127 StPO|Flucht|Freiheitsberaubung|239|Selbsthilfe|229 BGB|Polizei/i,"arrest"],
+[/Hausfriedensbruch|Sachbeschädigung|Bedrohung|Nötigung|Landfriedensbruch|Hausrecht|Eindringen|Gefahr|Abstand|Ruhig sprechen|Deeskalation|Aggress/i,"forced"],
+[/Diebstahl|Raub|Unterschlagung|Hehlerei|Besitzwehr|Taschenkontrolle|Wegnahme|Eigentum|Besitz|246|249|252|257|259|859/i,"theft"]];
+function choosePhoto(m,sl){
+  const text=((sl&&sl.hDe)||"")+" "+((sl&&sl.para)||"");
+  for(const[re,key]of PHOTO_RULES)if(re.test(text))return PHOTO_ASSETS[key];
+  if(sl&&(sl.type==="welcome"||sl.type==="intro"||sl.type==="conclusion"||sl.type==="thanks")){
+    if(m.id==="situation")return PHOTO_ASSETS.forced;
+    if(m.id==="recht")return PHOTO_ASSETS.theft;
+  }
+  return null;
+}
+function animKind(m,sl){
+  const text=((sl&&sl.hDe)||"")+" "+m.id;
+  if(/Feuer|Brand|Alarm|112|Evakuierung/i.test(text))return"fire";
+  if(/Bericht|Wachbuch|Dokument|Prüfung|Exam|Aufgabe/i.test(text))return"report";
+  if(/Konzept|Risiko|Maßnahme|Kosten|Personal|Zugang|Streifen|Schutz/i.test(text)||m.id==="konzept")return"concept";
+  if(/Vertrag|Arbeitszeit|Pause|Urlaub|Versicherung|Betriebsrat|Mindestlohn|Brutto/i.test(text)||m.id==="wiso")return"work";
+  if(/Kunde|Gespräch|Bedarf|Nutzen|Einwand|Abschluss|Begrüßung/i.test(text)||m.id==="kunde")return"customer";
+  if(/TRS|Tatbestand|Recht|StGB|BGB|Paragraph|§/i.test(text)||m.id==="recht")return"law";
+  return"guard";
+}
+function animatedScene(m,sl,labels){
+  const kind=animKind(m,sl);
+  const chips=labels.map((l,i)=>`<span class="chip p${i}"><b>${esc(l[0])}</b> → ${esc(l[1])}</span>`).join("");
+  return `<div class="anim-scene kind-${kind}" role="img" aria-label="${esc(t("صحنه متحرک آموزشی","Animierte Lernszenen"))}">
+    <div class="anim-building"><i></i><i></i><i></i><i></i></div>
+    <div class="anim-door"></div>
+    <div class="anim-alarm"><i></i></div>
+    <div class="anim-flame"><i></i><i></i><i></i></div>
+    <div class="anim-chart"><i></i><i></i><i></i><i></i></div>
+    <div class="anim-scale"><i class="beam"></i><i class="pan left"></i><i class="pan right"></i><i class="post"></i></div>
+    <div class="anim-person thief"><i class="head"></i><i class="body"></i><i class="arm"></i><i class="leg a"></i><i class="leg b"></i></div>
+    <div class="anim-person guard"><i class="head"></i><i class="body"></i><i class="arm"></i><i class="leg a"></i><i class="leg b"></i></div>
+    <div class="anim-bubble b1"></div><div class="anim-bubble b2"></div>
+    <div class="anim-ground"></div>${chips}
+    <figcaption>${t("صحنه متحرک آموزشی","Animierte Lernszenen")}${sl&&sl.para?` · <b>${esc(sl.para)}</b>`:""}</figcaption></div>`;
+}
 function diagram(m,ci,scene,slideLabels,sl){
   const labels=slideLabels||CHAPTER_LABELS[m.id+"-"+ci]||LABELS[m.id]||[];
   const arrows=["↙","↓","↘","↖","↑"];
-  const photo=sl&&PHOTOS[sl.hDe];
+  const photo=choosePhoto(m,sl);
   const chips=labels.map((l,i)=>`<span class="chip p${i}"><b>${esc(l[0])}</b> → ${esc(l[1])}</span>`).join("");
   const visual=photo
     ?`<figure class="photo-wrap"><img src="${photo.src}" alt="${esc(t(photo.altFa,photo.altDe))}" loading="lazy">${chips}
-      <figcaption>📷 ${t("عکس واقعی سناریو","Reales Szenariofoto")}${sl.para?` · <b>${esc(sl.para)}</b>`:""}</figcaption></figure>`
-    :`<div class="scene">${esc(scene||m.icon)}</div>${isDiagramOnly(sl)?`<p class="diagram-note">🧩 ${t("نمودار صحنه با برچسب اجزا — هنوز عکس واقعی ندارد","Beschriftetes Szenendiagramm — noch kein reales Foto")}${sl.para?` · <b>${esc(sl.para)}</b>`:""}</p>`:""}`;
+      <figcaption>${t("عکس واقعی سناریو","Reales Szenariofoto")}${sl&&sl.para?` · <b>${esc(sl.para)}</b>`:""}</figcaption></figure>`
+    :animatedScene(m,sl,labels);
   return `<div class="diagram">${visual}
   <div class="labels">${labels.map((l,i)=>`<span class="lab"><i>${arrows[i]}</i><b>${esc(l[0])}</b><small>${esc(l[1])}</small></span>`).join("")}</div></div>`;
 }
 function voiceBar(faText,deText,auto){
-  return `<div class="voice"><button class="ghost" onclick="speak(${JSON.stringify(faText)},"fa")">🔊 فارسی</button>
-  <button class="ghost" onclick="speak(${JSON.stringify(deText)},"de")">🔊 Deutsch</button>
+  return `<div class="voice"><button class="ghost" onclick="speak(${JSON.stringify(faText)},"fa")">فارسی</button>
+  <button class="ghost" onclick="speak(${JSON.stringify(deText)},"de")">Deutsch</button>
   ${auto?`<button class="act" onclick="autoplay(${JSON.stringify(faText)},${JSON.stringify(deText)})">▶ ${t("صحبت کن و جلو برو","Sprich und geh weiter")}</button>`:""}
-  <button class="ghost" onclick="speechSynthesis.cancel()">⏹</button></div>`;
+  <button class="ghost" onclick="speechSynthesis.cancel()">Stop</button></div>`;
 }
 window.speak=(text,lang)=>{
   speechSynthesis.cancel();
@@ -143,13 +186,13 @@ window.toggleRubric=(key,i,val)=>{state.rubric[key]=state.rubric[key]||[];state.
 window.startTimer=(key,minutes)=>{state.timers[key]=Date.now()+minutes*60000;save();render();};
 function timerHTML(task,key){
  const end=state.timers[key];let label=t("تایمر شروع نشده","Timer nicht gestartet");
- if(end){const sec=Math.max(0,Math.ceil((end-Date.now())/1000));label=sec?`⏱ ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`:"⏰ "+t("وقت تمام شد","Zeit um");}
+ if(end){const sec=Math.max(0,Math.ceil((end-Date.now())/1000));label=sec?`${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`:""+t("وقت تمام شد","Zeit um");}
  return `<div class="timer"><b id="examTimer">${label}</b><span>${task.minutes} ${t("دقیقه","Minuten")}</span><button class="ghost" onclick="startTimer('${key}',${task.minutes})">▶ ${t("شروع تایمر","Timer starten")}</button></div>`;
 }
-setInterval(()=>{const el=document.getElementById("examTimer");if(!el||view.name!=="slide")return;const m=MODULES[view.mi],sl=buildSlides(m)[view.idx];if(!sl.task)return;const key=taskKey(sl.type==="final"?"final":"kc"),end=state.timers[key];if(!end)return;const sec=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=sec?`⏱ ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`:"⏰ "+t("وقت تمام شد","Zeit um");},1000);
+setInterval(()=>{const el=document.getElementById("examTimer");if(!el||view.name!=="slide")return;const m=MODULES[view.mi],sl=buildSlides(m)[view.idx];if(!sl.task)return;const key=taskKey(sl.type==="final"?"final":"kc"),end=state.timers[key];if(!end)return;const sec=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=sec?`${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`:""+t("وقت تمام شد","Zeit um");},1000);
 function examTaskHTML(task,key,isFinal){
  const total=taskTotal(task),score=taskScore(task,key),revealed=!!state.revealed[key];
- let h=`<div class="exam-head"><span>✍️ ${t("سؤال کتبی سطح امتحان فاخ‌کرفت","Schriftliche Aufgabe auf Fachkraft-Prüfungsniveau")}</span><b>${total} ${t("نمره","Punkte")}</b></div>${timerHTML(task,key)}
+ let h=`<div class="exam-head"><span>${t("سؤال کتبی سطح امتحان فاخ‌کرفت","Schriftliche Aufgabe auf Fachkraft-Prüfungsniveau")}</span><b>${total} ${t("نمره","Punkte")}</b></div>${timerHTML(task,key)}
  <div class="card scenario"><h2>${esc(t(task.titleFa,task.titleDe))}</h2><p><b>${t("سناریو","Szenario")}:</b> ${esc(task.scenarioFa)}</p><p class="de"><b>Szenario:</b> ${esc(task.scenarioDe)}</p></div>`;
  task.parts.forEach((part,i)=>{
   const val=(state.written[key]||[])[i]||"";
@@ -158,17 +201,17 @@ function examTaskHTML(task,key,isFinal){
   <label>${t("جواب آلمانی تو با جمله کامل","Ihre deutsche Antwort in ganzen Sätzen")}</label>
   <textarea dir="ltr" rows="5" placeholder="Ich … / Zuerst … / Deshalb …" oninput="saveWritten('${key}',${i},this.value)">${esc(val)}</textarea>
   <small>${t("کلمه","Wörter")}: <span id="wc-${i}">${val.trim()?val.trim().split(/\s+/).length:0}</span></small>`;
-  if(revealed)h+=`<div class="model"><b>✅ ${t("جواب نمونه آلمانی","Musterantwort Deutsch")}</b><p class="de">${esc(part.modelDe)}</p></div>`;
+  if(revealed)h+=`<div class="model"><b>✓ ${t("جواب نمونه آلمانی","Musterantwort Deutsch")}</b><p class="de">${esc(part.modelDe)}</p></div>`;
   h+=`</section>`;
  });
- if(!revealed)h+=`<button class="act wide" onclick="revealTask('${key}')">👁 ${t("اول خودم نوشتم؛ جواب نمونه و نمره‌بندی را نشان بده","Ich habe geschrieben; Musterantwort und Bewertung zeigen")}</button>`;
+ if(!revealed)h+=`<button class="act wide" onclick="revealTask('${key}')">${t("اول خودم نوشتم؛ جواب نمونه و نمره‌بندی را نشان بده","Ich habe geschrieben; Musterantwort und Bewertung zeigen")}</button>`;
  else{
-  h+=`<div class="card explain"><h3>🧠 ${t("توضیح فارسی","Erklärung Persisch")}</h3><p>${esc(task.expFa)}</p>
-  <h3>⚠️ ${t("اشتباه‌های رایج","Häufige Fehler")}</h3><p>${esc(task.mistakesFa)}</p><p class="de">${esc(task.mistakesDe)}</p></div>
-  <div class="card rubric"><h3>📊 ${t("نمره‌بندی خودت؛ صادقانه تیک بزن","Selbstbewertung; ehrlich ankreuzen")}</h3>`;
+  h+=`<div class="card explain"><h3>${t("توضیح فارسی","Erklärung Persisch")}</h3><p>${esc(task.expFa)}</p>
+  <h3>${t("اشتباه‌های رایج","Häufige Fehler")}</h3><p>${esc(task.mistakesFa)}</p><p class="de">${esc(task.mistakesDe)}</p></div>
+  <div class="card rubric"><h3>${t("نمره‌بندی خودت؛ صادقانه تیک بزن","Selbstbewertung; ehrlich ankreuzen")}</h3>`;
   task.rubric.forEach((r,i)=>{const on=!!(state.rubric[key]||[])[i];
    h+=`<label class="rub"><input type="checkbox" ${on?"checked":""} onchange="toggleRubric('${key}',${i},this.checked)"><span>${esc(t(r.fa,r.de))}<small class="de">${esc(fa()?r.de:r.fa)}</small></span><b>${r.points}</b></label>`;});
-  h+=`<div class="score">${score}/${total}</div><p style="text-align:center">${score>=total/2?"✅ "+t("حداقل نصف نمره؛ می‌توانی جلو بروی","Mindestens die Hälfte; weiter möglich"):"❌ "+t("کمتر از نصف؛ جواب نمونه را بخوان و دوباره بنویس","Weniger als die Hälfte; Muster lesen und neu schreiben")}</p></div>`;
+  h+=`<div class="score">${score}/${total}</div><p style="text-align:center">${score>=total/2?"✓ "+t("حداقل نصف نمره؛ می‌توانی جلو بروی","Mindestens die Hälfte; weiter möglich"):"✗ "+t("کمتر از نصف؛ جواب نمونه را بخوان و دوباره بنویس","Weniger als die Hälfte; Muster lesen und neu schreiben")}</p></div>`;
  }
  return h;
 }
@@ -190,8 +233,8 @@ function questionHTML(q,isFinal){
   });
   if(answered!==null){
     const ok=answered===q.answer;
-    h+=`<div class="feedback ${ok?"ok":"no"}">${ok?"✅ "+t("درست است","Richtig"):"❌ "+t("غلط است؛ جواب درست سبز شد","Falsch; richtige Antwort ist grün")}<br>${esc(t(q.expFa,q.expDe))}<br><span class="de">${esc(fa()?q.expDe:q.expFa)}</span></div>`;
-    if(!ok&&!isFinal)h+=`<button class="act" onclick="answered=null;render()">↻ ${t("دوباره جواب بده","Nochmal antworten")}</button>`;
+    h+=`<div class="feedback ${ok?"ok":"no"}">${ok?"✓ "+t("درست است","Richtig"):"✗ "+t("غلط است؛ جواب درست سبز شد","Falsch; richtige Antwort ist grün")}<br>${esc(t(q.expFa,q.expDe))}<br><span class="de">${esc(fa()?q.expDe:q.expFa)}</span></div>`;
+    if(!ok&&!isFinal)h+=`<button class="act" onclick="answered=null;render()">${t("دوباره جواب بده","Nochmal antworten")}</button>`;
   }
   return h;
 }
@@ -211,7 +254,7 @@ window.prevSlide=()=>{if(view.idx>0)goSlide(view.idx-1);};
 function renderSlide(){
   const m=MODULES[view.mi],slides=buildSlides(m),sl=slides[view.idx];
   const pct=Math.round((view.idx+1)/slides.length*100);
-  let h=`<div class="meta"><span>${m.icon} ${esc(t(m.titleFa,m.titleDe))}</span><span>${view.idx+1}/${slides.length}</span></div>
+  let h=`<div class="meta"><span>${esc(t(m.titleFa,m.titleDe))}</span><span>${view.idx+1}/${slides.length}</span></div>
   <div class="bar"><i style="width:${pct}%"></i></div>`;
   let canNext=true;
   if(sl.type==="welcome"||sl.type==="intro"||sl.type==="conclusion"||sl.type==="thanks"){
@@ -221,8 +264,8 @@ function renderSlide(){
       conclusion:[`جمع‌بندی: `+m.chapters.map(c=>c.titleFa).join("، ")+". حالا امتحان نهایی.",`Zusammenfassung: `+m.chapters.map(c=>c.titleDe).join(", ")+". Jetzt das Final Exam."],
       thanks:[state.done.includes(m.id)?"آفرین! این ماژول تمام شد و ماژول بعدی باز شد.":"ماژول تمام شد.",state.done.includes(m.id)?"Gut gemacht! Modul abgeschlossen, nächstes Modul ist offen.":"Modul beendet."]};
     const[ft,dt]=texts[sl.type];
-    h+=`<div class="big">${sl.type==="thanks"?"🎉":m.icon}</div><h1 style="text-align:center">${esc(t(sl.titleFa,sl.titleDe))}</h1>
-    ${diagram(m,0,m.chapters[0].scene)}
+    h+=`<div class="big">${sl.type==="thanks"?"":m.icon}</div><h1 style="text-align:center">${esc(t(sl.titleFa,sl.titleDe))}</h1>
+    ${diagram(m,0,null,null,sl)}
     <div class="card"><p>${esc(ft)}</p><p class="de">${esc(dt)}</p></div>${voiceBar(ft,dt,true)}`;
     if(sl.type==="thanks"&&state.done.includes(m.id)&&view.mi<MODULES.length-1)
       h+=`<button class="act" onclick="openMenu(${view.mi+1})">▶ ${t("ماژول بعدی","Nächstes Modul")}</button>`;
@@ -231,27 +274,27 @@ function renderSlide(){
     h+=`<p class="sub">${t("فصل","Chapter")} ${sl.chapter+1}: ${esc(t(c.titleFa,c.titleDe))}</p>
     <h1>${esc(t(sl.hFa,sl.hDe))} ${sl.para?`<span class="para">${esc(sl.para)}</span>`:""}</h1>${diagram(m,sl.chapter,sl.scene||c.scene,sl.labels,sl)}
     <div class="card"><p>${esc(sl.fa)}</p><p class="de">${esc(sl.de)}</p></div>
-    ${sl.guardFa?`<div class="card guard"><p>🛡️ <b>${t("رفتار درست نگهبان","Richtiges Verhalten der Sicherheitskraft")}</b></p><p>${esc(sl.guardFa)}</p><p class="de">${esc(sl.guardDe)}</p></div>`:""}
-    ${sl.trickFa?`<div class="card trick"><p>⚠️ <b>${t("نکته انحرافی امتحان","Prüfungsfalle")}</b></p><p>${esc(sl.trickFa)}</p><p class="de">${esc(sl.trickDe)}</p></div>`:""}
-    ${sl.memoryFa?`<div class="card memory"><p>💡 <b>${t("کلک یادگیری","Merkhilfe")}</b></p><p>${esc(sl.memoryFa)}</p><p class="de">${esc(sl.memoryDe)}</p></div>`:""}
+    ${sl.guardFa?`<div class="card guard"><p><b>${t("رفتار درست نگهبان","Richtiges Verhalten der Sicherheitskraft")}</b></p><p>${esc(sl.guardFa)}</p><p class="de">${esc(sl.guardDe)}</p></div>`:""}
+    ${sl.trickFa?`<div class="card trick"><p><b>${t("نکته انحرافی امتحان","Prüfungsfalle")}</b></p><p>${esc(sl.trickFa)}</p><p class="de">${esc(sl.trickDe)}</p></div>`:""}
+    ${sl.memoryFa?`<div class="card memory"><p><b>${t("کلک یادگیری","Merkhilfe")}</b></p><p>${esc(sl.memoryFa)}</p><p class="de">${esc(sl.memoryDe)}</p></div>`:""}
     <div class="formula">${esc(sl.formula)}</div>${voiceBar(sl.fa+" "+(sl.guardFa||""),sl.de+" "+(sl.guardDe||""),true)}
-    ${sl.q?`<h2>✍️ ${t("تمرین کتبی این موضوع","Schriftliche Übung zu diesem Thema")}</h2>${examTaskHTML(miniTaskFromSlide(sl),taskKey("teach"),false)}`:""}`;
+    ${sl.q?`<h2>${t("تمرین کتبی این موضوع","Schriftliche Übung zu diesem Thema")}</h2>${examTaskHTML(miniTaskFromSlide(sl),taskKey("teach"),false)}`:""}`;
     if(sl.q){const mt=miniTaskFromSlide(sl);canNext=taskScore(mt,taskKey("teach"))>=taskTotal(mt)/2;}
   }else if(sl.type==="kc"){
     const c=m.chapters[sl.chapter];
-    h+=`<p class="sub">✍️ ${t("امتحان کتبی فصل","Schriftliche Kapitelprüfung")} ${sl.chapter+1}: ${esc(t(c.titleFa,c.titleDe))}</p>
-    ${diagram(m,sl.chapter,c.scene)}${sl.task?examTaskHTML(sl.task,taskKey("kc"),false):questionHTML(sl.q,false)}`;
+    h+=`<p class="sub">${t("امتحان کتبی فصل","Schriftliche Kapitelprüfung")} ${sl.chapter+1}: ${esc(t(c.titleFa,c.titleDe))}</p>
+    ${diagram(m,sl.chapter,null,null,{hDe:c.titleDe+" "+(sl.task?sl.task.titleDe:""),para:""})}${sl.task?examTaskHTML(sl.task,taskKey("kc"),false):questionHTML(sl.q,false)}`;
     canNext=sl.task?taskScore(sl.task,taskKey("kc"))>=taskTotal(sl.task)/2:answered===sl.q.answer;
   }else if(sl.type==="final"){
     const tasks=EXAM[m.id].final,totalAll=tasks.reduce((a,x)=>a+taskTotal(x),0);
-    h+=`<p class="sub">🏁 ${t("امتحان نهایی کتبی زمان‌دار","Zeitgebundene schriftliche Finalprüfung")} · ${t("تکلیف","Aufgabe")} ${sl.qi+1}/${tasks.length} · ${m.metaFa}</p>${examTaskHTML(sl.task,taskKey("final"),true)}`;
+    h+=`<p class="sub">${t("امتحان نهایی کتبی زمان‌دار","Zeitgebundene schriftliche Finalprüfung")} · ${t("تکلیف","Aufgabe")} ${sl.qi+1}/${tasks.length} · ${m.metaFa}</p>${diagram(m,0,null,null,{hDe:sl.task.titleDe,para:""})}${examTaskHTML(sl.task,taskKey("final"),true)}`;
     canNext=taskScore(sl.task,taskKey("final"))>=taskTotal(sl.task)/2;
     if(sl.qi===tasks.length-1){
       const scoreAll=tasks.reduce((a,x,i)=>a+taskScore(x,m.id+":final:"+i+":"+(slides.findIndex(y=>y.type==="final")+i)),0);
       const pass=scoreAll>=totalAll/2&&canNext;
       if(pass&&!state.done.includes(m.id)){state.done.push(m.id);save();}
       h+=`<div class="card"><div class="score">${scoreAll}/${totalAll}</div>
-      <p style="text-align:center">${pass?"✅ "+t("قبول تمرینی؛ ماژول بعدی باز شد","Übungsprüfung bestanden; nächstes Modul offen"):"❌ "+t("هنوز قبول نیست؛ جواب‌ها را کامل و دوباره نمره‌بندی کن","Noch nicht bestanden; Antworten vervollständigen und neu bewerten")}</p></div>`;
+      <p style="text-align:center">${pass?"✓ "+t("قبول تمرینی؛ ماژول بعدی باز شد","Übungsprüfung bestanden; nächstes Modul offen"):"✗ "+t("هنوز قبول نیست؛ جواب‌ها را کامل و دوباره نمره‌بندی کن","Noch nicht bestanden; Antworten vervollständigen und neu bewerten")}</p></div>`;
       canNext=pass;
     }
   }
