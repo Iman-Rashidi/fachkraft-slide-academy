@@ -74,3 +74,16 @@
 .vat-ex label{display:flex;flex-direction:column;gap:5px;margin:9px 0;color:#e8e0c8}
 .vat-ex input{background:#0b0b0b;color:#ffd54a;border:1px solid #d4af37;border-radius:10px;padding:11px;font-size:17px;font-weight:800;width:100%;box-sizing:border-box}
 @media(min-width:640px){.vat-grid{grid-template-columns:1fr 1fr 1fr}}
+
+/* v35 worked paper/calculator/invoice examples */
+.vat-work{line-height:1.8}.vat-work h3{color:#ffd54a;margin:24px 0 10px;line-height:1.6}
+.vat-terms{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.vat-terms span{background:#0d1526;border:1px solid #3a5a8a;border-radius:999px;padding:6px 10px;color:#cfe8ff;font-weight:800;font-size:13px}
+.vat-example,.vat-invoice{background:#0d0d0d;border:1px solid #55440f;border-radius:16px;padding:15px;margin:12px 0;overflow:hidden}
+.vat-example>b,.vat-invoice>b{color:#ffd54a;display:block;margin-bottom:8px}
+.vat-focus{border-color:#d4af37;background:linear-gradient(160deg,#171204,#0d0d0d)}
+.vat-paper{direction:ltr;text-align:left;background:#fff8dc;color:#171717;border:2px solid #d4af37;border-radius:14px;padding:15px;margin:12px 0;font:700 15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-x:auto}
+.vat-keys{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
+.vat-keys kbd{background:#222;color:#ffd54a;border:1px solid #8a6d1f;border-bottom-width:3px;border-radius:8px;padding:5px 9px;font:800 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.vat-scroll{overflow-x:auto}.vat-scroll .biz-table{min-width:520px}
+@media(max-width:480px){.vat-example,.vat-invoice{padding:12px}.vat-paper{font-size:13.5px;padding:12px}.vat-scroll .biz-table{min-width:460px;font-size:12.5px}}
+

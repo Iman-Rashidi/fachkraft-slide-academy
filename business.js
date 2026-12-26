@@ -1,5 +1,5 @@
 "use strict";
-/* Security Business Simulator v34 Master Konzept + Netto/Brutto-Prüfungsformeln — Objektschutz, Veranstaltungsschutz, Verkauf.
+/* Security Business Simulator v35 Master Konzept + Netto/Brutto-Prüfungsformeln — Objektschutz, Veranstaltungsschutz, Verkauf.
    IHK 6-stage Sicherheitskonzept, calculator, Angebot/Rechnung, customer objections.
    Training simulation only; fictional company, hypothetical rates. */
 const BKEY="security-business-v25";
@@ -130,8 +130,8 @@ function bizHome(){document.getElementById("gameWrap").innerHTML=bizHead()+
 `<section class="biz-hero"><div class="biz-hero-in"><span>💼 SECURITY BUSINESS SIMULATOR · IHK KONZEPT</span><h2>تحلیل کن، طراحی کن، حساب کن، بفروش، دفاع کن</h2>
 <p>نه فروشندگی ساده: نیاز مشتری، خطر، Sicherheitskonzept شش‌مرحله‌ای IHK، قیمت و دفاع فنی/حقوقی/اقتصادی.</p>
 <ol class="biz-six">${BSTAGES.map(s=>`<li><span dir="ltr">${s[0]}</span>${faUnder(s[1])}</li>`).join("")}</ol></div></section>
-<button class="gbtn" onclick="masterHome()">🏆 MASTER KONZEPT v34 · توجیه A–H · TOP · محاسبه · مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button>
-<button class="gbtn" onclick="vatHome()">🧮 NETTO ⇄ BRUTTO · فرمول امتحان فروش · اعلام خالص، مالیات و ناخالص + محاسبه معکوس</button>
+<button class="gbtn" onclick="masterHome()">🏆 MASTER KONZEPT v35 · توجیه A–H · TOP · محاسبه · مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button>
+<button class="gbtn" onclick="vatHome()">🧮 NETTO ⇄ BRUTTO v35 · مثال روی کاغذ و ماشین‌حساب · فاکتور · 3.000 € Brutto → Netto</button>
 <button class="gbtn" onclick="catalogHome()">📖 کاتالوگ دقیق را به مشتری نشان بده · Personal · Kameras · Technik · Mengen · Preise</button>
 <div class="biz-grid">${BIZ.map((s,i)=>`<button class="biz-card3d" onclick="startBiz(${i})"><span class="biz-photo"><img src="${s.img}" alt=""><i class="biz-shine"></i><em>${s.place}</em></span>
 <span class="biz-cardtx"><b dir="ltr">${s.title}</b><small>${s.fa}</small><small dir="ltr">${s.customer}</small>
@@ -310,13 +310,13 @@ function masterMedal(s){return s>=85?"🥇 Gold — Konzept selbstständig entwe
 function masterScore(text,groups){return groups.map(g=>{const p=window.SemanticScore?SemanticScore.groupScore(text,g[1],g[2],g[3]||3).points:0;return[g[0],p,g[2]];});}
 function masterRows(rows){return rows.map(r=>`<div class="skillrow"><span dir="ltr">${r[0]}</span><div class="skillbar"><div style="width:${r[2]?r[1]/r[2]*100:0}%;background:#ffd54a"></div></div><b>${r[1]}/${r[2]}</b></div>`).join("");}
 function masterHome(){clearInterval(masterExamTimer);document.getElementById("gameWrap").innerHTML=masterHead()+
-`<section class="biz-hero"><div class="biz-hero-in"><span>🏆 IHK MASTER SECURITY CONCEPT & BUSINESS SIMULATOR · v34</span>
+`<section class="biz-hero"><div class="biz-hero-in"><span>🏆 IHK MASTER SECURITY CONCEPT & BUSINESS SIMULATOR · v35</span>
 <h2>چرا این خدمت؟ چرا این راه‌حل؟ چه سودی برای مشتری؟ هزینه چطور حساب شد؟</h2>
 <p dir="ltr">Nicht nur Maßnahmen nennen, sondern Risiko, Begründung, Kundennutzen, Wirtschaftlichkeit und Restrisiko erklären.</p>${faUnder("فقط اسم اقدام کافی نیست؛ خطر، دلیل، فایده مشتری، اقتصادی‌بودن و ریسک باقی‌مانده را توضیح بده.")}
 <p>بهترین نمره Master: <b>${biz.masterBest}/100</b> · ${masterMedal(biz.masterBest)}</p></div></section>
 <button class="gbtn" onclick="masterJustify()">🎯 توجیه هر اقدام A–H · Maßnahme → Risiko → Begründung → Nutzen → Alternative</button>
 <button class="gbtn" onclick="masterCalc()">🧮 محاسبه قدم‌به‌قدم · Lohn ≠ Arbeitgeberkosten ≠ Verrechnungssatz ≠ Gewinn ≠ USt.</button>
-<button class="gbtn" onclick="vatHome()">🧮 فرمول Netto/Brutto برای امتحان و فروش · رفت، برگشت و استخراج مالیات از Brutto</button>
+<button class="gbtn" onclick="vatHome()">🧮 Netto/Brutto v35 · جمع، تفریق، ضرب و تقسیم روی کاغذ · کلیدهای ماشین‌حساب · مثال فاکتور</button>
 <button class="gbtn" onclick="masterDocs()">📄 Angebot · Kostenvoranschlag · Auftragsbestätigung · Rechnung (§14 UStG)</button>
 <button class="gbtn" onclick="masterNegHome()">🤝 مذاکره با مشتری · اعتراض گران/رقیب/فقط دوربین/نیروی کمتر</button>
 <button class="gbtn" onclick="masterCases()">🗂 ۲۰ پرونده واقعی · Büro bis Pharma-Lager</button>
@@ -451,7 +451,7 @@ window.masterDocs=masterDocs;window.masterNegHome=masterNegHome;window.masterNeg
 window.masterCases=masterCases;window.masterCase=masterCase;window.masterCaseEval=masterCaseEval;
 window.masterExam=masterExam;window.masterExamSubmit=masterExamSubmit;
 
-/* ===== v34 Netto/Brutto exam formulas for sales =====
+/* ===== v35 Netto/Brutto: paper, calculator and invoice worked examples =====
    Netto is 100%. At 19% VAT Brutto is 119% of Netto.
    Reverse is division by 1.19, never Brutto minus 19%. */
 biz.vatBest=biz.vatBest||0; biz.vatDone=biz.vatDone||{};
@@ -461,7 +461,135 @@ const VAT_EX=[
  {q:"Brutto 11.900 € inkl. 19 % USt. Wie viel Umsatzsteuer ist enthalten?",fa:"ناخالص ۱۱٬۹۰۰ یورو شامل مالیات است. مقدار مالیات چقدر است؟",a:1900,unit:"€ Umsatzsteuer",why:"Netto: 11.900 € ÷ 1,19 = 10.000 €. USt.: 11.900 € − 10.000 € = 1.900 € (oder 11.900 € × 19/119).",whyFa:"اول خالص را پیدا کن، بعد ناخالص منهای خالص؛ یا ناخالص × ۱۹/۱۱۹."},
  {q:"Netto 8.500 €. Berechnen Sie 19 % Umsatzsteuer und den Bruttobetrag. Geben Sie den Bruttobetrag ein.",fa:"خالص ۸٬۵۰۰ یورو است. مالیات و ناخالص را حساب کن و ناخالص را وارد کن.",a:10115,unit:"€ Brutto",why:"USt.: 8.500 € × 0,19 = 1.615 €. Brutto: 8.500 € + 1.615 € = 10.115 € (oder 8.500 € × 1,19).",whyFa:"مالیات ۱٬۶۱۵ و ناخالص ۱۰٬۱۱۵ یورو است."},
  {q:"Ein Angebot lautet 5.950 € brutto inkl. 19 % USt. Wie hoch ist das Netto?",fa:"پیشنهاد ۵٬۹۵۰ یورو ناخالص با مالیات است. خالص چقدر است؟",a:5000,unit:"€ Netto",why:"5.950 € ÷ 1,19 = 5.000 €. Enthaltene USt.: 950 €.",whyFa:"ناخالص تقسیم بر ۱٫۱۹؛ مالیات داخل آن ۹۵۰ یورو است."},
- {q:"Verkauf: monatlich 12.000 € netto plus einmalig 2.000 € netto, jeweils zzgl. 19 % USt. Wie hoch ist der erste Monat brutto?",fa:"فروش: ماهانه ۱۲٬۰۰۰ خالص + یک‌باره ۲٬۰۰۰ خالص، هر دو با ۱۹٪ مالیات. ماه اول ناخالص چقدر است؟",a:16660,unit:"€ erster Monat brutto",why:"Netto erster Monat: 12.000 € + 2.000 € = 14.000 €. Brutto: 14.000 € × 1,19 = 16.660 €.",whyFa:"اول خالص ماهانه و یک‌باره را جمع کن، بعد در ۱٫۱۹ ضرب کن."}];
+ {q:"Verkauf: monatlich 12.000 € netto plus einmalig 2.000 € netto, jeweils zzgl. 19 % USt. Wie hoch ist der erste Monat brutto?",fa:"فروش: ماهانه ۱۲٬۰۰۰ خالص + یک‌باره ۲٬۰۰۰ خالص، هر دو با ۱۹٪ مالیات. ماه اول ناخالص چقدر است؟",a:16660,unit:"€ erster Monat brutto",why:"Netto erster Monat: 12.000 € + 2.000 € = 14.000 €. Brutto: 14.000 € × 1,19 = 16.660 €.",whyFa:"اول خالص ماهانه و یک‌باره را جمع کن، بعد در ۱٫۱۹ ضرب کن."},
+ {q:"Eine Rechnung lautet 3.000,00 € brutto inkl. 19 % USt. Wie hoch ist der Nettobetrag?",fa:"یک فاکتور ۳٬۰۰۰ یورو ناخالص با مالیات است. مبلغ خالص چقدر است؟",a:2521.01,unit:"€ Netto",why:"3.000,00 € ÷ 1,19 = 2.521,0084 € → 2.521,01 € Netto.",whyFa:"۳۰۰۰ را بر ۱٫۱۹ تقسیم کن و تا سنت گرد کن: ۲٬۵۲۱٫۰۱ یورو."},
+ {q:"Brutto 3.000,00 € inkl. 19 % USt. Wie viel Umsatzsteuer ist enthalten?",fa:"ناخالص ۳٬۰۰۰ یورو شامل مالیات است. مقدار مالیات چقدر است؟",a:478.99,unit:"€ Umsatzsteuer",why:"Netto 2.521,01 €; USt. = 3.000,00 € − 2.521,01 € = 478,99 €.",whyFa:"اول خالص ۲٬۵۲۱٫۰۱ را پیدا کن؛ بعد ۳۰۰۰ منهای خالص برابر ۴۷۸٫۹۹ مالیات است."},
+ {q:"Rechnung Personal: 2 Kräfte × 8 Stunden × 20 Tage × 25 € netto. Wie hoch ist der Bruttobetrag inkl. 19 % USt.?",fa:"فاکتور نیرو: ۲ نفر × ۸ ساعت × ۲۰ روز × ۲۵ یورو خالص. ناخالص با مالیات چقدر است؟",a:9520,unit:"€ Brutto",why:"2 × 8 × 20 = 320 Std.; 320 × 25 € = 8.000 € Netto; 8.000 € × 1,19 = 9.520 € Brutto.",whyFa:"اول ساعت‌ها ۳۲۰، بعد خالص ۸۰۰۰، بعد ضربدر ۱٫۱۹ برابر ۹۵۲۰ ناخالص."},
+ {q:"Rechnung: Objektschutz 4.000 €, Empfang 2.000 € und Technik 500 €, alles netto zzgl. 19 % USt. Wie hoch ist der Bruttobetrag?",fa:"فاکتور: حفاظت ساختمان ۴۰۰۰، پذیرش ۲۰۰۰ و تکنیک ۵۰۰ یورو، همه خالص با مالیات. ناخالص چقدر است؟",a:7735,unit:"€ Brutto",why:"Netto: 4.000 € + 2.000 € + 500 € = 6.500 €; USt. 1.235 €; Brutto 7.735 €.",whyFa:"ردیف‌های خالص را جمع کن: ۶۵۰۰؛ مالیات ۱۲۳۵؛ ناخالص ۷۷۳۵ یورو."}];
+
+function vatWorkedHTML(){return `
+<div class="academy-card vat-work"><b>🧾 مثال‌های کامل محاسبه · روی کاغذ، با ماشین‌حساب و در فاکتور</b>
+<p>در همه مثال‌ها نرخ مالیات <b>19 %</b> است. اول مشخص کن عدد داده‌شده <b>Netto</b> است یا <b>Brutto</b>؛ همین انتخاب، ضرب یا تقسیم را تعیین می‌کند.</p>
+<div class="vat-terms" dir="ltr"><span>Addition + = Summe</span><span>Subtraktion − = Differenz</span><span>Multiplikation × = Produkt</span><span>Division ÷ = Quotient</span></div>
+${faUnder("جمع، تفریق، ضرب و تقسیم؛ نتیجه‌ها به‌ترتیب مجموع، اختلاف، حاصل‌ضرب و خارج‌قسمت هستند.")}
+
+<h3>۱) چهار عمل اصلی روی کاغذ</h3>
+<div class="vat-example"><b>جمع ستونی · Addition</b>
+<p>ممیز آلمانی ویرگول است. عددها را طوری زیر هم بنویس که ویرگول‌ها دقیقاً زیر هم باشند؛ از سمت راست و از سنت شروع کن.</p>
+<pre class="vat-paper" dir="ltr">  2.521,01 €
++   478,99 €
+------------
+  3.000,00 €</pre>
+<p>سنت‌ها: <span dir="ltr">01 + 99 = 100 Cent</span>؛ پس <b>00</b> بنویس و <b>۱ یورو</b> به ستون یورو ببر. بعد یوروها با آن ۱ جمع می‌شوند و نتیجه 3.000,00 € است.</p></div>
+
+<div class="vat-example"><b>تفریق ستونی · Subtraktion</b>
+<p>برای مالیاتِ داخل مبلغ ناخالص، خالص را از ناخالص کم کن. ویرگول‌ها زیر هم باشند؛ اگر سنت کم آمد، از یورو قرض بگیر.</p>
+<pre class="vat-paper" dir="ltr">  3.000,00 €
+− 2.521,01 €
+------------
+    478,99 €</pre>
+<p>کنترل تفریق با جمع است: <span dir="ltr">2.521,01 + 478,99 = 3.000,00 €</span>. اگر جمع به عدد اول نرسید، یک ستون یا قرض‌گرفتن اشتباه شده است.</p></div>
+
+<div class="vat-example"><b>ضرب و درصد روی کاغذ · Multiplikation</b>
+<p>مالیات یعنی ۱۹ قسمت از ۱۰۰ قسمتِ Netto:</p>
+<p dir="ltr"><b>USt. = Netto × 19 ÷ 100 = Netto × 0,19</b></p>
+<p dir="ltr">1.000 € × 19 = 19.000; 19.000 ÷ 100 = 190 € USt.; 1.000 € + 190 € = 1.190 € Brutto.</p>
+<p>روش سریع ذهنی برای 2.500 €: ده درصد = 250 €، نه درصد = 225 €؛ پس مالیات <span dir="ltr">250 + 225 = 475 €</span> و Brutto برابر <span dir="ltr">2.500 + 475 = 2.975 €</span> است.</p>
+<p>راه کوتاه همان ضربدر 1,19 است: <span dir="ltr">2.500 € × 1,19 = 2.975 €</span>، چون 1 یعنی خودِ Netto و 0,19 یعنی مالیات.</p></div>
+
+<div class="vat-example"><b>تقسیم برگشتی روی کاغذ · Division</b>
+<p>وقتی Brutto داده شده، آن را ۱۱۹ قسمت بدان: ۱۰۰ قسمت Netto و ۱۹ قسمت مالیات.</p>
+<p dir="ltr"><b>Netto = Brutto ÷ 1,19 = Brutto × 100 ÷ 119</b></p>
+<p>برای حذف ویرگول، صورت و مخرج هر دو در ۱۰۰ ضرب می‌شوند؛ مقدار کسر عوض نمی‌شود.</p></div>
+
+<h3>۲) مثال اصلی: فاکتور 3.000 € Brutto چطور ساخته شده و Netto آن چقدر است؟</h3>
+<div class="vat-example vat-focus"><b dir="ltr">Gegeben: 3.000,00 € brutto inkl. 19 % USt.</b>
+${faUnder("داده‌شده: ۳٬۰۰۰ یورو ناخالص، شامل مالیات ۱۹٪. خالص و مالیات را جدا کن؛ دوباره مالیات اضافه نکن.")}
+<p><b>قدم ۱ ـ هر قسمت را پیدا کن:</b></p>
+<p dir="ltr">3.000 € ÷ 119 = 25,210084... € pro Teil</p>
+<p>یعنی هر ۱٪ از Netto تقریباً 25,21 € است.</p>
+<p><b>قدم ۲ ـ Netto یعنی ۱۰۰ قسمت:</b></p>
+<p dir="ltr">25,210084... € × 100 = 2.521,0084... € → <b>2.521,01 € Netto</b></p>
+<p><b>قدم ۳ ـ مالیات یعنی ۱۹ قسمت، یا تفریق:</b></p>
+<p dir="ltr">25,210084... € × 19 = 478,9916... € → <b>478,99 € USt.</b></p>
+<p dir="ltr">Kontrolle: 3.000,00 € − 2.521,01 € = 478,99 €</p>
+<p><b>قدم ۴ ـ نشان بده 3.000 € از کجا آمده است:</b></p>
+<pre class="vat-paper" dir="ltr">Netto                  2.521,01 €
++ 19 % Umsatzsteuer      478,99 €
+--------------------------------
+Brutto                 3.000,00 €</pre>
+<p><b>تقسیم طولانی روی کاغذ:</b></p>
+<pre class="vat-paper" dir="ltr">3.000 ÷ 1,19 = 300.000 ÷ 119
+
+119 × 2.000 = 238.000   Rest 62.000
+119 ×   500 =  59.500   Rest  2.500
+119 ×    21 =   2.499   Rest      1
+
+2.000 + 500 + 21 = 2.521, Rest 1
+1 ÷ 119 = 0,0084...
+Ergebnis: 2.521,0084... € → 2.521,01 €</pre>
+<p class="krim-note"><b>غلط رایج:</b> <span dir="ltr">3.000 € − 19 % = 2.430 €</span> غلط است. کنترلش هم غلط بودنش را نشان می‌دهد: <span dir="ltr">2.430 € × 1,19 = 2.891,70 €</span>، نه 3.000 €.</p>
+<p dir="ltr">„Der Bruttobetrag beträgt 3.000,00 €. Darin sind 478,99 € Umsatzsteuer enthalten; der Nettobetrag beträgt 2.521,01 €.“</p>
+${faUnder("مبلغ ناخالص ۳۰۰۰ یورو است؛ داخل آن ۴۷۸٫۹۹ یورو مالیات وجود دارد و مبلغ خالص ۲٬۵۲۱٫۰۱ یورو است.")}</div>
+
+<h3>۳) مثال‌های رفت‌وبرگشت با توضیح</h3>
+<div class="vat-example"><b>مثال A · Netto 1.000 €</b><p dir="ltr">USt.: 1.000 × 0,19 = 190 € · Brutto: 1.000 + 190 = 1.190 €</p><p>روی کاغذ: اول مالیات، بعد جمع ستونی. با ماشین‌حساب: <span class="vat-keys" dir="ltr"><kbd>C</kbd><kbd>1000</kbd><kbd>×</kbd><kbd>1,19</kbd><kbd>=</kbd></span></p></div>
+<div class="vat-example"><b>مثال B · Netto 2.500 €</b><p dir="ltr">USt.: 2.500 × 19 ÷ 100 = 475 € · Brutto: 2.500 + 475 = 2.975 €</p><p>کلیدها برای مالیات: <span class="vat-keys" dir="ltr"><kbd>C</kbd><kbd>2500</kbd><kbd>×</kbd><kbd>0,19</kbd><kbd>=</kbd></span> و برای ناخالص مستقیم: <span class="vat-keys" dir="ltr"><kbd>C</kbd><kbd>2500</kbd><kbd>×</kbd><kbd>1,19</kbd><kbd>=</kbd></span></p></div>
+<div class="vat-example"><b>مثال C · Brutto 1.190 €</b><p dir="ltr">Netto: 1.190 ÷ 1,19 = 1.000 € · USt.: 1.190 − 1.000 = 190 €</p><p>کلیدها: <span class="vat-keys" dir="ltr"><kbd>C</kbd><kbd>1190</kbd><kbd>÷</kbd><kbd>1,19</kbd><kbd>=</kbd></span></p></div>
+<div class="vat-example"><b>مثال D · Brutto 5.950 €</b><p dir="ltr">Netto: 5.950 ÷ 1,19 = 5.000 € · USt.: 5.950 − 5.000 = 950 €</p><p>کنترل برگشت: <span dir="ltr">5.000 × 1,19 = 5.950 €</span>.</p></div>
+<div class="vat-example"><b>مثال E · Netto 8.500 €</b><p dir="ltr">USt.: 8.500 × 0,19 = 1.615 € · Brutto: 8.500 + 1.615 = 10.115 €</p><p>روی کاغذ می‌توانی 8.500×19=161.500 و بعد تقسیم بر ۱۰۰ کنی.</p></div>
+
+<h3>۴) دقیقاً با ماشین‌حساب چه کلیدهایی بزنم؟</h3>
+<div class="vat-example"><b>از Brutto به Netto ـ مثال 3.000 €</b>
+<p class="vat-keys" dir="ltr"><kbd>C</kbd><kbd>3000</kbd><kbd>÷</kbd><kbd>1,19</kbd><kbd>=</kbd></p>
+<p>نمایشگر: <span dir="ltr">2521.008403...</span>؛ در فاکتور تا سنت گرد کن: <b dir="ltr">2.521,01 €</b>.</p>
+<p>بعد مالیات:</p><p class="vat-keys" dir="ltr"><kbd>C</kbd><kbd>3000</kbd><kbd>−</kbd><kbd>2521,01</kbd><kbd>=</kbd></p>
+<p>نتیجه: <b dir="ltr">478,99 €</b>. کنترل: <span class="vat-keys" dir="ltr"><kbd>C</kbd><kbd>2521,01</kbd><kbd>×</kbd><kbd>1,19</kbd><kbd>=</kbd></span> نمایشگر تقریباً 3000.0019 می‌دهد؛ اختلاف 0,0019 € از گردکردن سنت است و مبلغ فاکتور 3.000,00 € نوشته می‌شود.</p>
+<p>در بعضی ماشین‌حساب‌ها ممیز نقطه است: <span dir="ltr">1.19</span> بزن، نه ویرگول. از کلید <b>%</b> استفاده نکن، چون در مدل‌های مختلف نتیجه‌اش فرق می‌کند؛ همیشه 0,19 یا 1,19 را مستقیم وارد کن.</p></div>
+<div class="vat-example"><b>محاسبه زنجیره‌ای نیرو</b>
+<p dir="ltr">2 Kräfte × 8 Stunden × 20 Tage × 25 €</p>
+<p>قدم‌به‌قدم و با نوشتن نتیجه میانی:</p>
+<p dir="ltr">2 × 8 = 16 Stunden pro Tag<br>16 × 20 = 320 Personalstunden<br>320 × 25 € = 8.000 € Netto<br>8.000 € × 1,19 = 9.520 € Brutto</p>
+<p class="vat-keys" dir="ltr"><kbd>C</kbd><kbd>2</kbd><kbd>×</kbd><kbd>8</kbd><kbd>×</kbd><kbd>20</kbd><kbd>×</kbd><kbd>25</kbd><kbd>=</kbd><kbd>×</kbd><kbd>1,19</kbd><kbd>=</kbd></p>
+<p>در امتحان فقط جواب آخر را ننویس؛ هر نتیجه میانی را در یک خط جدا بنویس تا مصحح روش را ببیند.</p></div>
+
+<h3>۵) مثال فاکتورها</h3>
+<p>همه نام‌ها و قیمت‌ها فرضی و آموزشی‌اند. در فاکتور واقعی، ردیف‌ها معمولاً Netto هستند و مالیات یک بار روی جمع Netto حساب می‌شود.</p>
+
+<div class="vat-invoice"><b>Rechnung 1 · Personal / فاکتور نیروی انسانی</b>
+<div class="vat-scroll"><table class="biz-table"><tr><th>Leistung / خدمت</th><th>Menge / مقدار</th><th>Einzelpreis netto</th><th>Gesamt netto</th></tr>
+<tr><td dir="ltr">Objektschutz, 2 Kräfte × 8 Std. × 20 Tage</td><td dir="ltr">320 Std.</td><td dir="ltr">25,00 €</td><td dir="ltr">8.000,00 €</td></tr>
+<tr><td colspan="3"><b>Nettobetrag / جمع خالص</b></td><td dir="ltr"><b>8.000,00 €</b></td></tr>
+<tr><td colspan="3">zzgl. 19 % Umsatzsteuer / مالیات</td><td dir="ltr">1.520,00 €</td></tr>
+<tr><td colspan="3"><b>Bruttobetrag / قابل پرداخت ناخالص</b></td><td dir="ltr"><b>9.520,00 €</b></td></tr></table></div>
+<p dir="ltr">Rechenweg: 2 × 8 × 20 = 320 Std.; 320 × 25 € = 8.000 €; 8.000 € × 0,19 = 1.520 €; 8.000 € + 1.520 € = 9.520 €.</p></div>
+
+<div class="vat-invoice"><b>Rechnung 2 · چند ردیف خدمت</b>
+<div class="vat-scroll"><table class="biz-table"><tr><th>Position / ردیف</th><th>Netto</th></tr>
+<tr><td dir="ltr">Objektschutz 160 Std. × 25 €</td><td dir="ltr">4.000,00 €</td></tr>
+<tr><td dir="ltr">Empfang 80 Std. × 25 €</td><td dir="ltr">2.000,00 €</td></tr>
+<tr><td dir="ltr">Technik / Kamera-Service</td><td dir="ltr">500,00 €</td></tr>
+<tr><td><b>Nettobetrag</b></td><td dir="ltr"><b>6.500,00 €</b></td></tr>
+<tr><td>19 % Umsatzsteuer</td><td dir="ltr">1.235,00 €</td></tr>
+<tr><td><b>Bruttobetrag</b></td><td dir="ltr"><b>7.735,00 €</b></td></tr></table></div>
+<p>اول ردیف‌های Netto را جمع کن: <span dir="ltr">4.000 + 2.000 + 500 = 6.500 €</span>. مالیات را روی جمع بگیر، نه اینکه Brutto هر ردیف را حدس بزنی.</p></div>
+
+<div class="vat-invoice"><b>Rechnung 3 · مبلغ توافق‌شده 3.000 € Brutto</b>
+<div class="vat-scroll"><table class="biz-table"><tr><th>Position / ردیف</th><th>Betrag</th></tr>
+<tr><td dir="ltr">Sicherheitsdienstleistung netto</td><td dir="ltr">2.521,01 €</td></tr>
+<tr><td>19 % Umsatzsteuer</td><td dir="ltr">478,99 €</td></tr>
+<tr><td><b>Bruttobetrag</b></td><td dir="ltr"><b>3.000,00 €</b></td></tr></table></div>
+<p>اگر مشتری از اول گفته «جمع نهایی 3.000 € با مالیات»، در فاکتور دوباره ۱۹٪ به 3.000 € اضافه نکن. اول با تقسیم بر 1,19 خالص را جدا کن، بعد مالیات را با تفریق پیدا کن.</p></div>
+
+<div class="vat-invoice"><b>Rechnung 4 · ماهانه + هزینه یک‌باره</b>
+<p dir="ltr">Monatlich netto 4.000 € + einmalig netto 1.000 € = 5.000 € Netto im ersten Monat.</p>
+<p dir="ltr">USt.: 5.000 × 0,19 = 950 € · Erster Monat brutto: 5.950 €.</p>
+<p dir="ltr">Ab dem zweiten Monat: 4.000 × 1,19 = 4.760 € brutto.</p>
+<p>هزینه یک‌باره فقط در ماه اول است؛ در ماه‌های بعد دوباره آن را جمع نکن.</p></div>
+
+<div class="krim-note"><b>چک‌لیست امتحان:</b> ۱) Netto یا Brutto؟ ۲) فرمول را بنویس. ۳) نتیجه‌های میانی را جدا بنویس. ۴) تا سنت گرد کن. ۵) با عمل برعکس کنترل کن. ۶) در جمله آخر Netto، مالیات و Brutto را هر سه اعلام کن.</div>
+</div>`;}
+
 function vatNum(id){const el=document.getElementById(id);return el?Math.max(0,parseFloat(String(el.value).replace(",","."))||0):0;}
 function vatHome(){clearInterval(masterExamTimer);document.getElementById("gameWrap").innerHTML=masterHead()+
 `<section class="biz-hero"><div class="biz-hero-in"><span>🧮 NETTO ⇄ BRUTTO · PRÜFUNGSFORMEL · VERKAUF</span>
@@ -476,7 +604,7 @@ function vatHome(){clearInterval(masterExamTimer);document.getElementById("gameW
 </div>
 <div class="vat-bar" dir="ltr"><span style="width:84%">Netto 100 %</span><em>USt. 19 %</em></div>
 <p dir="ltr"><b>Merksatz:</b> Vorwärts mal 1,19 — rückwärts durch 1,19.</p>${faUnder("جمله حفظی: رفت ضربدر ۱٫۱۹، برگشت تقسیم بر ۱٫۱۹.")}
-<p class="krim-note"><b>⚠️ دام امتحان:</b> <span dir="ltr">Brutto − 19 % ist falsch!</span> چون ۱۹٪ روی Netto حساب می‌شود، نه روی Brutto. مثال: <span dir="ltr">28.560 € × 0,81 = 23.133,60 €</span> غلط است؛ درست: <span dir="ltr">28.560 € ÷ 1,19 = 24.000 €</span>.</p></div>
+<p class="krim-note"><b>⚠️ دام امتحان:</b> <span dir="ltr">Brutto − 19 % ist falsch!</span> چون ۱۹٪ روی Netto حساب می‌شود، نه روی Brutto. مثال: <span dir="ltr">28.560 € × 0,81 = 23.133,60 €</span> غلط است؛ درست: <span dir="ltr">28.560 € ÷ 1,19 = 24.000 €</span>.</p></div>${vatWorkedHTML()}
 <div class="academy-card biz-calc"><b>🧮 ماشین‌حساب رفت‌وبرگشت</b>
 <p>نرخ در خدمت امنیتی این تمرین ۱۹٪ است؛ اگر صورت سؤال نرخ دیگری داد، همان نرخ را وارد کن. فرمول کلی: <span dir="ltr">Faktor = 1 + Satz/100</span>.</p>
 <div class="biz-fields">
