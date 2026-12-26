@@ -312,7 +312,7 @@
   .t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 148px)}
 }
 
-/* ===== v110 compact HUD: text never covers the scene =====
+/* ===== v112 compact HUD: text never covers the scene =====
    Small translucent chips at edges; centre stays clear for the
    characters and physical buildings. Prison = small bottom sheet. */
 .t3d-hud{max-width:min(30vw,170px);padding:4px 7px;font-size:10px;opacity:.92}
@@ -370,7 +370,7 @@
  .t3d-wanted{width:min(280px,66vw)}
  .t3d-prison{width:min(320px,80vw);bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
 }
-/* v110 cloud fix: minimap/steal/radio never overlap */
+/* v112 cloud fix: minimap/steal/radio never overlap */
 .t3d-minimap{width:56px;height:56px}
 .t3d-steal-btn{left:auto;right:8px;transform:none;
  bottom:calc(env(safe-area-inset-bottom,0px) + 218px);
@@ -378,3 +378,49 @@
 .t3d-radio-hud{width:min(64vw,340px);bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 .t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 .t3d-joy,.t3d-btns{z-index:18}
+
+/* ===== v112 HUD no-overlap (cloud + phone): edges only, centre clear ===== */
+.t3d-hud{top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;right:auto;
+ max-width:min(27vw,150px);font-size:10px;padding:4px 7px;z-index:8}
+.t3d-minimap{top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;
+ transform:translateX(-50%);width:52px;height:52px;z-index:8}
+.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;
+ transform:translateX(-50%);max-width:46vw;font-size:10.5px;padding:3px 9px;z-index:8;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3d-nav-label{display:none!important}
+.t3d-close{top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;left:auto;z-index:9}
+.t3d-face-btn{top:calc(env(safe-area-inset-top,0px) + 40px);right:8px;left:auto;z-index:9}
+.t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 86px);left:8px;z-index:8}
+.t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 76px);right:8px;left:auto;z-index:8}
+.t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 108px);right:8px;left:auto;z-index:8}
+.t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 140px);right:8px;left:auto;z-index:8}
+.t3d-toast{top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;
+ transform:translateX(-50%) translateY(-6px);max-width:min(48vw,270px);z-index:11}
+.t3d-toast.show{transform:translateX(-50%)}
+.t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 126px);left:50%;
+ transform:translateX(-50%);width:min(280px,58vw);z-index:11}
+.t3d-radio-hud{left:50%;transform:translateX(-50%);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 148px);
+ width:min(58vw,330px);z-index:9}
+.t3d-steal-btn{left:auto;right:8px;transform:none;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 196px);max-width:42vw;z-index:10}
+.t3d-prompt{left:50%;transform:translateX(-50%);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 232px);
+ max-width:min(72vw,380px);z-index:10}
+.t3d-companion-bubble{left:8px;right:auto;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 240px);
+ max-width:min(44vw,240px);z-index:8}
+.t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 148px);z-index:12}
+@media (max-width:480px){
+ .t3d-hud{max-width:26vw}.t3d-minimap{width:48px;height:48px}
+ .t3d-radio-hud{width:min(62vw,330px)}
+ .t3d-companion-bubble{display:none}
+}
+@media (max-height:500px){
+ .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 70px)}
+ .t3d-radio-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 128px)}
+ .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 196px)}
+}
+/* v112 equipment inventory */
+.t3d-eq-item[disabled]{opacity:.45}
+.t3d-eq-preset.on,.t3d-eq-item.on{background:#c9a227;color:#14100c}

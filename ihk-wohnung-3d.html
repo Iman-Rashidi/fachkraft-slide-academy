@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>شهر سه‌بعدی IHK · IHK Security Life v110</title><meta name="theme-color" content="#0b0f14">
+<title>شهر سه‌بعدی IHK · IHK Security Life v112</title><meta name="theme-color" content="#0b0f14">
 <style>
 /* IHK Security Life Sim v107 — third-person 3D prototype UI (phone-first) */
 .t3d-overlay{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none;font-family:inherit}
@@ -317,7 +317,7 @@
   .t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 148px)}
 }
 
-/* ===== v110 compact HUD: text never covers the scene =====
+/* ===== v112 compact HUD: text never covers the scene =====
    Small translucent chips at edges; centre stays clear for the
    characters and physical buildings. Prison = small bottom sheet. */
 .t3d-hud{max-width:min(30vw,170px);padding:4px 7px;font-size:10px;opacity:.92}
@@ -375,7 +375,7 @@
  .t3d-wanted{width:min(280px,66vw)}
  .t3d-prison{width:min(320px,80vw);bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
 }
-/* v110 cloud fix: minimap/steal/radio never overlap */
+/* v112 cloud fix: minimap/steal/radio never overlap */
 .t3d-minimap{width:56px;height:56px}
 .t3d-steal-btn{left:auto;right:8px;transform:none;
  bottom:calc(env(safe-area-inset-bottom,0px) + 218px);
@@ -384,30 +384,77 @@
 .t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 .t3d-joy,.t3d-btns{z-index:18}
 
+/* ===== v112 HUD no-overlap (cloud + phone): edges only, centre clear ===== */
+.t3d-hud{top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;right:auto;
+ max-width:min(27vw,150px);font-size:10px;padding:4px 7px;z-index:8}
+.t3d-minimap{top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;
+ transform:translateX(-50%);width:52px;height:52px;z-index:8}
+.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;
+ transform:translateX(-50%);max-width:46vw;font-size:10.5px;padding:3px 9px;z-index:8;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3d-nav-label{display:none!important}
+.t3d-close{top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;left:auto;z-index:9}
+.t3d-face-btn{top:calc(env(safe-area-inset-top,0px) + 40px);right:8px;left:auto;z-index:9}
+.t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 86px);left:8px;z-index:8}
+.t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 76px);right:8px;left:auto;z-index:8}
+.t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 108px);right:8px;left:auto;z-index:8}
+.t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 140px);right:8px;left:auto;z-index:8}
+.t3d-toast{top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;
+ transform:translateX(-50%) translateY(-6px);max-width:min(48vw,270px);z-index:11}
+.t3d-toast.show{transform:translateX(-50%)}
+.t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 126px);left:50%;
+ transform:translateX(-50%);width:min(280px,58vw);z-index:11}
+.t3d-radio-hud{left:50%;transform:translateX(-50%);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 148px);
+ width:min(58vw,330px);z-index:9}
+.t3d-steal-btn{left:auto;right:8px;transform:none;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 196px);max-width:42vw;z-index:10}
+.t3d-prompt{left:50%;transform:translateX(-50%);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 232px);
+ max-width:min(72vw,380px);z-index:10}
+.t3d-companion-bubble{left:8px;right:auto;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 240px);
+ max-width:min(44vw,240px);z-index:8}
+.t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 148px);z-index:12}
+@media (max-width:480px){
+ .t3d-hud{max-width:26vw}.t3d-minimap{width:48px;height:48px}
+ .t3d-radio-hud{width:min(62vw,330px)}
+ .t3d-companion-bubble{display:none}
+}
+@media (max-height:500px){
+ .t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 70px)}
+ .t3d-radio-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 128px)}
+ .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 196px)}
+}
+/* v112 equipment inventory */
+.t3d-eq-item[disabled]{opacity:.45}
+.t3d-eq-preset.on,.t3d-eq-item.on{background:#c9a227;color:#14100c}
+
 </style></head><body>
-<p style="position:fixed;z-index:999;inset-inline:10px;bottom:8px;color:#fff;background:rgba(0,0,0,.55);padding:6px;border-radius:10px;font-size:12px">نسخه مستقل v110: عکس چهره داخل همین فایل است؛ با احتیاط ارسال کن. · Standalone v107: Das Gesichtsfoto ist in dieser Datei; vorsichtig teilen.</p>
+<p style="position:fixed;z-index:999;inset-inline:10px;bottom:8px;color:#fff;background:rgba(0,0,0,.55);padding:6px;border-radius:10px;font-size:12px">نسخه مستقل v112: عکس چهره داخل همین فایل است؛ با احتیاط ارسال کن. · Standalone v112: Das Gesichtsfoto ist in dieser Datei; vorsichtig teilen.</p>
 <script>
 window.FACE='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEmARgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDWooor5M/QgooooAKKKKACiijGaAClApcU4YoFcQLTglPUVIqigVyIJTwntU6xAjNTLBlc0mMqeXSeSauLGG7U1gFPSkMriAetLsAFTEnGarm4TPJxT5DJzSDZmkMdSpIhHWmSzxqpyeafIwVRETJjtUZWmtdxEH5xUZuFPQg1XIx+0Q8rSUgmQ9WFLvU96VmUpBRSkUlIoKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiikJxQAtG4AVBJMFHWqE9+qAksAKajciU7Go0yjqaj+2Rg9R+dcZqPiiGAld2cVzl144jjY/NiuiFBs5KmKUT1lb2En74pft8YP3h+deLt8QIh/HipoPHRuCFVhj1zVSo2MVjYtnt9tfRkYJFaTXEaW+4YNeW6NrclwqnfkH3rq4dR3R7HY49a4qjsd1OV0b0V6ufuii6k2Rb+PzrCW8VW4em32oH7Gf3h6VCkaPYq6j4njsEZnYY9zXNN42t7gExsAfrXNeLp3lhaJWYe4rzSW5uLQ4DsDXoU4Jxuzxa9eSlY9ePxBkt5mjZ8hTjNUbj4lRyTFRPivK7rU/LsGLgtI46+lcVNfzi5OC9dkMPFo5JYuaZ9FJ4wknAZJhj61ftvF7L8smSPWvnWy12+t2GHYrXZaJ4kN6PKmJjPr61MqKKhipM9ug1wSqHWT8M1qWuqF8AmvJLLVFinAEpI9q6qx1IuRtJIrnnTR6FKu2ekQ3SuOtWAQRkVyVlfkgZOK3rW53Y5rllGx6EJ3NCikByM0tQahRRRQAUUUUAFFFFABRRRQAUUUUAFFFFACE4FQSSgDrTpG4rMu5iFIBppESZBfX4jU81xer6xKQyqTitXUJS2cmuZulRnPIreFkcVZt7HMane3LZIBrmbhriRiWB5ruri2jYfw1l3NijLhdua6I1lE4pYVz1ODnt7kuWUtg9K2tDiuFIDgn61pm2jUbWUZFWLby4mHyjFZ1cQ2tAhg9Ts/DshgVVLkjrzXXx3x28YrgLC5wF210FtcM4AUMa4Kmp6tNW0OlF4vrSzTCWEqTgYrKgt55mwqvW0mlz+RudWFYm1jg9eQzEhVOa5KfRpJD+8HNepajYxoTleR61y+oRkNxxW9Oq7WOWph03do4t9AVx8wz9azZ/DVospeRQPbFdZdXAtYyxauYvNQnupdkS9eK7qdSVtzkqUIdiodG0tBwBn6UsdnaxNiMxjPoa2NO8PT3mDMcA1tReBIZBhXYE9xVOsZ/V12MSzijUhlIJ9K6nTrzy8ZXHpWfd+C9SsY99qTJjsazrbUpbe6+zXkRjcHHzDGalzuaRpW2PRrS5DqCDit6zumBGTXCafeuxAUDHrXTWc5ZRzzWMn3Omm7HcWs3mRirNYmmzkAKa2V5XNYnZFjqKKKCgooooAKKKKACiiigAooooAKQ/dzS0knERNAmUp5QAawr+52KSTxWheS4zXKazcSbPLj5ZuBVIxnIytQ1GSSUxQgsfaqUWialc/vJX2KegqxdalpfhqzNxeMslwRnaT/jXE6t4x8T6tbySabEI7dOcqnaumNNyOKpXUNWdfL4eYRfNcHd35rGu9Eu4NzI7N6V5vF4j1i9dzNqTw465Y0638XavDerbQ3fnjO0E5OR+Naywk7XOSOZRk7JHUSzTQSlZkIIOKVZ94+XrRcaldwxRvqOnsqOM+ZgAGl0660e+vPJS5VHz0JrH2bR0qr1Oj8Px/arhYpGK5r1LRNGibGUBrzX7IbB4pbclhxyK9W8ItLdW6s3XArjqI7aDb3Ot07R7ONQTED+FaN9b2yWhCxr09KWCGRYwD0pL5C9sQM8CsuU6rHnXiC3CMzKOK881CcZbg8V6brGWhZXA9K8u8TTGxJ8mItn8adKOpnVdjmr2CS6kJL7U96xZtQstOl8sAPIDzioNTudcvbkxrC0UXqBit3wN4b0ufV1/tefezdAx716lKEWeXWrW6GH/AMLCe2nEFrDl+gUjmpF+K+rWj/vrHGOny1F8TfCsnhvxONQsogYCNyEDjNcFNdXmr/u/K/edBtGK6/q9M8iWLq8x7PovxmiuSFvrQog/iIGBW/ctoHiywFzazQi46/KeayvDPg7TLH4bNJq8ca3DqSCwrhINL1bT9Zkl0l3MW7gAkiuepThHVHoUq05bo76wSWymaCUE4PBrqtNcMw61zOkzXl3ChvbVg44LYxXY6ZbISv7thx61w1ZI9OkrnQ2BPBxW9CflGax7OIKoUAgVrxfdFYKZ0pWJG4NKDTZT8gNC8rmtBodRRRQMKKKKACiiigAoooPSgBD0pJv9TS9RSyrmICglnPXyk5xXI6xO9spdELyfw138lkZjgCqx8OxFxPOgKjsatGEzwjUdC1W8uv7Qv1do852e1dPo1xpX9gS2XkojOu05xXoWsPpy27RtCuAMYxXlmqWsH9pPJaqVXPABrphU5TgqYdzZ5brng7VodamjtkZ4mb5WXgVu+E/h/dRXyX2oEKiHIU11m2ZzuZxR/pEj+WGbj0NdKxWhzRwMYO5a8QBruBbZDFsUYA2jisO38N6fGu5g3nHnKtjmt2DSXmYSS7s/WtbT9FSe9XIOAcVzVKq6HZGkQaHpVw9uBMWbBwuT2r1/wbafZ4hkfnWNY6TFHHGAuK6nTkktsAcCuOWp30VY7CGJHHIqrcxnLAir9gA8ak+lLeWzcnFQ4m1zgda0kyIzpmuA1bTBIpWSMEjkZFeySRo6kMM1yuraRGW3Fc5NRsU6Vzxm7tY8lGhAP0rDntTb3AeIMp9QcV7Dd+GYZkLBOa5i80NIpGjkj+hrWNVpnDUwzOOe+lvIRb38Ynjxgbhkj86htbHSrWfzILNQ+e4Brpz4fDN8lOXw2+4V1+2Zg8GuxlTTzXeI3bC9No6VsaVpkJAQxjnqcVdtfC5aReua6Sy0NoMYPNctSq31Omlhmtxmn6TCzAeUAPpW9HYQxqAEFLa2zxkc/pV8R4xmsHqdKglsRLbIE4FP2YHFWo0UjkZ4qKRQDSSsVYryj90faljI8oGklGUIqKB8/L6VuiepYopccUlMYUUUUAFFFFABSE0tMzwaABCd1TMMgCo48KmamAywpomTJbeHJHFP1CJhblR0xVy1QHFW57VZoiMdqo5WzzDU9NluXbAJzXOXHhSZmJ3bfavUrrTmjc7RWNdWc7OSM4oGjz5PCuw5kbIqzDo9rbf8stx9a6sabM7EOuRVq30gfxrx6UFezucxb6SZmyEwp6Vu2WjxQYYLg1sJYpGoCoBj0pSu3ip3KUEizaQgleOBzWtbwiaYLjis6CRUh/CtfSAWuA7HKHtQkUtDqNPgCRqccCrd2o8o8dqbG6LGAB2pZJVZSDzT5SrnK3pMchCcDNZ9388Hzc1oamNrlvesp7qN12kCudnQmMiiR1wRVPUdFt7mFiYxuxwa0rdosjK1prDFIhYKMUWK3PNX0aS3fITIqWK2XIDJzXcT2SSH5F49KzpdNAkBCU7shpGXBbKoBVea0YbfOCRUqWhUj5MCr0cSgdKlgVUtSzYAp7WbAVowxgDdinSEbKkDL8to+c1VlJrQn5rOmFCBlYnOQaq2z/6WVJqzxurK8zZfnHrW8NjB7m8cUyo4n3KMmpKosKKKKACiiigBD0qMHORT3OBVZH/0jFAmyeZ/LhQepFXFAO3A4xWXqL7XgHqRWsuDGhA7VSMpsvwnYAakn1FVQKrYPqKpM7CPgmo4AjHdIAee9XoY2uXQzTjnnPc02W1XbyoqzbbHbaFCgU6brikaQRlPbquSFAqAjFabmPZ8xrOndASAaRsREkDisrULoQAtnBqzd3YRMAgH2rl7u4kv9WjtUJO44NJAdHo32m8jaQgsgPeu10e2O0A1Np+lWemeGIydoZlyfyqk+t2tvCwtyCwqjP4tjqB5UVv89ZNK0Je3MqcD2riW8ROwweR6VpW3ixUsPKcAmk5IFTYzVc7DXOzW8gBdCfpVufVlurvGRtzWikSTWuQo5HWudHUkcompPDKyOxzWvpF/cybtzkqRwDWDrtobS7MpHBNTaVqARVWmUdpblmwM9ana37kc1mWt8hIwa1knVkzxUksabYGLlahMAUcVfSVCmKa0StyDTZJS6Liq8jVdmj2gms+c7VJNQxoifkVQuB1xU3mlpCM1WuT8hNJbjZQZjvODWQDu1MJ3JrSZ8M1YIuQmuIScDdXRSRyzdpHTxZUBTU9MkC5Rk6ECn4+WmbXuFFFFABRRRQBHIeDWe0m27Xmr0p+Wsi4fbcqfeqRnJ2LWryAT249cfzragb/Rlz6VzOtTgS2p9hW/byeZYxn/AGRVNaHO5XdhJp283CscelWbNWf5mPFUwB5mcVcSUImBUXNeU01lCrhOKjec5yTVATvv45FDyFjii5cETTMJEJB5FYk0pRiS1W55jCpGetYt1IWUnNNGhQ1O9wpwxqnoVwketRzyAHBzzV63057mYvIMp71mazavYBpoAQvtVIlnT+KPHsFrp5RpxGFGODisfR9XivtPN5a3CzxsTnBzg968M8calLfI9uszhunWsnwL4j1nw1cmCVne2ZskNyK6VSvC5x1MWqcrdD6IbWgGIz3p8WriYeWG59a8tPi23nYyhyOeQDUo8TLIPKgc7jxkGuX2R1LExaO61bx1ovh91ju7hfNJ9a7Dwv4ysdVtUlgmV42HGDXzzrngZtctm1A3rtIedu41c8F3N14WcWk8jGMcZJqqlKKhdbk08S3O3Q988V3EU0S7G5zWFDBPCiy4IFVdEmk8Qakuxi0anJPWu8OmkxFAgwB6VyHczIsb0HAJwa6G2u8oATXJ3Fs1pdMTxzU1veuhHzHFFyGdnDfxtII+M1eEo6g1zNq6SsrqRurZjbAyTRzAWppcx1my/vFK1JPNkY7VUMuDSYiu8ZR89Kr3P+qzV1n3DpVC6zg80ktSZbGRO2xXz6Vys8u6/XH97k1u6xKYY+DjPFcyEZrgMMnJrsorQ86pL3j0WwR5bFHbkAdamb72BUWkOzaSqHsKn24BNQ9zti7oZRRRSKCiiigCvMcCsO8P75R71tz9Kwbw4mX/AHquJjMb4iUpDbyZ6LWxoVz9p0pQOoGKx/ETFrCH020eGrhosBPunitGtDkT946VfvE08Gl68nFJkA8nFYHWhfNdBgAVBJcHfzwahurqSNiq4xWbJcPIeTig0RduLrsaoKTPchQOCaYA80gQZNdBpunLDF5kg9+aY7hCiRIFIFYviF4v7Okyo71pazqdnY2MkzOoK+9eL+IPHF3qVxLb2v3AMAiuilSucOKxMErHFeLDbRa000cgJB5Fc1fatGq/uRzS6tcs88kkhJYE5zWKctyRXrUqS5T52tWuy5Zarcy3XlHgGtCXXhZTPFGctjrXOQ3BhuNw6iqnmm41IliTmhUUQsVM6638XX8UAXzHwT0zXY+Gr+HVLhEuiSSRzmvN/I8m3GR+daOi38tvqG6NuM8VFSgjpo4uSlqfXnhJLC3tI44AA/GSK7Q4xXzT4f8AGk9iVeSQ4+ten6T8QrW7ijDSrk+9eZVwttT6CjjYTO01OxEkZYLz9K5OUGOfaRjBrqLLXLa5iDblP41W1WxS4hNxCBxzxXC0d0ZqepWsLnCgVuRXG+LbmuMhlZJwM4wa1Yb5lGCeKRq0dCGAOTzWZcz4k4NRGcumVJqswKnJOT1oMpaGnbzAg/SqF5PgmqY1EtKVHGBiq9xcFkJJpxV2YudzI1aXfIFz3rEaXy7wLmruozqZsN3rKu4jHKkiHOetdsEedVfvHpehTefp4I9K0ZBhaxPCc6vpOO4ramYdqxlud8NiKiiipNUFFFFAFWfoawL8gSKT610E/Q1zmqfcNXEwqE/iNFk0KCXtsrH8NXOyQhjgD1ps2pNdaX9kc8qMCudtbmaLUWtkPJGK6I7Hn1HqeuW1wk8fBB+lE0XmDGelc/oV00Vt5EhwevNarz/uiAc1yy0Z3Q+Ehm6Gs2SQiQinyTzNIUHSmKh80lhn3pGiZoad5UCG7nICjnmszW/HRiSVLT7o4BFYvifU2ghWDzNqn0NcH4h1u30/QRBACZZeScdB0ropU7nnYrEWE8UeJpr20fMp564Ncbpl+WLjOfrTYpfttpIrvyq45rAtbs2txMPTIr2IUlY8WrVuR6nK0l7Nkcc8VWtysx2+lXdSlgkgBQfvSM5rMsiRL8xxzVbHPbmKl3GY5iKjssi7BI6c11S6VZ3kgkdlBx602fR4IZsqynjtR7Qr2MihcXfnJjGOKfpsJiAf1GKpzq3mmPsO9bWlxI9lkkZApXuNRsaS3RisCgOSBxUNlrV1BKPnIx05qO1gZrotn5e9Z+qDbqK+UQF3c81Nr6FJuJ6roHje4jh8l5iAeM16l4U8aC6T7NcsCp4BJr5nEr2VqsqAn6V0ekeIZE8uVHIYds1yVsLCx2UMfODsfSOoWcXmLeQEFepAqsJvl6VieENfXVbAQO2Xx0NdIIFU/NXj1YcjsfTUK/tIEkEp2imz3ITJp5IQdqy7yZC5Bwe3FTFGknZFaa63zkAge9VpLposox4I61Q1dzAhyfl7VXeZp9JVt2QK0itThqT1GzfvbwMemarXsmLgL2FNScfZ2GeRzUILPHvcHk4rtitDinqztfC87R2vAPNdKGLHNYnh6MLpaHFbajFc09z0KT0HjpRRRUnQgooooArzjiue1NflNdFMPlrC1JfkNXExqLQ5qWFYtPkuP4gaxtGdW14TzjIzxW/NC0tjLGDx6VzKMLW4Ck4IPeuiJ501qdd5zIzzg4QHpS2muCaPcpwNxWuabUpJZvJ3HYeDTZbmG1iAjZQAc1nKl1NFVsrHbtdRLGHkxk1bSRXsmYEYIrltN1CG+jWCVc4711UsEY04CLAUCsnG2h0Rd43PJPG9wYr5XeYiNT0/GvO9d1r7a4ZDiOMELn0rtPiZNEsRjVfmB6/jXjl5eOU2c4HFephadzwsXU1aLsWrm3myzAqw9aoS3zTTuYFbJPYUadpU1/L0O012lh4agtolZ0ycdxXU6nJsclKk5vU5u00jUbsBsPzzW7Z+D7qbBeNvxFdXYX9np+BNb8DjpXYaX4p8OOoWSMA+4rJ1Gz1aOHprc87Hgx9ozvU/7IqW38G3UzYy+PpXq8fiXwt6J+lOXxb4RjPyYP4CsXc7lCgeVy/Dm6b7pY1nXPg3VdOJCJIw9hXuH/CU+HWGYyoqGXxFoNxBwMn6UKbRnOjRex8+3cOr2QKrbP8AgDXM3st4r+ZMkisOxFe867q2jqGZYjntxXF3cFnqqFmtsZ74rSNWz1PMxOGvscTYa9lEin5XuDV4XccV2jW7Dax9elZus+H57GVp4lIjHNULaYgjNdOk1c85pw0PefhRfzTeJAjvlOO9e2XfAxXzx8JLsJrZfPAxzXv89wgiEzsAMda+exiamfVZZJezKV/f+TiMttJrnLu+FtcCQ3HLnOCan1m4MoMqHcB6VwerXrz3gAOGFKnG6Na1Y6DWL/7RLGu4bT3zVRNR+zRvDnAbgc1jXtywsYVQHzBjNZz3Ez3Makk81uqdjzpVLs6WGc/Nxwec1pxEy26LjqazYYla3XJ5IrZ0qMtqUMJUlc1tayBas7vSF8vTI1x2rSU1BEipGqqMYFWFFcsj0qWw+iiioOhBRRRQBFKPlNY2oJlDW24yKzLxMoeKpGc1oc6q7UcHvXMa7ZopEqOM128Fp5zMpHWsDxFpbwpjBK5zmrhP3rHFVh7tzhHvTFModsdqrCaS61E9Wi7kVU1uQi+SGIbmz0FOurgWGhBIyPtDdQOtd1rnmOqddodwBcjsBXbSaqkViydeK8f0jVWj2q74ccmt+81aT7KzbyBj1rmnSvK51U8TaFjkPiLfRyzHDjce1edabp0uo3nllCRnnit/WpGv9VZ2fKrnFXfDcKR3LPjrXpQXJA8qo+eZs6ZocdpAoSPt6VoTxssXK8CtPTkkcgtGQvY1qz6dFNZkgDJrhlU1PRjtoea6rcfIQpziueFzOkuFDZrstZ0kwB8p+NcdPi03SOQTngV10nc8+tOaZYe6KJlZiTjnmqsNzIMnzG9aoGZmbI71cigl2kGM5xXTyI5vbTNOw1FpcgzHI7ZrYsL12O1SS3pXEWkrQXeOnPNdhoCNNqPyKWBPaueqranTSqN6Gpc28l5HtAJb0rodF0ZP7OCyxknHetKx0B5Zg6RnBHOK6fSNJ2SmNh8orzqlY9mlRPPPE2hxNo7KErxS9tpLS9dQpxnivpzxXDBDaNFxk9q8N1qyBvi4jyAetdOFqnn4+lqXPAOovY36AHG48ivb59dE+miLzF5HrXz9o7eVer5f3geBXeWmqF7B0dsSLjiqxNHn1DB1+RWOofVpLaByxJQ8VzJuUn1fzd3Y8VbuLjzvD+5Rlh6Vysc8h1RQvXoawpUbGlStqdALsS3jAtwAackEssxlQHaozurP1O4gsoRtI3txW14ek8zQpklPLg4JrodOxj7Uv6fJJLHvzuC967Tw2oluPNb+HpXG+H7aWWY2SKWLNXo+k6YbKPYRz3rnqOyOvDtyZ0MbBgO9WVIqtCmAKtKOK427nrwVkLRRRSNQooooARulUblcqavnpVWdcg00TIz7MrHc4NQ+JIkubPyo8byMCnOjLLkVDdszKp7iolo7mE1eNjhPF3hI6Jo8F/IvzPyTj2zXls16bi/Kn7o4FfRnib/iZ+D38/BCx7R7YFfP+kaMLnWpoGOGVyce2a9Si7o+frx5WyG1bZc+fuyPSn6nqskyGKAFs8YFUdUSS21R7OI81GsflRIpOZieldSprc5nUKFxDNbn/SEKH3rR0ORN5+YYrZ1qK3h8MwGVQbqYDC9+tc1bQzWpwQQT2rWS0sZwqanXQavKs/kxnOOAK6O11B5LYRA5lznbXA25ljJlYYPWul0KSSZmmAJx3rz6lK530qpNrMcjqfMUivNNZjP2poyCMc4r1W9+0zW5kMJ2dM1z2p+F7mWFbiVeX6DHatqV0Z4j3jhbaxkuJVSKMscjpXY3+lx6dpRGMyBRn2q1pmmNazrlQM9OKsataSXVsI1OT/GfStnUZkqR5h5TtfHap616d4J0yQhJXj4JHNYNnonm6j5ccZZs9AK9V8OaTJZwJE0ZDLjIrKrNuNjajTSlc7rRNMi+zknAyKsNai2eRkGcDNZFxrn2Ew2yDDORUGs6leW8O/acOOteVOi2z2YYiKRx3jfVAQ6qOR+leU3E24SSPziuo8U3k0tyWXJycYrHhtYLyMI5Ck8GvQw1LlR5WKqc+pnW9j5gF3aguV5IWuv06GzvYz5QKzAcqT1rF0+yazuTEG+VulWLC6QasYWBhnH3Tng11vU4IuzuWb24eG1e1T7wPQVlyRpPbwS2zbp1I3qO3NdDLZrcRte9GHDL61B4Z0/zdcuFiXcMM3PYAVFjSVTmMjUwLpoIT94kc11Wi24iZbMvhtudtQaXosF54omkc4ERLAHpxXR6Zpz3GsvPt2KOATSbHFXZp6DDHpWpG+nGIlGcmu00/VrLUJCYnXOelYHiSAWPhRAMEycZ/Csbw8JEZHViK5K0bo9XDXiz1NF4qWqNhOZIVD9avVwWsexHVBRRRQWFFFFABUUq5BqWmsMigTM2SPLVVuIiF6VqMmWqOaNBGWboKmepm0YAjSS3mS6l2IRhV9a8vtbSS18bMyfKjNjp25rrPEmrPDc7lzsQ9Kfo2mp4mshq9uqr5RIZc88cV6WGuo6ngYuN5Ox5F4nga38UyTOeW6GszTpxLqZB+bb6103j6zuF1U3aE+VnbgdscVyd0/8AZ7w3MX/LSvRgro8mWjNq323PilpLlyY0U7VPQcVC0ElzrckwQ7S+EUd6RZt0LXxBTeMjiut8EW8b2cur38YEUQyme5xkU5LoS2Y2pwNbSQ2rJiafHyDsTXpmg+FPsPhZFb/j4l5xjpWH4a0Ma54tn8Q6iAsAc+TGe56ivRru7/s+AtMgRnGIl9+1ZuCNqdSxyTwwXGv2ekqONw8zijWJIjrsliYwsUUa4PvWrolvHJc3Gpzj94nIPvmuf8ZJONQN5aodxQZ7dqVjb2pzFlI13r0qlcKhwtWCI4hKLk5A6AVHp7xx6LcXig+euTtx71iS6yZdMbeD5jtt6e9DQe1On8ECO68TOixBynX2r0mKNGvryddv7sMCPQ4rgPD2NCt4/sMSzXs+C3PQd+fpXdWdhIlnd3UkmFlYMOeoxUONxqqYVxFNIYb1xlcjFX7zbqPh2XYcyRZyPQVJdBHs4o4uQAG5ql4Vljl8TXenTN8s6kAH3oVMftjyy+UmaVHUnBPOKg02xe8Z0hHP5Yru5tJgtNZ1OO5UYXcEGOvNY/g5VuL2+dkKsMqox6NVpHPUqXM+3sIQjsZN0kfauY14+RqqzQH5vWumlk8jWXY/dLEYrjNUuvM1UpIehOK0SM0zp9Hvn1DQ5Y4+ZFxnJxXR+CTtgvGlQCUA4Ptt5rzrR7o2upGGNv8AWdAK9I0i3nttHmaMDzH469iOaORFJljw3Zfa7+6usHylflh9K6uG2/tC8ijsYyqpgE+tVPBslvb6TNZMA0jNlj+Fdpo1tHFLvRBXnYipyOyPUwdFzabMnxlbeXoFtCTlgcEfhWXodttVeK6DxagmiiH+10qtpVttUcVi53ierGnaRuWabUFaI6VWgTC1aHSuZnbFWCiiikUFFFFABR2oooAjYVSvifJIrQIqndLuQjFNbkS2PMfE8DPG4Aqv8OtTmsNXn0tjlJxhQemc5rpNctN6NxXHWMT2fiq2lQYIfrXfCWh5NanqXvEWnx3D3NncqFHVSa8k12xKsIhnZGflr37xJZJfqk20Byoyfwry7xHozxRFm+YHv3rqo1lsebicM17yRiCS2u/DdvACFkUhT7811komtfDNnpkIUElS3PUA815rMssd3bohKgMM/nXo2oSk6bYyowJ2jOPrXS9TzXdbnX2D+b4j0jTbbEaRxCRwvQ4NSeLNce78VEK3yWg4BPBxWR4WeY6hJfSMDIuY0HfbWddyrd+JrlHLDru/OpsOJ2+mX0MnhS4nGVeUkKCO9Z/iTU4vskVvhdxUBvyribLxLcNqsdqjAW0EpDc9hxS6vdT3niW3eIl4SQDt57UrFk+tGHQrBGf5TcA4FcFHqceSsg43ZGPrXWfFKdJorP7O6usSjK55HFcLDDDLphmQncuMijlEez+CIo5NLbUnY+ew+XI4AxzzU2peI7661C20i0fZCrBXZT71zHhjXRF4NlgRx5y4GM1W0SW5fWJHGSxUsuaLFJnqN81rYGOPzBKVTB9q5mNppfFUV1YBt0Z3Nj0rN065u2v7q5vt5VEbg9qseHfEUdvp9/eJGoI3KGHWgGy94rle6ne9t8owTDgdz3rmvB12y67NDIzDzflx261qaXqBvbO6kuWDI2SMmsSyilh1B7xMKik49+aaRDM3xa6Qaq8cDHKnNeeX9wZbwuCcdzXU+JLxpHuLgnBxgZrk7aNWtiZWyxPAHNWkSaPh9Gl1BJix+VgPm4r2u0DC0iEShxIK8t8O6RPeXKMiYQV7HoVgbeBVkGVGMZrhxGJUFZHp4TDe0abNPSNMgshvjX96454rs9MhMVsGfqayrCzMkgkx8vpXQD5UCgYxXkTqOb1PoaVFQWhk63GJdnHeixg2oOKtXcfmFeO9SW8eAK0voaKOpYjXCipKQDApag0QUUUUDCiiigAooooAKglTIqemsMigTOe1G13qeK428sjHfpIByGzXo1zDuBGK5+9sN8gwvet4TsctWnckki83ToyR/D/SuR13TxNAwK9K7mGLdZBOmOKyNQtd0ZyKFU5XdGU6SkjwrX9OEMe9QfMU5Hp1rStFurjw3Fd/3QOK6LxBpJlRyqVlabOLaxWxlXAGOTXpU6yaPDxGHabsS+HtVuX1AqEKkDHHes2/vLnT/Fzz3DFUl4yfrVHU7jUNK1vz7NlaNjwAKzr/AFc6rcrDffI5ON3TFdCdzhcXE1Nas5dMtX+zAt9o/eBx780mha8LdyLtcKqj5j60anfLa6VHY+cLhyo2sDnHFY8Ect9D5KwsvPLGmK5U1LUpbnWXYyGSNjwCcgVFo7+VeNHJyjfw1FqIjtQYxgOO9T+FIjPqf2q6IEQPGaaVxcyOpSIaJam+eI7JR8oI/Cquj6rNJrkc8DtsVgGx0q5rhutbuo7SMqLdOAFHQU1re00G38mJDPK5GCnak0Nam94h19YPMghXabgEZHbPFYECy6bpLwtMSJeTzUlxCJbOO5vXAdRkL3qsLhNU1K3tYztHAOal6DSbJLS+uI7NoItwVztzWpf6rFp2lRo7ZIG4469Kytfmi0eFYoxuYHqKw5ob2+cPLlo3UYA7VLqRj1LjTlJ7GJrepy6reeVaqwGenrXTeG/B9xJAtxeDjrinaH4fRdQSVo+h716jaWm61UKoAHauOtimvhPToYK+4zRdJhtYlESY/Cuv022aZlXHFVdMs87Vx+NdXYWqwqBjJ9a8ydTnPYoUVTWhdtovKhCgDipqF6U7FSkdhGUzT1TbS44p1WKwUUUUDCiiigAooooAKKKKACiiigCORMiqbQAyZxWhUZTmmmS0Z0cWFI96qXVvuUgCtcx4JqCSPOaL6kOOhxWoWG7cCvWuL1jR2BMkIwRXql3ahiTisG9sdwOVrWE7HHVoXPIpN8co+0RlgtZ95Jp099GfLC7TkmvQdW0dApcR5+lcnd6YoyRGB610067POq4ZGBq93areRNb4bAHvV2xvQNDlEagSnOOKp3elZYsFOadbwNGu3HFdSrpnBLDPscvcwXd7etkFhznHanacxgYq0pUA9M101rbYvy8qgRnggCqF7pKm6KRHAPOapViHh32J7G6uN+21cux465ro7J2isJDNHvmUc7hntWJpWny2yAocN6mt7y3KMNwLN1wKieIXc2p4d9jnHF5qFySdyqD0JrY0rSjBcC58wZHOKvWdnsJJGc+1asFnlcAYNc08RfY64YW3QytUtIL9lJiYlT371NDZZjCrHjAwK3YdNyPm5P0rTtdMUYJwce1clSq2dtPD26GXpmlsuCV/Suz0/Ty1uFx+lPsdPygwn410VraiOMDFc/Pc74UrDbK1WJBlcn1rWhTC0yKLA6VZAwMUJG3KJinAUuKK0GFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFADWAJqNkqakIoFYoywgjpWbPag54rdZM1Wkhz2oJaOQvtO3A/LmuXvtHJJIXHtXpktsCMYrMutPVgTto5mjCdK55Xc6Xjgpisw6VIjH5K9PudKVs5WsybTNvRa0jM55UDztrXaSCmKRbBXbJPNdrPo6Nzjn6VmyaSYm45qlVM3QMIWcg4StC0sWRSWGSe9aUNm0R5G761owWbSY+XFZzk2awgluZttYe1a9tp+FB/pWhb6bWpDY4wuOtZXZvGCZlQWZdtoX8a17TTSGG4cVo2unLHz1NacVuMdMVO50KFiC2thGowOK0I4/anRwgCpguBVJFCKuDTwMUYxRVgFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAIRTSAaKKBEboKrSRKRzRRSYilLboaz5rVPaiikJoz5rRM1WNnGeDiiighoaLBPWrUFkoxzRRSZLRpwWyjvWhDCoOcUUUjWCL0cY61YVQOKKKaNGSAUtFFWIKKKKACiiigAooooAKKKKACiiigAooooA//2Q==';
 
 </script>
 <script>
-/* Unified save v110 — one current version, one automatic backup snapshot.
+/* Unified save v112 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v110";
+var VERSION="v112";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v110";
-var OLD_SNAP_KEY="ihk-unified-save-v109"; /* v110: migrate v109 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v112";
+var OLD_SNAP_KEY="ihk-unified-save-v111"; /* v112: migrate v111 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
  "ihk-wallet-shop-v1",                  /* game money, energy, owned/equipped */
  "ihk-avatar-v1",                       /* officer stage/uniform/hair/face/skin */
+ "ihk-equipment-v112",                   /* modular equipment inventory/presets */
  "ihk-3d-avatar-v75",                   /* 3D avatar + slots (legacy key kept) */
  "ihk-3d-progress-v75",                 /* 3D position/zone/camera (legacy key kept) */
  "ihk-3d-rewards-v79",                  /* 3D world rewards (legacy key kept) */
@@ -460,7 +507,7 @@ function restoreMissing(){
  return restored;
 }
 
-/* v110 audit: bound-clamp known numeric progress so edited localStorage
+/* v112 audit: bound-clamp known numeric progress so edited localStorage
    cannot inject absurd XP/money/energy. Local data can still be edited;
    authoritative scoring is the server outbox (submit_city_mission_v1). */
 function clampEntry(k,v){
@@ -543,7 +590,7 @@ function importBackup(text){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v110.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v112.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();
@@ -839,7 +886,172 @@ return {PRESETS:PRESETS,preset:preset,enhanceFace:enhanceFace,
 
 </script>
 <script>
-/* IHK Security Life Sim v110 — Three.js third-person prototype.
+/* v112 modular equipment: registry + slots + attach points + presets +
+   inventory state + save. Pure logic (Node-testable); the 3D renderer in
+   three3d.js attaches each equipped item to its attach point on the
+   officer (and partner preset). One item per slot. Locked items unlock
+   by course XP (no payment here; market stays separate). */
+(function(root){
+"use strict";
+var SAVE_KEY="ihk-equipment-v112";
+var SLOTS=[
+ {id:"head",fa:"سر",de:"Kopf",attach:"head"},
+ {id:"torso",fa:"یونیفرم",de:"Uniform",attach:"chest"},
+ {id:"vest",fa:"جلیقه",de:"Weste",attach:"chest"},
+ {id:"back",fa:"پشت / کوله",de:"Rücken",attach:"back"},
+ {id:"beltL",fa:"کمربند چپ",de:"Gürtel links",attach:"beltL"},
+ {id:"beltR",fa:"کمربند راست",de:"Gürtel rechts",attach:"beltR"},
+ {id:"thigh",fa:"ران / غلاف",de:"Oberschenkel",attach:"thighR"},
+ {id:"hands",fa:"دستکش",de:"Handschuhe",attach:"hands"},
+ {id:"legs",fa:"زانوبند",de:"Knieschützer",attach:"knees"},
+ {id:"feet",fa:"کفش / پوتین",de:"Schuhe",attach:"feet"},
+ {id:"patch",fa:"پچ آستین",de:"Ärmel-Patch",attach:"sleeves"},
+ {id:"wrist",fa:"مچ",de:"Handgelenk",attach:"forearmL"}];
+var ATTACH_POINTS={
+ head:{fa:"روی سر",de:"Kopf",joint:"headG"},
+ chest:{fa:"سینه",de:"Brust",joint:"torso"},
+ back:{fa:"پشت",de:"Rücken",joint:"torso"},
+ beltL:{fa:"کمربند چپ",de:"Gürtel links",joint:"hips"},
+ beltR:{fa:"کمربند راست",de:"Gürtel rechts",joint:"hips"},
+ thighR:{fa:"ران راست",de:"rechter Oberschenkel",joint:"legR"},
+ hands:{fa:"هر دو دست",de:"beide Hände",joint:"elbows"},
+ knees:{fa:"هر دو زانو",de:"beide Knie",joint:"knees"},
+ feet:{fa:"هر دو پا",de:"beide Füße",joint:"knees"},
+ sleeves:{fa:"هر دو آستین",de:"beide Ärmel",joint:"arms"},
+ forearmL:{fa:"ساعد چپ",de:"linker Unterarm",joint:"elbowL"}};
+/* kind drives the procedural 3D shape in the renderer. */
+var REGISTRY=[
+ {id:"cap-blue",slot:"head",kind:"cap",icon:"🧢",fa:"کلاه آبی افسر",de:"Blaue Offiziersmütze",color:0x1246c8,accent:0xf2b705,owned:true},
+ {id:"cap-black",slot:"head",kind:"cap",icon:"🧢",fa:"کلاه مشکی",de:"Schwarze Mütze",color:0x14171c,accent:0xc9a227,owned:true},
+ {id:"helmet-training",slot:"head",kind:"helmet",icon:"⛑️",fa:"کلاه ایمنی تمرین",de:"Trainingshelm",color:0xf2b705,accent:0x232830,xp:100},
+ {id:"headset",slot:"head",kind:"headset",icon:"🎧",fa:"هدست بی‌سیم",de:"Funk-Headset",color:0x232830,accent:0x2eff6a,xp:150},
+ {id:"sunglasses",slot:"head",kind:"glasses",icon:"🕶️",fa:"عینک آفتابی",de:"Sonnenbrille",color:0x111318,accent:0x7fc6e8,xp:50},
+ {id:"cap-gold",slot:"head",kind:"cap",icon:"👑",fa:"کلاه طلایی فرماندهی",de:"Goldene Kommandantenmütze",color:0x8a6d1f,accent:0xffd75e,xp:500},
+ {id:"uniform-blue",slot:"torso",kind:"uniform",icon:"👔",fa:"یونیفرم آبی",de:"Blaue Uniform",color:0x2f4d7d,accent:0xc9a227,owned:true},
+ {id:"uniform-black",slot:"torso",kind:"uniform",icon:"🖤",fa:"یونیفرم مشکی",de:"Schwarze Uniform",color:0x1c1c22,accent:0xc9a227,owned:true},
+ {id:"uniform-gala",slot:"torso",kind:"uniform",icon:"🎖️",fa:"یونیفرم رسمی گالا",de:"Gala-Uniform",color:0x14264c,accent:0xffd75e,xp:500},
+ {id:"vest-tactical",slot:"vest",kind:"vest",icon:"🦺",fa:"جلیقه تاکتیکی",de:"Taktische Weste",color:0x243d66,accent:0xc9a227,owned:true},
+ {id:"vest-hivis",slot:"vest",kind:"vest",icon:"🦺",fa:"جلیقه شبرنگ",de:"Warnweste",color:0xd8e021,accent:0xd8dde3,xp:50},
+ {id:"vest-medic",slot:"vest",kind:"vest",icon:"🩹",fa:"جلیقه امداد",de:"Sanitätsweste",color:0xffffff,accent:0xd42a2a,xp:150},
+ {id:"backpack",slot:"back",kind:"backpack",icon:"🎒",fa:"کوله‌پشتی",de:"Rucksack",color:0x0d1116,accent:0xc9a227,owned:true},
+ {id:"backpack-medic",slot:"back",kind:"backpack",icon:"🎒",fa:"کوله امداد",de:"Sanitätsrucksack",color:0xd42a2a,accent:0xffffff,xp:150},
+ {id:"radio",slot:"beltL",kind:"radio",icon:"📻",fa:"بی‌سیم تیم CH-1",de:"Teamfunk CH-1",color:0x111318,accent:0x2eff6a,owned:true},
+ {id:"torch",slot:"beltL",kind:"torch",icon:"🔦",fa:"چراغ‌قوه",de:"Taschenlampe",color:0x232830,accent:0xfff2b0,owned:true},
+ {id:"handcuffs",slot:"beltR",kind:"cuffs",icon:"⛓️",fa:"دستبند قانونی §127",de:"Handschellen §127",color:0xc0ccd4,accent:0x8a97a3,owned:true},
+ {id:"firstaid",slot:"beltR",kind:"firstaid",icon:"🩹",fa:"کیف کمک‌های اولیه",de:"Erste-Hilfe-Set",color:0xffffff,accent:0xd42a2a,owned:true},
+ {id:"holster-training",slot:"thigh",kind:"holster",icon:"🔫",fa:"غلاف سلاح تمرینی",de:"Trainingswaffen-Holster",color:0x111417,accent:0xc9a227,owned:true},
+ {id:"pouch",slot:"thigh",kind:"pouch",icon:"🧰",fa:"کیف ابزار ران",de:"Beintasche",color:0x243d66,accent:0xc9a227,xp:50},
+ {id:"gloves-black",slot:"hands",kind:"gloves",icon:"🧤",fa:"دستکش مشکی",de:"Schwarze Handschuhe",color:0x1a1d22,accent:0xc9a227,owned:true},
+ {id:"gloves-white",slot:"hands",kind:"gloves",icon:"🧤",fa:"دستکش سفید رسمی",de:"Weiße Gala-Handschuhe",color:0xf2ead8,accent:0xc9a227,xp:250},
+ {id:"kneepads",slot:"legs",kind:"kneepads",icon:"🦵",fa:"زانوبند تاکتیکی",de:"Knieschützer",color:0x232830,accent:0xc9a227,owned:true},
+ {id:"boots",slot:"feet",kind:"boots",icon:"🥾",fa:"پوتین تاکتیکی",de:"Taktische Stiefel",color:0x0b0d10,accent:0x2a2f36,owned:true},
+ {id:"shoes-sport",slot:"feet",kind:"boots",icon:"👟",fa:"کفش ورزشی",de:"Sportschuhe",color:0xd8dde3,accent:0x2a5a9e,xp:50},
+ {id:"patch-de-ir",slot:"patch",kind:"patch",icon:"🚩",fa:"پچ آلمان و ایران",de:"Deutschland- und Iran-Patch",color:0xdd0000,accent:0xffcc00,owned:true},
+ {id:"patch-security",slot:"patch",kind:"patch",icon:"🛡️",fa:"پچ SECURITY",de:"SECURITY-Patch",color:0x10151d,accent:0xf5d76e,xp:100},
+ {id:"patch-gold",slot:"patch",kind:"patch",icon:"⭐",fa:"پچ ستاره طلایی",de:"Goldstern-Patch",color:0x8a6d1f,accent:0xffd75e,xp:500},
+ {id:"watch",slot:"wrist",kind:"watch",icon:"⌚",fa:"ساعت تاکتیکی",de:"Taktische Uhr",color:0x111318,accent:0x2eff6a,owned:true}];
+var PRESETS=[
+ {id:"patrol",icon:"🚔",fa:"گشت شهر",de:"Stadtstreife",items:{head:"cap-blue",torso:"uniform-blue",vest:"vest-tactical",back:"backpack",beltL:"radio",beltR:"handcuffs",thigh:"holster-training",hands:"gloves-black",legs:"kneepads",feet:"boots",patch:"patch-de-ir",wrist:"watch"}},
+ {id:"academy",icon:"🎓",fa:"آکادمی",de:"Akademie",items:{head:"cap-black",torso:"uniform-blue",vest:"vest-tactical",beltL:"torch",beltR:"firstaid",feet:"boots",patch:"patch-de-ir",wrist:"watch"}},
+ {id:"medic",icon:"🩹",fa:"امداد",de:"Sanität",items:{head:"helmet-training",torso:"uniform-blue",vest:"vest-medic",back:"backpack-medic",beltL:"radio",beltR:"firstaid",hands:"gloves-black",feet:"boots",patch:"patch-security"}},
+ {id:"gala",icon:"🎖️",fa:"رسمی / گالا",de:"Gala",items:{head:"cap-gold",torso:"uniform-gala",hands:"gloves-white",feet:"boots",patch:"patch-gold",wrist:"watch"}},
+ {id:"night",icon:"🌙",fa:"گشت شب",de:"Nachtschicht",items:{head:"headset",torso:"uniform-black",vest:"vest-hivis",beltL:"torch",beltR:"handcuffs",thigh:"holster-training",hands:"gloves-black",legs:"kneepads",feet:"boots",patch:"patch-de-ir"}}];
+function byId(id){for(var i=0;i<REGISTRY.length;i++)if(REGISTRY[i].id===id)return REGISTRY[i];return null;}
+function slotById(id){for(var i=0;i<SLOTS.length;i++)if(SLOTS[i].id===id)return SLOTS[i];return null;}
+function attachPoint(item){var s=item&&slotById(item.slot);return s?s.attach:null;}
+function defaultState(){
+ var owned=REGISTRY.filter(function(i){return i.owned;}).map(function(i){return i.id;});
+ var equipped={};PRESETS[0].items&&Object.keys(PRESETS[0].items).forEach(function(k){
+   equipped[k]=PRESETS[0].items[k];});
+ return {owned:owned,equipped:equipped,preset:"patrol",custom:{}};
+}
+function sanitize(state){
+ var d=defaultState(),out={owned:d.owned.slice(),equipped:{},preset:null,custom:{}};
+ if(state&&Array.isArray(state.owned))state.owned.forEach(function(id){
+   if(byId(id)&&out.owned.indexOf(id)<0)out.owned.push(id);});
+ var eq=(state&&state.equipped)||d.equipped;
+ Object.keys(eq).forEach(function(slot){
+   var it=byId(eq[slot]);
+   if(it&&it.slot===slot&&out.owned.indexOf(it.id)>=0)out.equipped[slot]=it.id;});
+ if(state&&PRESETS.some(function(p){return p.id===state.preset;}))out.preset=state.preset;
+ if(state&&state.custom&&typeof state.custom==="object")
+   [1,2,3].forEach(function(n){
+     var c=state.custom[n]||state.custom[String(n)];if(!c)return;
+     var clean={};Object.keys(c).forEach(function(slot){
+       var it=byId(c[slot]);if(it&&it.slot===slot)clean[slot]=it.id;});
+     if(Object.keys(clean).length)out.custom[n]=clean;});
+ return out;
+}
+function isOwned(state,id){return sanitize(state).owned.indexOf(id)>=0;}
+function unlockState(state,xp){
+ /* items whose XP need is met become owned (free, honest unlock) */
+ var s=sanitize(state),gained=[];
+ REGISTRY.forEach(function(it){
+   if(it.xp&&xp>=it.xp&&s.owned.indexOf(it.id)<0){s.owned.push(it.id);gained.push(it.id);}});
+ return {state:s,gained:gained};
+}
+function equip(state,id){
+ var s=sanitize(state),it=byId(id);
+ if(!it)return {state:s,ok:false,reason:"unknown-item"};
+ if(s.owned.indexOf(id)<0)return {state:s,ok:false,reason:"locked",needXp:it.xp||0};
+ s.equipped[it.slot]=id;s.preset=null;
+ return {state:s,ok:true,slot:it.slot,attach:attachPoint(it)};
+}
+function unequip(state,slot){
+ var s=sanitize(state);delete s.equipped[slot];s.preset=null;
+ return {state:s,ok:true,slot:slot};
+}
+function applyPreset(state,presetId){
+ var s=sanitize(state),p=null;
+ PRESETS.forEach(function(x){if(x.id===presetId)p=x;});
+ if(!p)return {state:s,ok:false,reason:"unknown-preset",skipped:[]};
+ var skipped=[];s.equipped={};
+ Object.keys(p.items).forEach(function(slot){
+   var id=p.items[slot];
+   if(s.owned.indexOf(id)>=0)s.equipped[slot]=id;else skipped.push(id);});
+ s.preset=presetId;
+ return {state:s,ok:true,preset:presetId,skipped:skipped};
+}
+function saveCustomPreset(state,n){
+ var s=sanitize(state);s.custom[n]=Object.assign({},s.equipped);
+ return {state:s,ok:true,slot:n};
+}
+function applyCustomPreset(state,n){
+ var s=sanitize(state),c=s.custom[n]||s.custom[String(n)];
+ if(!c)return {state:s,ok:false,reason:"empty-slot",skipped:[]};
+ var skipped=[];s.equipped={};
+ Object.keys(c).forEach(function(slot){
+   if(s.owned.indexOf(c[slot])>=0)s.equipped[slot]=c[slot];else skipped.push(c[slot]);});
+ s.preset=null;
+ return {state:s,ok:true,slot:n,skipped:skipped};
+}
+function equippedItems(state){
+ var s=sanitize(state);
+ return Object.keys(s.equipped).map(function(slot){
+   var it=byId(s.equipped[slot]);
+   return {slot:slot,attach:attachPoint(it),item:it};}).filter(function(x){return x.item;});
+}
+function load(storage){
+ try{var raw=(storage||root.localStorage).getItem(SAVE_KEY);
+   return sanitize(raw?JSON.parse(raw):null);}catch(e){return defaultState();}
+}
+function save(state,storage){
+ var s=sanitize(state);
+ try{(storage||root.localStorage).setItem(SAVE_KEY,JSON.stringify(s));}catch(e){}
+ return s;
+}
+var api={SAVE_KEY:SAVE_KEY,SLOTS:SLOTS,ATTACH_POINTS:ATTACH_POINTS,REGISTRY:REGISTRY,
+ PRESETS:PRESETS,byId:byId,slotById:slotById,attachPoint:attachPoint,
+ defaultState:defaultState,sanitize:sanitize,isOwned:isOwned,unlockState:unlockState,
+ equip:equip,unequip:unequip,applyPreset:applyPreset,saveCustomPreset:saveCustomPreset,
+ applyCustomPreset:applyCustomPreset,equippedItems:equippedItems,load:load,save:save};
+if(root)root.EquipmentV112=api;
+if(typeof module!=="undefined"&&module.exports)module.exports=api;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+/* IHK Security Life Sim v112 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -869,7 +1081,7 @@ var APT107=ApartmentV107?{exit:ApartmentV107.EXIT,bounds:ApartmentV107.BOUNDS,
  fixtures:ApartmentV107.FIXTURES,validate:ApartmentV107.validate}:
  {exit:{x:0,z:6.6,interact:{x:0,z:5.9,r:1.7},thresholdZ:6.35,doorHalf:0.65},
   bounds:{minX:-6.2,maxX:6.2,minZ:-4.6,maxZ:6.45},fixtures:[],validate:function(){return{ok:false,errors:["module missing"]};}};
-/* v110 scene architecture: ApartmentScene and CityScene are separate
+/* v112 scene architecture: ApartmentScene and CityScene are separate
    THREE.Scene instances behind ONE WebGLRenderer. Only the active scene
    is rendered/updated; academy + prison belong to CityScene. Player,
    companion, outfit, mission and progress objects are never recreated
@@ -1773,7 +1985,7 @@ var CITIZEN_SCENARIOS={
          ["بگو چیزی مهمی نبود و برو","Sagen, es war nichts, und gehen",0,"اطلاعات پزشکی و حادثه مهم است.","Medizinische Infos sind wichtig."],
          ["تشخیص قطعی پزشکی بده","Sichere Diagnose stellen",0,"تشخیص وظیفه پزشک است، نه نگهبان.","Diagnose ist Arztsache."]]}]}
 };
-var BOUNDS={apartment:APT107.bounds,city:{minX:CITY_BOUNDS.minX,maxX:CITY_BOUNDS.maxX,minZ:CITY_BOUNDS.minZ,maxZ:CITY_BOUNDS.maxZ},academy:{minX:99.8,maxX:112.2,minZ:-4.6,maxZ:5.8},prison:{minX:116.6,maxX:123.4,minZ:-4.4,maxZ:3.35} /* v110 walk inside, behind bars z=3.8 */};
+var BOUNDS={apartment:APT107.bounds,city:{minX:CITY_BOUNDS.minX,maxX:CITY_BOUNDS.maxX,minZ:CITY_BOUNDS.minZ,maxZ:CITY_BOUNDS.maxZ},academy:{minX:99.8,maxX:112.2,minZ:-4.6,maxZ:5.8},prison:{minX:116.6,maxX:123.4,minZ:-4.4,maxZ:3.35} /* v112 walk inside, behind bars z=3.8 */};
 /* Pure movement physics (unit-testable without a browser).
    v107 urgent visibility fix: a corrupt/NaN y, vy, dt, heading or camera
    yaw must never leave the officer below the floor, invisible with only
@@ -2088,7 +2300,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null)};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -2191,10 +2403,39 @@ function companionHtml(){
    '<small>'+(zone==="city"?"الان: خیابان شهر · Stadtstraße":"الان: آپارتمان · Wohnung")+
    ' · گفت‌وگوها: '+talks+' · وضعیتش خودکار ذخیره می‌شود</small></div></div>';
 }
+/* v112 XP single source: ihk-course-xp-v1 module sum is THE total on
+   every surface (main app, standalone, HUD, career, armory). No second
+   xpTotal counter that contradicts the course XP. */
+var COURSE_CAPS111={verhalten:200,recht:300,konzept:200,wiso:150,kunde:150};
+function courseXpTotal111(){
+  try{if(window.CourseXP)return Math.min(1000,CourseXP.state().total||0);}catch(e){}
+  try{var c=JSON.parse(localStorage.getItem("ihk-course-xp-v1")||"null");
+    if(c&&c.modules){var sum=0;for(var k in COURSE_CAPS111)
+      sum+=Math.max(0,Math.min(COURSE_CAPS111[k],Math.round(c.modules[k]||0)));
+      return Math.min(1000,sum);}}catch(e){}
+  return 0;
+}
+function courseXpAward111(amount,domain){
+  try{if(window.CourseXP)return CourseXP.award(amount,domain);}catch(e){}
+  /* standalone: write into the same course key the main app reads */
+  try{var c=JSON.parse(localStorage.getItem("ihk-course-xp-v1")||"null")||{modules:{}};
+    c.modules=c.modules||{};
+    var id=COURSE_CAPS111[domain]?domain:null;
+    if(!id){var best=2;for(var k in COURSE_CAPS111){
+      var r=(c.modules[k]||0)/COURSE_CAPS111[k];if(r<best){best=r;id=k;}}}
+    var total=0;for(var k2 in COURSE_CAPS111)total+=Math.max(0,Math.min(COURSE_CAPS111[k2],c.modules[k2]||0));
+    var add=Math.max(0,Math.min(Math.round(amount||0),
+      COURSE_CAPS111[id]-(c.modules[id]||0),1000-total));
+    if(add>0){c.modules[id]=(c.modules[id]||0)+add;
+      localStorage.setItem("ihk-course-xp-v1",JSON.stringify(c));}
+    return add;}catch(e){return 0;}
+}
 function hudStats(){
-  var xp=0,euro="500 €",energy=100;
-  try{var rs=loadRangeSave();euro=Math.round(rs.money).toLocaleString("de-DE")+" €";energy=rs.energy;xp=loadRewards().xpTotal||0;}catch(e){}
-  try{if(window.CourseXP)xp=CourseXP.state().total||0;}catch(e){}
+  var xp=courseXpTotal111(),euro="500 €",energy=100;
+  try{var rs=loadRangeSave();euro=Math.round(rs.money).toLocaleString("de-DE")+" €";energy=rs.energy;}catch(e){}
+  try{var w=JSON.parse(localStorage.getItem("ihk-wallet-shop-v1")||"null");
+    if(w&&typeof w.balance==="number"){euro=Math.round(w.balance).toLocaleString("de-DE")+" €";
+      if(typeof w.energy==="number")energy=w.energy;}}catch(e){}
   try{if(window.GameWallet){euro=GameWallet.fmt(GameWallet.balance());energy=GameWallet.energy().energy;}}catch(e){}
   return {xp:xp,euro:euro,energy:energy};
 }
@@ -2275,7 +2516,7 @@ function updateWantedBanner(){
   b.hidden=false;
   var escapePct=Math.min(100,Math.round(w.escape/(7+w.stars*1.5)*100));
   var catchPct=Math.round(w.catchMeter*100);
-  /* v110 compact: stars + police count + escape/catch in ONE line */
+  /* v112 compact: stars + police count + escape/catch in ONE line */
   b.innerHTML="<b>🚨 "+wantedStarsText(w.stars)+" "+w.stars+"/5 · 👮"+lv.police+"</b>"+
    "<small>فرار "+escapePct+"٪ · دستگیری "+catchPct+"٪</small>"+
    "<span class='t3d-wanted-bars'><i class='escape' style='width:"+escapePct+"%'></i></span>";
@@ -2719,7 +2960,7 @@ function openCityMissionQuestion(id){
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
 }
 
-/* v110 audit fix: mall mission is playable — de-escalation decision
+/* v112 audit fix: mall mission is playable — de-escalation decision
    (wrong = retry, no XP loss), then incident report, only then reward.
    Arriving at the mall alone never pays. */
 function openMallMission(){
@@ -3146,20 +3387,81 @@ function exitToCity(){
   toast("🚪 وارد شهر شدید؛ همراهت کنارت است · Ihr seid in der Stadt, Partnerin neben dir"+rw.msg);
   refreshRadioHud();
 }
+/* v112 modular equipment state: registry/inventory/presets/save live in
+   equipment-v112.js; here we load, unlock by course XP, persist and
+   re-render the officer + partner attach points. */
+function equipmentApi(){return (typeof window!=="undefined"&&window.EquipmentV112)||null;}
+function loadEquipment(){
+  var api=equipmentApi();if(!api)return null;
+  var st=api.load();
+  var un=api.unlockState(st,courseXpTotal111());
+  if(un.gained.length)api.save(un.state);
+  return un.state;
+}
+function saveEquipment(){
+  var api=equipmentApi();if(!api||!S||!S.equipment)return;
+  S.equipment=api.save(S.equipment);
+}
+function equipmentEquipped(id){
+  return !!(S&&S.equipment&&Object.keys(S.equipment.equipped).some(function(k){
+    return S.equipment.equipped[k]===id;}));
+}
+function refreshEquipmentRender(){
+  if(S&&S.mode==="3d"&&S.rebuildChar)S.rebuildChar();
+}
 function openWardrobeEquipment(){
   if(!S)return;S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
-  var p=S.panel;p.hidden=false;
-  var items=[["👔","یونیفرم مشکی افسر","Schwarze Offiziersuniform"],["👗","یونیفرم افسر زنانه همراه","Damenuniform der Partnerin"],
-   ["🦺","جلیقه تاکتیکی و جیب خشاب","Taktische Weste"],["📻","بی‌سیم تیم CH-1","Teamfunk CH-1"],
-   ["⛓️","دستبند قانونی §127","Handschellen §127"],["🔦","چراغ‌قوه و باتری","Taschenlampe"],
-   ["🩹","کیف کمک‌های اولیه","Erste-Hilfe-Set"],["🥾","پوتین تاکتیکی","Taktische Stiefel"],
-   ["🚩","پچ آلمان و ایران روی آستین","Deutschland- und Iran-Patch"]];
-  p.innerHTML="<h3>👔 کمد لباس و تجهیزات خانه · Kleiderschrank & Ausrüstung</h3>"+
-   "<p><small>کمد در دیوار غربی خانه با لباس‌های آویزان و قفسه تجهیزات دیده می‌شود؛ اینجا هم همه تجهیزات آماده خدمت است.</small></p>"+
-   items.map(function(i){return "<p>"+i[0]+" <b>"+i[1]+"</b> · "+i[2]+" <small>✅ آماده</small></p>";}).join("")+
+  var api=equipmentApi(),p=S.panel;p.hidden=false;
+  if(!api){p.innerHTML="<h3>👔 کمد و تجهیزات</h3><p>ماژول تجهیزات بارگذاری نشد.</p>"+
+    "<button type='button' class='t3d-chip t3d-done'>بستن · Schließen</button>";
+    p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});return;}
+  if(!S.equipment)S.equipment=loadEquipment();
+  var xp=courseXpTotal111(),st=S.equipment;
+  var presetBtns=api.PRESETS.map(function(pr){
+    return "<button type='button' class='t3d-chip t3d-eq-preset"+(st.preset===pr.id?" on":"")+
+     "' data-preset='"+pr.id+"'>"+pr.icon+" "+pr.fa+" · "+pr.de+"</button>";}).join("");
+  var customBtns=[1,2,3].map(function(n){
+    return "<button type='button' class='t3d-chip' data-eq-save='"+n+"'>💾 ذخیره ست "+n+"</button>"+
+     "<button type='button' class='t3d-chip' data-eq-load='"+n+"'>📂 ست "+n+
+     (st.custom[n]?"":" (خالی)")+"</button>";}).join("");
+  var slotHtml=api.SLOTS.map(function(slot){
+    var items=api.REGISTRY.filter(function(i){return i.slot===slot.id;});
+    var btns=items.map(function(it){
+      var owned=st.owned.indexOf(it.id)>=0,on=st.equipped[slot.id]===it.id;
+      return "<button type='button' class='t3d-chip t3d-eq-item"+(on?" on":"")+
+       "' data-eq='"+it.id+"'"+(owned?"":" disabled")+">"+it.icon+" "+it.fa+" · "+it.de+
+       (on?" ✅ پوشیده":owned?"":" 🔒 "+it.xp+" XP")+"</button>";}).join("");
+    return "<p><b>"+slot.fa+" · "+slot.de+"</b> <small>📍 "+
+     api.ATTACH_POINTS[slot.attach].fa+" · "+api.ATTACH_POINTS[slot.attach].de+"</small></p>"+
+     "<div class='t3d-row'>"+btns+
+     (st.equipped[slot.id]?"<button type='button' class='t3d-chip' data-eq-off='"+slot.id+"'>✕ بردار · Ablegen</button>":"")+
+     "</div>";}).join("");
+  p.innerHTML="<h3>👔 کمد لباس و تجهیزات ماژولار · Kleiderschrank & Ausrüstung v112</h3>"+
+   "<p><small>XP دوره: "+xp+"/1000 · هر اسلات یک آیتم؛ آیتم قفل با XP باز می‌شود. تجهیزات روی افسر و همراه در بازی دیده می‌شود و خودکار ذخیره می‌شود.</small></p>"+
+   "<p><b>ست‌های آماده · Presets</b></p><div class='t3d-row'>"+presetBtns+"</div>"+
+   "<p><b>ست شخصی · Eigene Sets</b></p><div class='t3d-row'>"+customBtns+"</div>"+
+   slotHtml+
    "<button type='button' class='t3d-chip t3d-ward-custom' style='width:100%'>👤 تغییر ظاهر و یونیفرم · Aussehen ändern</button>"+
    "<button type='button' class='t3d-chip t3d-ward-exit' style='width:100%'>🚪 خروج واضح به شهر · Ausgang zur Stadt</button>"+
    "<button type='button' class='t3d-chip t3d-done'>بستن · Schließen</button>";
+  function done(res,msg){
+    if(res&&res.state){S.equipment=res.state;saveEquipment();refreshEquipmentRender();}
+    if(msg)toast(msg);
+    openWardrobeEquipment();
+  }
+  p.querySelectorAll("[data-eq]").forEach(function(b){b.addEventListener("click",function(){
+    var r=api.equip(S.equipment,b.dataset.eq);
+    done(r,r.ok?("پوشیده شد · Angelegt: "+api.byId(b.dataset.eq).fa):"قفل است · Gesperrt");});});
+  p.querySelectorAll("[data-eq-off]").forEach(function(b){b.addEventListener("click",function(){
+    done(api.unequip(S.equipment,b.dataset.eqOff),"برداشته شد · Abgelegt");});});
+  p.querySelectorAll("[data-preset]").forEach(function(b){b.addEventListener("click",function(){
+    var r=api.applyPreset(S.equipment,b.dataset.preset);
+    done(r,"ست آماده اعمال شد · Preset angelegt"+(r.skipped.length?" · قفل: "+r.skipped.join(", "):""));});});
+  p.querySelectorAll("[data-eq-save]").forEach(function(b){b.addEventListener("click",function(){
+    done(api.saveCustomPreset(S.equipment,+b.dataset.eqSave),"ست شخصی ذخیره شد · Set gespeichert");});});
+  p.querySelectorAll("[data-eq-load]").forEach(function(b){b.addEventListener("click",function(){
+    var r=api.applyCustomPreset(S.equipment,+b.dataset.eqLoad);
+    done(r,r.ok?"ست شخصی اعمال شد · Set angelegt":"این ست خالی است · Slot leer");});});
   p.querySelector(".t3d-ward-custom").addEventListener("click",function(){togglePanel(true);});
   p.querySelector(".t3d-ward-exit").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;exitToCity();});
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
@@ -3170,7 +3472,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v110</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v112</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -3257,6 +3559,7 @@ function open(){
   ov.querySelector(".t3d-minimap").addEventListener("click",function(){
     S.cityRp.zoom=S.cityRp.zoom>=3?1:S.cityRp.zoom+1;saveCityRp();drawMinimap();
     toast("زوم نقشه: "+S.cityRp.zoom+"× · Kartenzoom "+S.cityRp.zoom+"×");});
+  S.equipment=loadEquipment(); /* v112 inventory/presets */
   refreshEnvHud();refreshRadioHud();syncScoringOutbox();
   ov.querySelector(".t3d-dest-btn").addEventListener("click",function(){
     S.destIdx=((S.destIdx||0)+1)%DESTS.length;var d=currentDest();
@@ -3616,7 +3919,7 @@ function tapFloor(e){
     var q=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
     if(!q)return;tx=q.x;tz=q.z;
   }else{
-    var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight,scale=Math.min(w,h)/5.2; /* v107 2D characters much larger */
+    var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight,scale=Math.min(w,h)/9.5; /* v112 matches render2D scale */
     tx=S.p.x+(e.clientX-w/2)/scale;tz=S.p.z+(e.clientY-h/2)/scale;
   }
   if(S.p.sitting)standUp();
@@ -3815,7 +4118,7 @@ function applyEnv3D(){
   S.scene.background=new T.Color(e.sky[0],e.sky[1],e.sky[2]);
   if(S.scene.fog){S.scene.fog.color.copy(S.scene.background);
     S.scene.fog.near=e.fogNear;S.scene.fog.far=e.fogFar;}
-  if(S.sun)S.sun.intensity=Math.max(1.9,e.sun); /* v110 bright city */
+  if(S.sun)S.sun.intensity=Math.max(1.9,e.sun); /* v112 bright city */
   if(S.hemi)S.hemi.intensity=Math.max(2.1,0.9+e.ambient*1.1);
   if(S.amb)S.amb.intensity=Math.max(1.0,e.ambient); /* faces readable */
   if(S.renderer&&S.renderer.toneMappingExposure!=null)
@@ -3864,7 +4167,7 @@ function init3D(){
   renderer.setPixelRatio(pr);renderer.shadowMap.enabled=!S.safe3d;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.85;}
   S.stage.appendChild(renderer.domElement);S.renderer=renderer;
-  /* v110: two independent scenes, ONE renderer (created above).
+  /* v112: two independent scenes, ONE renderer (created above).
      `scene` is only the current build target; S.scene is the active
      scene and is the only one passed to renderer.render(). */
   var apartmentScene=new T.Scene();apartmentScene.name="ApartmentScene";
@@ -3900,6 +4203,86 @@ function init3D(){
     return m;
   }
   function cyl(x,y,z,r,h,c,parent){var m=new T.Mesh(new T.CylinderGeometry(r,r,h,14),mat(c));m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m;}
+  /* v112 realistic car: shaped body, sloped hood/trunk, glass cabin with
+     pillars + windshield, 4 real wheels (tire+hub+spokes) in arches,
+     bumpers, grille, headlights, taillights, mirrors, door seams/handles,
+     plates, exhaust. Forward = +x. Returns spinning wheel groups. */
+  function realCar111(g,len,wid,color,opts){
+    opts=opts||{};var big=!!opts.big,hub=opts.hub||0xd8dde3;
+    var bodyY=big?0.78:0.54,bodyH=big?1.18:0.58;
+    var body=box(0,bodyY,0,len,bodyH,wid,color,g);body.name=opts.bodyName||"v112-real-car-body";
+    box(0,bodyY-bodyH/2+0.07,0,len-0.15,0.16,wid-0.08,0x1a1d22,g); /* dark lower skirt */
+    if(!big){
+      var hood=box(len/2-0.55,0.86,0,1.15,0.10,wid-0.18,color,g);hood.rotation.z=-0.13;hood.name="v112-car-hood";
+      var trunk=box(-len/2+0.45,0.88,0,0.85,0.10,wid-0.16,color,g);trunk.rotation.z=0.10;
+      /* glass cabin: dark glass, roof panel, pillars, sloped windshield */
+      box(-0.18,1.12,0,len*0.50,0.54,wid-0.24,0x16283a,g).name="v112-car-glass-cabin";
+      box(-0.18,1.42,0,len*0.46,0.09,wid-0.30,color,g).name="v112-car-roof";
+      var ws=box(len*0.10,1.13,0,0.06,0.62,wid-0.34,0x2a4a63,g);ws.rotation.z=-0.48;ws.name="v112-car-windshield";
+      var rw=box(-len*0.34,1.13,0,0.06,0.58,wid-0.34,0x223e55,g);rw.rotation.z=0.52;
+      [-1,1].forEach(function(sd){
+        var z=sd*(wid/2-0.115);
+        var ap=box(len*0.09,1.14,z,0.09,0.60,0.07,color,g);ap.rotation.z=-0.48; /* A pillar */
+        box(-0.18,1.13,z,0.08,0.56,0.07,color,g);                              /* B pillar */
+        var cp=box(-len*0.33,1.14,z,0.10,0.58,0.07,color,g);cp.rotation.z=0.52; /* C pillar */
+        box(-0.18,0.88,sd*(wid/2+0.005),len*0.52,0.045,0.03,0xd8dde3,g);       /* chrome window trim */
+        /* door seams + handles + side trim */
+        [0.42,-0.78].forEach(function(dx){box(dx,0.62,sd*(wid/2+0.006),0.025,0.52,0.02,0x14171c,g);});
+        [0.18,-0.52].forEach(function(dx){box(dx,0.80,sd*(wid/2+0.02),0.20,0.045,0.035,0xd8dde3,g);});
+        box(0,0.46,sd*(wid/2+0.008),len-0.7,0.05,0.025,0xd8dde3,g);
+        /* mirrors on stalks */
+        box(len*0.13,1.06,sd*(wid/2+0.09),0.05,0.05,0.16,0x14171c,g);
+        box(len*0.13,1.12,sd*(wid/2+0.18),0.07,0.17,0.11,color,g).name="v112-car-mirror";
+      });
+    }else{
+      box(len/2-0.75,1.28,0,1.35,0.55,wid-0.24,0x16283a,g).name="v112-car-glass-cabin"; /* van cab glass */
+      box(0,1.42,0,len-0.2,0.10,wid-0.12,color,g).name="v112-car-roof";
+      [-1,1].forEach(function(sd){
+        box(-0.4,1.05,sd*(wid/2+0.006),len*0.55,0.42,0.02,0x9fc6e8,g); /* side windows */
+        box(len*0.28,1.02,sd*(wid/2+0.18),0.07,0.17,0.11,color,g).name="v112-car-mirror";});
+      if(opts.type==="fire"){box(-0.5,1.62,0,2.6,0.10,0.55,0xd8dde3,g);
+        for(var li=0;li<6;li++)box(-1.6+li*0.45,1.62,0,0.08,0.12,0.6,0x8a929c,g);} /* ladder */
+      if(opts.type==="ambulance")[-1,1].forEach(function(sd){
+        box(-0.5,0.85,sd*(wid/2+0.01),1.5,0.22,0.02,0xd42a2a,g);
+        box(-0.5,0.85,sd*(wid/2+0.02),0.22,0.62,0.02,0xd42a2a,g);}); /* red cross */
+    }
+    /* bumpers, grille, lights, plates, exhaust */
+    box(len/2+0.06,0.42,0,0.18,0.30,wid-0.06,0x232830,g).name="v112-car-front-bumper";
+    box(-len/2-0.06,0.44,0,0.18,0.32,wid-0.06,0x232830,g).name="v112-car-rear-bumper";
+    box(len/2+0.02,0.66,0,0.08,0.24,wid*0.52,0x11151a,g).name="v112-car-grille";
+    [-0.08,0,0.08].forEach(function(dy){box(len/2+0.07,0.66+dy,0,0.03,0.035,wid*0.48,0xd8dde3,g);});
+    [-1,1].forEach(function(sd){
+      var hl=new T.Mesh(new T.SphereGeometry(0.13,12,10),
+        new T.MeshStandardMaterial({color:0xfff6cc,emissive:0xffedb0,emissiveIntensity:1.6,roughness:0.25}));
+      hl.position.set(len/2+0.05,0.68,sd*(wid/2-0.28));hl.scale.set(0.55,0.85,1.25);
+      hl.name="v112-car-headlight";g.add(hl);
+      box(len/2+0.05,0.50,sd*(wid/2-0.24),0.06,0.09,0.30,0xff9a1f,g); /* indicator */
+      var tl=new T.Mesh(new T.BoxGeometry(0.07,0.15,0.42),
+        new T.MeshStandardMaterial({color:0xcc1122,emissive:0xcc1122,emissiveIntensity:1.0,roughness:0.3}));
+      tl.position.set(-len/2-0.05,0.68,sd*(wid/2-0.30));tl.name="v112-car-taillight";g.add(tl);});
+    box(len/2+0.16,0.42,0,0.03,0.17,0.62,0xffffff,g).name="v112-car-plate-front";
+    box(-len/2-0.16,0.46,0,0.03,0.17,0.62,0xffffff,g).name="v112-car-plate-rear";
+    var ex=cyl(-len/2-0.10,0.24,wid/2-0.35,0.05,0.22,0x8a929c,g);ex.rotation.z=Math.PI/2;
+    /* wheels: arch disc + tire + hub + spokes, protruding from body */
+    var wheels=[],wr=big?0.42:0.36,wx=len/2-(big?1.05:0.95);
+    [[-wx,-1],[wx,-1],[-wx,1],[wx,1]].forEach(function(w){
+      var arch=new T.Mesh(new T.CylinderGeometry(wr+0.09,wr+0.09,0.06,20),mat(0x0b0d10));
+      arch.rotation.x=Math.PI/2;arch.position.set(w[0],wr,w[1]*(wid/2-0.03));
+      arch.name="v112-car-wheel-arch";g.add(arch);
+      var wg=new T.Group();wg.position.set(w[0],wr,w[1]*(wid/2-0.01));wg.name="v112-car-wheel";g.add(wg);
+      var tire=new T.Mesh(new T.CylinderGeometry(wr,wr,0.26,22),mat(0x0b0d10));
+      tire.rotation.x=Math.PI/2;tire.castShadow=true;wg.add(tire);
+      var hubm=new T.Mesh(new T.CylinderGeometry(wr*0.55,wr*0.55,0.28,18),mat(hub));
+      hubm.rotation.x=Math.PI/2;hubm.name="v112-car-hubcap";wg.add(hubm);
+      for(var sp=0;sp<5;sp++){var a=sp/5*Math.PI*2;
+        var spoke=box(Math.sin(a)*wr*0.34,Math.cos(a)*wr*0.34,w[1]*0.145,0.07,wr*0.62,0.03,0x2a2f36,wg);
+        spoke.rotation.z=-a;}
+      var lug=new T.Mesh(new T.SphereGeometry(0.055,10,8),mat(0x2a2f36));
+      lug.position.z=w[1]*0.15;wg.add(lug);
+      wheels.push(wg);});
+    g.traverse(function(o){if(o.isMesh)o.frustumCulled=false;});
+    return wheels;
+  }
   function canvasTex(draw,rx,ry){
     try{var cv=document.createElement("canvas");cv.width=cv.height=256;draw(cv.getContext("2d"),256);
       var tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(rx||1,ry||1);
@@ -4242,15 +4625,7 @@ function init3D(){
     /* moving cars, two lanes, headlights */
     [[52,3.25,1,0xb03030,5.2],[70,3.25,1,0x2a5a9e,4.4],[78,5.15,-1,0xd8d8d8,5.6],[58,5.15,-1,0x2e7d46,4.8]].forEach(function(cd){
       var g=new T.Group();g.position.set(cd[0],0,cd[1]);g.rotation.y=cd[2]>0?0:Math.PI;scene.add(g);
-      box(0,0.52,0,3.6,0.68,1.65,cd[3],g);
-      box(-0.15,1.08,0,1.9,0.58,1.5,0x9fc6e8,g);
-      var wheels=[];
-      [[-1.25,-0.82],[1.25,-0.82],[-1.25,0.82],[1.25,0.82]].forEach(function(w){
-        var wh=cyl(w[0],0.34,w[1],0.34,0.22,0x111111,g);wh.rotation.x=Math.PI/2;wheels.push(wh);});
-      [-0.55,0.55].forEach(function(z){
-        var hl=new T.Mesh(new T.SphereGeometry(0.11,10,8),
-          new T.MeshStandardMaterial({color:0xfff2b0,emissive:0xffedb0,emissiveIntensity:1.4}));
-        hl.position.set(1.82,0.55,z);g.add(hl);});
+      var wheels=realCar111(g,3.9,1.75,cd[3],{});
       L.cars.push({g:g,dir:cd[2],speed:cd[4],wheels:wheels});});
     /* citizens: walkers + socializing pairs with speech gestures */
     var skins=[0xf2c9a4,0xe0ac7e,0xc98e64,0xa06a42],clothes=[0x7a2e35,0x274156,0x2e5a44,0x6b5510,0x4a2e5a,0x8a8a8a,0x9e5a2a,0x33526b];
@@ -4383,21 +4758,14 @@ function init3D(){
       var g=new T.Group();g.visible=false;scene.add(g);
       var BLUE=SECURITY103.blue,DARK=SECURITY103.darkBlue,GOLD=SECURITY103.gold;
       var bodyCol=armored?DARK:BLUE, len=armored?4.8:4.3, wid=armored?2.15:1.85;
-      box(0,armored?0.72:0.55,0,len,armored?1.05:0.72,wid,bodyCol,g).name="v107-police-car-blue-body";
-      box(-0.15,armored?1.48:1.12,0,2.2,armored?0.62:0.58,1.65,0x9fc6e8,g); /* glass cabin */
-      box(-0.15,armored?1.82:1.44,0,2.3,0.09,1.72,DARK,g);                  /* blue roof */
-      box(0,armored?0.42:0.34,0,len+0.05,0.13,wid+0.03,GOLD,g).name="v107-police-car-gold-stripe";
-      box(0,armored?1.02:0.86,0,len+0.03,0.07,wid+0.02,0xf5d76e,g);         /* thin gold line */
-      if(armored){box(1.95,0.95,0,0.55,0.75,2.0,DARK,g);box(-1.95,0.95,0,0.45,0.75,2.0,DARK,g);
-        box(0,1.25,0,3.4,0.16,wid+0.04,GOLD,g);}                            /* armoured gold band */
-      var wheels=[];
-      [[-1.5,-0.95],[1.5,-0.95],[-1.5,0.95],[1.5,0.95]].forEach(function(w){
-        var wh=cyl(w[0],0.38,w[1],0.38,0.26,0x0b0d10,g);wh.rotation.x=Math.PI/2;wheels.push(wh);
-        var hub=cyl(w[0],0.38,w[1]*1.02,0.16,0.28,GOLD,g);hub.rotation.x=Math.PI/2;
-        hub.name="v107-police-car-gold-hubcap";});
+      var wheels=realCar111(g,len,wid,bodyCol,{big:armored,hub:GOLD,
+        bodyName:"v107-police-car-blue-body"}); /* v112 realistic police car */
+      box(0,0.70,0,len-0.4,0.13,wid+0.04,GOLD,g).name="v107-police-car-gold-stripe";
+      box(0,0.86,0,len-0.5,0.06,wid+0.03,0xf5d76e,g);         /* thin gold line */
+      if(armored){box(0,1.25,0,3.4,0.16,wid+0.04,GOLD,g);}    /* armoured gold band */
       var redMat=new T.MeshStandardMaterial({color:0xff2a2a,emissive:0xff2a2a,emissiveIntensity:1.8,roughness:0.3});
       var blueMat=new T.MeshStandardMaterial({color:0x2255ff,emissive:0x2255ff,emissiveIntensity:1.8,roughness:0.3});
-      var lbY=armored?1.98:1.58;
+      var lbY=armored?1.62:1.58;
       box(-0.15,lbY,0,1.15,0.14,0.46,0x111318,g);                           /* light-bar base */
       var rl=new T.Mesh(new T.BoxGeometry(0.52,0.20,0.40),redMat);
       rl.position.set(-0.44,lbY+0.05,0);rl.name="v107-police-red-light";g.add(rl);
@@ -4409,13 +4777,7 @@ function init3D(){
         fs.position.set(len/2+0.03,0.78,z);fs.name="v107-police-front-strobe";g.add(fs);
         var rs=new T.Mesh(new T.BoxGeometry(0.08,0.13,0.30),z<0?blueMat:redMat);
         rs.position.set(-len/2-0.03,0.78,z);rs.name="v107-police-rear-strobe";g.add(rs);});
-      [-0.6,0.6].forEach(function(z){
-        var hl=new T.Mesh(new T.SphereGeometry(0.11,10,8),
-          new T.MeshStandardMaterial({color:0xfff2b0,emissive:0xffedb0,emissiveIntensity:1.5}));
-        hl.position.set(len/2+0.02,0.58,z);g.add(hl);
-        var tl=new T.Mesh(new T.BoxGeometry(0.07,0.12,0.34),
-          new T.MeshStandardMaterial({color:0xcc1122,emissive:0xcc1122,emissiveIntensity:0.9}));
-        tl.position.set(-len/2-0.02,0.60,z);g.add(tl);});
+      /* headlights/taillights from realCar111 */
       /* gold star badge on both doors + hood, like the uniform badge */
       function goldBadge(x,y,z,ry,flat){
         var bg=new T.Group();bg.position.set(x,y,z);bg.rotation.y=ry||0;
@@ -4504,9 +4866,10 @@ function init3D(){
   })();
   /* patrol car */
   var car=new T.Group();car.position.set(64,0,2.6);scene.add(car);S.patrolCar=car;S.carHeading=Math.PI/2;S.carDamage=S.carDamage||0;
-  box(0,0.55,0,4.4,0.75,1.9,0x16283f,car);box(-0.2,1.15,0,2.3,0.65,1.7,0x9fc6e8,car);box(0,0.98,0,4.45,0.16,1.95,0xc9a227,car);
-  [[-1.5,-0.95],[1.5,-0.95],[-1.5,0.95],[1.5,0.95]].forEach(function(w){var wh=cyl(w[0],0.36,w[1],0.36,0.24,0x111111,car);wh.rotation.x=Math.PI/2;});
-  box(-0.2,1.58,0,0.9,0.16,0.4,0x2255cc,car);
+  S.patrolWheels=realCar111(car,4.4,1.9,0x1d3a5f,{hub:0xc9a227,bodyName:"v112-patrol-car-body"});
+  box(0,0.72,0,3.9,0.14,1.94,0xc9a227,car); /* gold patrol stripe */
+  box(-0.18,1.56,0,1.05,0.15,0.46,0x111318,car);
+  box(-0.45,1.62,0,0.48,0.18,0.40,0xff2a2a,car);box(0.09,1.62,0,0.48,0.18,0.40,0x2255ff,car);
   colliders.push({minX:61.7,maxX:66.3,minZ:1.6,maxZ:3.6});
 
   /* ===== v107 OPEN WORLD RP CITY (modern realistic minimalism, PBR) =====
@@ -4581,7 +4944,11 @@ function init3D(){
       for(var r=0;r<rows;r++)for(var cix=0;cix<cols;cix++){
         var wx=b.x-b.w/2+0.9+cix*(b.w-1.8)/Math.max(1,cols-1);
         var wy=1.7+r*1.5;if(wy>b.h-0.5)continue;
-        pbox(wx,wy,b.z+b.d/2+0.03,0.85,0.95,0.05,0x9fc6e8,0.15,0.35); /* glass PBR */
+        pbox(wx,wy,b.z+b.d/2+0.02,1.0,1.1,0.05,0x232830,0.6,0.2);   /* v112 dark window frame */
+        pbox(wx,wy,b.z+b.d/2+0.05,0.85,0.95,0.05,0x7fc6e8,0.12,0.4); /* bright glass */
+        pbox(wx,wy,b.z+b.d/2+0.09,0.06,0.95,0.03,0x232830,0.6,0.2);  /* mullion V */
+        pbox(wx,wy,b.z+b.d/2+0.09,0.85,0.06,0.03,0x232830,0.6,0.2);  /* mullion H */
+        pbox(wx,wy-0.58,b.z+b.d/2+0.07,1.06,0.09,0.12,0xf2ead8,0.8,0); /* sill */
       }
     }
     function interior(b){
@@ -4672,7 +5039,7 @@ function init3D(){
         for(var bl=0;bl<3;bl++)pbox(b.x-b.w/2+1.6+bl*2.8,2.6+bl*0,b.z+b.d/2+0.45,2.0,0.14,0.9,0x9aa0a6,0.8,0.1);
       }
     });
-    /* v110 physical buildings: dark plinth, corner pillars, accent
+    /* v112 physical buildings: dark plinth, corner pillars, accent
        parapet, framed glass entrance + canopy, side windows, big sign —
        every registry building reads as a solid physical building. */
     CITY_BUILDINGS.forEach(function(b){
@@ -4691,7 +5058,7 @@ function init3D(){
         pbox(b.x-b.w/2-0.04,sy,b.z-1+sw2*2,0.06,0.95,0.85,0x9fc6e8,0.15,0.35);
         pbox(b.x+b.w/2+0.04,sy,b.z-1+sw2*2,0.06,0.95,0.85,0x9fc6e8,0.15,0.35);}
       if(b.existing)sign2(b.x,b.h+0.95,zf+0.2,(b.de+" · "+b.fa),Math.min(7.5,b.w+1));
-      /* v110 street life: trees, planters, bench, awning stripes */
+      /* v112 street life: trees, planters, bench, awning stripes */
       [-1,1].forEach(function(sd){
         var tx=b.x+sd*(b.w/2+0.9);
         pcyl(tx,0.75,zf+1.5,0.13,1.5,0x5a4632);
@@ -4705,6 +5072,54 @@ function init3D(){
       pbox(b.x-b.w/2+1.95,0.24,zf+1.7,0.14,0.48,0.5,0x333333,0.7,0.2);
       for(var aw=0;aw<5;aw++)pbox(b.x-1.6+aw*0.8,2.62,zf+0.55,0.72,0.08,1.0,aw%2?0xffffff:acc,0.8,0);
     });
+    /* v112 solid building bodies: main-street buildings were thin 0.35 m
+       facades (mall + security HQ had NO body at all) — now every registry
+       building is a full physical block with saturated facade colour,
+       roof slab, upper window grid, storefront mullions and floor bands,
+       clearly visible from street, side and above. */
+    var FACADE111={academy:0x2a4a73,"security-hq":0x33526b,supermarket:0x2e6b46,
+      mall:0xa85a32,weaponshop:0x5a4632,home:0x9e5a44};
+    var THIN111={academy:1,supermarket:1,weaponshop:1}; /* facade already built */
+    CITY_BUILDINGS.forEach(function(b){
+      if(b.open||b.id==="home")return;
+      var acc=b.accent||0xc9a227,zf=b.z+b.d/2;
+      /* floor bands across the front, every storey */
+      for(var fb=1;fb*1.55<b.h-0.3;fb++)
+        pbox(b.x,fb*1.55+0.55,zf+0.045,b.w+0.06,0.13,0.06,acc,0.55,0.2);
+      /* ground-floor accent band so the base reads against the street */
+      pbox(b.x,0.62,zf+0.04,b.w+0.05,0.85,0.05,acc,0.7,0.1);
+      if(!b.existing)return;
+      var col=FACADE111[b.id]||b.color;
+      var front=THIN111[b.id]?zf-0.38:zf,back=b.z-b.d/2,dep=front-back;
+      pbox(b.x,b.h/2,back+dep/2,b.w,b.h,dep,col,0.82,0.04).name="v112-solid-building-"+b.id;
+      pbox(b.x,b.h+0.16,b.z,b.w+0.55,0.30,b.d+0.55,0x2e333b,0.8,0.1); /* dark roof slab */
+      pbox(b.x- b.w/4,b.h+0.55,b.z-0.5,1.1,0.5,0.9,0x8a929c,0.7,0.3); /* rooftop unit */
+      /* upper window grid on the front, framed + bright */
+      var cols=Math.max(2,Math.floor(b.w/1.5));
+      for(var wy=2.95;wy<b.h-0.45;wy+=1.45)for(var ci=0;ci<cols;ci++){
+        var wx=b.x-b.w/2+0.85+ci*(b.w-1.7)/Math.max(1,cols-1);
+        pbox(wx,wy,zf+0.03,0.95,1.05,0.06,0x1c2129,0.6,0.2);
+        pbox(wx,wy,zf+0.07,0.80,0.90,0.05,0x9fd8f2,0.12,0.4);
+        pbox(wx,wy,zf+0.11,0.06,0.90,0.03,0x1c2129,0.6,0.2);}
+      if(!THIN111[b.id]){ /* mall / security HQ: build the missing storefront */
+        pbox(b.x,1.05,zf+0.04,b.w-1.2,1.9,0.07,0x7fc6e8,0.15,0.35);
+        for(var mu=-2;mu<=2;mu++)pbox(b.x+mu*(b.w-1.4)/4,1.05,zf+0.09,0.09,1.9,0.05,0x232830,0.6,0.2);
+        pbox(b.x,1.02,zf+0.10,1.5,2.0,0.06,0x2a4a63,0.2,0.35); /* double glass door */
+        pbox(b.x,1.02,zf+0.14,0.07,2.0,0.04,0xd9a441,0.4,0.5);}
+      else{ /* storefront mullions over existing glass */
+        for(var mu2=-2;mu2<=2;mu2++)
+          pbox(b.x+mu2*(b.w-1.6)/4,0.98,zf+0.10,0.09,1.85,0.05,0x1c2129,0.6,0.2);}
+    });
+    /* v112 prison annex at the police station: barred front + big sign in
+       the city, so the prison is findable before any arrest. */
+    (function prisonAnnex(){
+      var px=37.6,pz=-20.35;
+      pbox(px,1.35,pz-0.18,3.2,2.7,0.3,0x4a5058,0.85,0.05).name="v112-prison-annex";
+      for(var bx=-1.35;bx<=1.36;bx+=0.34)pcyl(px+bx,1.25,pz+0.05,0.04,2.5,0xd8dde3);
+      pbox(px,2.55,pz+0.05,3.1,0.14,0.1,0x9aa3ad,0.6,0.3);
+      pbox(px,0.08,pz+0.05,3.1,0.14,0.1,0x9aa3ad,0.6,0.3);
+      sign2(px,3.25,pz+0.15,"⛓️ GEFÄNGNIS · زندان پلیس",3.6);
+    })();
     cityColliders().forEach(function(c){colliders.push(c);});
     /* ---- wardrobe & equipment clearly visible in the house ---- */
     (function wardrobeEquipment(){
@@ -4811,22 +5226,15 @@ function init3D(){
         var wp=route[i%route.length];
         var g=new T.Group();g.position.set(wp[0],0,wp[1]);scene.add(g);
         var big=ct.type==="fire"||ct.type==="ambulance";
-        pbox(0,0.55,0,big?4.6:3.6,big?1.15:0.68,1.7,ct.color,0.35,0.35,g);
-        pbox(big?1.5:-0.15,big?0.95:1.08,0,big?1.3:1.9,0.58,1.55,0x9fc6e8,0.15,0.35,g);
-        if(ct.type==="taxi"){var ts=new T.Mesh(new T.BoxGeometry(0.85,0.28,0.4),new T.MeshStandardMaterial({color:0x111318,emissive:0xf2c14e,emissiveIntensity:0.7,roughness:0.5}));ts.position.set(0,1.52,0);g.add(ts);}
-        var wheels=[];
-        [[-1.25,-0.85],[1.25,-0.85],[-1.25,0.85],[1.25,0.85]].forEach(function(w){
-          var wh=pcyl(w[0],0.34,w[1],0.34,0.22,0x111111,g);
-          wh.rotation.x=Math.PI/2;wheels.push(wh);});
-        [-0.55,0.55].forEach(function(z){
-          var hl=new T.Mesh(new T.SphereGeometry(0.11,10,8),
-            new T.MeshStandardMaterial({color:0xfff2b0,emissive:0xffedb0,emissiveIntensity:1.3}));
-          hl.position.set((big?2.32:1.82),0.55,z);g.add(hl);});
+        var wheels=realCar111(g,big?4.8:4.0,big?2.0:1.78,ct.color,
+          {big:big,type:ct.type,hub:ct.type==="police"?0xd9a441:0xd8dde3});
+        if(ct.type==="taxi"){var ts=new T.Mesh(new T.BoxGeometry(0.85,0.28,0.4),new T.MeshStandardMaterial({color:0x111318,emissive:0xf2c14e,emissiveIntensity:0.7,roughness:0.5}));ts.position.set(-0.18,1.62,0);g.add(ts);}
+        if(ct.type==="police")pbox(0,0.70,0,3.5,0.13,1.82,0xd9a441,0.4,0.3,g);
         var beacon=null;
         if(ct.type==="ambulance"||ct.type==="fire"||ct.type==="police"){
           beacon=new T.MeshStandardMaterial({color:0x2255ff,emissive:0x2255ff,emissiveIntensity:1.4,roughness:0.4});
           var bb=new T.Mesh(new T.BoxGeometry(0.9,0.2,0.5),beacon);
-          bb.position.set(0,big?1.35:1.48,0);g.add(bb);}
+          bb.position.set(big?-0.4:-0.18,big?1.62:1.58,0);g.add(bb);}
         L.cars.push({g:g,x:wp[0],z:wp[1],route:route,wpi:(i+1)%route.length,
           speed:0,cruise:4.2+(i%3)*0.7,heading:0,wheels:wheels,type:ct.type,beacon:beacon});
       });
@@ -4859,7 +5267,99 @@ function init3D(){
       sp.scale.set(1.25,0.27,1);sp.position.y=2.18;sp.renderOrder=999;parent.add(sp);
     }catch(e){}
   }
-  S.rebuildChar=function(){if(S.char&&S.char.g.parent)S.char.g.parent.remove(S.char.g);S.char=buildCharacter(T,mat);(S.scene||apartmentScene).add(S.char.g);
+  /* v112 equipment renderer: each equipped registry item is built
+     procedurally and attached to its attach point joint, so it moves
+     with walk/run/sit animation. Partner wears the same set (uniform
+     torso/head kept feminine: cap + vest + belt + patch + boots). */
+  function renderEquipment112(ch,isPartner){
+    var api=equipmentApi();if(!api||!S.equipment||!ch)return;
+    function bx(parent,x,y,z,w,h,d,c){var m=box(x,y,z,w,h,d,c,parent);m.name="v112-equipment";return m;}
+    function cy(parent,x,y,z,r,h,c){var m=cyl(x,y,z,r,h,c,parent);m.name="v112-equipment";return m;}
+    function sp(parent,x,y,z,r,c,sy){var m=new T.Mesh(new T.SphereGeometry(r,16,12),mat(c));
+      m.position.set(x,y,z);if(sy)m.scale.y=sy;m.castShadow=true;m.frustumCulled=false;
+      m.name="v112-equipment";parent.add(m);return m;}
+    api.equippedItems(S.equipment).forEach(function(e){
+      var it=e.item,col=it.color,acc=it.accent;
+      if(isPartner&&["torso","back","hands","legs","wrist"].indexOf(e.slot)>=0)return;
+      switch(it.kind){
+      case "cap":
+        cy(ch.headG,0,0.30,0,0.145,0.13,col);
+        cy(ch.headG,0,0.245,0,0.148,0.035,acc);
+        bx(ch.headG,0,0.235,0.17,0.20,0.025,0.14,0x11151a);
+        sp(ch.headG,0,0.32,0.135,0.04,acc);break;
+      case "helmet":
+        sp(ch.headG,0,0.24,0,0.165,col,0.82);
+        cy(ch.headG,0,0.20,0,0.185,0.035,col);
+        bx(ch.headG,0,0.30,0,0.05,0.10,0.30,acc);break;
+      case "headset":
+        try{var band=new T.Mesh(new T.TorusGeometry(0.145,0.018,8,28),mat(col));
+          band.position.set(0,0.24,0);band.name="v112-equipment";ch.headG.add(band);}catch(err){}
+        [-1,1].forEach(function(sd){cy(ch.headG,0.145*sd,0.17,0,0.055,0.045,col).rotation.z=Math.PI/2;});
+        bx(ch.headG,0.10,0.05,0.10,0.03,0.03,0.14,col);
+        sp(ch.headG,0.06,0.04,0.16,0.022,acc);break;
+      case "glasses":
+        bx(ch.headG,0,0.185,0.125,0.21,0.055,0.03,col);
+        bx(ch.headG,0,0.185,0.145,0.19,0.04,0.012,acc);break;
+      case "uniform":
+        if(isPartner)break;
+        cy(ch.torso,0,0.34,0,0.275,0.52,col).scale.z=0.76;
+        bx(ch.torso,0,0.56,0.19,0.30,0.05,0.03,acc);break;
+      case "vest":
+        bx(ch.torso,0,0.32,0.205,0.44,0.46,0.045,col);
+        bx(ch.torso,0,0.32,-0.205,0.44,0.46,0.045,col);
+        bx(ch.torso,0,0.44,0.235,0.44,0.07,0.02,acc);
+        bx(ch.torso,0,0.22,0.235,0.44,0.07,0.02,acc);
+        if(it.id==="vest-medic"){bx(ch.torso,0,0.34,0.24,0.07,0.22,0.02,0xd42a2a);
+          bx(ch.torso,0,0.34,0.24,0.22,0.07,0.02,0xd42a2a);}break;
+      case "backpack":
+        bx(ch.torso,0,0.32,-0.34,0.38,0.52,0.16,col);
+        bx(ch.torso,0,0.18,-0.43,0.28,0.20,0.04,acc);
+        if(it.id==="backpack-medic"){bx(ch.torso,0,0.38,-0.435,0.07,0.24,0.02,0xffffff);
+          bx(ch.torso,0,0.38,-0.435,0.24,0.07,0.02,0xffffff);}break;
+      case "radio":
+        bx(ch.hips,-0.27,0.16,0.10,0.09,0.20,0.07,col);
+        cy(ch.hips,-0.27,0.36,0.10,0.008,0.22,0x111111);
+        sp(ch.hips,-0.27,0.24,0.145,0.018,acc);break;
+      case "torch":
+        cy(ch.hips,-0.27,0.10,0.08,0.035,0.20,col);
+        sp(ch.hips,-0.27,0.005,0.08,0.04,acc);break;
+      case "cuffs":
+        [-0.045,0.045].forEach(function(dx){
+          try{var ring=new T.Mesh(new T.TorusGeometry(0.045,0.009,8,24),mat(col));
+            ring.position.set(0.27+dx,0.02,0.06);ring.name="v112-equipment";
+            ch.hips.add(ring);}catch(err){}});break;
+      case "firstaid":
+        bx(ch.hips,0.27,0.08,0.05,0.16,0.20,0.09,col);
+        bx(ch.hips,0.27,0.08,0.105,0.045,0.13,0.02,acc);
+        bx(ch.hips,0.27,0.08,0.105,0.13,0.045,0.02,acc);break;
+      case "holster":
+        bx(ch.legR,0.13,-0.28,0.03,0.09,0.26,0.12,col);
+        bx(ch.legR,0.13,-0.16,0.04,0.06,0.10,0.07,acc);break;
+      case "pouch":
+        bx(ch.legR,0.14,-0.30,0.02,0.12,0.22,0.16,col);
+        bx(ch.legR,0.14,-0.20,0.02,0.13,0.06,0.17,acc);break;
+      case "gloves":
+        [ch.elbowL,ch.elbowR].forEach(function(el){
+          if(el)sp(el,0,-0.38,0.015,0.085,col,1.15);});break;
+      case "kneepads":
+        [ch.kneeL,ch.kneeR].forEach(function(kn){
+          if(kn){bx(kn,0,-0.05,0.10,0.16,0.20,0.06,col);
+            bx(kn,0,-0.05,0.135,0.10,0.05,0.02,acc);}});break;
+      case "boots":
+        [ch.kneeL,ch.kneeR].forEach(function(kn){
+          if(kn){bx(kn,0,-0.47,0.07,0.19,0.13,0.34,col);
+            bx(kn,0,-0.545,0.07,0.20,0.045,0.36,acc);}});break;
+      case "patch":
+        [[ch.armL,-1],[ch.armR,1]].forEach(function(pair){
+          bx(pair[0],0.10*pair[1],-0.20,0,0.035,0.13,0.16,col);
+          bx(pair[0],0.115*pair[1],-0.20,0,0.02,0.045,0.16,acc);});break;
+      case "watch":
+        if(ch.elbowL){cy(ch.elbowL,0,-0.20,0,0.075,0.05,col);
+          sp(ch.elbowL,0,-0.20,0.07,0.032,acc);}break;
+      }
+    });
+  }
+  S.rebuildChar=function(){if(S.char&&S.char.g.parent)S.char.g.parent.remove(S.char.g);S.char=buildCharacter(T,mat);renderEquipment112(S.char,false);(S.scene||apartmentScene).add(S.char.g);
     debugMarker(S.char.g,"ایمان · Iman",0xc9a227);
     if(!S.navArrow){var ag=new T.Group();
       var cone=new T.Mesh(new T.ConeGeometry(0.16,0.48,14),
@@ -4869,8 +5369,9 @@ function init3D(){
         new T.MeshBasicMaterial({color:0xc9a227,depthTest:false,transparent:true,opacity:0.97}));
       shaft.rotation.x=Math.PI/2;shaft.renderOrder=999;ag.add(shaft);
       ag.position.y=2.62;S.navArrow=ag;(S.scene||apartmentScene).add(ag);}
-    if(!S.compChar){S.compChar=buildCompanion(T,mat);(S.scene||apartmentScene).add(S.compChar.g);
-      debugMarker(S.compChar.g,"همراه · Partnerin",0x2e7d46);}};
+    if(S.compChar&&S.compChar.g.parent)S.compChar.g.parent.remove(S.compChar.g);
+    S.compChar=buildCompanion(T,mat);renderEquipment112(S.compChar,true);(S.scene||apartmentScene).add(S.compChar.g);
+    debugMarker(S.compChar.g,"همراه · Partnerin",0x2e7d46);};
   S.rebuildChar();
   function resize(){var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
   S.resize=resize;resize();addEventListener("resize",resize);
@@ -4907,7 +5408,7 @@ function applyChibi103(T,mat,ch,isPartner){
   [ch.armL,ch.armR].forEach(function(a){a.scale.set(1.30,1,1.30);});
   [ch.legL,ch.legR].forEach(function(l){l.scale.set(1.32,1,1.32);});
   ch.headG.scale.setScalar(SECURITY103.headScale);          /* oversized egg head */
-  ch.headG.position.y+=0.03; /* v110 natural head, not huge */
+  ch.headG.position.y+=0.03; /* v112 natural head, not huge */
   if(isPartner){
     ch.torso.scale.x*=0.86; /* feminine narrower shoulders/waist vs officer */
     [ch.armL,ch.armR].forEach(function(a){a.scale.set(1.08,1,1.08);});
@@ -5681,8 +6182,8 @@ function animateCompanion(dt){
   if(S.punchT>0){armRx=-1.55;elbRx=-0.05;torsoX=0.22;}
   var nearArmory=p.zone==="apartment"&&Math.hypot(p.x-5.4,p.z+0.8)<2.4;
   if(ch.trainingGun)ch.trainingGun.visible=nearArmory||!!S.range||S.weaponT>0;
-  if(ch.holster)ch.holster.visible=true; /* holstered training weapon in normal mode */
-  if(ch.cuffs)ch.cuffs.visible=true;
+  if(ch.holster)ch.holster.visible=equipmentEquipped("holster-training");
+  if(ch.cuffs)ch.cuffs.visible=equipmentEquipped("handcuffs");
   if(ch.trainingGun&&ch.trainingGun.visible&&!c.moving&&!c.sitting){
     armLx=-0.95;armRx=-0.75;elbLx=-0.45;elbRx=-0.85;torsoX=0.08;}
   ch.legL.rotation.x=damp(ch.legL.rotation.x,legLx,14);
@@ -5817,10 +6318,11 @@ function drawMinimap(){
   c.fillStyle="rgba(10,16,24,.92)";c.beginPath();c.arc(W/2,H/2,W/2-3,0,7);c.fill();
   c.strokeStyle="#c9a227";c.lineWidth=5;c.stroke();
   c.save();c.beginPath();c.arc(W/2,H/2,W/2-6,0,7);c.clip();
-  var city=S.p.zone==="city",academy=S.p.zone==="academy";
+  var city=S.p.zone==="city",academy=S.p.zone==="academy",prison=S.p.zone==="prison";
   var view={zoom:S.cityRp?S.cityRp.zoom||1:1,cx:S.p.x,cz:S.p.z};
   function mp(x,z){
     if(city)return mapProject(x,z,view,W,H);
+    if(prison)return {x:(x-115)/10*W,y:(z+6)/13*H}; /* v112 prison cell mapping */
     if(academy)return {x:(x-99)/14*W,y:(z+5.5)/12*H};
     return {x:(x+7)/14*W,y:(z+5.5)/12*H};
   }
@@ -5849,6 +6351,12 @@ function drawMinimap(){
         c.fillStyle="#fff";c.font="bold 13px sans-serif";c.textAlign="center";
         var ctr=mp(b.x,b.z);c.fillText(b.fa,ctr.x,ctr.y+4);}
     });
+    /* v112 prison marker at police station — prison is findable on map */
+    var pq2=mp(37.6,-20.3);
+    c.fillStyle="#3a3f47";c.fillRect(pq2.x-13,pq2.y-10,26,20);
+    c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(pq2.x-13,pq2.y-10,26,20);
+    c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";
+    c.fillText("⛓️ زندان",pq2.x,pq2.y+4);
     /* active mission / event marker */
     var mark=null;
     if(S.cityRp&&S.cityRp.active){var m=missionById(S.cityRp.active);
@@ -6120,7 +6628,7 @@ function render3D(dt){
     torsoX=0.028*(1-A.move)+A.move*(0.045+0.12*A.run)+landDip*1.4; /* natural slight forward posture */
   }
   var nearArmory=p.zone==="apartment"&&Math.hypot(p.x-5.4,p.z+0.8)<2.4;
-  if(ch.ak)ch.ak.visible=nearArmory||!!S.range||S.weaponT>0;if(ch.holster)ch.holster.visible=true;if(ch.cuffs)ch.cuffs.visible=true;
+  if(ch.ak)ch.ak.visible=nearArmory||!!S.range||S.weaponT>0;if(ch.holster)ch.holster.visible=equipmentEquipped("holster-training");if(ch.cuffs)ch.cuffs.visible=equipmentEquipped("handcuffs");
   if(ch.ak&&ch.ak.visible&&(!p.moving||S.weaponT>0)&&!p.sitting){armLx=-0.95;armRx=-0.75;elbLx=-0.45;elbRx=-0.85;torsoX=0.08;}
   ch.legL.rotation.x=damp(ch.legL.rotation.x,legLx,14);
   ch.legR.rotation.x=damp(ch.legR.rotation.x,legRx,14);
@@ -6184,10 +6692,75 @@ function render2D(){
   var cv=S.cv;if(!cv)return;
   var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight;
   if(cv.width!==w){cv.width=w;cv.height=h;}
-  var c=cv.getContext("2d"),p=S.p,scale=Math.min(w,h)/5.2; /* v107 2D characters much larger */
+  var c=cv.getContext("2d"),p=S.p,scale=Math.min(w,h)/9.5; /* v112 2D readable scale, no huge circles */
   var ox=w/2-p.x*scale,oy=h/2-p.z*scale;
-  c.fillStyle=p.zone==="city"?"#7fb069":"#c9a87c";c.fillRect(0,0,w,h);
+  c.fillStyle=p.zone==="city"?"#a8c69a":"#d9b98a";c.fillRect(0,0,w,h); /* v112 bright city */
   function rect(x,z,rw,rd,col){c.fillStyle=col;c.fillRect(ox+(x-rw/2)*scale,oy+(z-rd/2)*scale,rw*scale,rd*scale);}
+  /* v112 top-down car that reads as a car: rounded body, glass cabin,
+     4 wheels, headlights/taillights, stripe/badge for police. */
+  function drawCar2D(x,z,heading,color,police){
+    c.save();c.translate(ox+x*scale,oy+z*scale);c.rotate(heading);
+    var L=scale*2.05,Wd=scale*0.98;
+    c.fillStyle="rgba(0,0,0,.28)";c.beginPath();
+    c.ellipse(scale*0.06,scale*0.10,L*0.52,Wd*0.55,0,0,7);c.fill(); /* shadow */
+    c.fillStyle="#111318";
+    [[-0.68,-0.5],[0.68,-0.5],[-0.68,0.5],[0.68,0.5]].forEach(function(wh){
+      c.beginPath();c.ellipse(wh[0]*scale,wh[1]*scale,scale*0.20,scale*0.13,0,0,7);c.fill();
+      c.fillStyle="#d8dde3";c.beginPath();
+      c.arc(wh[0]*scale,wh[1]*scale,scale*0.075,0,7);c.fill();c.fillStyle="#111318";});
+    c.fillStyle=color;c.strokeStyle="rgba(0,0,0,.55)";c.lineWidth=2;
+    c.beginPath();
+    if(c.roundRect)c.roundRect(-L/2,-Wd/2,L,Wd,scale*0.30);else c.rect(-L/2,-Wd/2,L,Wd);
+    c.fill();c.stroke();
+    c.fillStyle="#16283a"; /* glass cabin + windshield */
+    c.beginPath();
+    if(c.roundRect)c.roundRect(-L*0.30,-Wd*0.38,L*0.52,Wd*0.76,scale*0.16);
+    else c.rect(-L*0.30,-Wd*0.38,L*0.52,Wd*0.76);
+    c.fill();
+    c.fillStyle="#7fc6e8";c.fillRect(L*0.16,-Wd*0.34,scale*0.10,Wd*0.68);
+    c.fillStyle=color;c.fillRect(-L*0.16,-Wd*0.34,L*0.24,Wd*0.68); /* roof */
+    if(police){c.fillStyle="#d9a441";c.fillRect(-L/2,Wd*0.18,L,scale*0.09);
+      c.beginPath();c.arc(L*0.30,0,scale*0.11,0,7);c.fill();
+      var fl=Math.floor(performance.now()/180)%2;
+      c.fillStyle=fl?"#ff2a2a":"#7a1010";c.fillRect(-scale*0.20,-scale*0.15,scale*0.18,scale*0.30);
+      c.fillStyle=fl?"#102a7a":"#2255ff";c.fillRect(-scale*0.01,-scale*0.15,scale*0.18,scale*0.30);}
+    c.fillStyle="#fff6cc"; /* headlights */
+    [-0.32,0.32].forEach(function(dy){c.beginPath();
+      c.arc(L/2-scale*0.05,dy*scale,scale*0.085,0,7);c.fill();});
+    c.fillStyle="#cc1122"; /* taillights */
+    [-0.32,0.32].forEach(function(dy){c.fillRect(-L/2,dy*scale-scale*0.07,scale*0.07,scale*0.14);});
+    c.restore();
+  }
+  /* v112 small full figure (head/torso/legs/arms), not a huge circle */
+  function drawPerson2D(x,z,heading,uniform,skin,hair,female,label){
+    var bob=Math.sin(performance.now()/180)*scale*0.02;
+    c.save();c.translate(ox+x*scale,oy+z*scale-bob);c.rotate(heading);
+    var u=scale*0.30;
+    c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(0,u*0.55,u*0.85,u*0.35,0,0,7);c.fill();
+    c.strokeStyle="#232830";c.lineWidth=u*0.34;c.lineCap="round";
+    c.beginPath();c.moveTo(-u*0.28,u*0.25);c.lineTo(-u*0.34,u*0.95);c.stroke(); /* legs */
+    c.beginPath();c.moveTo(u*0.28,u*0.25);c.lineTo(u*0.34,u*0.95);c.stroke();
+    if(female){c.fillStyle=uniform;c.beginPath();
+      c.moveTo(-u*0.55,-u*0.1);c.lineTo(u*0.55,-u*0.1);
+      c.lineTo(u*0.85,u*0.62);c.lineTo(-u*0.85,u*0.62);c.closePath();c.fill();
+      c.strokeStyle="#c9a227";c.lineWidth=2;
+      c.beginPath();c.moveTo(-u*0.85,u*0.62);c.lineTo(u*0.85,u*0.62);c.stroke();}
+    c.fillStyle=uniform;c.beginPath(); /* torso */
+    if(c.roundRect)c.roundRect(-u*0.62,-u*0.95,u*1.24,u*1.25,u*0.35);
+    else c.rect(-u*0.62,-u*0.95,u*1.24,u*1.25);
+    c.fill();c.strokeStyle="rgba(0,0,0,.4)";c.lineWidth=1.5;c.stroke();
+    c.strokeStyle=uniform;c.lineWidth=u*0.30; /* arms */
+    c.beginPath();c.moveTo(-u*0.62,-u*0.75);c.lineTo(-u*0.95,u*0.15);c.stroke();
+    c.beginPath();c.moveTo(u*0.62,-u*0.75);c.lineTo(u*0.95,u*0.15);c.stroke();
+    c.fillStyle="#c9a227";c.beginPath();c.arc(u*0.30,-u*0.55,u*0.14,0,7);c.fill(); /* badge */
+    if(female){c.fillStyle=hair;c.beginPath();
+      c.ellipse(0,-u*0.85,u*0.52,u*0.95,0,0,7);c.fill();} /* long hair back */
+    c.fillStyle=skin;c.beginPath();c.arc(0,-u*1.22,u*0.46,0,7);c.fill(); /* head */
+    c.fillStyle=hair;c.beginPath();c.arc(0,-u*1.34,u*0.46,Math.PI,0);c.fill();
+    c.restore();
+    if(label){c.fillStyle="#14100c";c.font="bold 12px Tahoma,sans-serif";c.textAlign="center";
+      c.fillText(label,ox+x*scale,oy+z*scale-scale*0.62);}
+  }
   if(p.zone==="academy"){rect(106,0.6,14,12,"#1d2a3a");rect(101.5,-3.4,3.6,3,"#0e3b2e");rect(106,-3.4,3.6,3,"#274156");rect(110.5,-3.4,3.6,3,"#3a2c14");rect(106,1.9,3.2,0.4,"#c9a227");rect(106,6.4,2.4,0.5,"#c9a227");}
   else if(p.zone==="apartment"){rect(0,0.6,14,12,"#c9a87c");rect(0,0.6,6,4,"#8a2f3b");rect(-4.6,-3.4,2.2,3.4,"#33455e");rect(4.4,-3.9,2.4,1.1,"#4a3826");
     rect(-6.1,1.8,1.5,3.6,"#4a3826"); /* wardrobe + equipment, west wall */
@@ -6204,105 +6777,91 @@ function render2D(){
     CITY_ROADS.forEach(function(r){
       if(r.axis==="x")rect((r.from+r.to)/2,r.at,r.to-r.from,r.width,"#33373d");
       else rect(r.at,(r.from+r.to)/2,r.width,r.to-r.from,"#33373d");});
+    /* v112 pseudo-3D facades: side wall, front wall, roof, windows,
+       door and sign — buildings read as buildings in 2D/cloud too. */
+    var FAC2={academy:"#2a4a73","security-hq":"#33526b",supermarket:"#2e6b46",
+      mall:"#a85a32",weaponshop:"#5a4632",home:"#9e5a44",police:"#dfe5ea",
+      fire:"#e8e2da",hospital:"#eef1f2",cafe:"#e6dccb",restaurant:"#e2d8cc"};
     CITY_BUILDINGS.forEach(function(b){
-      rect(b.x,b.z,b.w,b.d,b.open?"#5f9e6e":"#5a6b7d");
-      c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
-      c.fillText(b.fa,ox+b.x*scale,oy+b.z*scale);});
+      var bx=ox+(b.x-b.w/2)*scale,bz=oy+(b.z-b.d/2)*scale,
+          bw=b.w*scale,bd=b.d*scale,lift=Math.min(scale*1.5,b.h*scale*0.42);
+      if(b.open){rect(b.x,b.z,b.w,b.d,b.id==="park"?"#6fae7e":"#cfc4ae");}
+      else{
+        c.fillStyle="rgba(0,0,0,.22)";c.fillRect(bx+6,bz+bd-lift+6,bw,lift); /* shadow */
+        c.fillStyle="#6b7280"; /* side wall */
+        c.beginPath();c.moveTo(bx+bw,bz+bd-lift);c.lineTo(bx+bw+lift*0.45,bz+bd-lift*1.7);
+        c.lineTo(bx+bw+lift*0.45,bz-lift*0.7);c.lineTo(bx+bw,bz);c.closePath();c.fill();
+        c.fillStyle=FAC2[b.id]||"#b8c2cc"; /* front facade */
+        c.fillRect(bx,bz+bd-lift,bw,lift);
+        c.strokeStyle="rgba(0,0,0,.45)";c.lineWidth=2;c.strokeRect(bx,bz+bd-lift,bw,lift);
+        c.fillStyle="#2e333b"; /* roof */
+        c.beginPath();c.moveTo(bx,bz+bd-lift);c.lineTo(bx+lift*0.45,bz+bd-lift*1.7);
+        c.lineTo(bx+bw+lift*0.45,bz+bd-lift*1.7);c.lineTo(bx+bw,bz+bd-lift);c.closePath();c.fill();
+        var cols=Math.max(2,Math.floor(b.w/1.6)),rows=Math.max(1,Math.floor(lift/(scale*0.85)));
+        for(var r2=0;r2<rows;r2++)for(var c2=0;c2<cols;c2++){
+          var wx=bx+8+c2*(bw-16)/Math.max(1,cols-1)-scale*0.22,
+              wy=bz+bd-lift+8+r2*(lift-16)/Math.max(1,rows);
+          c.fillStyle="#232830";c.fillRect(wx-2,wy-2,scale*0.44+4,scale*0.52+4);
+          c.fillStyle="#9fd8f2";c.fillRect(wx,wy,scale*0.44,scale*0.52);}
+        c.fillStyle="#2a4a63"; /* door */
+        c.fillRect(bx+bw/2-scale*0.32,bz+bd-scale*0.95,scale*0.64,scale*0.95);
+        c.strokeStyle="#c9a227";c.strokeRect(bx+bw/2-scale*0.32,bz+bd-scale*0.95,scale*0.64,scale*0.95);
+      }
+      c.fillStyle="#14100c";c.font="bold 12px sans-serif";c.textAlign="center";
+      c.fillText(b.fa,ox+b.x*scale,oy+(b.z+b.d/2)*scale+15);});
+    /* prison annex marker in 2D city */
+    c.fillStyle="#3a3f47";c.fillRect(ox+36.2*scale,oy-21.6*scale,2.8*scale,1.6*scale);
+    c.strokeStyle="#fff";c.lineWidth=2;
+    for(var pb=0;pb<6;pb++){c.beginPath();
+      c.moveTo(ox+(36.5+pb*0.45)*scale,oy-21.6*scale);
+      c.lineTo(ox+(36.5+pb*0.45)*scale,oy-20.0*scale);c.stroke();}
+    c.fillStyle="#14100c";c.font="bold 12px sans-serif";c.textAlign="center";
+    c.fillText("⛓️ زندان پلیس · Gefängnis",ox+37.6*scale,oy-19.6*scale);
     if(S.cityLife){S.cityLife.citizens.forEach(function(ci){
-        c.fillStyle="#ffd9a0";c.beginPath();c.arc(ox+ci.x*scale,oy+ci.z*scale,scale*0.16,0,7);c.fill();});
+        drawPerson2D(ci.x,ci.z,ci.heading||0,"#7a2e35","#e0ac7e","#241a12",false,null);});
       S.cityLife.cars.forEach(function(car){
-        c.fillStyle=car.type==="taxi"?"#f2c14e":"#e8e8e8";
-        c.fillRect(ox+car.x*scale-scale*0.55,oy+car.z*scale-scale*0.26,scale*1.1,scale*0.52);});}
+        drawCar2D(car.x,car.z,(car.heading||0)-Math.PI/2,
+          car.type==="taxi"?"#f2c14e":(car.type==="police"?"#2f4d7d":
+          car.type==="fire"?"#b03030":car.type==="ambulance"?"#ffffff":"#2a5a9e"),
+          car.type==="police");});}
     var env2=cityEnv();
     if(env2.rain){c.strokeStyle="rgba(140,190,255,.75)";c.lineWidth=2;
       for(var ri2=0;ri2<70;ri2++){var rx=(ri2*97)%w,ry=(ri2*61+performance.now()/6)%h;
         c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-6,ry+16);c.stroke();}}
-    if(env2.dayF<0.4){c.fillStyle="rgba(10,16,40,"+(0.42-env2.dayF*0.5)+")";c.fillRect(0,0,w,h);}
+    if(env2.dayF<0.4){c.fillStyle="rgba(10,16,40,"+Math.max(0,0.22-env2.dayF*0.4)+")";c.fillRect(0,0,w,h);} /* v112 never pitch dark */
   }
   INTERACTS.forEach(function(it){if(p.zone==="city"&&!(it.x>40&&it.x<90))return;if(p.zone==="academy"&&it.x<90)return;if(p.zone==="apartment"&&it.x>40)return;
     c.strokeStyle="rgba(201,162,39,.8)";c.beginPath();c.arc(ox+it.x*scale,oy+it.z*scale,it.r*scale*0.55,0,7);c.stroke();});
-  var bob=p.moving?Math.sin(p.phase*2)*3:0;
-  c.save();c.translate(ox+p.x*scale,oy+p.z*scale-bob-p.y*scale*0.5);c.rotate(p.heading);
-  c.fillStyle=S.avatar.uniform;c.beginPath();c.arc(0,0,scale*0.34,0,7);c.fill();
-  c.fillStyle=S.avatar.skin;c.beginPath();c.arc(0,scale*0.1,scale*0.2,0,7);c.fill();
-  c.fillStyle=S.avatar.hairColor;c.beginPath();c.arc(0,-scale*0.05,scale*0.2,Math.PI,0);c.fill();
-  /* German flag sleeve patches (v107) on both upper arms, 2D fallback */
-  [-1,1].forEach(function(sd){var px2=sd*scale*0.30,py2=-scale*0.10,pw=scale*0.13,ph=scale*0.045;
-    c.fillStyle="#0a0a0a";c.fillRect(px2-pw/2,py2,pw,ph);
-    c.fillStyle="#dd0000";c.fillRect(px2-pw/2,py2+ph,pw,ph);
-    c.fillStyle="#ffcc00";c.fillRect(px2-pw/2,py2+ph*2,pw,ph);
-    c.strokeStyle="#c9a227";c.lineWidth=1;c.strokeRect(px2-pw/2,py2,pw,ph*3);
-    var iy2=py2+ph*3+2;
-    c.fillStyle="#239f40";c.fillRect(px2-pw/2,iy2,pw,ph);
-    c.fillStyle="#ffffff";c.fillRect(px2-pw/2,iy2+ph,pw,ph);
-    c.fillStyle="#da0000";c.fillRect(px2-pw/2,iy2+ph*2,pw,ph);
-    c.strokeRect(px2-pw/2,iy2,pw,ph*3);});
-  c.restore();
-  if(S.comp){var cc=S.comp,cbob=cc.moving?Math.sin((cc.phase||0)*2)*3:0;
-    c.save();c.translate(ox+cc.x*scale,oy+cc.z*scale-cbob);c.rotate(cc.heading);
-    c.fillStyle="#3a2417";c.beginPath();c.arc(0,-scale*0.10,scale*0.30,0,7);c.fill(); /* long hair */
-    c.fillStyle="#2f4d7d";c.beginPath();c.arc(0,0,scale*0.32,0,7);c.fill();          /* v107 blue uniform */
-    c.fillStyle="#243d66";c.beginPath();c.moveTo(-scale*0.20,scale*0.18);c.lineTo(scale*0.20,scale*0.18);
-    c.lineTo(scale*0.42,scale*0.58);c.lineTo(-scale*0.42,scale*0.58);c.closePath();c.fill(); /* feminine skirt */
-    c.strokeStyle="#c9a227";c.lineWidth=3;c.beginPath();
-    c.moveTo(-scale*0.42,scale*0.58);c.lineTo(scale*0.42,scale*0.58);c.stroke();
-    c.fillStyle="#e0ac7e";c.beginPath();c.arc(0,scale*0.09,scale*0.19,0,7);c.fill(); /* face */
-    c.fillStyle="#3a2417";c.beginPath();c.arc(0,-scale*0.06,scale*0.20,Math.PI,0);c.fill();
-    [-1,1].forEach(function(sd){var px2=sd*scale*0.28,py2=-scale*0.10,pw=scale*0.12,ph=scale*0.042;
-      c.fillStyle="#0a0a0a";c.fillRect(px2-pw/2,py2,pw,ph);
-      c.fillStyle="#dd0000";c.fillRect(px2-pw/2,py2+ph,pw,ph);
-      c.fillStyle="#ffcc00";c.fillRect(px2-pw/2,py2+ph*2,pw,ph);
-      c.strokeStyle="#c9a227";c.lineWidth=1;c.strokeRect(px2-pw/2,py2,pw,ph*3);
-      var iy2=py2+ph*3+2;
-      c.fillStyle="#239f40";c.fillRect(px2-pw/2,iy2,pw,ph);
-      c.fillStyle="#ffffff";c.fillRect(px2-pw/2,iy2+ph,pw,ph);
-      c.fillStyle="#da0000";c.fillRect(px2-pw/2,iy2+ph*2,pw,ph);
-      c.strokeRect(px2-pw/2,iy2,pw,ph*3);});
-    c.restore();
-    c.fillStyle="#f5d76e";c.font="bold 12px Tahoma,sans-serif";c.textAlign="center";
-    c.fillText(COMPANION_NAME_FA,ox+cc.x*scale,oy+cc.z*scale-scale*0.48);}
+  drawPerson2D(p.x,p.z,p.heading,S.avatar.uniform,S.avatar.skin,S.avatar.hairColor,false,"ایمان · Iman");
+  if(S.comp)drawPerson2D(S.comp.x,S.comp.z,S.comp.heading,"#2f4d7d","#e0ac7e","#241610",true,COMPANION_NAME_FA);
   if(p.zone==="city"){ /* v107 parked/stolen blue police cars in 2D too */
     PARKED_POLICE.forEach(function(pc,i){
       if(S.driving&&S.stolenCar===i)return;
-      c.save();c.translate(ox+pc.x*scale,oy+pc.z*scale);c.rotate(pc.heading);
-      c.fillStyle="#2f4d7d";c.fillRect(-scale*0.9,-scale*0.42,scale*1.8,scale*0.84);
-      c.fillStyle="#d9a441";c.fillRect(-scale*0.9,scale*0.18,scale*1.8,scale*0.10);
-      c.beginPath();c.arc(scale*0.35,0,scale*0.13,0,7);c.fill();
-      var fl3=Math.floor(performance.now()/180)%2;
-      c.fillStyle=fl3?"#ff2a2a":"#7a1010";c.fillRect(-scale*0.32,-scale*0.16,scale*0.28,scale*0.32);
-      c.fillStyle=fl3?"#102a7a":"#2255ff";c.fillRect(-scale*0.02,-scale*0.16,scale*0.28,scale*0.32);
-      c.restore();});
-    if(S.driving){c.save();c.translate(ox+S.carX*scale,oy+S.carZ*scale);c.rotate(S.carHeading);
-      c.fillStyle=S.stolenCar!=null?"#2f4d7d":"#16283f";
-      c.fillRect(-scale*0.95,-scale*0.45,scale*1.9,scale*0.9);
-      c.fillStyle="#d9a441";c.fillRect(-scale*0.95,scale*0.20,scale*1.9,scale*0.10);
-      if(S.stolenCar!=null){c.beginPath();c.arc(scale*0.35,0,scale*0.14,0,7);c.fill();
-        var fl4=Math.floor(performance.now()/180)%2;
-        c.fillStyle=fl4?"#ff2a2a":"#7a1010";c.fillRect(-scale*0.34,-scale*0.17,scale*0.30,scale*0.34);
-        c.fillStyle=fl4?"#102a7a":"#2255ff";c.fillRect(-scale*0.02,-scale*0.17,scale*0.30,scale*0.34);}
-      c.restore();}
+      drawCar2D(pc.x,pc.z,pc.heading-Math.PI/2,"#2f4d7d",true);});
+    if(S.driving)drawCar2D(S.carX,S.carZ,S.carHeading-Math.PI/2,
+      S.stolenCar!=null?"#2f4d7d":"#1d3a5f",S.stolenCar!=null);
   }
   if(S.policeSim&&p.zone==="city"){
-    S.policeSim.cars.forEach(function(car){c.save();c.translate(ox+car.x*scale,oy+car.z*scale);c.rotate(car.heading);
-      c.fillStyle=car.armored?"#243d66":"#2f4d7d";c.fillRect(-scale*0.9,-scale*0.42,scale*1.8,scale*0.84);
-      c.fillStyle="#d9a441";c.fillRect(-scale*0.9,scale*0.18,scale*1.8,scale*0.10); /* gold stripe */
-      c.beginPath();c.arc(scale*0.35,0,scale*0.13,0,7);c.fill();                      /* gold badge */
-      var fl2=Math.floor(performance.now()/180)%2;
-      c.fillStyle=fl2?"#ff2a2a":"#7a1010";c.fillRect(-scale*0.32,-scale*0.16,scale*0.28,scale*0.32);
-      c.fillStyle=fl2?"#102a7a":"#2255ff";c.fillRect(-scale*0.02,-scale*0.16,scale*0.28,scale*0.32);
-      c.restore();});
-    S.policeSim.officers.forEach(function(o){c.fillStyle="#173a7a";c.beginPath();c.arc(ox+o.x*scale,oy+o.z*scale,scale*0.30,0,7);c.fill();
-      c.fillStyle="#e0ac7e";c.beginPath();c.arc(ox+o.x*scale,oy+o.z*scale-scale*0.05,scale*0.17,0,7);c.fill();
-      c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";c.fillText("POLIZEI",ox+o.x*scale,oy+o.z*scale+scale*0.48);});
+    S.policeSim.cars.forEach(function(car){
+      drawCar2D(car.x,car.z,car.heading-Math.PI/2,car.armored?"#243d66":"#2f4d7d",true);});
+    S.policeSim.officers.forEach(function(o){
+      drawPerson2D(o.x,o.z,o.heading||0,"#1246c8","#e0ac7e","#1246c8",false,"POLIZEI");});
     if(S.policeSim.heli.active){c.font="34px sans-serif";c.textAlign="center";
       c.fillText("🚁",ox+S.policeSim.heli.x*scale,oy+S.policeSim.heli.z*scale-50);}
   }
   if(p.zone==="prison"){
-    c.fillStyle="#4a5058";c.fillRect(ox+116.2*scale,oy-5*scale,7.6*scale,11.4*scale);
-    c.strokeStyle="#e8e8e8";c.lineWidth=5;
-    for(var bx2=117;bx2<=123;bx2+=0.65){c.beginPath();c.moveTo(ox+bx2*scale,oy+3.7*scale);c.lineTo(ox+bx2*scale,oy+6.3*scale);c.stroke();}
-    c.fillStyle="#fff";c.font="bold 20px sans-serif";c.textAlign="center";
-    c.fillText("⛓️ زندان · Gefängnis",w/2,74);
+    c.fillStyle="#8a929c";c.fillRect(ox+116.2*scale,oy-5*scale,7.6*scale,11.4*scale);
+    c.fillStyle="#c8cfd6";c.fillRect(ox+116.6*scale,oy-4.6*scale,6.8*scale,8.2*scale);
+    c.fillStyle="#2a4a73";c.fillRect(ox+117.2*scale,oy-3.9*scale,2.3*scale,1.0*scale); /* bed */
+    c.fillStyle="#ffffff";c.beginPath();
+    c.arc(ox+122.9*scale,oy-4.1*scale,scale*0.34,0,7);c.fill(); /* toilet */
+    c.strokeStyle="#232830";c.lineWidth=6;
+    for(var bx2=116.8;bx2<=123.2;bx2+=0.55){c.beginPath();
+      c.moveTo(ox+bx2*scale,oy+3.8*scale);c.lineTo(ox+bx2*scale,oy+6.4*scale);c.stroke();}
+    c.lineWidth=8;c.beginPath();
+    c.moveTo(ox+116.5*scale,oy+3.8*scale);c.lineTo(ox+123.5*scale,oy+3.8*scale);c.stroke();
+    c.fillStyle="#14100c";c.font="bold 20px sans-serif";c.textAlign="center";
+    c.fillText("⛓️ زندان پلیس · Gefängnis — پشت میله‌ها",w/2,74);
   }
   if(S.tapTarget){c.strokeStyle="#f5d76e";c.lineWidth=3;c.beginPath();
     c.arc(ox+S.tapTarget.x*scale,oy+S.tapTarget.z*scale,14,0,7);c.stroke();}
@@ -6344,8 +6903,8 @@ function claimWorldReward(key,xp,euro,domain,fa,de){
   if(!xp&&!euro)return {xp:0,euro:0,msg:" · سقف جایزه امروز پر شد · Tageslimit erreicht"};
   var givenXp=0;
   if(xp){
-    try{if(window.CourseXP)givenXp=CourseXP.award(xp,domain);}catch(e){}
-    if(!window.CourseXP){givenXp=xp;r.xpTotal+=xp;}
+    givenXp=courseXpAward111(xp,domain); /* same course key everywhere */
+    r.xpTotal=courseXpTotal111();
   }
   var givenEuro=euro?walletEarn(euro,fa,de):0;
   r.claimed[key]=1;r.xpToday+=givenXp;r.euroToday+=givenEuro;saveRewards();refreshHudStats();
@@ -6402,7 +6961,7 @@ function refreshHudStats(){
 function openArmory(resultMsg){
   if(!S)return;S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
   var box=S.ov.querySelector(".t3d-armory");box.hidden=false;
-  var xp=0;try{if(window.CourseXP)xp=CourseXP.state().total||0;}catch(e){}
+  var xp=courseXpTotal111();
   var rows=RANGE_GUNS.map(function(g,i){
     var has=ownsGun(i),sel=S.rangeSave.gun===i&&has,locked=g.need&&xp<g.need&&!has;
     var label,disabled="";

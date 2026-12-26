@@ -1,1 +1,1 @@
-{"name":"fachkraft-slide-academy","private":true,"version":"110.0.0","scripts":{"test":"node tests/audit.test.js"}}
+{"name":"fachkraft-slide-academy","private":true,"version":"112.0.0","scripts":{"test":"node tests/audit.test.js"}}
