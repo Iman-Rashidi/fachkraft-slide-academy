@@ -721,7 +721,7 @@
 .t3d-priest126{border:2px solid #f5d76e;border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,20,26,.95),rgba(40,32,12,.9))}
 .t3d-rotlicht126{border:2px solid #ff4d6d;border-radius:14px;padding:10px;margin:10px 0;background:rgba(60,10,24,.45)}
 
-/* v131 Golden House six adult workers + Dr. Sara Lindner health checks */
+/* v132 Golden House six adult workers + Dr. Sara Lindner health checks */
 .t3d-golden127{border-color:#c9a227;background:linear-gradient(180deg,rgba(45,28,4,.72),rgba(60,10,24,.45))}
 .t3d-workers127{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .t3d-worker127{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid rgba(245,215,110,.65);border-radius:12px;padding:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
@@ -736,7 +736,7 @@
 
 .t3d-price127{display:inline-block;border:1px solid #f5d76e;border-radius:999px;padding:6px 12px;background:rgba(201,162,39,.16);color:#ffe58a}
 
-/* v131 Goldstadt services: budget, bank, mayor, morale, mafia, places */
+/* v132 Goldstadt services: budget, bank, mayor, morale, mafia, places */
 .t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{border:2px solid rgba(245,215,110,.75);border-radius:14px;padding:10px;margin:10px 0;background:linear-gradient(180deg,rgba(20,24,32,.88),rgba(45,34,8,.72));line-height:1.55;overflow-wrap:anywhere}
 .t3d-fire127{border-color:rgba(255,123,0,.85);background:linear-gradient(180deg,rgba(70,18,4,.72),rgba(30,12,4,.88))}
 .t3d-mafia127,.t3d-extremist127{border-color:rgba(255,77,109,.75);background:linear-gradient(180deg,rgba(35,10,18,.88),rgba(18,18,24,.92))}
@@ -754,7 +754,7 @@
  .t3d-card127,.t3d-budget127,.t3d-election127,.t3d-morale127,.t3d-fire127,.t3d-mafia127,.t3d-extremist127,.t3d-citizenship127{padding:9px}
 }
 
-/* ===== v131 cloud fixes: mafia visible, HUD Stadtkasse/mayor not clipped,
+/* ===== v132 cloud fixes: mafia visible, HUD Stadtkasse/mayor not clipped,
    top buttons clear of minimap/map labels ===== */
 .t3d-hud{max-width:min(36vw,230px);box-sizing:border-box;overflow:visible}
 .t3d-hud b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
@@ -798,7 +798,7 @@
  .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 128px)}
 }
 
-/* ===== v131 cloud HUD no-overlap / no-clip + accident/life/combat =====
+/* ===== v132 cloud HUD no-overlap / no-clip + accident/life/combat =====
    Compact HUD left, minimap centre, destination/Hbf true row (edges meet
    at centre, never overlap), nav/toast/wanted stacked, quickbar below HUD,
    right action column clear of Hbf, car controls 5-col above thumbs. */
@@ -899,7 +899,7 @@
   max-height:calc(100dvh - 92px)}
 }
 
-/* ===== v131 cloud HUD no-overlap: three columns, centre stack,
+/* ===== v132 cloud HUD no-overlap: three columns, centre stack,
    reward modal above panel, toast queued behind reward ===== */
 .t3d-hud{left:6px!important;right:auto!important;top:calc(env(safe-area-inset-top,0px) + 6px)!important;
  width:min(31vw,212px)!important;max-width:min(31vw,212px)!important;
@@ -970,4 +970,20 @@
  .t3d-companion-bubble{bottom:262px!important}
  .t3d-enter-btn{bottom:222px!important}
  .t3d-prompt{bottom:182px!important}
+}
+
+/* v132 cloud HUD fix: quickbar scrolls instead of covering the scene,
+   toast/prompt stay clear of minimap and controls on small screens */
+.t3d-quickbar{max-height:38dvh;overflow-y:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+.t3d-quickbar::-webkit-scrollbar{display:none}
+.t3d-quickbar button{flex:0 0 auto;white-space:nowrap}
+.t3d-toast{pointer-events:none;z-index:9}
+.t3d-info{max-width:min(62vw,300px);max-height:26dvh;overflow:hidden}
+@media(max-width:520px){
+ .t3d-quickbar{max-height:30dvh;top:calc(env(safe-area-inset-top,0px) + 64px)}
+ .t3d-quickbar button{font-size:10.5px;padding:5px 7px}
+ .t3d-toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);
+  max-width:78vw;white-space:normal}
+ .t3d-info{max-width:56vw;font-size:11px}
 }
