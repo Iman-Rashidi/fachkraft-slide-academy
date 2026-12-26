@@ -79,3 +79,56 @@
 .meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0}.meters span{background:#171717;border:1px solid #444;border-radius:13px;padding:9px}.meters i{display:block;height:12px;background:#2a2a2a;border-radius:999px;overflow:hidden;margin-top:6px}.meters u{display:block;height:100%;background:#39d353;transition:width .6s}.meters i.fear u{background:#ff5252}
 .branchbox{background:linear-gradient(135deg,#10240f,#241b05);border:2px solid #d4af37;border-radius:16px;padding:13px;margin:10px 0;line-height:1.7}.branchbox b{color:#ffd54a}
 @media(max-width:480px){.storynode{grid-template-columns:72px 30px 1fr}.storynode img{width:72px;height:64px}.storybadge{grid-column:3}.castgrid{grid-template-columns:1fr 1fr}.profilecard{grid-template-columns:92px 1fr}.profilecard img{width:92px;height:76px}.storyhero img{height:200px}}
+
+/* v17 cinematic animated game: Ken Burns, parallax, CCTV, rain, alarm, HUD */
+.scene.cine{height:270px;min-height:270px;isolation:isolate;box-shadow:0 18px 45px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,213,74,.35);--px:0;--py:0}
+.scene.cine .cine-img{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:brightness(.78) contrast(1.12) saturate(1.12);animation:kenburns 14s ease-in-out infinite alternate;transform:translate(calc(var(--px)*-14px),calc(var(--py)*-10px)) scale(1.08);transition:transform .25s ease-out}
+@keyframes kenburns{0%{object-position:35% 45%}50%{object-position:58% 38%}100%{object-position:68% 58%}}
+.cine-parallax{position:absolute;inset:0;background:radial-gradient(circle at calc(50% + var(--px)*18%) calc(42% + var(--py)*18%),transparent 0 34%,rgba(0,0,0,.42) 78%);transform:translate(calc(var(--px)*10px),calc(var(--py)*8px));pointer-events:none;z-index:2}
+.cine-scan{position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 1px,transparent 1px 4px);mix-blend-mode:overlay;animation:scanmove 7s linear infinite}
+@keyframes scanmove{to{background-position:0 80px}}
+.cine-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.72) 100%)}
+.cine-rain{position:absolute;inset:-30% 0;z-index:5;pointer-events:none;opacity:.34;background-image:repeating-linear-gradient(105deg,transparent 0 18px,rgba(180,220,255,.5) 19px 20px,transparent 21px 42px);background-size:120px 180px;animation:rainfall .55s linear infinite}
+@keyframes rainfall{to{transform:translateY(90px)}}
+.cine-light{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,213,74,.18) 48%,transparent 68%);background-size:220% 100%;animation:lightSweep 6s ease-in-out infinite}
+@keyframes lightSweep{0%,100%{background-position:120% 0}50%{background-position:-30% 0}}
+.cine-alarm{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(circle at 85% 8%,rgba(255,40,40,.75),transparent 34%),linear-gradient(90deg,rgba(255,0,0,.22),transparent 45%,rgba(0,90,255,.2))}
+.scene.cine.warn .cine-alarm{opacity:.28;animation:alarmPulse 1.6s ease-in-out infinite}
+.scene.cine.danger .cine-alarm{opacity:.65;animation:alarmPulse .65s ease-in-out infinite}
+@keyframes alarmPulse{0%,100%{filter:brightness(.65)}50%{filter:brightness(1.55)}}
+.cine-hud{position:absolute;left:10px;right:10px;z-index:9;display:flex;justify-content:space-between;gap:8px;direction:ltr;font:700 11px/1.2 ui-monospace,monospace;letter-spacing:.08em;color:#ffe9a8;text-shadow:0 2px 8px #000;pointer-events:none}
+.cine-hud.top{top:10px}.cine-hud.bottom{bottom:10px;color:#fff}
+.cine-hud span{background:rgba(0,0,0,.48);border:1px solid rgba(255,213,74,.35);border-radius:999px;padding:5px 8px;backdrop-filter:blur(4px)}
+.cine-hud .rec{color:#ff5a5a;animation:recblink 1.1s steps(2) infinite}
+@keyframes recblink{50%{opacity:.25}}
+.cine-corner{position:absolute;width:28px;height:28px;z-index:8;border-color:rgba(255,213,74,.9);border-style:solid;pointer-events:none}
+.cine-corner.tl{top:34px;left:10px;border-width:2px 0 0 2px}.cine-corner.tr{top:34px;right:10px;border-width:2px 2px 0 0}.cine-corner.bl{bottom:34px;left:10px;border-width:0 0 2px 2px}.cine-corner.br{bottom:34px;right:10px;border-width:0 2px 2px 0}
+.scene.cine .cine-char{z-index:7;bottom:34px;transition:transform .35s ease}
+.scene.cine .guard{animation:guardMove 3.4s ease-in-out infinite}
+.scene.cine .npc{animation:npcMove 2.7s ease-in-out infinite}
+.scene.cine.danger .npc{animation:npcShake .28s ease-in-out infinite}
+@keyframes guardMove{0%,100%{transform:translateX(0) translateY(0)}50%{transform:translateX(10px) translateY(-5px)}}
+@keyframes npcMove{0%,100%{transform:translateX(0) translateY(0) scale(1)}50%{transform:translateX(-12px) translateY(-7px) scale(1.04)}}
+@keyframes npcShake{0%,100%{transform:translateX(-3px) rotate(-1deg)}50%{transform:translateX(5px) rotate(1.5deg)}}
+.storyhero.cine-hero img{animation:kenburns 16s ease-in-out infinite alternate;filter:brightness(.58) contrast(1.15) saturate(1.15)}
+.storyhero.cine-hero .cine-rain,.storyhero.cine-hero .cine-scan,.storyhero.cine-hero .cine-alarm{position:absolute}
+.storyhero.cine-hero .cine-alarm{opacity:.22;animation:alarmPulse 2.2s ease-in-out infinite}
+.storynode img,.castcard img,.profilecard img{animation:thumbPan 9s ease-in-out infinite alternate}
+@keyframes thumbPan{from{object-position:35% 45%;filter:brightness(.9)}to{object-position:68% 55%;filter:brightness(1.08)}}
+.choice{transition:transform .18s ease,border-color .18s,background .18s}.choice:active{transform:scale(.985)}
+.bubble,.weber,.branchbox,.profilecard{animation:riseIn .45s ease both}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.scene.cine{height:235px;min-height:235px}.cine-hud{font-size:9px}.scene.cine .cine-char{bottom:32px}}
+@media(prefers-reduced-motion:reduce){.scene.cine .cine-img,.cine-rain,.cine-scan,.cine-light,.cine-alarm,.scene.cine .cine-char,.storyhero.cine-hero img,.storynode img,.castcard img,.profilecard img{animation:none!important}}
+
+/* v18 Strafanzeige legal panel */
+.legalpanel{margin:12px 0;background:linear-gradient(145deg,#15110a,#101827);border:1px solid rgba(255,213,74,.55);border-radius:16px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.legalpanel summary{cursor:pointer;font-weight:900;color:#ffd54a;font-size:1rem;line-height:1.6;padding:4px 2px}
+.legalgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.legalgrid>div,.legalbox{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;line-height:1.75}
+.legalgrid b,.legalbox>b{color:#ffe28a}.legalgrid p,.legalbox p{margin:4px 0}
+.legalbox{margin-top:9px}.legalbox.rights{border-color:rgba(57,211,83,.45)}.legalbox.guard{border-color:rgba(255,90,90,.5)}
+.legalbox ul{margin:6px 0;padding-right:20px}.legalbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.legalbtns button{flex:1;min-width:150px;border:1px solid #ffd54a;background:#241b05;color:#fff;border-radius:999px;padding:11px;font-weight:800;cursor:pointer}
+.legalbtns button:active{transform:scale(.98)}.legalout{margin-top:9px;line-height:1.8;color:#dfffe5}
+@media(max-width:560px){.legalgrid{grid-template-columns:1fr}.legalpanel{padding:10px}.legalbtns button{min-width:100%}}

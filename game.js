@@ -591,6 +591,55 @@ function checkWriting(){
 }
 
 
+
+/* ---- v18 Strafanzeige legal panel ---- */
+const GLEGAL={
+einlass:["Noch kein Delikt; bei Weigerung Hausfriedensbruch / Beleidigung","صرف نداشتن کارت جرم نیست. اگر بعد از اخطار روشن محل را ترک نکند §123 و اگر توهین کند §185 مطرح می‌شود.","Hausrecht; §§123, 185 StGB","§123 و §185 اصولاً Antragsdelikt هستند؛ صاحب حق/فرد توهین‌شده Strafantrag می‌دهد.","رد اتهام: بگو کارت/قرار را داشتی، اخطار خروج روشن نشنیدی یا فوراً محل را ترک کردی؛ شاهد، ساعت ورود و فیلم را درخواست کن."],
+alkohol:["Beleidigung; ggf. Körperverletzung durch Schubsen","توهین مشخص به فرد §185؛ هل‌دادن عمدی و آسیب/درد §223. مستی به‌خودی‌خود جرم این پرونده نیست و ممکن است در Schuld بررسی شود.","§§185, 223 StGB; ggf. §§20, 21, 323a StGB","§185 و §223 اصولاً Strafantrag می‌خواهند؛ در §223 دادستان در صورت نفع عمومی می‌تواند بدون Antrag هم تعقیب کند.","رد اتهام: نبودن قصد/تماس، دفاع از خود، اشتباه هویت یا نبود آسیب را با شاهد و فیلم ثابت کن؛ درباره الکل و حادثه بدون وکیل توضیح عجولانه نده."],
+ohren:["Erschleichen von Leistungen (Schwarzfahren)","استفاده از حمل‌ونقل بدون پرداخت و با قصد نپرداختن؛ خرابی دستگاه یا بلیت معتبر می‌تواند قصد را رد کند. جریمه قراردادی جدا از جرم است.","§265a StGB","اصولاً Antragsdelikt؛ شرکت حمل‌ونقل Strafantrag می‌دهد. اعتراض به جریمه مسیر جدا دارد.","رد اتهام: بلیت، رسید خرابی دستگاه، تلاش برای خرید و اعتراض کتبی را نگه دار؛ رسید Nacherhebung و مهلت Einspruch را بررسی کن."],
+panik:["Kein Strafdelikt der Menge; Gefahrenabwehr / Evakuierung","وحشت جمعیت به‌خودی‌خود جرم نیست. تمرکز روی نجات، مسیر خروج و 112 است؛ فقط رفتار عمدی مشخص مثل بستن راه یا آسیب می‌تواند جداگانه جرم شود.","Brandschutz; §323c StGB nur bei unterlassener Hilfe","برای جمعیت Strafanzeige کلی وجود ندارد. حادثه و اقدام‌ها در گزارش ثبت و به آتش‌نشانی/پلیس تحویل می‌شود.","اگر فردی متهم شد، باید رفتار شخصی، قصد و رابطه آن با آسیب ثابت شود؛ فیلم، دستورهای نگهبان و شاهدان مسیر خروج مهم‌اند."],
+kultur:["Kein Delikt durch Sprache/Herkunft; ggf. Beleidigung oder Diskriminierung","نفهمیدن زبان، ملیت یا دین جرم نیست. تمسخر/توهین مشخص می‌تواند §185 باشد و تبعیض ممکن است پیامد مدنی/سازمانی داشته باشد.","AGG; ggf. §185 StGB","§185 اصولاً Strafantrag فرد توهین‌شده را می‌خواهد؛ برای تبعیض، شکایت سازمانی/مدنی جدا از Strafanzeige است.","رد اتهام: متن دقیق گفته، زبان و سوءتفاهم، مترجم و شاهد بی‌طرف را مشخص کن؛ گزارش نباید ملیت یا دین را علت رفتار بداند."],
+marcus:["Diebstahl","برداشتن مال منقول دیگری با قصد تملک غیرقانونی؛ عبور از صندوق بدون پرداخت و پنهان‌کردن کالا قرینه مهم است.","§242 StGB; Besitzwehr §859 BGB; Festnahme §127 Abs. 1 StPO","Offizialdelikt؛ پلیس/دادستان رأساً تعقیب می‌کند و پس‌گرفتن شکایت فروشگاه پرونده را خودکار نمی‌بندد. فقط مال کم‌ارزش می‌تواند §248a و Antrag بخواهد.","رد اتهام: رسید پرداخت، اجازه برداشتن، اشتباه کالا یا نبود قصد تملک را با فیلم کامل و شاهد ثابت کن؛ تا دیدن پرونده با وکیل سکوت کن."],
+kevin:["Hausfriedensbruch und Beleidigung; ggf. Nötigung/Notwehrlage","ماندن پس از اخطار خروج §123، توهین مشخص §185؛ تهدید/اجبار یا حمله فعلی ارزیابی جدا دارد و Notwehr فقط علیه حمله فعلی و متناسب است.","§§123, 185, 240, 32 StGB; §§855, 859 BGB","§123 و §185 اصولاً Antragsdelikt؛ §240 Offizialdelikt است. Hausverbot اقدام صاحب حق است، نه حکم دادگاه.","رد اتهام: نبود اخطار روشن، ترک فوری محل، نبود توهین یا دفاع متناسب را با شاهد و فیلم نشان بده؛ متن دقیق حرف‌ها مهم است."],
+timo:["Arbeitsunfall, kein Strafdelikt des Verletzten","حادثه حین کار §8 Abs.1 SGB VII؛ انحراف خصوصی قهوه می‌تواند Wegeunfall را قطع کند. گزارش به بیمه حادثه است، نه اعلام جرم علیه تیمو.","§8, §193 SGB VII; DGUV Vorschrift 1","Unfallanzeige به Berufsgenossenschaft با Strafanzeige فرق دارد. اگر بیش از ۳ روز ناتوانی باشد کارفرما گزارش می‌دهد.","رد/اصلاح: مسیر مستقیم، زمان، دستور کار، کف خیس، PSA و شاهد را دقیق ثبت کن؛ اگر تقصیر شخص دیگری مطرح شد، وکیل و پرونده جدا لازم است."],
+lena:["Sachbeschädigung und Hausfriedensbruch","تغییر/آسیب غیرمجاز نمای ساختمان §303 و ورود به محوطه محصور بدون اجازه §123؛ قوطی و آثار برای Spurensicherung حفظ می‌شود.","§§303, 123 StGB; §855 BGB","هر دو اصولاً Antragsdelikt هستند؛ مالک/صاحب حق Strafantrag می‌دهد. پلیس می‌تواند آثار و هویت را بررسی کند.","رد اتهام: اجازه مالک، نبود آسیب، اشتباه هویت یا نبود ورود را با فیلم و شاهد رد کن؛ به قوطی‌ها دست نزن و بدون وکیل اعتراف نکن."],
+arnold:["Missbrauch von Ausweispapieren; ggf. Urkundenfälschung / Hausfriedensbruch","استفاده از کارت دیگری برای فریب ورود §281؛ دست‌کاری سند می‌تواند §267 باشد. صرف ادعای سمت، مجوز ورود به Serverraum نیست.","§§281, 267, 123 StGB; DSGVO","§281 و §267 Offizialdelikt هستند؛ §123 اصولاً Strafantrag می‌خواهد. نقض داده ممکن است گزارش نظارتی جدا داشته باشد.","رد اتهام: اجازه کتبی صاحب کارت/مدیر، کارت شخصی و ثبت ورود را ارائه کن؛ اگر سند دست‌کاری نشده، کارشناسی و فیلم ورودی را با وکیل درخواست کن."],
+sophia:["Betrug; alternativ Trickdiebstahl","فریب، ایجاد اشتباه، تحویل داوطلبانه پول/کالا و خسارت مالی ارکان §263 است. اگر مال بدون تحویل داوطلبانه برداشته شود §242 مطرح می‌شود.","§263 StGB; alternativ §242 StGB","Betrug اصولاً Offizialdelikt است؛ خسارت کم‌ارزش می‌تواند Antrag بخواهد. رسید و برچسب مدرک‌اند، نه حکم قطعی.","رد اتهام: رسید واقعی، اشتباه صندوق، نبود قصد فریب یا نبود خسارت را ثابت کن؛ اصل رسید/برچسب و فیلم کامل را از طریق وکیل بخواه."],
+lukas:["Unterschlagung","تصاحب غیرقانونی مالی که قبلاً در اختیار/امانت او بوده؛ چون Wegnahme از تصرف دیگری نیست، با Diebstahl فرق دارد. عکس کدها موضوع Datenschutz جداست.","§246 StGB; DSGVO","Offizialdelikt؛ مال کم‌ارزش می‌تواند §248a و Strafantrag بخواهد. گزارش داخلی جای تصمیم دادستان را نمی‌گیرد.","رد اتهام: اجازه استفاده، تحویل ثبت‌شده، اشتباه سریال یا برگشت مال را با اسناد ثابت کن؛ کمد و گوشی را نگهبان بدون رضایت/پلیس تفتیش نمی‌کند."],
+viktor:["Nötigung und Bedrohung","تهدید به آسیب برای وادارکردن نگهبان به بازکردن راه/پاک‌کردن فیلم §240 و اعلام جرم آینده علیه جان/آزادی/مال مهم §241 است.","§§240, 241 StGB","هر دو Offizialdelikt هستند؛ پس‌گرفتن حرف شاکی پرونده را خودکار تمام نمی‌کند. متن دقیق تهدید و پلاک حیاتی است.","رد اتهام: نبود تهدید جدی، شوخی روشن بدون قصد اجبار یا اشتباه هویت باید با فیلم و شاهد ثابت شود؛ بدون وکیل توضیح نده و فیلم را پاک نکن."],
+hannah:["Unterlassene Hilfeleistung; ggf. Verletzung des höchstpersönlichen Lebensbereichs durch Filmen","در حادثه و خطر، کمک لازم و ممکن بدون خطر جدی برای خود باید انجام شود §323c. فیلم فرد بی‌دفاع می‌تواند §201a باشد؛ تماس 112 و کمک واقعی مهم است.","§§323c, 201a StGB","§323c Offizialdelikt است؛ §201a اصولاً Strafantrag می‌خواهد. نگهبان گوشی را به زور نمی‌گیرد.","رد اتهام: تماس با 112، کمک دیگران، خطر واقعی برای خود یا نبود وضعیت بی‌دفاعی را با زمان تماس و شاهد ثابت کن؛ فیلم را خودسرانه منتشر نکن."],
+dennis:["Missbrauch von Notrufen / Beeinträchtigung von Nothilfemitteln und Sachbeschädigung","شکستن شستی و خالی‌کردن کپسول، تجهیزات نجات را بی‌اثر می‌کند §145 و به مال آسیب می‌زند §303؛ شوخی توجیه نیست.","§§145, 303 StGB","§145 Offizialdelikt است؛ §303 اصولاً Strafantrag مالک می‌خواهد. اول بررسی آتش واقعی و ایمنی راه خروج.","رد اتهام: خرابی قبلی، نبود قصد، اشتباه هویت یا اقدام برای نجات واقعی را با فیلم و وضعیت قبلی تجهیزات ثابت کن؛ آثار را دست‌کاری نکن."]
+};
+function legalPanel(l,open){
+ const x=GLEGAL[l.id]; if(!x)return"";
+ return `<details class="legalpanel" ${open?"open":""}>
+ <summary>⚖️ Strafanzeige · اعلام جرم، اسم جرم و حقوق مظنون</summary>
+ <div class="legalgrid">
+  <div><b>اسم جرم / وضعیت</b><p dir="ltr">${gesc(x[0])}</p></div>
+  <div><b>مشخصات و ارکان پرونده</b><p>${gesc(x[1])}</p></div>
+  <div><b>پاراگراف</b><p dir="ltr">${gesc(x[2])}</p></div>
+  <div><b>Strafantrag یا Offizialdelikt؟</b><p>${gesc(x[3])}</p></div>
+ </div>
+ <div class="legalbox"><b>Strafanzeige چیست؟</b><p>اعلام واقعیت و ظن جرم به پلیس یا دادستانی است؛ هر کسی می‌تواند بدهد و به‌تنهایی محکومیت نیست. <b>Strafantrag</b> درخواست رسمی فرد صاحب حق برای تعقیب جرم‌های Antragی است و معمولاً باید ظرف ۳ ماه از آگاهی از جرم و مرتکب داده شود. در <b>Offizialdelikt</b> دادستان رأساً تعقیب می‌کند و پس‌گرفتن شکایت، پرونده را خودکار نمی‌بندد.</p></div>
+ <div class="legalbox rights"><b>حقوق مظنون هنگام اعلام جرم و بازجویی پلیس</b><ul>
+ <li>اتهام مشخص را بشنود؛ حق سکوت دارد و مجبور به اعتراف یا متهم‌کردن خود نیست.</li>
+ <li>در هر مرحله می‌تواند وکیل بگیرد؛ وکیل معمولاً هزینه شخصی دارد و Pflichtverteidiger فقط در موارد قانونیِ دفاع ضروری تعیین می‌شود.</li>
+ <li>می‌تواند مدرک و شاهد تبرئه‌کننده معرفی کند؛ دسترسی کامل به پرونده معمولاً از راه وکیل است.</li>
+ <li>اگر آلمانی را کافی نمی‌فهمد، مترجم و ترجمه اسناد مهم را درخواست کند.</li>
+ <li>اتهام را می‌تواند رد کند: «Ich bestreite den Vorwurf und mache ohne Verteidiger keine Aussage.»</li></ul>
+ <div class="legalbtns"><button type="button" onclick="legalChoice('lawyer')">⚖️ وکیل می‌خواهم و سکوت می‌کنم</button><button type="button" onclick="legalChoice('deny')">✋ اتهام را رد می‌کنم</button></div>
+ <div id="legalChoiceOut" class="legalout"></div></div>
+ <div class="legalbox"><b>چطور اتهام این پرونده رد می‌شود؟</b><p>${gesc(x[4])}</p></div>
+ <div class="legalbox guard"><b>مرز نگهبان</b><p>نگهبان پلیس نیست و Hoheitsrecht ندارد: بازجویی اجباری، اعتراف‌گیری، تفتیش بدن/کیف/گوشی، گرفتن کارت یا مال به‌عنوان گرو و وعده بستن پرونده ممنوع است. فقط مشاهده، فاصله و Eigenschutz، حفظ فیلم و شاهد، Hausrecht، کمک و خبر پلیس؛ بازداشت موقت فقط با شرایط §127 Abs. 1 StPO، متناسب و تحویل فوری به پلیس.</p></div>
+ </details>`;
+}
+function legalChoice(kind){
+ const out=document.getElementById("legalChoiceOut"); if(!out)return;
+ out.innerHTML=kind==="lawyer"
+ ?"<b>انتخاب درست و امن:</b> <span dir='ltr'>Ich mache von meinem Schweigerecht Gebrauch und möchte einen Verteidiger sprechen.</span><br>نگهبان باید فشار و سؤال را متوقف کند، پلیس را خبر کند و حق وکیل/مترجم را در گزارش ثبت کند؛ سکوت اعتراف نیست."
+ :"<b>رد اتهام:</b> <span dir='ltr'>Ich bestreite den Vorwurf. Bitte sichern Sie Video und Zeugen.</span><br>ردکردن به‌تنهایی پرونده را نمی‌بندد؛ مدرک تبرئه، شاهد و فیلم کامل باید بررسی شود و توضیح مفصل بهتر است بعد از دیدن پرونده با وکیل باشد.";
+}
+
 /* ---- v16 story characters & psychology branching ---- */
 const GPROFILES={
 einlass:["مراجعه‌کننده خشمگین","ترس از دیررسیدن؛ نیاز: جدی گرفته‌شدن","Sachinhalt + Beziehung"],
@@ -632,6 +681,30 @@ function faceSVG(stress,guard){
  ${stress>=70&&!guard?'<path d="M84 30 q6 10 0 14 q-6-4 0-14" fill="#7ec8ff"/>':''}
  </svg>`;
 }
+
+/* ---- v17 cinematic animated scene ---- */
+function cinematicScene(l,stress,guardStress){
+ const danger=stress>=70, warn=stress>=40;
+ const cam="CAM "+String(G?G.li+1:1).padStart(2,"0")+" · RHEIN-TOWER";
+ const time=new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ return `<div class="scene cine ${danger?"danger":warn?"warn":"calm"}" data-cine>
+  <img class="cine-img" src="${l.img}" alt="">
+  <div class="cine-parallax"></div><div class="cine-rain"></div><div class="cine-scan"></div><div class="cine-vignette"></div>
+  <div class="cine-alarm"></div><div class="cine-light"></div>
+  <div class="cine-hud top"><span class="rec">● REC</span><span>${cam}</span><span class="cine-clock">${time}</span></div>
+  <div class="cine-hud bottom"><span>STRESS ${stress}%</span><span>${danger?"⚠ ESKALATION":warn?"VORSICHT":"KONTROLLE"}</span><span>VERTRAUEN ${G?G.trust:40}%</span></div>
+  <div class="cine-corner tl"></div><div class="cine-corner tr"></div><div class="cine-corner bl"></div><div class="cine-corner br"></div>
+  <div class="guardface cine-char guard">${faceSVG(guardStress,true)}</div>
+  <div class="npcface cine-char npc">${faceSVG(stress,false)}</div>
+ </div>`;
+}
+function initCinematic(){
+ document.querySelectorAll("[data-cine]").forEach(el=>{
+  const move=(x,y)=>{el.style.setProperty("--px",x);el.style.setProperty("--py",y);};
+  el.onpointermove=e=>{const r=el.getBoundingClientRect();move(((e.clientX-r.left)/r.width-.5).toFixed(3),((e.clientY-r.top)/r.height-.5).toFixed(3));};
+  el.onpointerleave=()=>move(0,0);
+ });
+}
 function stressColor(s){return s<20?"#39d353":s<45?"#ffd54a":s<70?"#ff9800":"#ff3b30";}
 function openGame(){
  closeGame();
@@ -652,7 +725,7 @@ function renderGameHome(){
  <span class="storytx"><b>${gesc(pr[0])}</b><small>${gesc(l.titleFa)}</small><small>${gesc(pr[1])}</small><em>${gesc(pr[2])}</em></span>
  <span class="storybadge">${gstate.best[l.id]!=null?"✓ "+gstate.best[l.id]:unlocked?"▶ بازی":"🔒 قفل"}</span></button>`;};
  document.getElementById("gameWrap").innerHTML=gameHead("🎮 بخش جدا · بازی داستانی فاخ‌کرفت")+
- `<section class="storyhero"><img src="assets/stadium-crowd.webp" alt="">
+ `<section class="storyhero cine-hero"><img src="assets/stadium-crowd.webp" alt=""><div class="cine-rain"></div><div class="cine-scan"></div><div class="cine-alarm"></div><div class="cine-hud top"><span class="rec">● LIVE</span><span>RHEIN-TOWER · NACHTSCHICHT</span><span>20:00</span></div>
  <div><b>Nachtschicht im Rhein-Tower</b><span>شیفت سرنوشت‌ساز · روان‌شناسی، قانون و نوشتن امتحان IHK</span>
  <small>هر انتخاب شاخه داستان را عوض می‌کند: اعتماد، ترس و تنش. هدف تنش زیر ۲۰٪؛ ۱۰۰٪ یعنی درگیری و باخت.</small></div></section>
  <p class="gsub">امتیاز کل: <b>${gstate.total}</b> · تمام‌شده: <b>${done}/${GLEVELS.length}</b></p>
@@ -665,7 +738,7 @@ function renderGameHome(){
  GACTS.map(a=>`<section class="actbox"><h4>${a[0]}</h4><p class="gsub">${a[1]}</p>${GLEVELS.slice(a[2],a[3]).map((l,j)=>stage(l,a[2]+j)).join("")}</section>`).join("")+
  `<div class="ears"><div class="ear"><b>Sachinhalt</b><br>محتوای واقعی</div><div class="ear"><b>Selbstoffenbarung</b><br>احساس و نیاز</div><div class="ear"><b>Beziehung</b><br>احترام و رابطه</div><div class="ear"><b>Appell</b><br>درخواست پنهان</div></div>
  <p class="gsub">قانون طلایی: فاصله ۱٫۵–۲ متر · نیم‌رخ · دست باز · صدای آرام · Ich-Botschaft · جایگزین · خبر کمک · ثبت در Wachbuch.</p>`;
- document.getElementById("gameOverlay").scrollTop=0;
+ initCinematic();document.getElementById("gameOverlay").scrollTop=0;
 }
 function startLevel(i){
  const l=GLEVELS[i];
@@ -677,11 +750,12 @@ function renderRound(feedback){
  let h=gameHead(l.titleDe)+`<p class="gsub">${gesc(l.titleFa)} · سؤال ${G.round+1}/${l.rounds.length} · امتیاز مرحله: <b>${G.score}</b></p>`;
  if(G.round===0&&!feedback)h+=`<div class="profilecard"><img src="${l.img}" alt=""><div><b>${gesc((GPROFILES[l.id]||[])[0]||l.npc)}</b><br><small>${gesc((GPROFILES[l.id]||[])[1]||"")}</small><br><em>${gesc((GPROFILES[l.id]||[])[2]||"")}</em></div></div>`;
  if(G.round===0&&!feedback)h+=`<div class="weber"><b>Herr Weber:</b> ${gesc(l.introDe)}<br><span dir="rtl">${gesc(l.introFa)}</span></div>`;
+ h+=legalPanel(l,false);
  h+=`<div class="stressbox"><div class="stresslab"><span>🌡 Eskalations-Bar · نوار تنش</span><b>${G.stress}%</b></div>
  <div class="stressbar"><div class="stressfill" style="width:${G.stress}%;background:${stressColor(G.stress)}"></div></div>
  <div class="stresslab"><span>هدف: زیر ۲۰٪</span><span>۱۰۰٪ = درگیری و باخت</span></div></div>`;
  h+=`<div class="meters"><span>🤝 اعتماد <b>${G.trust}%</b><i><u style="width:${G.trust}%"></u></i></span><span>😨 ترس <b>${G.fear}%</b><i class="fear"><u style="width:${G.fear}%"></u></i></span></div>`;
- h+=`<div class="scene"><img src="${l.img}" alt=""><div class="guardface">${faceSVG(20,true)}</div><div class="npcface">${faceSVG(G.stress,false)}</div></div>`;
+ h+=cinematicScene(l,G.stress,20);
  h+=`<div class="bubble" id="npcBubble"><div class="who">${gesc(l.npc)} · ${gesc(l.npcFa)}</div>
  <div dir="ltr" style="text-align:left">${gesc(r.npcDe)}</div>
  <div class="fahelp">${gesc(r.npcFa)}</div></div>
@@ -701,7 +775,7 @@ function renderRound(feedback){
    r.choices.map((c,i)=>`<button class="choice" onclick="choose(${i})"><span dir="ltr">${gesc(c.de)}</span><small>${gesc(c.fa)}</small></button>`).join("");
  }
  document.getElementById("gameWrap").innerHTML=h;
- document.getElementById("gameOverlay").scrollTop=0;
+ initCinematic();document.getElementById("gameOverlay").scrollTop=0;
 }
 function choose(i){
  if(G.answered)return;G.answered=true;
@@ -730,7 +804,8 @@ function finishLevel(){
  `<div class="gscore">${win?"🏆 قبول شدی!":"✗ مرحله تمام نشد"}</div>
  <p class="gsub" style="text-align:center">تنش نهایی: <b>${G.stress}%</b> · امتیاز: <b>${total}</b>${win?" (شامل ۲۰ امتیاز آرام‌سازی)":""}<br>
  ${win?(G.trust>=70?"پایان طلایی: اعتماد ساخته شد و پرونده بدون درگیری بسته شد.":G.fear>=70?"پایان پرتنش: قبول شدی، اما ترس هنوز بالاست؛ دفعه بعد آرام‌تر.":"تنش زیر ۲۰٪ آمد؛ دقیقاً مثل امتحان فاخ‌کرفت."):"هدف تنش زیر ۲۰٪ است. تحلیل Herr Weber را بخوان و دوباره بازی کن."}<br>اعتماد: <b>${G.trust}%</b> · ترس: <b>${G.fear}%</b></p>
- <div class="scene"><img src="${l.img}" alt=""><div class="guardface">${faceSVG(10,true)}</div><div class="npcface">${faceSVG(G.stress,false)}</div></div>
+ ${cinematicScene(l,G.stress,10)}
+ ${legalPanel(l,true)}
  <div class="weber"><b>تحلیل نهایی Herr Weber</b><br><span dir="ltr">${gesc(l.analysisDe)}</span><br><span dir="rtl">${gesc(l.analysisFa)}</span></div>
  <div class="wbox"><b>✍️ Schreiben wie in der IHK-Prüfung · نوشتن امتحانی آلمانی</b>
  <p dir="ltr" style="text-align:left">${gesc(GWRITE[l.id].taskDe)}</p><p class="gsub">${gesc(GWRITE[l.id].taskFa)}</p>
@@ -743,7 +818,7 @@ function finishLevel(){
  ${G.li<GLEVELS.length-1?`<button class="gbtn" onclick="startLevel(${G.li+1})">مرحله بعدی ▶</button>`:""}
  <button class="gghost" onclick="renderGameHome()">همه مرحله‌ها</button>
  <button class="gghost" onclick="closeGame()">برگشت به اپ</button>`;
- document.getElementById("gameOverlay").scrollTop=0;
+ initCinematic();document.getElementById("gameOverlay").scrollTop=0;
 }
 function speakGame(){
  try{
@@ -821,11 +896,11 @@ function renderCard(){
  <button class="gghost" onclick="markCard(false)">دوباره تمرین</button>
  <button class="gbtn" onclick="moveCard(1)">بعدی ▶</button><br>
  <button class="gghost" onclick="renderGameHome()">برگشت به بازی</button></div>`;
- document.getElementById("gameOverlay").scrollTop=0;
+ initCinematic();document.getElementById("gameOverlay").scrollTop=0;
 }
 function flipCard(){cardFlip=!cardFlip;renderCard();}
 function moveCard(d){cardIdx=(cardIdx+d+GCARDS.length)%GCARDS.length;cardFlip=false;renderCard();}
 function markCard(ok){gstate.cards[cardIdx]=ok;gsave();moveCard(1);}
 
 window.openGame=openGame;window.closeGame=closeGame;window.startLevel=startLevel;
-window.choose=choose;window.nextRound=nextRound;window.renderGameHome=renderGameHome;window.speakGame=speakGame;window.checkWriting=checkWriting;window.consultTeam=consultTeam;window.openCards=openCards;window.flipCard=flipCard;window.moveCard=moveCard;window.markCard=markCard;
+window.choose=choose;window.nextRound=nextRound;window.renderGameHome=renderGameHome;window.speakGame=speakGame;window.checkWriting=checkWriting;window.consultTeam=consultTeam;window.openCards=openCards;window.flipCard=flipCard;window.moveCard=moveCard;window.markCard=markCard;window.legalChoice=legalChoice;
