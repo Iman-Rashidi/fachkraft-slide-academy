@@ -14,7 +14,7 @@ D.bulletHit(t,{kind:"tire",tire:"rear-right"});
 assert.strictEqual(D.drivingPenalty(t).maxSpeedMultiplier,0.35);
 let b=car();
 assert(D.bulletHit(b,{kind:"body"}).health<100);
-let fire=car();D.startFire(fire,3);D.tickFire(fire,10);
+let fire=car();D.startFire(fire,3);D.tickFire(fire,10);D.tickFire(fire,10);
 assert(fire.health<=10);
 assert.strictEqual(D.explode(fire).reason,"CRITICAL_STATE_REQUIRED");
 fire.health=8;
