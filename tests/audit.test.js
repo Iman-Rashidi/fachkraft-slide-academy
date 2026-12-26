@@ -9,15 +9,15 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=113'));assert.ok(!idx.includes('?v=112'));
+assert.ok(idx.includes('?v=114'));assert.ok(!idx.includes('?v=113'));
 // save schema/validation/corrupt/export-import in fake storage
-let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v112':JSON.stringify({version:'v112',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
+let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v113':JSON.stringify({version:'v113',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){}};
 delete require.cache[require.resolve('../save.js')];
 const save=require('../save.js');
-assert.strictEqual(save.VERSION,'v113');assert.strictEqual(save.SCHEMA_VERSION,2);
+assert.strictEqual(save.VERSION,'v114');assert.strictEqual(save.SCHEMA_VERSION,2);
 assert.strictEqual(JSON.parse(store['ihk-course-xp-v1']).modules.recht,135,'corrupt entry restored');
-assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v113']).entries),'unknown key filtered');
+assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v114']).entries),'unknown key filtered');
 assert.strictEqual(save.validEntry('ihk-course-xp-v1','{bad'),false);
 assert.strictEqual(save.validateSnapshot({schemaVersion:99,entries:{}}),false);
 const api=global.window.UnifiedSave;assert.ok(api.exportBackup&&api.importBackup);
@@ -253,7 +253,7 @@ for(const marker of ['apartmentV107','S.exit107','createApartmentExit','wallColl
  assert.ok(t3src.includes(marker),'missing '+marker);
 assert.ok(!t3src.includes('var door=box(-0.88,1.42,6.18'),'duplicate static door panel removed');
 assert.ok(!t3src.includes('box(-5.6,1.15,1.8,1.4,2.3,2.6'),'duplicate closed wardrobe removed');
-assert.ok(idx.includes('apartment-v107.js?v=113')&&idx.includes('apartment-exit-v107.js?v=113')&&idx.includes('character-face-v107.js?v=113'),'modules loaded before three3d');
+assert.ok(idx.includes('apartment-v107.js?v=114')&&idx.includes('apartment-exit-v107.js?v=114')&&idx.includes('character-face-v107.js?v=114'),'modules loaded before three3d');
 assert.ok(idx.indexOf('apartment-v107.js')<idx.indexOf('three3d.js'),'module order');
 console.log('v107 apartment/exit/face tests PASS');
 
@@ -429,7 +429,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'equipmentEquipped("holster-training")'])
    assert.ok(t.includes(m),'missing '+m);
  assert.ok(idx.indexOf('equipment-v112.js')<idx.indexOf('three3d.js'),'equipment loads first');
- assert.ok(sw.includes('equipment-v112.js?v=113'),'precache equipment');
+ assert.ok(sw.includes('equipment-v112.js?v=114'),'precache equipment');
  assert.ok(save.includes('ihk-equipment-v112'),'unified save includes equipment');
  console.log('v112 equipment tests PASS');
 })();
@@ -535,7 +535,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
        sw=fs.readFileSync('sw.js','utf8');
  assert.ok(idx.indexOf('characters-v113.js')<idx.indexOf('three3d.js'),
    'characters load before three3d');
- assert.ok(sw.includes('characters-v113.js?v=113'),'precache characters');
+ assert.ok(sw.includes('characters-v113.js?v=114'),'precache characters');
  for(const m of ['v113 stylized reference officer (male)',
    'v113 stylized reference officer (female)','v113 stylized citizen',
    'v113 stylized police','v113 punch via animation manager',
@@ -638,4 +638,50 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(std.includes('Animation manager')&&std.includes('Facial retarget')
    &&std.includes('license check'),'standard doc sections');
  console.log('v113 animation manager/retarget/license tests PASS');
+})();
+/* v114 cloud fixes: 2D buildings/cars, wardrobe preview, auto-close
+   dialog, prison labels/walk, single balance, panel scroll */
+(function(){
+ const assert=require('assert'),fs=require('fs');
+ const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8');
+ // 2D buildings: cull + sign pill on facade + sidewalk/awning/trees
+ for(const m of ['v114 cull offscreen','v114 sign pill ON the building',
+   'sidewalk in front of every building','street trees flanking'])
+   assert.ok(t.includes(m),'2D building '+m);
+ assert.ok(!t.includes('c.fillText(b.fa,ox+b.x*scale'),'loose building label removed');
+ // 2D cars: heading front follows travel, kind details, cull
+ assert.ok(t.includes('Math.PI/2-(car.heading||0)'),'car heading canvas angle');
+ assert.ok(!t.includes('drawCar2D(car.x,car.z,(car.heading||0)-Math.PI/2'),
+   'mirrored car heading removed');
+ for(const m of ['"POLIZEI"','"TAXI"','kind==="ambulance"','kind==="fire"',
+   'mirrors, door seams, plate','v114 offscreen cull'])
+   assert.ok(t.includes(m),'2D car '+m);
+ // wardrobe preview + scroll preserve + close
+ for(const m of ['t3d-ward-preview','t3d-ward-icons','equippedNames',
+   'p.scrollTop=scrollKeep','t3d-ward-close'])
+   assert.ok(t.includes(m),'wardrobe '+m);
+ assert.ok(css.includes('.t3d-ward-preview'),'wardrobe preview css');
+ // dialog auto-close + close button + never covers panel
+ for(const m of ['dialog auto-closes after 5s','t3d-bubble-close',
+   'never covers panel/wardrobe'])
+   assert.ok(t.includes(m),'dialog '+m);
+ assert.ok(css.includes('.t3d-companion-bubble.show{pointer-events:auto}'),
+   'invisible bubble must not block touches');
+ // prison: non-modal walk, labels, bars over characters, balance+fine
+ assert.ok(t.includes('prison panel is non-modal'),'prison walk uiOpen');
+ for(const m of ['v114 cell first','bars OVER characters',
+   '🛏️ تخت · Bett','🚽 توالت · WC','v114 prison label pill',
+   'same balance + fine, one currency'])
+   assert.ok(t.includes(m),'prison '+m);
+ const cellAt=t.indexOf('v114 cell first'),personAt=t.indexOf('drawPerson2D(p.x,p.z'),
+       barsAt=t.indexOf('bars OVER characters');
+ assert.ok(cellAt<personAt&&personAt<barsAt,'prison layer order cell<person<bars');
+ // balances single source
+ for(const m of ['function readBalance114()','function readEnergy114()',
+   'function syncWallet114()','walletBalance(){return readBalance114();}'])
+   assert.ok(t.includes(m),'balance '+m);
+ // panel scroll opt-in (overlay touch-action:none must not block sheets)
+ assert.ok(css.includes('touch-action:pan-y;overscroll-behavior:contain'),
+   'panel touch scroll');
+ console.log('v114 cloud fixes tests PASS');
 })();
