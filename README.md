@@ -452,3 +452,17 @@ profile, rank ladder and unlock celebration. Every participant (user + Murat/Sar
 photo, rank, uniform stage, medal and XP progression shown in the
 Hokm/Nard scoreboards and profile (assets/participant-murat/sara/lena.webp;
 user photo changes with rank/medal stage). Cache v62.
+
+
+## v63 — Natural realistic medals
+Emoji/sticker medal icons in home, profile, missions, course dashboard and rank-unlock celebration are replaced by the realistic cropped medal images (assets/medal-bronze/silver/gold/crown/star.webp) at natural portrait size with soft shadow; every achievement (crowns, stars, correct-answer milestones) now has a real medal image. XP 60 correctly shows stage 2 Westenträger. Cache v63.
+
+## v64 — Motivation panel
+Home and profile show a Persian/German motivation panel: current rank and
+level (of 14), XP still needed for the next level with progress bar, and
+the next medal with its realistic medal image, XP still needed and
+progress bar. Cache v64.
+Each rank also shows a stronger uniform/appearance/gear and a fictional
+in-game monthly salary in euro increasing per rank (800 € trainee to
+12,000 € General), clearly labelled not a real job salary, on home,
+profile, rank ladder and next-level motivation panel.

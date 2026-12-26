@@ -128,3 +128,21 @@
 .hk-avatar-photo{width:46px;height:58px;object-fit:cover;object-position:center 15%;border-radius:12px;border:2px solid #d4af37;vertical-align:middle}
 .hk-bubble-photo{width:48px;height:60px;flex:none;object-fit:cover;object-position:center 15%;border-radius:12px;border:2px solid #c9a227}
 @media(max-width:560px){.participants{grid-template-columns:1fr 1fr}.participant-photo{width:44px;height:60px}.participant-medal{max-width:40px}.participant-medal img{width:34px;height:42px}.participant-medal small{display:none}}
+
+/* v63 natural realistic medals (no emoji/sticker look) */
+.medal-photo{width:var(--medal-size,54px);height:calc(var(--medal-size,54px)*1.18);object-fit:cover;object-position:center;border:0;border-radius:12px;box-shadow:0 10px 22px rgba(0,0,0,.58),0 2px 5px rgba(0,0,0,.45)}
+.medal-inline{display:inline-block;width:var(--medal-size,28px);height:calc(var(--medal-size,28px)*1.18);object-fit:cover;object-position:center;vertical-align:middle;border-radius:7px;box-shadow:0 6px 14px rgba(0,0,0,.55);margin-inline:2px}
+.medal-chip{background:linear-gradient(160deg,rgba(35,28,10,.88),rgba(0,0,0,.62));box-shadow:inset 0 1px 0 rgba(255,215,94,.25),0 8px 18px rgba(0,0,0,.35)}
+.avatar-photo-medal{object-fit:cover;box-shadow:0 12px 26px rgba(0,0,0,.68)}
+.celebration-medal{display:flex;justify-content:center;margin:4px 0 8px}
+.celebration-medal img{width:112px;height:132px;object-fit:cover;border-radius:20px;box-shadow:0 18px 38px rgba(0,0,0,.68)}
+.locked-medal .medal-photo{filter:grayscale(.85) brightness(.62)}
+
+/* v64 motivation panel */
+.motivation-panel{margin:12px 0;padding:12px;border:1px solid rgba(212,175,55,.55);border-radius:16px;background:linear-gradient(145deg,rgba(212,175,55,.14),rgba(0,60,40,.18))}
+.motivation-panel h3{margin:0 0 10px}
+.motivation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.motivation-box{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:12px;background:rgba(0,0,0,.28)}
+.motivation-medal{flex-direction:row;align-items:center}
+.motivation-medal>div{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.motivation-box .bar{margin:4px 0}

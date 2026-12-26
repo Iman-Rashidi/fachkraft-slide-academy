@@ -67,20 +67,20 @@ const KEY="ihk-avatar-v1";
    suit (Anzug) -> officer ranks -> General. INTERNAL GAME RANKS ONLY:
    not official military ranks, not IHK titles/certificates. */
 const LEVELS=[
- {name:"Praktikant",fa:"کارآموز ساده دانشگاه",need:0,outfit:"student",outfitFa:"پیراهن معمولی، کوله‌پشتی و کتاب",uniform:"#2e5f8a",accent:"#9fb4c8",stripes:0,stars:0,gear:"Rucksack + Bücher · کوله‌پشتی و کتاب"},
- {name:"Westenträger",fa:"جلیقه‌پوش (وستن‌تراگر)",need:50,outfit:"vest",outfitFa:"جلیقه تاکتیکی",uniform:"#1c1f24",accent:"#c9a227",stripes:0,stars:0,gear:"Einsatzweste + Funkgerät · جلیقه و بی‌سیم"},
- {name:"Sergeant",fa:"گروهبان",need:100,outfit:"vest",outfitFa:"جلیقه با نشان گروهبانی",uniform:"#232a30",accent:"#ffd75e",stripes:3,stars:0,gear:"Dienstabzeichen · نشان سینه"},
- {name:"Anzugträger",fa:"کت‌وشلوارپوش",need:150,outfit:"suit",outfitFa:"کت و شلوار رسمی",uniform:"#14181f",accent:"#c9a227",stripes:0,stars:0,gear:"Anzug + Krawatte · کت‌وشلوار و کراوات"},
- {name:"Leutnant",fa:"ستوان",need:225,outfit:"suit",outfitFa:"کت‌وشلوار با سردوشی",uniform:"#101623",accent:"#ffd75e",stripes:1,stars:1,gear:"Schulterklappe 1 Stern · سردوشی یک ستاره"},
- {name:"Oberleutnant",fa:"ستوان‌یکم",need:300,outfit:"suit",outfitFa:"کت‌وشلوار افسری",uniform:"#0e1a2e",accent:"#ffd75e",stripes:1,stars:2,gear:"Schulterklappe 2 Sterne · سردوشی دو ستاره"},
- {name:"Hauptmann",fa:"سروان",need:400,outfit:"suit",outfitFa:"یونیفرم افسری شیک",uniform:"#0c2418",accent:"#e8c766",stripes:2,stars:3,gear:"Headset + Abzeichen · هدست و نشان"},
- {name:"Major",fa:"سرگرد",need:500,outfit:"gala",outfitFa:"یونیفرم رسمی سرگردی",uniform:"#1a1030",accent:"#ffd75e",stripes:2,stars:1,gear:"Goldene Schulterklappe · سردوشی طلایی"},
- {name:"Oberstleutnant",fa:"سرهنگ دوم",need:600,outfit:"gala",outfitFa:"یونیفرم رسمی",uniform:"#101623",accent:"#ffd75e",stripes:3,stars:2,gear:"Lage-Tablet · تبلت کنترل"},
- {name:"Oberst",fa:"سرهنگ",need:700,outfit:"gala",outfitFa:"یونیفرم فرماندهی",uniform:"#0b0b0b",accent:"#ffd75e",stripes:3,stars:3,gear:"Kommando-Uniform · یونیفرم فرماندهی"},
- {name:"Brigadegeneral",fa:"سرتیپ",need:800,outfit:"gala",outfitFa:"یونیفرم ژنرالی",uniform:"#140b26",accent:"#ffe27a",stripes:4,stars:1,gear:"Generalsabzeichen · نشان ژنرالی"},
- {name:"Generalmajor",fa:"سرلشکر",need:875,outfit:"gala",outfitFa:"یونیفرم ژنرالی طلایی",uniform:"#0b1f14",accent:"#ffe27a",stripes:4,stars:2,gear:"Goldene Litzen · نوارهای طلایی"},
- {name:"Generalleutnant",fa:"سپهبد",need:950,outfit:"gala",outfitFa:"یونیفرم عالی ژنرالی",uniform:"#1c0f2e",accent:"#ffe27a",stripes:5,stars:3,gear:"Ehrenmedaille · مدال افتخار"},
- {name:"General",fa:"ژنرال تمام",need:1000,outfit:"gala",outfitFa:"یونیفرم ژنرال تمام با تاج",uniform:"#050505",accent:"#ffd700",stripes:5,stars:4,gear:"Krone + Pokal · تاج و جام قهرمانی"}];
+ {name:"Praktikant",fa:"کارآموز ساده دانشگاه",need:0,salary:800,outfit:"student",outfitFa:"پیراهن معمولی، کوله‌پشتی و کتاب",uniform:"#2e5f8a",accent:"#9fb4c8",stripes:0,stars:0,gear:"Rucksack + Bücher · کوله‌پشتی و کتاب"},
+ {name:"Westenträger",fa:"جلیقه‌پوش (وستن‌تراگر)",need:50,salary:1800,outfit:"vest",outfitFa:"جلیقه تاکتیکی",uniform:"#1c1f24",accent:"#c9a227",stripes:0,stars:0,gear:"Einsatzweste + Funkgerät · جلیقه و بی‌سیم"},
+ {name:"Sergeant",fa:"گروهبان",need:100,salary:2400,outfit:"vest",outfitFa:"جلیقه با نشان گروهبانی",uniform:"#232a30",accent:"#ffd75e",stripes:3,stars:0,gear:"Dienstabzeichen · نشان سینه"},
+ {name:"Anzugträger",fa:"کت‌وشلوارپوش",need:150,salary:3000,outfit:"suit",outfitFa:"کت و شلوار رسمی",uniform:"#14181f",accent:"#c9a227",stripes:0,stars:0,gear:"Anzug + Krawatte · کت‌وشلوار و کراوات"},
+ {name:"Leutnant",fa:"ستوان",need:225,salary:3600,outfit:"suit",outfitFa:"کت‌وشلوار با سردوشی",uniform:"#101623",accent:"#ffd75e",stripes:1,stars:1,gear:"Schulterklappe 1 Stern · سردوشی یک ستاره"},
+ {name:"Oberleutnant",fa:"ستوان‌یکم",need:300,salary:4200,outfit:"suit",outfitFa:"کت‌وشلوار افسری",uniform:"#0e1a2e",accent:"#ffd75e",stripes:1,stars:2,gear:"Schulterklappe 2 Sterne · سردوشی دو ستاره"},
+ {name:"Hauptmann",fa:"سروان",need:400,salary:5000,outfit:"suit",outfitFa:"یونیفرم افسری شیک",uniform:"#0c2418",accent:"#e8c766",stripes:2,stars:3,gear:"Headset + Abzeichen · هدست و نشان"},
+ {name:"Major",fa:"سرگرد",need:500,salary:6000,outfit:"gala",outfitFa:"یونیفرم رسمی سرگردی",uniform:"#1a1030",accent:"#ffd75e",stripes:2,stars:1,gear:"Goldene Schulterklappe · سردوشی طلایی"},
+ {name:"Oberstleutnant",fa:"سرهنگ دوم",need:600,salary:7000,outfit:"gala",outfitFa:"یونیفرم رسمی",uniform:"#101623",accent:"#ffd75e",stripes:3,stars:2,gear:"Lage-Tablet · تبلت کنترل"},
+ {name:"Oberst",fa:"سرهنگ",need:700,salary:8000,outfit:"gala",outfitFa:"یونیفرم فرماندهی",uniform:"#0b0b0b",accent:"#ffd75e",stripes:3,stars:3,gear:"Kommando-Uniform · یونیفرم فرماندهی"},
+ {name:"Brigadegeneral",fa:"سرتیپ",need:800,salary:9000,outfit:"gala",outfitFa:"یونیفرم ژنرالی",uniform:"#140b26",accent:"#ffe27a",stripes:4,stars:1,gear:"Generalsabzeichen · نشان ژنرالی"},
+ {name:"Generalmajor",fa:"سرلشکر",need:875,salary:10000,outfit:"gala",outfitFa:"یونیفرم ژنرالی طلایی",uniform:"#0b1f14",accent:"#ffe27a",stripes:4,stars:2,gear:"Goldene Litzen · نوارهای طلایی"},
+ {name:"Generalleutnant",fa:"سپهبد",need:950,salary:11000,outfit:"gala",outfitFa:"یونیفرم عالی ژنرالی",uniform:"#1c0f2e",accent:"#ffe27a",stripes:5,stars:3,gear:"Ehrenmedaille · مدال افتخار"},
+ {name:"General",fa:"ژنرال تمام",need:1000,salary:12000,outfit:"gala",outfitFa:"یونیفرم ژنرال تمام با تاج",uniform:"#050505",accent:"#ffd700",stripes:5,stars:4,gear:"Krone + Pokal · تاج و جام قهرمانی"}];
 const STAGE_BY_RANK=[0,2,3,5,4,4,4,4,5,5,5,5,5,5];
 const HAIRS=[{id:"short",fa:"کوتاه ساده",lvl:0},{id:"side",fa:"فرق کنار",lvl:2},
  {id:"fade",fa:"فید مدرن",lvl:4},{id:"slick",fa:"صاف رسمی",lvl:7},{id:"cap",fa:"کلاه رسمی ژنرالی",lvl:10}];
@@ -88,14 +88,14 @@ const FACES=[{id:"plain",fa:"صورت ساده",lvl:0},{id:"beard",fa:"ریش م
  {id:"glasses",fa:"عینک",lvl:6},{id:"beardglasses",fa:"ریش + عینک",lvl:9}];
 const SKINS=["#f2c79b","#e0a878","#c68642","#8d5524"];
 const MEDALS=[
- {id:"bronze250",img:"assets/medal-bronze.webp",fa:"🥉 مدال برنز · ۲۵۰ XP",need:250,test:g=>g.points>=250},
- {id:"silver500",img:"assets/medal-silver.webp",fa:"🥈 مدال نقره · ۵۰۰ XP",need:500,test:g=>g.points>=500},
- {id:"gold750",img:"assets/medal-gold.webp",fa:"🥇 مدال طلا · ۷۵۰ XP",need:750,test:g=>g.points>=750},
- {id:"main1000",img:"assets/medal-crown.webp",fa:"🏅👑 مدال اصلی و تاج · ۱۰۰۰ XP",need:1000,test:g=>g.points>=1000},
- {id:"crown1",fa:"اولین تاج",test:g=>g.crowns>=1},{id:"crown5",fa:"۵ تاج",test:g=>g.crowns>=5},
- {id:"crown15",fa:"۱۵ تاج",test:g=>g.crowns>=15},{id:"star10",fa:"۱۰ ستاره",test:g=>g.stars>=10},
- {id:"star50",fa:"۵۰ ستاره",test:g=>g.stars>=50},{id:"star150",fa:"۱۵۰ ستاره",test:g=>g.stars>=150},
- {id:"ok25",fa:"۲۵ جواب درست",test:g=>g.correct>=25},{id:"ok100",fa:"۱۰۰ جواب درست",test:g=>g.correct>=100}];
+ {id:"bronze250",img:"assets/medal-bronze.webp",fa:"مدال برنز · ۲۵۰ XP",need:250,test:g=>g.points>=250},
+ {id:"silver500",img:"assets/medal-silver.webp",fa:"مدال نقره · ۵۰۰ XP",need:500,test:g=>g.points>=500},
+ {id:"gold750",img:"assets/medal-gold.webp",fa:"مدال طلا · ۷۵۰ XP",need:750,test:g=>g.points>=750},
+ {id:"main1000",img:"assets/medal-crown.webp",fa:"مدال اصلی و تاج · ۱۰۰۰ XP",need:1000,test:g=>g.points>=1000},
+ {id:"crown1",img:"assets/medal-crown.webp",fa:"اولین تاج",test:g=>g.crowns>=1},{id:"crown5",img:"assets/medal-crown.webp",fa:"۵ تاج",test:g=>g.crowns>=5},
+ {id:"crown15",img:"assets/medal-crown.webp",fa:"۱۵ تاج",test:g=>g.crowns>=15},{id:"star10",img:"assets/medal-star.webp",fa:"۱۰ ستاره",test:g=>g.stars>=10},
+ {id:"star50",img:"assets/medal-star.webp",fa:"۵۰ ستاره",test:g=>g.stars>=50},{id:"star150",img:"assets/medal-star.webp",fa:"۱۵۰ ستاره",test:g=>g.stars>=150},
+ {id:"ok25",img:"assets/medal-bronze.webp",fa:"۲۵ جواب درست",test:g=>g.correct>=25},{id:"ok100",img:"assets/medal-gold.webp",fa:"۱۰۰ جواب درست",test:g=>g.correct>=100}];
 let prof={uniform:null,hair:"short",face:"plain",skin:0,seenLevel:0};
 try{Object.assign(prof,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prof));}catch(e){}};
@@ -110,8 +110,9 @@ function state(){const g=totals(),li=levelIdx(g.points);
   medals:MEDALS.filter(m=>m.test(g))};}
 function stageFor(levelIdx){return STAGE_BY_RANK[Math.max(0,Math.min(13,levelIdx||0))]??1;}
 function medalImg(m,size){
- return m&&m.img?`<img class="medal-photo" src="${m.img}" alt="${m.fa}" width="${size||54}" loading="lazy">`:"";
+ return m&&m.img?`<img class="medal-photo" src="${m.img}" alt="${m.fa}" style="--medal-size:${size||54}px" loading="lazy">`:"";
 }
+function gearMedal(size){return `<img class="medal-inline" src="assets/medal-gold.webp" alt="مدال واقعی" style="--medal-size:${size||28}px" loading="lazy">`;}
 function svg(size){
  /* Realistic officer photo cropped from the generated rank poster.
     No cartoon SVG face. Stage follows the selected/current rank. */
@@ -128,18 +129,46 @@ function svg(size){
   ${topMedal?`<img class="avatar-photo-medal" src="${topMedal.img}" alt="${topMedal.fa}" loading="lazy">`:""}
  </span>`;
 }
+function motivationHtml(s){
+ s=s||state();const pts=s.g.points;
+ const lvlPct=s.next?Math.min(100,Math.round((pts-s.level.need)/(s.next.need-s.level.need)*100)):100;
+ const nm=MEDALS.slice(0,4).find(m=>pts<m.need)||null;
+ const medalPct=nm?Math.min(100,Math.round(pts/nm.need*100)):100;
+ const medalDe=nm?({bronze250:"Bronzemedaille",silver500:"Silbermedaille",gold750:"Goldmedaille",main1000:"Hauptmedaille + Krone"}[nm.id]||"Medaille"):"";
+ return `<section class="motivation-panel" aria-label="انگیزه پیشرفت · Fortschritt und Motivation">
+ <h3>🎯 انگیزه پیشرفت · <span dir="ltr">Fortschritt &amp; Motivation</span></h3>
+ <div class="motivation-grid">
+ <div class="motivation-box"><small>درجه و لول فعلی · Aktueller Rang / Level</small>
+ <b><span dir="ltr">${s.level.name}</span> · ${s.level.fa}</b>
+ <span>لول ${s.li+1} از ${LEVELS.length} · <span dir="ltr">Level ${s.li+1} / ${LEVELS.length}</span> · ${pts}/۱۰۰۰ XP</span><span>👔 ${s.level.outfitFa} · ${s.level.gear}</span><span>💶 حقوق بازی: <b>${s.level.salary.toLocaleString("de-DE")} €</b> در ماه · <span dir="ltr">Spiel-Gehalt: ${s.level.salary.toLocaleString("de-DE")} €/Monat</span></span><small>حقوق فقط داخل بازی و خیالی است، نه حقوق واقعی شغل · Nur Spiel-Gehalt, kein echtes Gehalt</small></div>
+ <div class="motivation-box"><small>لول بعدی · Nächstes Level</small>
+ ${s.next?`<b><span dir="ltr">${s.next.name}</span> · ${s.next.fa}</b>
+ <span>فقط <b>${s.next.need-pts} XP</b> دیگر · <span dir="ltr">Noch ${s.next.need-pts} XP bis ${s.next.name}</span></span>
+ <div class="bar" role="progressbar" aria-label="پیشرفت تا لول بعدی" aria-valuenow="${lvlPct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${lvlPct}%"></i></div>
+ <span>یونیفرم و ظاهر قوی‌تر: 👔 ${s.next.outfitFa} · ${s.next.gear}</span><span>💶 حقوق بازی لول بعدی: <b>${s.next.salary.toLocaleString("de-DE")} €</b> در ماه (+${(s.next.salary-s.level.salary).toLocaleString("de-DE")} €) · <span dir="ltr">Nächstes Spiel-Gehalt: ${s.next.salary.toLocaleString("de-DE")} €/Monat</span></span><small>${lvlPct}٪ راه این لول را رفته‌ای · Weiter so! حقوق بازی خیالی است، نه حقوق واقعی.</small>`
+ :`<b>ژنرال تمام 👑 · <span dir="ltr">General erreicht</span></b><span>بالاترین لول بازی را گرفتی · Höchstes Level erreicht</span>`}
+ </div>
+ <div class="motivation-box motivation-medal">${nm?medalImg(nm,64):medalImg(MEDALS[3],64)}
+ <div><small>مدال بعدی · Nächste Medaille</small>
+ ${nm?`<b>${nm.fa.split(" · ")[0]} · <span dir="ltr">${medalDe}</span></b>
+ <span>فقط <b>${nm.need-pts} XP</b> دیگر تا مدال · <span dir="ltr">Noch ${nm.need-pts} XP bis zur Medaille</span></span>
+ <div class="bar" role="progressbar" aria-label="پیشرفت تا مدال بعدی" aria-valuenow="${medalPct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${medalPct}%"></i></div>
+ <small>${pts}/${nm.need} XP · ${medalPct}٪</small>`
+ :`<b>مدال اصلی و تاج 👑 · <span dir="ltr">Hauptmedaille + Krone</span></b><span>همه مدال‌های دوره را گرفتی · Alle Medaillen erreicht</span>`}
+ </div></div></div></section>`;
+}
 function homeHtml(){
  const s=state(),pct=s.next?Math.min(100,Math.round((s.g.points-s.level.need)/(s.next.need-s.level.need)*100)):100;
  const insignia=s.level.stripes?"▰".repeat(s.level.stripes):"○";
  return `<div class="card avatar-home" dir="rtl">${svg(168)}
  <div class="avatar-home-tx"><small>👤 پروفایل من · Mein Profil</small>
  <h2 style="margin:2px 0"><span dir="ltr">${s.level.name}</span></h2>
- <p><b>${s.level.fa}</b> · نشان درجه <span dir="ltr" style="color:#c9a227">${insignia}${"★".repeat(s.level.stars||0)}</span><br>👔 ${s.level.outfitFa} · 🎖️ ${s.level.gear}</p>
+ <p><b>${s.level.fa}</b> · نشان درجه <span dir="ltr" style="color:#c9a227">${insignia}${"★".repeat(s.level.stars||0)}</span><br>👔 ${s.level.outfitFa} · ${gearMedal(30)} ${s.level.gear}</p>
  <p>XP کل دوره <b>${s.g.points}/۱۰۰۰</b> · 👑 ${s.g.crowns} · ⭐ ${s.g.stars} · − ${s.g.minuses} · جواب درست ${s.g.correct}</p>
  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
- <p>${s.next?`🔓 بازشدن بعدی · Nächste Stufe: <b dir="ltr">${s.next.name}</b> (${s.next.fa}) — ${s.next.need-s.g.points} XP دیگر · ${pct}٪ · یونیفرم و نشان جدید`:"👑 ژنرال تمام شدی! بالاترین رتبه داخلی بازی · General erreicht"}</p>
+ <p>${s.next?`🔓 بازشدن بعدی · Nächste Stufe: <b dir="ltr">${s.next.name}</b> (${s.next.fa}) — ${s.next.need-s.g.points} XP دیگر · ${pct}٪ · یونیفرم قوی‌تر و حقوق بازی ${s.next.salary.toLocaleString("de-DE")} €`:"👑 ژنرال تمام شدی! بالاترین رتبه داخلی بازی · General erreicht"}</p>
  <p><small>درجه‌ها فقط رتبه داخلی بازی‌اند، نه درجه نظامی یا مدرک رسمی IHK.</small></p>
- <div class="medal-row">${s.medals.length?s.medals.map(m=>`<span class="medal-chip">${medalImg(m,46)}<small>${m.fa}</small></span>`).join(""):"با ۲۵۰ XP مدال برنز بگیر 🏅"}</div>
+ ${motivationHtml(s)}<div class="medal-row">${s.medals.length?s.medals.map(m=>`<span class="medal-chip">${medalImg(m,46)}<small>${m.fa}</small></span>`).join(""):`<span class="medal-chip locked-medal">${medalImg(MEDALS[0],54)}<small>با ۲۵۰ XP مدال برنز بگیر</small></span>`}</div>
  <button class="act" onclick="ProfileAvatar.open()">👤 پروفایل و تغییر ظاهر · Profil</button>${window.Missions?window.Missions.summaryHtml():""}</div></div>`;
 }
 function optBtn(kind,val,label,unlocked,need){
@@ -154,7 +183,7 @@ function ladderHtml(s){
    onclick="ProfileAvatar.choose('uniform',${i})" aria-label="${l.name} ${l.fa}">
    <span class="rank-ico"><img class="rank-photo ${unlocked?"":"locked-img"}" src="assets/officer-stage-${stageFor(i)}.webp" alt="" loading="lazy">${current?"👑":unlocked?"✅":"🔒"}</span>
    <span class="rank-tx"><b dir="ltr">${l.name}</b> · ${l.fa}<br>
-   <small>👔 ${l.outfitFa} · 🎖️ ${l.gear}</small></span>
+   <small>👔 ${l.outfitFa} · ${gearMedal(24)} ${l.gear}<br>💶 حقوق بازی ${l.salary.toLocaleString("de-DE")} €/ماه · Spiel-Gehalt (fiktiv)</small></span>
    <span class="rank-need">${unlocked?"باز شده":l.need+" امتیاز"}</span></button>`;}).join("")}</div>
  <details class="rank-poster"><summary>🖼️ پوستر مسیر حرفه‌ای افسر · Karriere-Poster</summary>
  <img src="assets/officer-ranks-poster.webp" alt="پوستر مسیر حرفه‌ای افسر امنیت" loading="lazy">
@@ -168,10 +197,10 @@ function open(){
  <button class="gf-col-x" onclick="ProfileAvatar.close()" aria-label="بستن">✕</button></div>
  <div class="avatar-center">${svg(190)}</div>
  <p style="text-align:center"><b dir="ltr">${s.level.name}</b> · ${s.level.fa}<br>
- XP کل دوره <b>${s.g.points}/۱۰۰۰</b> · 👑 تاج ${s.g.crowns} · ⭐ ستاره ${s.g.stars} · جواب درست ${s.g.correct} · − ${s.g.minuses}<br>
+ XP کل دوره <b>${s.g.points}/۱۰۰۰</b> · 💶 حقوق بازی ${s.level.salary.toLocaleString("de-DE")} €/ماه (خیالی) · 👑 تاج ${s.g.crowns} · ⭐ ستاره ${s.g.stars} · جواب درست ${s.g.correct} · − ${s.g.minuses}<br>
  <small>درجه‌ها (گروهبان تا ژنرال تمام) فقط رتبه داخلی بازی‌اند، نه درجه نظامی رسمی و نه مدرک یا عنوان IHK. با XP، ستاره، تاج و مأموریت باز می‌شوند. سرعت نمره دانش نیست؛ اشتباه XP کم نمی‌کند و جریمه ندارد.</small></p>
- ${ladderHtml(s)}
- ${window.Participants?window.Participants.profileHtml():""}${window.DomainMastery?window.DomainMastery.html():""}${window.Missions?window.Missions.html():""}<h3>🏅 مدال‌ها و نشان‌ها</h3><div class="medal-row">${MEDALS.map(m=>`<span class="medal-chip ${m.test(s.g)?"":"locked-medal"}">${medalImg(m,58)||(m.test(s.g)?"🏅":"🔒")}<small>${m.fa}</small></span>`).join("")}</div>
+ ${motivationHtml(s)}${ladderHtml(s)}
+ ${window.Participants?window.Participants.profileHtml():""}${window.DomainMastery?window.DomainMastery.html():""}${window.Missions?window.Missions.html():""}<h3>${gearMedal(34)} مدال‌ها و نشان‌ها</h3><div class="medal-row">${MEDALS.map(m=>`<span class="medal-chip ${m.test(s.g)?"":"locked-medal"}">${medalImg(m,58)}<small>${m.fa}</small></span>`).join("")}</div>
  <div class="gf-col-actions"><button onclick="ProfileAvatar.close()">بستن</button></div>
  </div></div>`;
 }
@@ -191,14 +220,14 @@ function checkUnlock(){
   let el=document.getElementById("avatarUnlock");
   if(!el){el=document.createElement("div");el.id="avatarUnlock";document.body.appendChild(el);}
   el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true"><div class="gf-col avatar-col" dir="rtl" style="text-align:center">
-   <div style="font-size:3rem">👑</div><h2>رتبه جدید باز شد!</h2>${svg(180)}
-   <p><b dir="ltr">${s.level.name}</b> · ${s.level.fa}<br>👔 ${s.level.outfitFa} · 🎖️ ${s.level.gear}<br>یونیفرم، نشان و مدال جدید گرفتی. Fantastisch! 🎉<br><small>رتبه داخلی بازی است، نه درجه رسمی.</small></p>
+   <div class="celebration-medal"><img src="assets/medal-crown.webp" alt="تاج و مدال واقعی"></div><h2>رتبه جدید باز شد!</h2>${svg(180)}
+   <p><b dir="ltr">${s.level.name}</b> · ${s.level.fa}<br>👔 ${s.level.outfitFa} · ${gearMedal(30)} ${s.level.gear}<br>یونیفرم، نشان و مدال جدید گرفتی. Fantastisch! 🎉<br><small>رتبه داخلی بازی است، نه درجه رسمی.</small></p>
    <div class="gf-col-actions"><button onclick="document.getElementById('avatarUnlock').innerHTML=''">ادامه ▶</button>
    <button onclick="document.getElementById('avatarUnlock').innerHTML='';ProfileAvatar.open()">تغییر ظاهر</button></div>
   </div></div>`;
  }
 }
-window.ProfileAvatar={homeHtml,open,close,choose,svg,photo:svg,stageFor,medalImg,state,checkUnlock,LEVELS,MEDALS};
+window.ProfileAvatar={homeHtml,motivationHtml,open,close,choose,svg,photo:svg,stageFor,medalImg,state,checkUnlock,LEVELS,MEDALS};
 const origRecord=window.fbAll;
 window.fbAll=function(scope,ok,fa,item,milestone,label){
  const r=origRecord(scope,ok,fa,item,milestone,label);checkUnlock();return r;};
@@ -306,7 +335,7 @@ function celebrate(m,period){
  let el=document.getElementById("missionDone");
  if(!el){el=document.createElement("div");el.id="missionDone";document.body.appendChild(el);}
  el.innerHTML=`<div class="fb-toast ok" role="status" dir="rtl" style="position:fixed;inset-inline:14px;top:90px;z-index:95;max-width:440px;margin:auto">
-  <span class="fb-toast-icon">🎖️</span><span dir="ltr">MISSION ERFÜLLT!</span>
+  <img class="medal-inline" src="assets/medal-gold.webp" alt="مدال واقعی" style="--medal-size:34px"><span dir="ltr">MISSION ERFÜLLT!</span>
   <b>${period==="daily"?"مأموریت روزانه":"مأموریت هفتگی"} کامل شد: ${m.fa}</b>
   <small>+${m.xp} XP · باز شد: ${m.piece}</small></div>`;
  clearTimeout(el._t);el._t=setTimeout(()=>{el.innerHTML="";},3600);
@@ -336,7 +365,7 @@ function row(m,period){
  const claimed=period==="daily"?st.claimedDaily:st.claimedWeekly;
  const cur=Math.min(m.need,bag[m.id]||0),done=claimed.includes(m.id),pct=Math.round(cur/m.need*100);
  return `<div class="mission-row ${done?"done":""}"><b>${done?"✅":"🎯"} <span dir="ltr">${m.de}</span></b>
- <p>${m.fa} · ${cur}/${m.need} · +${m.xp} XP · 🎖️ ${m.piece}</p>
+ <p>${m.fa} · ${cur}/${m.need} · +${m.xp} XP · <img class="medal-inline" src="assets/medal-gold.webp" alt="مدال واقعی" style="--medal-size:26px"> ${m.piece}</p>
  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
 }
 function html(){
@@ -352,7 +381,7 @@ function html(){
  ${prof?`رتبه تو: <b dir="ltr">${prof.level.name}</b> · ${prof.level.fa} · ${prof.level.outfitFa}${prof.next?` · بازشدن بعدی: <b dir="ltr">${prof.next.name}</b>`:""}`:""}</p>
  <h4>روزانه · Täglich (${st.day})</h4>${DAILY.map(m=>row(m,"daily")).join("")}
  <h4>هفتگی · Wöchentlich (${st.week})</h4>${WEEKLY.map(m=>row(m,"weekly")).join("")}
- <p>🎖️ قطعه‌های یونیفرم/مدال بازشده: ${st.pieces.length?st.pieces.join(" · "):"هنوز هیچ؛ اولین مأموریت را کامل کن"}</p>
+ <p><img class="medal-inline" src="assets/medal-gold.webp" alt="مدال واقعی" style="--medal-size:28px"> قطعه‌های یونیفرم/مدال بازشده: ${st.pieces.length?st.pieces.join(" · "):"هنوز هیچ؛ اولین مأموریت را کامل کن"}</p>
  <p><small>XP مأموریت‌ها: ${st.bonus||0} (داخل سقف ۱۰۰۰ XP دوره حساب می‌شود) · ساعت برلین، روزانه/هفتگی از نو شروع می‌شود.</small></p>`;
 }
 function summaryHtml(){
@@ -489,10 +518,10 @@ function domainFor(scope,opts){
    never exceeds its cap and total XP never exceeds 1000. */
 const COURSE_KEY="ihk-course-xp-v1";
 const COURSE_MEDALS=[
- {id:"bronze",fa:"🥉 مدال برنز",de:"Bronzemedaille",need:250},
- {id:"silver",fa:"🥈 مدال نقره",de:"Silbermedaille",need:500},
- {id:"gold",fa:"🥇 مدال طلا",de:"Goldmedaille",need:750},
- {id:"main",fa:"🏅👑 مدال اصلی و تاج",de:"Hauptmedaille + Krone",need:1000}];
+ {id:"bronze",img:"assets/medal-bronze.webp",fa:"مدال برنز",de:"Bronzemedaille",need:250},
+ {id:"silver",img:"assets/medal-silver.webp",fa:"مدال نقره",de:"Silbermedaille",need:500},
+ {id:"gold",img:"assets/medal-gold.webp",fa:"مدال طلا",de:"Goldmedaille",need:750},
+ {id:"main",img:"assets/medal-crown.webp",fa:"مدال اصلی و تاج",de:"Hauptmedaille + Krone",need:1000}];
 let course=null;
 try{course=JSON.parse(localStorage.getItem(COURSE_KEY)||"null");}catch(e){}
 function courseSave(){try{localStorage.setItem(COURSE_KEY,JSON.stringify(course));}catch(e){}}
@@ -555,8 +584,8 @@ function html(){
  رفتار ۲۰۰ + حقوق ۳۰۰ + WiSo ۱۵۰ + مفهوم ۲۰۰ + مشتری ۱۵۰ = ۱۰۰۰ XP<br>
  جواب درست +۱۰ · با راهنما +۵ · برد دست/مرحله +۲۰ · مأموریت روزانه +۳۰ · هفتگی +۱۰۰ · اشتباه ۰، بدون کسر XP</p>
  <div class="bar" role="progressbar" aria-valuenow="${totalPct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${totalPct}%"></i></div>
- <p>${cs.medals.map(m=>`${m.unlocked?"🏅":"🔒"} ${m.fa} (${m.need} XP)`).join(" · ")}
- ${cs.nextMedal?`<br>مدال بعدی: <b>${cs.nextMedal.fa}</b> — ${cs.nextMedal.need-cs.total} XP دیگر`:"<br>🏅👑 مدال اصلی و تاج گرفته شد!"}</p>
+ <div class="medal-row">${cs.medals.map(m=>`<span class="medal-chip ${m.unlocked?"":"locked-medal"}"><img class="medal-photo" src="${m.img}" alt="${m.fa}" style="--medal-size:54px" loading="lazy"><small>${m.fa} (${m.need} XP)</small></span>`).join("")}</div>
+ <p>${cs.nextMedal?`مدال بعدی: <b>${cs.nextMedal.fa}</b> — ${cs.nextMedal.need-cs.total} XP دیگر`:"مدال اصلی و تاج گرفته شد!"}</p>
  <p><small>چهار خال حکم فقط دسته‌بندی محتوایی کارت‌هاست؛ این داشبورد پنج حوزه رسمی امتحان را جدا نشان می‌دهد. سرعت در نمره دانش حساب نمی‌شود و اشتباه XP کم نمی‌کند.</small></p>`+
  DOMAINS.map(d=>{const x=dm[d.id],n=x.correct+x.wrong,pct=n?Math.round(x.correct/n*100):0;
   const xp=cs.modules[d.id],xpPct=Math.round(xp/d.cap*100);
