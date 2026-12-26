@@ -9,15 +9,15 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=109'));assert.ok(!idx.includes('?v=108'));
+assert.ok(idx.includes('?v=110'));assert.ok(!idx.includes('?v=109'));
 // save schema/validation/corrupt/export-import in fake storage
-let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v108':JSON.stringify({version:'v108',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
+let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v109':JSON.stringify({version:'v109',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){}};
 delete require.cache[require.resolve('../save.js')];
 const save=require('../save.js');
-assert.strictEqual(save.VERSION,'v109');assert.strictEqual(save.SCHEMA_VERSION,2);
+assert.strictEqual(save.VERSION,'v110');assert.strictEqual(save.SCHEMA_VERSION,2);
 assert.strictEqual(JSON.parse(store['ihk-course-xp-v1']).modules.recht,135,'corrupt entry restored');
-assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v109']).entries),'unknown key filtered');
+assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v110']).entries),'unknown key filtered');
 assert.strictEqual(save.validEntry('ihk-course-xp-v1','{bad'),false);
 assert.strictEqual(save.validateSnapshot({schemaVersion:99,entries:{}}),false);
 const api=global.window.UnifiedSave;assert.ok(api.exportBackup&&api.importBackup);
@@ -74,8 +74,8 @@ assert.ok(t3src.includes('startSiren')&&t3src.includes('payWantedFine'),'sirens 
 console.log('audit tests PASS',F.length,'precache entries');
 
 // v104 blue big-head security officer + partner, same scale (uploaded reference)
-assert.strictEqual(t3.SECURITY103.scale,1.62);
-assert.strictEqual(t3.SECURITY103.headScale,1.95);
+assert.strictEqual(t3.SECURITY103.scale,1.38);
+assert.strictEqual(t3.SECURITY103.headScale,1.18);
 assert.strictEqual(t3.SECURITY103.blue,0x2f4d7d);
 assert.strictEqual(t3.SECURITY103.partnerSameScale,true);
 assert.strictEqual(t3.DEFAULT_AVATAR.uniform,'#2f4d7d','blue uniform default');
@@ -253,11 +253,11 @@ for(const marker of ['apartmentV107','S.exit107','createApartmentExit','wallColl
  assert.ok(t3src.includes(marker),'missing '+marker);
 assert.ok(!t3src.includes('var door=box(-0.88,1.42,6.18'),'duplicate static door panel removed');
 assert.ok(!t3src.includes('box(-5.6,1.15,1.8,1.4,2.3,2.6'),'duplicate closed wardrobe removed');
-assert.ok(idx.includes('apartment-v107.js?v=109')&&idx.includes('apartment-exit-v107.js?v=109')&&idx.includes('character-face-v107.js?v=109'),'modules loaded before three3d');
+assert.ok(idx.includes('apartment-v107.js?v=110')&&idx.includes('apartment-exit-v107.js?v=110')&&idx.includes('character-face-v107.js?v=110'),'modules loaded before three3d');
 assert.ok(idx.indexOf('apartment-v107.js')<idx.indexOf('three3d.js'),'module order');
 console.log('v107 apartment/exit/face tests PASS');
 
-// v109 separate ApartmentScene / CityScene, one renderer, active only
+// v110 separate ApartmentScene / CityScene, one renderer, active only
 assert.strictEqual(t3.sceneIdForZone('apartment'),'apartment');
 assert.strictEqual(t3.sceneIdForZone('city'),'city');
 assert.strictEqual(t3.sceneIdForZone('academy'),'city','academy in CityScene');
@@ -291,9 +291,9 @@ for(const marker of ['apartmentScene.name="ApartmentScene"','cityScene.name="Cit
 assert.strictEqual((t3src.match(/new T\.WebGLRenderer/g)||[]).length,1,'exactly one renderer');
 assert.strictEqual((t3src.match(/new T\.Scene\(\)/g)||[]).length,2,'exactly two scenes');
 assert.strictEqual((t3src.match(/\.render\(S\.scene/g)||[]).length,1,'only active scene rendered');
-console.log('v109 separate scenes / one renderer tests PASS');
+console.log('v110 separate scenes / one renderer tests PASS');
 
-/* v109 audit high-priority fixes */
+/* v110 audit high-priority fixes */
 (function(){
  const fs=require('fs'),assert=require('assert');
  const sw=fs.readFileSync('sw.js','utf8');
@@ -312,5 +312,33 @@ console.log('v109 separate scenes / one renderer tests PASS');
  assert.strictEqual(xp.modules.recht,300,'XP clamped');
  const w=JSON.parse(save.clampEntry('ihk-wallet-shop-v1',JSON.stringify({balance:1e12,energy:500})));
  assert.strictEqual(w.balance,10000000);assert.strictEqual(w.energy,100);
- console.log('v109 audit fixes tests PASS');
+ console.log('v110 audit fixes tests PASS');
+})();
+
+/* v110 compact HUD + physical buildings + compact prison */
+(function(){
+ const fs=require('fs'),assert=require('assert');
+ const css=fs.readFileSync('three3d.css','utf8'),t=fs.readFileSync('three3d.js','utf8');
+ assert(css.includes('v110 compact HUD'),'compact HUD css');
+ assert(css.includes('.t3d-overlay.t3d-in-prison .t3d-quickbar'),'prison hides quickbar');
+ assert(css.includes('width:min(340px,78vw)'),'prison compact sheet');
+ assert(t.includes('v110 compact: stars + police count'),'wanted one line');
+ assert(!t.includes('lv.equipmentFa+"<br>'),'wanted essay removed');
+ assert(t.includes('v110 physical buildings'),'physical buildings');
+ assert(t.includes('/* plinth */')&&t.includes('/* canopy */')&&t.includes('/* glass door */'),'building details');
+ assert(!t.includes('پشت میله‌ها هستید. دست‌ها بسته'),'prison long text removed');
+ console.log('v110 compact HUD / physical buildings / prison tests PASS');
+})();
+/* v110 prison walk + cloud fixes */
+(function(){
+ const assert=require('assert'),fs=require('fs'),t3=require('../three3d.js');
+ assert.ok(t3.BOUNDS.prison.maxZ<3.8,'behind bars');
+ const p={x:120,z:1.2,heading:Math.PI,zone:'prison',moving:true};
+ const c=t3.companionStep({x:120,z:1.2,zone:'prison',heading:0},p,0.05);
+ assert.ok(c.x>=t3.BOUNDS.prison.minX&&c.x<=t3.BOUNDS.prison.maxX&&c.z<=t3.BOUNDS.prison.maxZ,'partner walks inside prison');
+ const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8');
+ assert(t.includes('v110 bright city')&&t.includes('v110 street life'),'bright living city');
+ assert(t.includes('headScale:1.18'),'natural head');
+ assert(css.includes('.t3d-steal-btn{left:auto;right:8px'),'steal no overlap');
+ console.log('v110 prison walk / cloud fixes tests PASS');
 })();
