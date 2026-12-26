@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "status": "catalog-only-assets-not-vendored",
+  "policy": "Only repository-local GLB files may be enabled in production.",
+  "sourcePack": {
+    "name": "Kenney City Kit (Commercial)",
+    "creator": "Kenney",
+    "license": "CC0-1.0",
+    "source": "https://kenney.nl/assets/city-kit-commercial",
+    "licenseEvidence": "https://screenrove.com/assets/packs/kenney-city-kit-commercial",
+    "modelCount": 41,
+    "note": "A third-party GLB conversion mirror is used only as a model metadata/preview reference. Prefer downloading the original Kenney pack and exporting verified models locally."
+  },
+  "candidates": [
+    {
+      "id": "kenney_building_d",
+      "sourceModel": "Building D",
+      "format": "GLB",
+      "sizeBytes": 106164,
+      "triangles": 1100,
+      "vertices": 1806,
+      "materials": 1,
+      "source": "https://screenrove.com/assets/building-d-city-kit-commercial-kenney",
+      "raw": "https://screenrove.com/assets/files/kenney-city-kit-commercial/building-d-city-kit-commercial-kenney.glb",
+      "status": "candidate-not-downloaded",
+      "intendedUse": "small commercial/office block visual test",
+      "mallSuitable": false
+    },
+    {
+      "id": "kenney_building_j",
+      "sourceModel": "Building J",
+      "format": "GLB",
+      "sizeBytes": 451000,
+      "triangles": 5246,
+      "source": "https://screenrove.com/assets/building-j-city-kit-commercial-kenney",
+      "status": "candidate-not-downloaded",
+      "intendedUse": "larger commercial silhouette review",
+      "mallSuitable": "needs visual inspection"
+    },
+    {
+      "id": "kenney_building_m",
+      "sourceModel": "Building M",
+      "format": "GLB",
+      "sizeBytes": 312000,
+      "triangles": 3740,
+      "source": "https://screenrove.com/assets/building-m-city-kit-commercial-kenney",
+      "status": "candidate-not-downloaded",
+      "intendedUse": "tall commercial silhouette review",
+      "mallSuitable": "needs visual inspection"
+    }
+  ],
+  "activationRules": [
+    "Do not reference a candidate path in the live building registry until the binary exists in this repository.",
+    "Verify the actual model preview, orientation, dimensions, origin and materials before activation.",
+    "The mall must be assembled from a suitable large model or modular pieces; Building D is explicitly not approved as the mall.",
+    "Preserve existing collision, door gaps, interaction radii, mission IDs and minimap data.",
+    "Add a low-detail model for distant LOD only after the high-detail model passes mobile rendering tests."
+  ]
+}
