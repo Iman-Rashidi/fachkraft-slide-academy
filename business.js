@@ -110,6 +110,7 @@ function bizHome(){document.getElementById("gameWrap").innerHTML=bizHead()+
 `<section class="biz-hero"><div class="biz-hero-in"><span>💼 SECURITY BUSINESS SIMULATOR · IHK KONZEPT</span><h2>تحلیل کن، طراحی کن، حساب کن، بفروش، دفاع کن</h2>
 <p>نه فروشندگی ساده: نیاز مشتری، خطر، Sicherheitskonzept شش‌مرحله‌ای IHK، قیمت و دفاع فنی/حقوقی/اقتصادی.</p>
 <ol dir="ltr" class="biz-six">${BSTAGES.map(s=>`<li>${s[0]}</li>`).join("")}</ol></div></section>
+<button class="gbtn" onclick="catalogHome()">📖 کاتالوگ دقیق را به مشتری نشان بده · Personal · Kameras · Technik · Mengen · Preise</button>
 <div class="biz-grid">${BIZ.map((s,i)=>`<button class="biz-card3d" onclick="startBiz(${i})"><span class="biz-photo"><img src="${s.img}" alt=""><i class="biz-shine"></i><em>${s.place}</em></span>
 <span class="biz-cardtx"><b dir="ltr">${s.title}</b><small>${s.fa}</small><small dir="ltr">${s.customer}</small>
 <em>${biz.best[s.id]?("بهترین نمره "+biz.best[s.id]+"/100"):"▶ شروع سناریو"}</em></span></button>`).join("")}</div>
@@ -141,13 +142,13 @@ else if(bizStageN===3){biz.measures[s.id]=biz.measures[s.id]||[];
 const covered=new Set();s.measures.forEach((m,i)=>{if(biz.measures[s.id].includes(i))m[3].forEach(x=>covered.add(x));});
 body=`<div class="academy-card"><b>Maßnahmenkatalog · TOP</b><p>T=Technisch · O=Organisatorisch · P=Personenbezogen — اقدام‌هایی را انتخاب کن که خطرهای مرحله ۲ را پوشش دهند. پوشش فعلی: <b>${covered.size}/${s.risks.length} خطر</b></p>
 ${s.measures.map((m,i)=>`<label class="biz-measure ${biz.measures[s.id].includes(i)?"on":""}"><input type="checkbox" ${biz.measures[s.id].includes(i)?"checked":""} onchange="bizMeasure(${i},this.checked)">
-<span class="biz-top">${m[0]}</span><span><b dir="ltr">${m[1]}</b><small>${m[2]} · deckt Risiko ${m[3].map(x=>x+1).join(", ")}</small></span></label>`).join("")}</div>`;}
+<span class="biz-top">${m[0]}</span><span><b dir="ltr">${m[1]}</b><small>${m[2]} · deckt Risiko ${m[3].map(x=>x+1).join(", ")}</small></span></label>`).join("")}<button class="gbtn" onclick="catalogHome()">📖 از کاتالوگ دقیق انتخاب کن: نیرو، دوربین، تجهیزات، تعداد و قیمت</button></div>`;}
 else if(bizStageN===4){const fields=[["staff","Kräfte / تعداد نیرو",1],["hours","Stunden je Schicht / ساعت شیفت",1],["days","Tage / روز",1],["rate","Stundenverrechnungssatz € / نرخ ساعتی فرضی",1],
 ["surcharge","Zuschläge Nacht/Sonn-/Feiertag %",1],["sach","Sachkosten € / هزینه تجهیزات",10],["verw","Verwaltungskosten %",1],["gewinn","Gewinn %",1],["einmal","Einmalkosten netto €",10]];
 body=`<div class="academy-card biz-calc"><b>🧮 Kostenrechnung · ماشین‌حساب آموزشی</b>
 <p>مثال پایه: 4 Kräfte × 8 Std. × 30 Tage = 960 Std. × 25 € = 24.000 € — ارقام فرضی‌اند.</p>
 <div class="biz-fields">${fields.map(f=>`<label>${f[1]}<input type="number" min="0" step="${f[2]}" value="${c[f[0]]}" oninput="bizCalcInput('${f[0]}',this.value)"></label>`).join("")}</div>
-<div id="bizCalcOut">${bizCalcTable(c,r)}</div>
+<button class="gbtn" onclick="catalogHome()">📖 قیمت دقیق هر نیرو، دوربین و وسیله در کاتالوگ</button><div id="bizCalcOut">${bizCalcTable(c,r)}</div>
 <div class="biz-own"><b>خودت حساب کن، بعد چک کن:</b>
 <label>Personalstunden <input id="bizGuessH" type="number" placeholder="؟"></label>
 <label>Brutto monatlich € <input id="bizGuessB" type="number" placeholder="؟"></label>
@@ -157,7 +158,7 @@ ${s.objections.map(o=>`<div class="krim-dialogue"><span>${s.customer}</span><p d
 <button class="gghost" onclick="bizSpeak(${JSON.stringify(o[0])})">🔊 Deutsch</button></div>
 <div class="krim-note"><b>⭐ دفاع آماده:</b><p dir="ltr">${o[2]}</p></div>`).join("")}
 <p>در کادر پایین توصیه نهایی و دفاع خودت را به آلمانی بنویس؛ بعد Angebot و Rechnung آموزشی بساز.</p>
-<button class="gbtn" onclick="bizDoc('angebot')">📄 Angebot erstellen</button>
+<button class="gbtn" onclick="catPresent()">🤝 کاتالوگ و جمع قیمت را به مشتری نشان بده</button><button class="gbtn" onclick="bizDoc('angebot')">📄 Angebot erstellen</button>
 <button class="gbtn" onclick="bizDoc('rechnung')">🧾 Rechnung erstellen</button>
 <p><b>تفاوت:</b> Angebot = پیشنهاد قیمت قبل از قرارداد؛ Rechnung = مطالبه پرداخت بعد از انجام خدمت.</p><div id="bizDocOut"></div></div>`;}
 document.getElementById("gameWrap").innerHTML=bizHead()+
@@ -212,7 +213,7 @@ document.getElementById("bizDocOut").innerHTML=`<article class="biz-doc"><div cl
 <tr><td dir="ltr"><b>Brutto ${isR?"zu zahlen":"monatlich"}</b></td><td></td><td><b>${eur(r.brutto)}</b></td></tr>
 <tr><td dir="ltr">Einmalkosten brutto (nur erster Monat)</td><td></td><td>${eur(r.einmalBrutto)}</td></tr></table>
 <p dir="ltr">${isR?"Zahlungsziel: 14 Tage ohne Abzug. Vielen Dank für Ihren Auftrag.":"Dieses Angebot ist 30 Tage gültig. Nach Annahme erhalten Sie eine Auftragsbestätigung."}</p>
-<p class="biz-train">⚠️ Trainings-Simulation — kein rechtlich gültiges Angebot / keine echte Rechnung. Hypothetische Preise.</p>
+${window.catTotals&&catTotals().items?`<h4 dir="ltr">Katalog-Positionen mit Menge und Einzelpreis</h4>${catTableHTML()}`:""}<p class="biz-train">⚠️ Trainings-Simulation — kein rechtlich gültiges Angebot / keine echte Rechnung. Hypothetische Preise.</p>
 <button class="gghost" onclick="window.print()">🖨 چاپ / PDF</button></article>`;
 document.getElementById("bizDocOut").scrollIntoView({behavior:"smooth"});}
 function bizEvaluate(){bizSaveText();const s=BIZ[bizIdx];
