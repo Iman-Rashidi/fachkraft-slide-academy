@@ -746,6 +746,95 @@ function positionLabel119(x,z){
 function modeBadge119(mode){
   return mode==="3d"?"🧊 سه‌بعدی WebGL · 3D WebGL":
     "🗺️ دوبعدی روشن (بدون WebGL) · Heller 2D-Modus (kein WebGL)";}
+/* ===== v120 cloud fixes: readable map labels, visible route, reward
+   dialog, dialog priority. Pure helpers (tested in Node). ===== */
+function routeDirection120(dx,dz){
+  if(Math.abs(dx)>=Math.abs(dz))return dx>=0?
+    {fa:"به سمت شرق",de:"nach Osten",arrow:"➡️"}:
+    {fa:"به سمت غرب",de:"nach Westen",arrow:"⬅️"};
+  return dz>=0?{fa:"به سمت جنوب",de:"nach Süden",arrow:"⬇️"}:
+    {fa:"به سمت شمال",de:"nach Norden",arrow:"⬆️"};}
+/* Two-leg street route (east/west leg, then north/south leg) so the
+   gold line and the spoken step always agree; never a diagonal shortcut
+   through buildings. */
+function routePlan120(from,to){
+  from=from||{};to=to||{};
+  var fx=finiteOr(from.x,0),fz=finiteOr(from.z,0),
+      tx=finiteOr(to.x,fx),tz=finiteOr(to.z,fz),dx=tx-fx,dz=tz-fz;
+  var pts=[{x:fx,z:fz}];
+  if(Math.abs(dx)>1.2&&Math.abs(dz)>1.2)pts.push({x:tx,z:fz});
+  pts.push({x:tx,z:tz});
+  var steps=[],total=0;
+  for(var i=1;i<pts.length;i++){
+    var sx=pts[i].x-pts[i-1].x,sz=pts[i].z-pts[i-1].z,
+        d=Math.hypot(sx,sz);if(d<0.05)continue;total+=d;
+    var dir=routeDirection120(sx,sz);
+    steps.push({from:pts[i-1],to:pts[i],dist:Math.round(d),
+      fa:dir.arrow+" "+dir.fa+" "+Math.round(d)+" متر",
+      de:dir.arrow+" "+dir.de+" "+Math.round(d)+" m"});}
+  return {points:pts,steps:steps,total:Math.round(total),
+    arrived:total<2.2};}
+function routeNext120(from,to){
+  var plan=routePlan120(from,to);
+  if(plan.arrived)return {plan:plan,point:plan.points[plan.points.length-1],
+    remaining:0,stepFa:"رسیدی ✓",stepDe:"Angekommen ✓",arrived:true};
+  var fx=finiteOr((from||{}).x,0),fz=finiteOr((from||{}).z,0),idx=0;
+  for(var i=1;i<plan.points.length;i++){
+    if(Math.hypot(plan.points[i].x-fx,plan.points[i].z-fz)>2.2){idx=i;break;}
+    idx=i;}
+  var remaining=0,px=fx,pz=fz;
+  for(var j=idx;j<plan.points.length;j++){
+    remaining+=Math.hypot(plan.points[j].x-px,plan.points[j].z-pz);
+    px=plan.points[j].x;pz=plan.points[j].z;}
+  var step=plan.steps[Math.min(idx-1,plan.steps.length-1)]||plan.steps[0];
+  return {plan:plan,point:plan.points[idx],remaining:Math.round(remaining),
+    stepFa:step?step.fa:"",stepDe:step?step.de:"",arrived:false};}
+/* Clamp every label inside the map and push overlapping labels apart
+   vertically; a label is never clipped, mirrored or stacked unreadable. */
+function mapLabelLayout120(labels,W,H){
+  W=Math.max(80,finiteOr(W,260));H=Math.max(80,finiteOr(H,260));
+  var placed=[];
+  (labels||[]).forEach(function(l){
+    var w=Math.min(Math.max(34,finiteOr(l.w,70)),W-8),h=18;
+    var x=Math.max(w/2+4,Math.min(W-w/2-4,finiteOr(l.x,W/2)));
+    var y=Math.max(12,Math.min(H-8,finiteOr(l.y,H/2)));
+    for(var guard=0;guard<24;guard++){
+      var hit=null;
+      for(var i=0;i<placed.length;i++){var p=placed[i];
+        if(Math.abs(p.x-x)<(p.w+w)/2+2&&Math.abs(p.y-y)<h+2){hit=p;break;}}
+      if(!hit)break;
+      y=hit.y+h+3;
+      if(y>H-8){y=Math.max(12,hit.y-h-3);
+        if(Math.abs(y-hit.y)<h+2)break;}}
+    y=Math.max(12,Math.min(H-8,y));
+    placed.push({id:l.id,text:l.text,x:Math.round(x),y:Math.round(y),w:Math.round(w),h:h});});
+  return placed;}
+function rewardDialog120(result,balance){
+  result=result||{};balance=balance||{};
+  var xp=Math.max(0,Math.round(finiteOr(result.xp,0))),
+      euro=Math.max(0,Math.round(finiteOr(result.euro,0)));
+  var status=result.status||(xp||euro?"given":"none");
+  var parts=[];if(xp)parts.push("+"+xp+" XP");if(euro)parts.push("+"+euro+" €");
+  var title=status==="given"?"🎉 جایزه گرفتی! · Belohnung erhalten!":
+    status==="already"?"ℹ️ جایزه امروز قبلاً گرفته شده · Heute schon erhalten":
+    status==="capped"?"ℹ️ سقف جایزه امروز پر شد · Tageslimit erreicht":
+    "ℹ️ جایزه‌ای داده نشد · Keine Belohnung";
+  return {status:status,title:title,parts:parts,
+    bodyFa:(parts.length?parts.join(" · ")+" — ":"")+
+      "موجودی: "+Math.max(0,Math.round(finiteOr(balance.xp,0)))+" XP · "+
+      Math.max(0,Math.round(finiteOr(balance.euro,0)))+" €",
+    bodyDe:(parts.length?parts.join(" · ")+" — ":"")+"Stand: "+
+      Math.max(0,Math.round(finiteOr(balance.xp,0)))+" XP · "+
+      Math.max(0,Math.round(finiteOr(balance.euro,0)))+" €"};}
+/* One dialog at a time: reward > panel > toast > companion. */
+function dialogPriority120(state){
+  state=state||{};
+  if(state.reward)return "reward";
+  if(state.panel)return "panel";
+  if(state.toast)return "toast";
+  if(state.companion)return "companion";
+  return "none";}
+
 
 /* ===== v118 Hauptbahnhof (Hbf): platforms, schedule, passengers,
    Zugbegleiter missions. Fictional training timetable (not DB live data),
@@ -1741,7 +1830,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -1797,6 +1886,10 @@ function companionContext(){
 }
 function companionSay(context,advance){
   if(!S||!S.comp)return;
+  /* v120 one dialog at a time: companion never covers reward/panel/toast */
+  if(dialogPriority120({reward:S.rewardOpen,panel:S.uiOpen,
+      toast:S.toastEl&&S.toastEl.classList.contains("show"),
+      companion:true})!=="companion")return;
   var ctx=context||companionContext();
   if(advance||ctx!==S.comp.context)S.comp.line=(S.comp.line||0)+1;
   S.comp.context=ctx;
@@ -1903,7 +1996,27 @@ var COUPLE_FALLBACK_IMG=window.__COUPLE_FB="data:image/webp;base64,UklGRqoWAABXR
 var S=null; /* session state */
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
 function bidiSafe117(s){return String(s==null?"":s).replace(/(§\s*\d+[a-z]?)/g,"\u2066$1\u2069");} /* v117 mirrored text fix: §127 never renders 127§ */
-function toast(msg){if(!S)return;S.toastEl.textContent=bidiSafe117(msg);S.toastEl.classList.add("show");clearTimeout(S.toastT);S.toastT=setTimeout(function(){S.toastEl.classList.remove("show");},3400);}
+function toast(msg){if(!S)return;
+  var bub=S.ov&&S.ov.querySelector(".t3d-companion-bubble");
+  if(bub)bub.classList.remove("show"); /* v120 toast replaces companion */
+  S.toastEl.textContent=bidiSafe117(msg);S.toastEl.classList.add("show");
+  clearTimeout(S.toastT);S.toastT=setTimeout(function(){S.toastEl.classList.remove("show");},3400);}
+/* v120 dedicated reward dialog: separate from toast/companion, close
+   button, auto-close, balances from the single source. */
+function showReward120(result){
+  if(!S||!S.ov)return null;
+  var d=rewardDialog120(result,{xp:courseXpTotal111(),euro:readBalance114()});
+  var box=S.ov.querySelector(".t3d-reward120");if(!box)return d;
+  var bub=S.ov.querySelector(".t3d-companion-bubble");
+  if(bub)bub.classList.remove("show");
+  if(S.toastEl)S.toastEl.classList.remove("show");
+  box.querySelector(".t3d-reward-title").textContent=d.title;
+  box.querySelector(".t3d-reward-body").innerHTML=
+    "<span>"+d.bodyFa+"</span><small dir='ltr'>"+d.bodyDe+"</small>";
+  box.hidden=false;S.rewardOpen=true;
+  clearTimeout(S.rewardT);
+  S.rewardT=setTimeout(function(){box.hidden=true;S.rewardOpen=false;},5200);
+  return d;}
 
 /* ---------- v107 sounds: footsteps + door (WebAudio, original) ---------- */
 function ensureAudio(){
@@ -2908,7 +3021,7 @@ function openWardrobeEquipment(){
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
   var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v119</h3>"+
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v120</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
    "<div class='t3d-ward-figures' aria-hidden='true'>"+
@@ -2956,7 +3069,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v119</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v120</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-mode119">🗺️ دوبعدی/سه‌بعدی · 2D/3D</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -2994,6 +3107,7 @@ function open(){
    '<div class="t3d-nav-label" role="status"></div>'+
    '<canvas class="t3d-minimap" width="260" height="260" role="button" tabindex="0" title="نقشه شهر · Stadtkarte" aria-label="نقشه شهر، برای نقشه بزرگ کلیک کن · Stadtkarte, klicken für große Karte"></canvas>'+
    '<div class="t3d-prompt"></div>'+'<button type="button" class="t3d-enter-btn" hidden>🚪 ورود · Eintreten</button>'+'<div class="t3d-toast" role="status"></div>'+
+   '<div class="t3d-reward120" role="dialog" aria-label="جایزه · Belohnung" hidden><button type="button" class="t3d-reward-close" aria-label="بستن جایزه · Belohnung schließen">✕</button><b class="t3d-reward-title"></b><p class="t3d-reward-body"></p></div>'+
    '<div class="t3d-joy"><div class="t3d-joy-knob"></div></div>'+
    '<div class="t3d-btns">'+
    '<button type="button" data-btn="run">RUN<small>دویدن · Laufen</small></button>'+
@@ -3035,6 +3149,9 @@ function open(){
   ov.querySelector(".t3d-tablet-btn").addEventListener("click",function(){ensureAudio();openTablet("home");});
   ov.querySelector(".t3d-exit-city-btn").addEventListener("click",exitToCity);
   ov.querySelector(".t3d-wardrobe-btn").addEventListener("click",function(){ensureAudio();openWardrobeEquipment();});
+  var rewClose=ov.querySelector(".t3d-reward-close");
+  if(rewClose)rewClose.addEventListener("click",function(){
+    ov.querySelector(".t3d-reward120").hidden=true;if(S)S.rewardOpen=false;});
   var bubClose=ov.querySelector(".t3d-bubble-close");
   if(bubClose)bubClose.addEventListener("click",function(){var b=ov.querySelector(".t3d-companion-bubble");if(b)b.classList.remove("show");if(S)S.compBubbleT=0;});
   ov.querySelectorAll("[data-radio]").forEach(function(b){
@@ -3096,7 +3213,7 @@ function close(){
 }
 function loadThree(cb){
   if(window.THREE)return cb(true);
-  var urls=["three.min.js?v=119","./three.min.js?v=119","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
+  var urls=["three.min.js?v=120","./three.min.js?v=120","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
   var i=0,done=false;
   function attempt(){
     if(done)return;
@@ -3351,15 +3468,27 @@ function setDest119(id){
   toast("🧭 هدف: "+d.fa+" · Ziel: "+d.de+" — فلش طلایی و برچسب هدف را دنبال کن");
   drawMinimap();return d;}
 function openBigMap119(){
-  var pins=MAP_PINS119.map(function(p){
-    var dist=S.p.zone==="city"?Math.round(Math.hypot(p.x-S.p.x,p.z-S.p.z)):null;
+  var dest=currentDest(),route=routeNext120(S.p,navTarget());
+  var routeHtml="<div class='t3d-route120'><b>🧭 مسیر فعلی · Aktuelle Route: "+
+   dest.fa+" · <span dir='ltr'>"+dest.de+"</span></b><br>"+
+   (route.arrived?"رسیدی ✓ · Angekommen ✓":
+     route.plan.steps.map(function(s,i){return (i+1)+". "+s.fa+
+       " · <span dir='ltr'>"+s.de+"</span>";}).join("<br>")+
+     "<br>کل مسیر: "+route.remaining+" متر · Gesamt: "+route.remaining+" m")+
+   "</div>";
+  var pins=MAP_PINS119.slice().map(function(p){
+    p._d=S.p.zone==="city"?routePlan120(S.p,p).total:null;return p;})
+   .sort(function(a,b){return (a._d==null?1e9:a._d)-(b._d==null?1e9:b._d);})
+   .map(function(p){
     return "<button type='button' class='t3d-chip t3d-map-pin119' data-pin119='"+p.id+
-     "' style='display:block;width:100%;text-align:start;margin:6px 0'>"+p.icon+" "+p.fa+
-     "<br><small>"+p.de+(dist!=null?" · "+dist+" m":"")+"</small></button>";}).join("");
+     "' style='display:block;width:100%;text-align:start;margin:6px 0;white-space:normal;overflow-wrap:anywhere'>"+
+     p.icon+" "+p.fa+"<br><small dir='ltr'>"+p.de+"</small>"+
+     (p._d!=null?"<br><small>مسیر: "+p._d+" متر · Route: "+p._d+" m</small>":"")+
+     "</button>";}).join("");
   var p=panel118("<h3>🗺️ نقشه شهر · Stadtkarte</h3>"+
    "<p>مقصد را انتخاب کن؛ فلش طلایی و برچسب 🧭 راه را نشان می‌دهند. ایستگاه مرکزی با 🚉 Hbf مشخص است.<br>"+
    "<small>Ziel wählen; goldener Pfeil und 🧭-Label zeigen den Weg. Hauptbahnhof = 🚉 Hbf.</small></p>"+
-   pins+
+   routeHtml+pins+
    "<button type='button' class='t3d-chip t3d-map-zoom119' style='display:block;width:100%;margin-top:8px'>🔍 زوم نقشه کوچک: "+
    (S.cityRp.zoom||1)+"× · Kartenzoom</button>");
   p.querySelectorAll("[data-pin119]").forEach(function(b){
@@ -3372,10 +3501,11 @@ function openBigMap119(){
 function quiz118(p,item,rewardKey,xp,euro,domain){
   p.querySelectorAll("[data-opt118]").forEach(function(b){b.addEventListener("click",function(){
     var o=item.opts[+b.dataset.opt118],res=p.querySelector(".t3d-res118");
-    if(o[2]){var rw=claimWorldReward(rewardKey,xp,euro,domain,item.fa||item.de,item.de||item.fa);
+    if(o[2]){p.querySelectorAll("[data-opt118]").forEach(function(x){x.disabled=true;});
+      var rw=claimWorldReward(rewardKey,xp,euro,domain,item.fa||item.de,item.de||item.fa);
       res.innerHTML="<p>✅ Super! Toll! Fantastisch! درست است."+rw.msg+"<br>"+item.whyFa+"<br><small>Richtig! "+item.whyDe+"</small></p>";
       refreshHudStats();}
-    else res.innerHTML="<p>❌ درست نیست؛ XP کم نمی‌شود، توضیح را بخوان و دوباره تلاش کن.<br>"+item.whyFa+"<br><small>Falsch, kein XP-Abzug. "+item.whyDe+"</small></p>";
+    else{b.disabled=true;res.innerHTML="<p>❌ درست نیست؛ XP کم نمی‌شود، توضیح را بخوان و دوباره تلاش کن.<br>"+item.whyFa+"<br><small>Falsch, kein XP-Abzug. "+item.whyDe+"</small></p>";}
   });});}
 function opts118(item){return item.opts.map(function(o,i){
   return "<button type='button' class='t3d-chip' data-opt118='"+i+"' style='display:block;width:100%;text-align:start;margin:8px 0'>"+o[0]+"<br><small>"+o[1]+"</small></button>";}).join("");}
@@ -3815,8 +3945,9 @@ function loop(ts){
   if((S.mapTick=(S.mapTick||0)+dt)>0.2){S.mapTick=0;drawMinimap();refreshCarUi();refreshHudStats(); /* v118 balances never stale */
     var nl=S.ov.querySelector(".t3d-nav-label");
     if(nl){var ni2=navInfo();
-      nl.textContent=ni2.dist<2.2?("رسیدی: "+ni2.target.fa+" ✓ · Angekommen"):
-        ("🧭 "+ni2.target.fa+" · "+Math.round(ni2.dist)+" m · "+ni2.target.de);}}
+      nl.textContent=ni2.route.arrived?("رسیدی: "+ni2.target.fa+" ✓ · Angekommen"):
+        ("🧭 "+ni2.target.fa+" · "+ni2.dist+" m — "+ni2.route.stepFa+
+         " · "+ni2.target.de+" · "+ni2.route.stepDe);}}
   S.input.jump=false;if(!k["shift"]&&S.input.run&&S.runKeyOnly)S.input.run=false;
   var it=nearestInteract(S.p.x,S.p.z);
   S.promptEl.textContent=(!S.uiOpen&&it)?bidiSafe117("ACT · "+it.fa+" · "+it.de):"";
@@ -6208,7 +6339,10 @@ function navTarget(){
 }
 function navInfo(){
   var t=navTarget(),dx=t.x-S.p.x,dz=t.z-S.p.z;
-  return {target:t,dist:Math.hypot(dx,dz),angle:Math.atan2(dx,dz)};
+  var route=routeNext120(S.p,t); /* v120 visible two-leg route */
+  return {target:t,dist:route.remaining,straight:Math.hypot(dx,dz),
+    angle:Math.atan2(route.point.x-S.p.x,route.point.z-S.p.z),
+    route:route};
 }
 
 var LOVE_LINES=[
@@ -6318,16 +6452,47 @@ function drawMinimap(){
       if(r.axis==="x"){a=mp(r.from,r.at-r.width/2);b=mp(r.to,r.at+r.width/2);}
       else{a=mp(r.at-r.width/2,r.from);b=mp(r.at+r.width/2,r.to);}
       c.fillRect(a.x,a.y,Math.max(2,b.x-a.x),Math.max(2,b.y-a.y));});
-    /* buildings with labels */
-    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+    /* buildings; labels laid out v120: clamped pills, no overlap/clip */
+    var mapLabels120=[];
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;})
       .forEach(function(b){
       var a=mp(b.x-b.w/2,b.z-b.d/2),bb=mp(b.x+b.w/2,b.z+b.d/2);
       c.fillStyle=b.open?"#5f9e6e":"#5a6b7d";
       c.fillRect(a.x,a.y,Math.max(3,bb.x-a.x),Math.max(3,bb.y-a.y));
-      if(view.zoom>=2||b.enterable||b.id==="academy"||b.id==="home"){
-        c.fillStyle="#fff";c.font="bold 13px sans-serif";c.textAlign="center";
-        var ctr=mp(b.x,b.z);c.fillText(b.fa,ctr.x,ctr.y+4);}
+      var ctr=mp(b.x,b.z);
+      if((view.zoom>=2||b.enterable||b.id==="academy"||b.id==="home")&&
+         ctr.x>-20&&ctr.x<W+20&&ctr.y>-10&&ctr.y<H+10)
+        mapLabels120.push({id:b.id,text:b.fa,x:ctr.x,y:ctr.y,
+          w:Math.min(118,Math.max(44,b.fa.length*8))});
     });
+    c.font="bold 12px sans-serif";c.textAlign="center";
+    mapLabelLayout120(mapLabels120,W,H).forEach(function(l){
+      c.fillStyle="rgba(8,12,18,.78)";
+      c.fillRect(l.x-l.w/2,l.y-9,l.w,18);
+      c.strokeStyle="rgba(255,215,94,.8)";c.lineWidth=1;
+      c.strokeRect(l.x-l.w/2,l.y-9,l.w,18);
+      c.fillStyle="#fff";c.fillText(l.text,l.x,l.y+4,l.w-6);});
+    /* v120 gold route line: player -> corner -> destination pin */
+    (function(){
+      var ni=navInfo(),pts=ni.route.plan.points;
+      c.save();c.lineCap="round";c.lineJoin="round";
+      c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=7;
+      c.beginPath();pts.forEach(function(p,i){var q=mp(p.x,p.z);
+        if(i)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y);});c.stroke();
+      c.strokeStyle="#ffd75e";c.lineWidth=4;c.setLineDash([8,6]);
+      c.beginPath();pts.forEach(function(p,i){var q=mp(p.x,p.z);
+        if(i)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y);});c.stroke();
+      c.setLineDash([]);
+      var dq=mp(ni.target.x,ni.target.z);
+      c.fillStyle="#c0392b";c.beginPath();c.arc(dq.x,dq.y,9,0,7);c.fill();
+      c.strokeStyle="#fff";c.lineWidth=2;c.stroke();
+      c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
+      c.fillText("🧭",dq.x,dq.y+4);
+      var dl=mapLabelLayout120([{id:"dest",text:ni.target.fa,x:dq.x,
+        y:dq.y-18,w:Math.min(150,Math.max(60,ni.target.fa.length*8))}],W,H)[0];
+      c.fillStyle="rgba(123,29,18,.92)";c.fillRect(dl.x-dl.w/2,dl.y-9,dl.w,18);
+      c.fillStyle="#fff";c.fillText(dl.text,dl.x,dl.y+4,dl.w-6);
+      c.restore();})();
     /* v112 prison marker at police station — prison is findable on map */
     var pq2=mp(37.6,-20.3);
     c.fillStyle="#3a3f47";c.fillRect(pq2.x-13,pq2.y-10,26,20);
@@ -7258,22 +7423,34 @@ function loadRewards(){
 }
 function saveRewards(){try{localStorage.setItem(REWARD_KEY,JSON.stringify(S.rewards));}catch(e){}}
 function claimWorldReward(key,xp,euro,domain,fa,de){
-  var r=S.rewards;
-  if(r.claimed[key])return {xp:0,euro:0,msg:" · امروز قبلاً گرفتی، تکرار جایزه ندارد · Heute schon erhalten"};
-  xp=Math.min(xp||0,Math.max(0,30-r.xpToday));
-  euro=Math.min(euro||0,Math.max(0,1500-r.euroToday));
-  if(!xp&&!euro)return {xp:0,euro:0,msg:" · سقف جایزه امروز پر شد · Tageslimit erreicht"};
+  var r=S.rewards,reqXp=Math.max(0,xp||0),reqEuro=Math.max(0,euro||0);
+  if(r.claimed[key]){var already={xp:0,euro:0,status:"already",
+    msg:" · امروز قبلاً گرفتی، تکرار جایزه ندارد · Heute schon erhalten"};
+    showReward120(already);return already;}
+  xp=Math.min(reqXp,Math.max(0,30-r.xpToday));
+  euro=Math.min(reqEuro,Math.max(0,1500-r.euroToday));
+  var capped=xp<reqXp||euro<reqEuro;
+  if(!xp&&!euro){var cap={xp:0,euro:0,status:"capped",
+    msg:" · سقف جایزه امروز پر شد · Tageslimit erreicht"};
+    showReward120(cap);return cap;}
   var givenXp=0;
   if(xp){
     givenXp=courseXpAward111(xp,domain); /* same course key everywhere */
     r.xpTotal=courseXpTotal111();
   }
   var givenEuro=euro?walletEarn(euro,fa,de):0;
+  /* v120: never burn the daily claim when nothing was actually given */
+  if(!givenXp&&!givenEuro){var none={xp:0,euro:0,status:"capped",
+    msg:" · سقف جایزه امروز پر شد · Tageslimit erreicht"};
+    showReward120(none);return none;}
   r.claimed[key]=1;r.xpToday+=givenXp;r.euroToday+=givenEuro;saveRewards();refreshHudStats();
   var parts=[];
   if(givenXp)parts.push("+"+givenXp+" XP");
   if(givenEuro)parts.push("+"+walletFmt(givenEuro));
-  return {xp:givenXp,euro:givenEuro,msg:parts.length?(" · جایزه: "+parts.join(" · ")):""};
+  var out={xp:givenXp,euro:givenEuro,status:"given",capped:capped,
+    msg:" · جایزه: "+parts.join(" · ")+
+      (capped?" (سقف روزانه · Tageslimit)":"")};
+  showReward120(out);return out;
 }
 /* ---------- training armory + optional shooting range (v107) ----------
    Integrated from the uploaded house/range prototype: armory cabinet in the
@@ -8040,7 +8217,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v119 · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان شهر · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v120 · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان شهر · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;
