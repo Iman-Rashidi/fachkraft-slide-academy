@@ -615,9 +615,9 @@ function legalPanel(l,open){
  return `<details class="legalpanel" ${open?"open":""}>
  <summary>⚖️ Strafanzeige · اعلام جرم، اسم جرم و حقوق مظنون</summary>
  <div class="legalgrid">
-  <div><b>اسم جرم / وضعیت</b><p dir="ltr">${gesc(x[0])}</p></div>
+  <div><b>اسم جرم / وضعیت</b><p dir="ltr">${gesc(x[0])}</p>${faUnder(x[1])}</div>
   <div><b>مشخصات و ارکان پرونده</b><p>${gesc(x[1])}</p></div>
-  <div><b>پاراگراف</b><p dir="ltr">${gesc(x[2])}</p></div>
+  <div><b>پاراگراف</b><p dir="ltr">${gesc(x[2])}</p>${faUnder("پاراگراف‌های مربوط به این پرونده؛ نام فارسی جرم کنار اصطلاح آلمانی آمده است.")}</div>
   <div><b>Strafantrag یا Offizialdelikt؟</b><p>${gesc(x[3])}</p></div>
  </div>
  <div class="legalbox"><b>Strafanzeige چیست؟</b><p>اعلام واقعیت و ظن جرم به پلیس یا دادستانی است؛ هر کسی می‌تواند بدهد و به‌تنهایی محکومیت نیست. <b>Strafantrag</b> درخواست رسمی فرد صاحب حق برای تعقیب جرم‌های Antragی است و معمولاً باید ظرف ۳ ماه از آگاهی از جرم و مرتکب داده شود. در <b>Offizialdelikt</b> دادستان رأساً تعقیب می‌کند و پس‌گرفتن شکایت، پرونده را خودکار نمی‌بندد.</p></div>
@@ -636,8 +636,8 @@ function legalPanel(l,open){
 function legalChoice(kind){
  const out=document.getElementById("legalChoiceOut"); if(!out)return;
  out.innerHTML=kind==="lawyer"
- ?"<b>انتخاب درست و امن:</b> <span dir='ltr'>Ich mache von meinem Schweigerecht Gebrauch und möchte einen Verteidiger sprechen.</span><br>نگهبان باید فشار و سؤال را متوقف کند، پلیس را خبر کند و حق وکیل/مترجم را در گزارش ثبت کند؛ سکوت اعتراف نیست."
- :"<b>رد اتهام:</b> <span dir='ltr'>Ich bestreite den Vorwurf. Bitte sichern Sie Video und Zeugen.</span><br>ردکردن به‌تنهایی پرونده را نمی‌بندد؛ مدرک تبرئه، شاهد و فیلم کامل باید بررسی شود و توضیح مفصل بهتر است بعد از دیدن پرونده با وکیل باشد.";
+ ?"<b>انتخاب درست و امن:</b> <span dir='ltr'>Ich mache von meinem Schweigerecht Gebrauch und möchte einen Verteidiger sprechen.</span>"+faUnder("از حق سکوت استفاده می‌کنم و می‌خواهم با وکیل صحبت کنم.")+"<br>نگهبان باید فشار و سؤال را متوقف کند، پلیس را خبر کند و حق وکیل/مترجم را در گزارش ثبت کند؛ سکوت اعتراف نیست."
+ :"<b>رد اتهام:</b> <span dir='ltr'>Ich bestreite den Vorwurf. Bitte sichern Sie Video und Zeugen.</span>"+faUnder("اتهام را رد می‌کنم. لطفاً فیلم و شاهدها را حفظ کنید.")+"<br>ردکردن به‌تنهایی پرونده را نمی‌بندد؛ مدرک تبرئه، شاهد و فیلم کامل باید بررسی شود و توضیح مفصل بهتر است بعد از دیدن پرونده با وکیل باشد.";
 }
 
 /* ---- v16 story characters & psychology branching ---- */
@@ -840,8 +840,8 @@ function consultTeam(){
  <b>🤝 مشورت با تیم سکیوریتی (حالت آموزشی)</b>
  <div class="teamgrid">
  <div class="teamcard"><div class="teamava">🕊️</div><b>Sara Lindner</b><p>تنش الان ${G.stress}% است. فاصله ۱٫۵–۲ متر، نیم‌رخ، دست‌های باز، صدای آرام و Ich-Botschaft. اول احساس و نیاز را بشنو (4-Ohren-Modell)، جایگزین پیشنهاد بده، تحریک نکن.</p></div>
- <div class="teamcard"><div class="teamava">⚖️</div><b>Thomas Müller</b><p dir="ltr" style="text-align:left">Rechtliche Anker: ${gesc(paras)}. Kein Hoheitsrecht, nur Jedermannsrechte. Keine Durchsuchung ohne Einwilligung. Verhältnismäßigkeit beachten.</p></div>
- <div class="teamcard"><div class="teamava">🦺</div><b>Murat Yilmaz</b><p>Eigenschutz zuerst. Hilfe alarmieren (110/112), Rettungswege frei, Beweise sichern und am Ende Prävention nach TOP: Technisch · Organisatorisch · Personenbezogen.</p></div>
+ <div class="teamcard"><div class="teamava">⚖️</div><b>Thomas Müller</b><p dir="ltr" style="text-align:left">Rechtliche Anker: ${gesc(paras)}. Kein Hoheitsrecht, nur Jedermannsrechte. Keine Durchsuchung ohne Einwilligung. Verhältnismäßigkeit beachten.</p>${faUnder("مبنای حقوقی این پرونده؛ اختیار پلیسی نداری، فقط حقوق شهروندی. بدون رضایت تفتیش نکن و تناسب اقدام را رعایت کن.")}</div>
+ <div class="teamcard"><div class="teamava">🦺</div><b>Murat Yilmaz</b><p dir="ltr">Eigenschutz zuerst. Hilfe alarmieren (110/112), Rettungswege frei, Beweise sichern und am Ende Prävention nach TOP: Technisch · Organisatorisch · Personenbezogen.</p>${faUnder("اول حفاظت از خود؛ کمک ۱۱۰/۱۱۲، راه نجات باز، حفظ مدرک و در پایان پیشگیری فنی، سازمانی و انسانی.")}</div>
  </div></div>`;
  document.getElementById("consultBox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -876,12 +876,12 @@ function openCards(){cardIdx=0;cardFlip=false;renderCard();}
 function renderCard(){
  const c=GCARDS[cardIdx],known=Object.keys(gstate.cards).filter(k=>gstate.cards[k]).length;
  document.getElementById("gameWrap").innerHTML=gameHead("🃏 جملات طلایی IHK")+
- `<p class="gsub"><b>E-R-M-D-P</b> · کارت ${cardIdx+1}/${GCARDS.length} · بلدم: <b>${known}</b><br>روی کارت بزن تا ترجمه فارسی بیاید.</p>
+ `<p class="gsub"><b>E-R-M-D-P</b> · کارت ${cardIdx+1}/${GCARDS.length} · بلدم: <b>${known}</b><br>ترجمه ساده فارسی زیر جمله آلمانی آمده است.</p>
  ${skillBars()}
  <button class="flashcard ${cardFlip?"flip":""}" onclick="flipCard()">
   <span class="flashletter">${c[0]}</span><b>${c[1]}</b>
   <span dir="ltr" class="flashde">${gesc(c[2])}</span>
-  ${cardFlip?`<span class="flashfa">${gesc(c[3])}</span>`:`<small>برای دیدن فارسی بزن 👆</small>`}
+  ${faUnder(c[3])}
  </button>
  <div style="text-align:center">
  <button class="gghost" onclick="moveCard(-1)">قبلی</button>

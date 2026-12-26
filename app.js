@@ -328,24 +328,23 @@ setInterval(()=>{const el=document.getElementById("examTimer");if(!el||view.name
 function examTaskHTML(task,key,isFinal){
  const total=taskTotal(task),score=taskScore(task,key),revealed=!!state.revealed[key];
  let h=`<div class="exam-head"><span>${t("سؤال کتبی سطح امتحان فاخ‌کرفت","Schriftliche Aufgabe auf Fachkraft-Prüfungsniveau")}</span><b>${total} ${t("نمره","Punkte")}</b></div>${timerHTML(task,key)}
- <div class="card scenario"><h2>${esc(t(task.titleFa,task.titleDe))}</h2><p><b>${t("سناریو","Szenario")}:</b> ${esc(task.scenarioFa)}</p><p class="de"><b>Szenario:</b> ${esc(task.scenarioDe)}</p></div>`;
+ <div class="card scenario"><h2 dir="ltr">${esc(task.titleDe)}</h2>${faUnder(task.titleFa)}<p class="de"><b>Szenario:</b> ${esc(task.scenarioDe)}</p>${faUnder(task.scenarioFa)}</div>`;
  task.parts.forEach((part,i)=>{
   const val=(state.written[key]||[])[i]||"";
-  h+=`<section class="card part"><h3>${"abc"[i]}) ${esc(t(part.fa,part.de))} <span class="points">${part.points} ${t("نمره","Punkte")}</span></h3>
-  <p class="de">${esc(fa()?part.de:part.fa)}</p>
+  h+=`<section class="card part"><h3 dir="ltr">${"abc"[i]}) ${esc(part.de)} <span class="points">${part.points} ${t("نمره","Punkte")}</span></h3>${faUnder(part.fa)}
   <label>${t("جواب آلمانی تو با جمله کامل","Ihre deutsche Antwort in ganzen Sätzen")}</label>
   <textarea dir="ltr" rows="5" placeholder="Ich … / Zuerst … / Deshalb …" oninput="saveWritten('${key}',${i},this.value)">${esc(val)}</textarea>
   <small>${t("کلمه","Wörter")}: <span id="wc-${i}">${val.trim()?val.trim().split(/\s+/).length:0}</span></small>`;
-  if(revealed)h+=`<div class="model"><b>✓ ${t("جواب نمونه آلمانی","Musterantwort Deutsch")}</b><p class="de">${esc(part.modelDe)}</p></div>`;
+  if(revealed)h+=`<div class="model"><b>✓ ${t("جواب نمونه آلمانی","Musterantwort Deutsch")}</b><p class="de">${esc(part.modelDe)}</p>${faUnder(task.expFa)}</div>`;
   h+=`</section>`;
  });
  if(!revealed)h+=`<button class="act wide" onclick="revealTask('${key}')">${t("اول خودم نوشتم؛ جواب نمونه و نمره‌بندی را نشان بده","Ich habe geschrieben; Musterantwort und Bewertung zeigen")}</button>`;
  else{
   h+=`<div class="card explain"><h3>${t("توضیح فارسی","Erklärung Persisch")}</h3><p>${esc(task.expFa)}</p>
-  <h3>${t("اشتباه‌های رایج","Häufige Fehler")}</h3><p>${esc(task.mistakesFa)}</p><p class="de">${esc(task.mistakesDe)}</p></div>
+  <h3>${t("اشتباه‌های رایج","Häufige Fehler")}</h3><p class="de">${esc(task.mistakesDe)}</p>${faUnder(task.mistakesFa)}</div>
   <div class="card rubric"><h3>${t("نمره‌بندی خودت؛ صادقانه تیک بزن","Selbstbewertung; ehrlich ankreuzen")}</h3>`;
   task.rubric.forEach((r,i)=>{const on=!!(state.rubric[key]||[])[i];
-   h+=`<label class="rub"><input type="checkbox" ${on?"checked":""} onchange="toggleRubric('${key}',${i},this.checked)"><span>${esc(t(r.fa,r.de))}<small class="de">${esc(fa()?r.de:r.fa)}</small></span><b>${r.points}</b></label>`;});
+   h+=`<label class="rub"><input type="checkbox" ${on?"checked":""} onchange="toggleRubric('${key}',${i},this.checked)"><span><span class="de" dir="ltr">${esc(r.de)}</span>${faUnder(r.fa)}</span><b>${r.points}</b></label>`;});
   h+=`<div class="score">${score}/${total}</div><p style="text-align:center">${score>=total/2?"✓ "+t("حداقل نصف نمره؛ می‌توانی جلو بروی","Mindestens die Hälfte; weiter möglich"):"✗ "+t("کمتر از نصف؛ جواب نمونه را بخوان و دوباره بنویس","Weniger als die Hälfte; Muster lesen und neu schreiben")}</p></div>`;
  }
  return h;
@@ -360,15 +359,15 @@ function miniTaskFromSlide(sl){
 }
 
 function questionHTML(q,isFinal){
-  let h=`<div class="card"><p><b>${esc(t(q.qFa,q.qDe))}</b></p><p class="de">${esc(fa()?q.qDe:q.qFa)}</p></div>`;
+  let h=`<div class="card"><p class="de" dir="ltr"><b>${esc(q.qDe)}</b></p>${faUnder(q.qFa)}</div>`;
   q.options.forEach((o,i)=>{
     let cls="opt";
     if(answered!==null){if(i===q.answer)cls+=" good";else if(i===answered)cls+=" bad";}
-    h+=`<button class="${cls}" ${answered!==null?"disabled":""} onclick="answerQ(${i},${isFinal?1:0})">${"ABCDE"[i]}) ${esc(t(o.fa,o.de))}<small>${esc(fa()?o.de:o.fa)}</small></button>`;
+    h+=`<button class="${cls}" ${answered!==null?"disabled":""} onclick="answerQ(${i},${isFinal?1:0})"><span dir="ltr">${"ABCDE"[i]}) ${esc(o.de)}</span>${faUnder(o.fa)}</button>`;
   });
   if(answered!==null){
     const ok=answered===q.answer;
-    h+=`<div class="feedback ${ok?"ok":"no"}">${ok?"✓ "+t("درست است","Richtig"):"✗ "+t("غلط است؛ جواب درست سبز شد","Falsch; richtige Antwort ist grün")}<br>${esc(t(q.expFa,q.expDe))}<br><span class="de">${esc(fa()?q.expDe:q.expFa)}</span></div>`;
+    h+=`<div class="feedback ${ok?"ok":"no"}">${ok?"✓ "+t("درست است","Richtig"):"✗ "+t("غلط است؛ جواب درست سبز شد","Falsch; richtige Antwort ist grün")}<br><span class="de" dir="ltr">${esc(q.expDe)}</span>${faUnder(q.expFa)}</div>`;
     if(!ok&&!isFinal)h+=`<button class="act" onclick="answered=null;render()">${t("دوباره جواب بده","Nochmal antworten")}</button>`;
   }
   return h;
@@ -399,20 +398,20 @@ function renderSlide(){
       conclusion:[`جمع‌بندی: `+m.chapters.map(c=>c.titleFa).join("، ")+". حالا امتحان نهایی.",`Zusammenfassung: `+m.chapters.map(c=>c.titleDe).join(", ")+". Jetzt das Final Exam."],
       thanks:[state.done.includes(m.id)?"آفرین! این ماژول تمام شد و ماژول بعدی باز شد.":"ماژول تمام شد.",state.done.includes(m.id)?"Gut gemacht! Modul abgeschlossen, nächstes Modul ist offen.":"Modul beendet."]};
     const[ft,dt]=texts[sl.type];
-    h+=`<div class="big">${sl.type==="thanks"?"":m.icon}</div><h1 style="text-align:center">${esc(t(sl.titleFa,sl.titleDe))}</h1>
+    h+=`<div class="big">${sl.type==="thanks"?"":m.icon}</div><h1 style="text-align:center" dir="ltr">${esc(sl.titleDe)}</h1>${faUnder(sl.titleFa)}
     ${diagram(m,0,null,null,sl)}
-    <div class="card"><p>${esc(ft)}</p><p class="de">${esc(dt)}</p></div>${voiceBar(ft,dt,true)}`;
+    <div class="card"><p class="de" dir="ltr">${esc(dt)}</p>${faUnder(ft)}</div>${voiceBar(ft,dt,true)}`;
     if(sl.type==="thanks"&&view.mi<MODULES.length-1)
       h+=`<button class="act" onclick="openMenu(${view.mi+1})">▶ ${t("ماژول بعدی","Nächstes Modul")}</button>`;
   }else if(sl.type==="teach"){
     const c=m.chapters[sl.chapter];
     h+=`<p class="sub">${t("فصل","Chapter")} ${sl.chapter+1}: ${esc(t(c.titleFa,c.titleDe))}</p>
-    <h1>${esc(t(sl.hFa,sl.hDe))} ${sl.para?`<span class="para">${esc(sl.para)}</span>`:""}</h1>${diagram(m,sl.chapter,sl.scene||c.scene,sl.labels,sl)}
-    <div class="card"><p>${esc(sl.fa)}</p><p class="de">${esc(sl.de)}</p></div>
-    ${sl.guardFa?`<div class="card guard"><p><b>${t("رفتار درست نگهبان","Richtiges Verhalten der Sicherheitskraft")}</b></p><p>${esc(sl.guardFa)}</p><p class="de">${esc(sl.guardDe)}</p></div>`:""}
-    ${sl.trickFa?`<div class="card trick"><p><b>${t("نکته انحرافی امتحان","Prüfungsfalle")}</b></p><p>${esc(sl.trickFa)}</p><p class="de">${esc(sl.trickDe)}</p></div>`:""}
-    ${sl.memoryFa?`<div class="card memory"><p><b>${t("کلک یادگیری","Merkhilfe")}</b></p><p>${esc(sl.memoryFa)}</p><p class="de">${esc(sl.memoryDe)}</p></div>`:""}
-    <div class="formula">${esc(sl.formula)}</div>${voiceBar(sl.fa+" "+(sl.guardFa||""),sl.de+" "+(sl.guardDe||""),true)}
+    <h1 dir="ltr">${esc(sl.hDe)} ${sl.para?`<span class="para">${esc(sl.para)}</span>`:""}</h1>${faUnder(sl.hFa)}${diagram(m,sl.chapter,sl.scene||c.scene,sl.labels,sl)}
+    <div class="card"><p class="de" dir="ltr">${esc(sl.de)}</p>${faUnder(sl.fa)}</div>
+    ${sl.guardFa?`<div class="card guard"><p><b>${t("رفتار درست نگهبان","Richtiges Verhalten der Sicherheitskraft")}</b></p><p class="de" dir="ltr">${esc(sl.guardDe)}</p>${faUnder(sl.guardFa)}</div>`:""}
+    ${sl.trickFa?`<div class="card trick"><p><b>${t("نکته انحرافی امتحان","Prüfungsfalle")}</b></p><p class="de" dir="ltr">${esc(sl.trickDe)}</p>${faUnder(sl.trickFa)}</div>`:""}
+    ${sl.memoryFa?`<div class="card memory"><p><b>${t("کلک یادگیری","Merkhilfe")}</b></p><p class="de" dir="ltr">${esc(sl.memoryDe)}</p>${faUnder(sl.memoryFa)}</div>`:""}
+    <div class="formula" dir="ltr">${esc(sl.formula)}${faUnder(sl.memoryFa||sl.fa)}</div>${voiceBar(sl.fa+" "+(sl.guardFa||""),sl.de+" "+(sl.guardDe||""),true)}
     ${sl.q?`<h2>${t("تمرین کتبی این موضوع","Schriftliche Übung zu diesem Thema")}</h2>${examTaskHTML(miniTaskFromSlide(sl),taskKey("teach"),false)}`:""}`;
     if(sl.q){const mt=miniTaskFromSlide(sl);canNext=taskScore(mt,taskKey("teach"))>=taskTotal(mt)/2;}
   }else if(sl.type==="kc"){

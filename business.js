@@ -1,5 +1,5 @@
 "use strict";
-/* Security Business Simulator v25 — Objektschutz, Veranstaltungsschutz, Verkauf.
+/* Security Business Simulator v31 — Objektschutz, Veranstaltungsschutz, Verkauf.
    IHK 6-stage Sicherheitskonzept, calculator, Angebot/Rechnung, customer objections.
    Training simulation only; fictional company, hypothetical rates. */
 const BKEY="security-business-v25";
@@ -97,6 +97,26 @@ const BIZ=[
   ["Ich brauche nur einen Mann am Tor.","فقط یک نفر دم در می‌خواهم.","Ich prüfe, ob Eigenschutz, Pausen, Kontrollgänge und Alarmierung damit überhaupt möglich sind."],
   ["Können Sie den Preis garantiert senken?","قیمت را حتماً کم می‌کنید؟","Ich senke nur Leistungen, die das Risiko nicht erhöhen, und erkläre jede Änderung schriftlich."]],
  model:"Ich verkaufe nicht das teuerste Paket, sondern analysiere Bedarf, Risiken und Schutzziele. Danach erstelle ich ein Sicherheitskonzept mit TOP-Maßnahmen, transparenter Kostenrechnung und begründeter Empfehlung. So erhält der Kunde Rechtssicherheit, Dokumentation und einen fairen Preis."}];
+
+/* v31 simple Persian under German Business stages, checklists, goals, defence and model. */
+const BSTAGE_SENT_FA=["اول همه اطلاعات ساختمان، افراد، زمان‌ها و حادثه‌های قبلی را جمع می‌کنم.","هر خطر را با احتمال و شدت خسارت ارزیابی می‌کنم.","هدف حفاظت، حفاظت از افراد، اموال و روند کار است.","اقدام‌های فنی، سازمانی و انسانی را طبق اصل TOP انتخاب می‌کنم.","هزینه از ساعت نیرو، فوق‌العاده، تجهیزات، مدیریت و سود، به‌علاوه مالیات ساخته می‌شود.","این طرح را پیشنهاد می‌دهم، چون خطرهای شناخته‌شده را متناسب و اقتصادی پوشش می‌دهد."];
+const BIZ_FA={
+objekt:{sent:["اول وضعیت، مکان، زمان و حادثه‌های قبلی را روشن می‌کنم.","درباره ورودی‌ها، کلیدها، ساعت کار و دزدگیر سؤال می‌کنم.","محوطه خالی، ورودی باز و تکنیک قدیمی خطر را زیاد می‌کند."],
+info:["نوع و اندازه ساختمان، ورودی‌ها، حصار و درها","ساعت کار و خالی‌بودن، صاحبان کلید","ارزش کالای انبار و حادثه‌های قبلی","دزدگیر، دوربین، نور و حفاظت آتش","حق محل، شخص تماس و برنامه اضطراری"],
+goals:["حفاظت از افراد و اموال","شناسایی و جلوگیری از ورود غیرمجاز","کم‌کردن سرقت و تخریب","امن‌کردن راه نجات و حفاظت آتش","ثبت کامل همه حادثه‌ها"],
+defense:["حفاظت از خود، گشت و مرکز کنترل هم‌زمان لازم است؛ یک نفر نمی‌تواند همه‌جا باشد.","خدمت، صلاحیت §34a، فوق‌العاده‌ها و مستندسازی را مقایسه می‌کنم، نه فقط قیمت را.","تکنیک خطر را می‌بیند، اما نیرو واکنش نشان می‌دهد، آرام می‌کند و ثبت می‌کند؛ TOP هر دو را وصل می‌کند."],
+model:"بعد از جمع‌آوری اطلاعات و تحلیل خطر، کنترل ورود، دوربین با تابلوی حریم داده، نور، گشت نامنظم و دو نیرو در شب را پیشنهاد می‌دهم. این‌گونه ورود غیرمجاز، سرقت و خطر آتش متناسب کم می‌شود و همه حادثه‌ها در دفتر ثبت می‌شود."},
+event:{sent:["حفاظت از جان و سلامت از صرفه‌جویی مهم‌تر است.","اول ظرفیت، راه‌های نجات و کمک پزشکی را بررسی می‌کنم.","الکل و ازدحام خطر خشونت و وحشت را زیاد می‌کند."],
+info:["تعداد مهمان، ظرفیت و زمان ورود","ورودی و خروجی، راه نجات و محل تجمع","VIP، صحنه، تکنیک و فروش الکل","امداد، آتش‌نشانی و تماس پلیس","هوا، ترافیک، همسایه‌ها و حق محل"],
+goals:["حفاظت از جان و سلامت مهمان‌ها","ورودی منظم بدون ازدحام","باز نگه‌داشتن همیشگی راه نجات","آرام‌کردن درگیری و اجرای حق محل","کمک سریع و مستندسازی"],
+defense:["ورودی، خروجی اضطراری و VIP باید هم‌زمان نیرو داشته باشند؛ وگرنه ازدحام و راه نجات بسته می‌شود.","نیروی امنیت اختیار پلیسی ندارد؛ بدون رضایت، پلیس تصمیم می‌گیرد.","در VIP هم قانون ورود از افراد، هنرمندان و اموال حفاظت و از درگیری جلوگیری می‌کند."],
+model:"مسیرهای جدا برای ورود، شمارش و توقف ورود هنگام ظرفیت، راه نجات باز، بی‌سیم، نیروهای تنش‌زدایی در ورودی و خروجی اضطراری و تیم کمک اولیه را پیشنهاد می‌دهم. کیف فقط با رضایت کنترل می‌شود و حق محل متناسب اجرا می‌شود."},
+verkauf:{sent:["اول نیاز واقعی مشتری را تحلیل می‌کنم.","قبل از اقدام و قیمت، هدف‌های حفاظت را مشخص می‌کنم.","قیمت را با صلاحیت، امنیت حقوقی و مستندسازی توجیه می‌کنم."],
+info:["صنعت، ساختمان و ساعت کار","افراد، اموال، داده و روند کار","حادثه‌های قبلی و نقطه‌های ضعف","وظایف قانونی، حق محل و حریم داده","بودجه، مدت قرارداد و انتظارها"],
+goals:["فروش نیاز واقعی، نه گران‌ترین بسته","حفاظت از افراد، اموال و داده","خدمت قانونی و صلاحیت‌دار","توضیح قیمت شفاف و فایده آن","ساختن رابطه بلندمدت با مشتری"],
+defense:["جدول هزینه را نشان می‌دهم و گزینه کوچک‌تر ولی امن پیشنهاد می‌کنم، بدون خطر برای هدف حفاظت.","بررسی می‌کنم حفاظت از خود، استراحت، گشت و هشدار با یک نفر اصلاً ممکن است یا نه.","فقط خدمتی را کم می‌کنم که خطر را زیاد نکند و هر تغییر را کتبی توضیح می‌دهم."],
+model:"گران‌ترین بسته را نمی‌فروشم؛ نیاز، خطر و هدف حفاظت را تحلیل می‌کنم. بعد طرح حفاظتی با اقدام‌های TOP، حساب شفاف هزینه و پیشنهاد مستدل می‌سازم. مشتری امنیت حقوقی، مستندسازی و قیمت منصفانه می‌گیرد."}};
+
 const eur=n=>n.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 const besc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function bizCalcVals(i){const d=BIZ[i].calc;biz.calc[BIZ[i].id]=Object.assign({},d,biz.calc[BIZ[i].id]||{});return biz.calc[BIZ[i].id];}
@@ -109,7 +129,7 @@ function openBiz(){openGame();bizHome();}
 function bizHome(){document.getElementById("gameWrap").innerHTML=bizHead()+
 `<section class="biz-hero"><div class="biz-hero-in"><span>💼 SECURITY BUSINESS SIMULATOR · IHK KONZEPT</span><h2>تحلیل کن، طراحی کن، حساب کن، بفروش، دفاع کن</h2>
 <p>نه فروشندگی ساده: نیاز مشتری، خطر، Sicherheitskonzept شش‌مرحله‌ای IHK، قیمت و دفاع فنی/حقوقی/اقتصادی.</p>
-<ol dir="ltr" class="biz-six">${BSTAGES.map(s=>`<li>${s[0]}</li>`).join("")}</ol></div></section>
+<ol class="biz-six">${BSTAGES.map(s=>`<li><span dir="ltr">${s[0]}</span>${faUnder(s[1])}</li>`).join("")}</ol></div></section>
 <button class="gbtn" onclick="catalogHome()">📖 کاتالوگ دقیق را به مشتری نشان بده · Personal · Kameras · Technik · Mengen · Preise</button>
 <div class="biz-grid">${BIZ.map((s,i)=>`<button class="biz-card3d" onclick="startBiz(${i})"><span class="biz-photo"><img src="${s.img}" alt=""><i class="biz-shine"></i><em>${s.place}</em></span>
 <span class="biz-cardtx"><b dir="ltr">${s.title}</b><small>${s.fa}</small><small dir="ltr">${s.customer}</small>
@@ -124,19 +144,19 @@ function bizSpeak(txt){if(window.speakText)speakText(txt);}
 function renderBiz(){const s=BIZ[bizIdx],st=BSTAGES[bizStageN],c=bizCalcVals(bizIdx),r=bizCompute(c);
 let body="";
 if(bizStageN===0){body=`<div class="biz-stage-photo"><img src="${s.img}"><span>● LIVE · ${s.place}</span></div>
-${s.lines.map(l=>`<div class="krim-dialogue"><span>${l[0]}</span><p dir="ltr">„${l[1]}“</p><small>${l[2]}</small>
+${s.lines.map((l,i)=>`<div class="krim-dialogue"><span>${l[0]}</span><p dir="ltr">„${l[1]}“</p><small>${l[2]}</small>
 <button class="gghost" onclick="bizSpeak(${JSON.stringify(l[1])})">🔊 Deutsch</button></div>
-<div class="krim-note"><b>⭐ ${l[3]}</b><p dir="ltr">${l[4]}</p></div>`).join("")}
-<div class="academy-card"><b dir="ltr">Informationssammlung – Checkliste</b><ul dir="ltr">${s.info.map(x=>`<li>${x}</li>`).join("")}</ul>
-<p dir="ltr">${s.briefDe}</p><p>${s.briefFa}</p></div>`;}
+<div class="krim-note"><b>⭐ ${l[3]}</b><p dir="ltr">${l[4]}</p>${faUnder(BIZ_FA[s.id].sent[i])}</div>`).join("")}
+<div class="academy-card"><b dir="ltr">Informationssammlung – Checkliste</b>${faUnder("جمع‌آوری اطلاعات – چک‌لیست")}<ul>${s.info.map((x,i)=>`<li><span dir="ltr">${x}</span>${faUnder(BIZ_FA[s.id].info[i])}</li>`).join("")}</ul>
+<p dir="ltr">${s.briefDe}</p>${faUnder(s.briefFa)}</div>`;}
 else if(bizStageN===1){biz.risk[s.id]=biz.risk[s.id]||s.risks.map(()=>[3,4]);
-body=`<div class="academy-card"><b>Risiko = Wahrscheinlichkeit × Schadensausmaß</b><p>برای هر خطر احتمال و شدت را انتخاب کن؛ امتیاز ۱ تا ۲۵.</p>
+body=`<div class="academy-card"><b dir="ltr">Risiko = Wahrscheinlichkeit × Schadensausmaß</b>${faUnder("ریسک = احتمال × شدت خسارت")}<p>برای هر خطر احتمال و شدت را انتخاب کن؛ امتیاز ۱ تا ۲۵.</p>
 ${s.risks.map((x,i)=>{const v=biz.risk[s.id][i],score=v[0]*v[1];return `<div class="biz-risk"><div><b dir="ltr">${x[0]}</b><small>${x[1]}</small></div>
 <label>W <select onchange="bizRisk(${i},0,this.value)">${[1,2,3,4,5].map(n=>`<option ${v[0]===n?"selected":""}>${n}</option>`).join("")}</select></label>
 <label>S <select onchange="bizRisk(${i},1,this.value)">${[1,2,3,4,5].map(n=>`<option ${v[1]===n?"selected":""}>${n}</option>`).join("")}</select></label>
 <em class="${score>=15?"hot":score>=8?"mid":"low"}">${score}</em></div>`;}).join("")}
 <p class="krim-note"><b>⭐ نکته امتحان:</b> فرضیه مدرک نیست؛ خطر را با Tatsache و پاراگراف بنویس.</p></div>`;}
-else if(bizStageN===2){body=`<div class="academy-card"><b dir="ltr">Schutzzieldefinition</b><ul dir="ltr">${s.goals.map(x=>`<li>${x}</li>`).join("")}</ul>
+else if(bizStageN===2){body=`<div class="academy-card"><b dir="ltr">Schutzzieldefinition</b>${faUnder("تعیین هدف‌های حفاظتی")}<ul>${s.goals.map((x,i)=>`<li><span dir="ltr">${x}</span>${faUnder(BIZ_FA[s.id].goals[i])}</li>`).join("")}</ul>
 <p>هدف باید روشن و قابل سنجش باشد: چه کسی/چه چیزی، در برابر چه خطر، تا چه سطح؟</p></div>`;}
 else if(bizStageN===3){biz.measures[s.id]=biz.measures[s.id]||[];
 const covered=new Set();s.measures.forEach((m,i)=>{if(biz.measures[s.id].includes(i))m[3].forEach(x=>covered.add(x));});
@@ -154,9 +174,9 @@ body=`<div class="academy-card biz-calc"><b>🧮 Kostenrechnung · ماشین‌
 <label>Brutto monatlich € <input id="bizGuessB" type="number" placeholder="؟"></label>
 <button class="gghost" onclick="bizCheckGuess()">بررسی حساب من</button><p id="bizGuessOut"></p></div></div>`;}
 else{body=`<div class="academy-card"><b>اعتراض مشتری را مثل کارشناس جواب بده</b>
-${s.objections.map(o=>`<div class="krim-dialogue"><span>${s.customer}</span><p dir="ltr">„${o[0]}“</p><small>${o[1]}</small>
+${s.objections.map((o,i)=>`<div class="krim-dialogue"><span>${s.customer}</span><p dir="ltr">„${o[0]}“</p><small>${o[1]}</small>
 <button class="gghost" onclick="bizSpeak(${JSON.stringify(o[0])})">🔊 Deutsch</button></div>
-<div class="krim-note"><b>⭐ دفاع آماده:</b><p dir="ltr">${o[2]}</p></div>`).join("")}
+<div class="krim-note"><b>⭐ دفاع آماده:</b><p dir="ltr">${o[2]}</p>${faUnder(BIZ_FA[s.id].defense[i])}</div>`).join("")}
 <p>در کادر پایین توصیه نهایی و دفاع خودت را به آلمانی بنویس؛ بعد Angebot و Rechnung آموزشی بساز.</p>
 <button class="gbtn" onclick="catPresent()">🤝 کاتالوگ و جمع قیمت را به مشتری نشان بده</button><button class="gbtn" onclick="bizDoc('angebot')">📄 Angebot erstellen</button>
 <button class="gbtn" onclick="bizDoc('rechnung')">🧾 Rechnung erstellen</button>
@@ -164,7 +184,7 @@ ${s.objections.map(o=>`<div class="krim-dialogue"><span>${s.customer}</span><p d
 document.getElementById("gameWrap").innerHTML=bizHead()+
 `<section class="biz-hero small"><img src="${s.img}"><div class="biz-hero-in"><span>${s.place}</span><h2 dir="ltr">${s.title}</h2><p>${s.fa} · ${s.customer}</p></div></section>
 <nav class="biz-stepper">${BSTAGES.map((x,i)=>`<button class="${i===bizStageN?"on":""}" onclick="bizGo(${i})">${i+1}<small dir="ltr">${x[0].split("· ")[1]}</small></button>`).join("")}</nav>
-<div class="academy-card"><b dir="ltr">${st[0]}</b><p>${st[1]}</p><div class="krim-note"><b>⭐ جمله آماده امتحان:</b><p dir="ltr">${st[2]}</p>
+<div class="academy-card"><b dir="ltr">${st[0]}</b><p>${st[1]}</p><div class="krim-note"><b>⭐ جمله آماده امتحان:</b><p dir="ltr">${st[2]}</p>${faUnder(BSTAGE_SENT_FA[bizStageN])}
 <button class="gghost" onclick="bizSpeak(${JSON.stringify(st[2])})">🔊 Deutsch</button></div></div>
 ${body}
 <div class="academy-card"><b>✍️ پاسخ کتبی آلمانی این مرحله</b>
@@ -178,18 +198,18 @@ function bizRisk(i,j,v){biz.risk[BIZ[bizIdx].id][i][j]=+v;bsave();renderBiz();}
 function bizMeasure(i,on){const id=BIZ[bizIdx].id;biz.measures[id]=biz.measures[id]||[];
 biz.measures[id]=on?[...new Set([...biz.measures[id],i])]:biz.measures[id].filter(x=>x!==i);bsave();renderBiz();}
 function bizCalcTable(c,r){const row=(a,b,d)=>`<tr><td dir="ltr">${a}</td><td dir="ltr">${b}</td><td>${d}</td></tr>`;
-return `<table class="biz-table"><tr><th>Schritt</th><th>Rechnung</th><th>Betrag</th></tr>
+return `<table class="biz-table"><tr><th>Schritt / مرحله</th><th>Rechnung / محاسبه</th><th>Betrag / مبلغ</th></tr>
 ${row("Personalstunden",`${c.staff} × ${c.hours} Std. × ${c.days} Tage`,r.ph.toLocaleString("de-DE")+" Std.")}
 ${row("Personalkosten Basis",`${r.ph} Std. × ${eur(+c.rate)}`,eur(r.base))}
 ${row("Zuschläge Nacht/Sonn-/Feiertag",`${c.surcharge} % von ${eur(r.base)}`,eur(r.zuschlag))}
 ${row("Personalkosten gesamt",`${eur(r.base)} + ${eur(r.zuschlag)}`,eur(r.personal))}
-${row("Sachkosten","Funk, Kleidung, Technik",eur(+c.sach))}
+${row("Sachkosten / هزینه تجهیزات","Funk, Kleidung, Technik / بی‌سیم، لباس، تکنیک",eur(+c.sach))}
 ${row("Zwischensumme",`${eur(r.personal)} + ${eur(+c.sach)}`,eur(r.sub))}
 ${row("Verwaltungskosten",`${c.verw} %`,eur(r.verw))}
 ${row("Gewinn",`${c.gewinn} %`,eur(r.gewinn))}
-${row("<b>Netto monatlich</b>","ohne Umsatzsteuer","<b>"+eur(r.netto)+"</b>")}
+${row("<b>Netto monatlich</b> / خالص ماهانه","ohne Umsatzsteuer / بدون مالیات","<b>"+eur(r.netto)+"</b>")}
 ${row("Umsatzsteuer 19 %",`19 % von ${eur(r.netto)}`,eur(r.mwst))}
-${row("<b>Brutto monatlich</b>","Netto + MwSt.","<b>"+eur(r.brutto)+"</b>")}
+${row("<b>Brutto monatlich</b> / ناخالص ماهانه","Netto + MwSt. / خالص + مالیات","<b>"+eur(r.brutto)+"</b>")}
 ${row("Einmalkosten brutto",`${eur(r.einmalNetto)} netto + 19 %`,eur(r.einmalBrutto))}
 ${row("<b>Erster Monat gesamt</b>","Brutto + Einmalkosten","<b>"+eur(r.first)+"</b>")}</table>`;}
 function bizCalcInput(k,v){const c=bizCalcVals(bizIdx);c[k]=Math.max(0,parseFloat(v)||0);bsave();
@@ -212,7 +232,7 @@ document.getElementById("bizDocOut").innerHTML=`<article class="biz-doc"><div cl
 <tr><td dir="ltr">Umsatzsteuer 19 %</td><td></td><td>${eur(r.mwst)}</td></tr>
 <tr><td dir="ltr"><b>Brutto ${isR?"zu zahlen":"monatlich"}</b></td><td></td><td><b>${eur(r.brutto)}</b></td></tr>
 <tr><td dir="ltr">Einmalkosten brutto (nur erster Monat)</td><td></td><td>${eur(r.einmalBrutto)}</td></tr></table>
-<p dir="ltr">${isR?"Zahlungsziel: 14 Tage ohne Abzug. Vielen Dank für Ihren Auftrag.":"Dieses Angebot ist 30 Tage gültig. Nach Annahme erhalten Sie eine Auftragsbestätigung."}</p>
+<p dir="ltr">${isR?"Zahlungsziel: 14 Tage ohne Abzug. Vielen Dank für Ihren Auftrag.":"Dieses Angebot ist 30 Tage gültig. Nach Annahme erhalten Sie eine Auftragsbestätigung."}</p>${faUnder(isR?"مهلت پرداخت ۱۴ روز بدون کسر است. از سفارش شما ممنونیم.":"این پیشنهاد ۳۰ روز معتبر است. بعد از قبول، تأیید سفارش می‌گیرید.")}
 ${window.catTotals&&catTotals().items?`<h4 dir="ltr">Katalog-Positionen mit Menge und Einzelpreis</h4>${catTableHTML()}`:""}<p class="biz-train">⚠️ Trainings-Simulation — kein rechtlich gültiges Angebot / keine echte Rechnung. Hypothetische Preise.</p>
 <button class="gghost" onclick="window.print()">🖨 چاپ / PDF</button></article>`;
 document.getElementById("bizDocOut").scrollIntoView({behavior:"smooth"});}
@@ -235,7 +255,7 @@ document.getElementById("gameWrap").innerHTML=bizHead()+
 `<div class="academy-card"><b dir="ltr">${s.title}: ${score}/100</b><p>${medal} · بهترین نمره ${biz.best[s.id]}/100 · تلاش ${biz.attempts}</p>
 ${rows.map(r=>`<div class="skillrow"><span dir="ltr">${r[0]}</span><div class="skillbar"><div style="width:${r[1]/r[2]*100}%;background:#ffd54a"></div></div><b>${r[1]}/${r[2]}</b></div>`).join("")}
 <p>پوشش خطر با اقدامات انتخابی: ${covered.size}/${s.risks.length}</p>
-<div class="krim-note"><b>⭐ پاسخ مدل Konzept:</b><p dir="ltr">${s.model}</p></div>
+<div class="krim-note"><b>⭐ پاسخ مدل Konzept:</b><p dir="ltr">${s.model}</p>${faUnder(BIZ_FA[s.id].model)}</div>
 <p>معنی و جمله‌بندی خودت نمره می‌گیرد؛ کپی عین مدل لازم نیست.</p>
 <button class="gbtn" onclick="bizHome()">سناریوهای Business</button>
 <button class="gghost" onclick="startBiz(${bizIdx})">تکرار سناریو</button></div>`;

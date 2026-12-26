@@ -1,0 +1,8 @@
+/* fa-under v31 */
+.fa-under{display:block;direction:rtl;text-align:right;color:#ffe9a8;background:rgba(255,213,74,.08);border-right:3px solid #ffd54a;border-radius:8px;padding:6px 9px;margin:6px 0 2px;font-size:.94em;line-height:1.75;font-weight:500}
+.fa-under b{color:#ffd54a}
+.de-fa{display:block}
+.option-btn .fa-under,.choice .fa-under,.opt .fa-under{margin-top:7px}
+li .fa-under{margin-bottom:8px}
+.model .fa-under,.wiso-model+.fa-under,.krim-note .fa-under{font-size:1em}
+@media(max-width:560px){.fa-under{font-size:.92em;line-height:1.7;padding:5px 8px}}

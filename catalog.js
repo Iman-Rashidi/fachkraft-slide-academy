@@ -1,5 +1,5 @@
 "use strict";
-/* Exact Security Catalog v28 — personnel, cameras, access/alarm, equipment.
+/* Exact Security Catalog v31 — personnel, cameras, access/alarm, equipment.
    Real-photo cards, quantities, unit prices, customer presentation.
    All prices are hypothetical training prices, net plus 19% VAT. */
 const CAT_KEY="security-catalog-v28";
@@ -25,6 +25,29 @@ const CATALOG=[
 {id:"patrol",cat:"ausruestung",code:"EQ-02",de:"Wächterkontrollsystem + Tablet",fa:"سیستم کنترل گشت و تبلت",spec:"NFC-Punkte, Zeitstempel, Wachbuch digital, Taschenlampe",img:"assets/catalog-equipment.webp",q:1,price:59,unit:"€ / Set monatlich",bill:"monat",note:"Kontrollgänge sind geplant, unregelmäßig und beweisbar."},
 {id:"aed",cat:"ausruestung",code:"EQ-03",de:"AED + Erste-Hilfe-Ausstattung",fa:"دستگاه شوک AED و کمک اولیه",spec:"Wandkasten, Verbandmaterial, Prüfung und Unterweisung",img:"assets/catalog-equipment.webp",q:2,price:1190,unit:"€ / Stück einmalig",bill:"einmal",note:"Erste Hilfe bis zum Rettungsdienst 112."},
 {id:"zaun",cat:"ausruestung",code:"EQ-04",de:"Zaun, Tor & Außenbeleuchtung",fa:"حصار، در و نور محوطه",spec:"Übersteigschutz, Sichtachse, LED-Flutlicht, Torsicherung",img:"assets/catalog-equipment.webp",q:3,price:145,unit:"€ / Meter einmalig",bill:"einmal",note:"Perimeter verzögert Täter und macht ihn sichtbar."}];
+
+/* v31 simple Persian under German catalog specification and customer explanation. */
+const CAT_FA={
+objektkraft:{spec:"لباس فرم، بی‌سیم، گشت کنترل، دفتر نگهبانی و حفاظت از خود",note:"دو نیرو هم‌زمان: گشت و مرکز کنترل خالی نمی‌ماند."},
+empfangskraft:{spec:"لیست مهمان، کارت شناسایی، تلفن، حق محل و حریم داده",note:"پذیرش دوستانه همراه کنترل جدی ورود."},
+einsatzleiter:{spec:"برنامه شیفت، کنترل، گزارش و تماس با مشتری",note:"تیم را رهبری، کیفیت را بررسی و حادثه را ثبت می‌کند."},
+eventkraft:{spec:"ورودی، مدیریت جمعیت، تنش‌زدایی و راه نجات",note:"ورودی، خروجی اضطراری و VIP باید هم‌زمان نیرو داشته باشند."},
+dome:{spec:"۴ مگاپیکسل، دید در شب، تشخیص حرکت و تابلوی حریم داده",note:"برای پذیرش، انبار و راهرو؛ نقطه کور بررسی می‌شود."},
+ptz:{spec:"زوم، چرخش و خم‌شدن، ردیابی خودکار و ضد آب‌وهوا",note:"حیاط، درها و پارکینگ را از مرکز کنترل می‌بیند."},
+bullet:{spec:"مادون قرمز، محدوده پلاک، خط حصار و در",note:"افراد و خودروها را در تاریکی هم تشخیص می‌دهد."},
+nvr:{spec:"دیوار مانیتور، ذخیره ۳۰ روز و خروجی برای پلیس",note:"تکنیک می‌بیند، نیرو واکنش نشان می‌دهد و مدرک حفظ می‌کند."},
+schranke:{spec:"تگ، پلاک، بازکردن اضطراری و مسیر آتش‌نشانی",note:"فقط خودرو مجاز؛ مسیر نجات باز می‌ماند."},
+drehkreuz:{spec:"کارت شناسایی، کارت مهمان، گزارش ورود و حریم داده",note:"هر ورود مجاز، شمرده و قابل پیگیری است."},
+ema:{spec:"حسگر حرکت، بازشدن و شکستن شیشه، اتصال به مرکز آلارم",note:"آلارم به مرکز دریافت هشدار می‌رود."},
+uema:{spec:"آلارم بی‌صدا، دکمه حمله، حفاظت از خود و پلیس ۱۱۰",note:"کارمند بی‌سر و صدا خبر می‌دهد و مهاجم را تحریک نمی‌کند."},
+funk:{spec:"بی‌سیم دستی، هدست، باتری اضافه و شارژر",note:"هر نیرو در دسترس است؛ تماس اضطراری بدون جست‌وجوی گوشی."},
+patrol:{spec:"نقطه NFC، زمان ثبت، دفتر دیجیتال و چراغ‌قوه",note:"گشت‌ها برنامه‌ریزی‌شده، نامنظم و قابل اثبات‌اند."},
+aed:{spec:"جعبه دیواری، وسایل پانسمان، بررسی و آموزش",note:"کمک اولیه تا رسیدن اورژانس ۱۱۲."},
+zaun:{spec:"ضد بالا رفتن، دید آزاد، نور LED و حفاظت در",note:"حصار مهاجم را کند و قابل دیدن می‌کند."}};
+const CAT_SALES_FA="هر نیرو، هر دوربین و هر وسیله را با تعداد، قیمت واحد و قیمت کل به شما نشان می‌دهم.";
+const CAT_PRESENT_FA="دقیق نشان می‌دهم چند نیرو، چند دوربین و چه تکنیکی می‌گیرید؛ همراه تعداد و قیمت.";
+const CAT_MEASURE_FA="اقدام‌ها خطرهای شناخته‌شده را پوشش می‌دهند. تکنیک می‌بیند، نیرو واکنش نشان می‌دهد و همه‌چیز ثبت می‌شود.";
+
 const CAT_PRESETS={
 objekt:{label:"Objektschutz · Fabrik/Lager",customer:"Frau Lehmann",qty:{objektkraft:2,einsatzleiter:1,dome:6,ptz:2,bullet:4,nvr:1,schranke:1,drehkreuz:1,ema:1,uema:2,funk:4,patrol:2,aed:1,zaun:120},hours:{objektkraft:300,einsatzleiter:80}},
 event:{label:"Veranstaltungsschutz · 3.000 Gäste",customer:"Herr Yilmaz",qty:{eventkraft:12,einsatzleiter:1,empfangskraft:2,dome:4,ptz:2,bullet:2,nvr:1,drehkreuz:4,uema:2,funk:15,patrol:2,aed:2},hours:{eventkraft:12,einsatzleiter:12,empfangskraft:12}},
@@ -64,7 +87,7 @@ ${catSummaryHTML()}
 <nav class="cat-tabs">${CAT_CATS.map(c=>`<button class="${catState.cat===c[0]?"on":""}" onclick="catFilter('${c[0]}')">${c[1]}<small>${c[2]}</small></button>`).join("")}</nav>
 <div class="cat-grid">${list.map(it=>{const q=catQty(it.id),line=catLine(it);return `<article class="cat-card ${q?"selected":""}">
 ${catImg(it)}<div class="cat-body"><div class="cat-title"><b dir="ltr">${it.de}</b><span>${it.fa}</span></div>
-<p dir="ltr">${it.spec}</p><div class="krim-note"><b>⭐ Dem Kunden erklären:</b><p dir="ltr">${it.note}</p></div>
+<p dir="ltr">${it.spec}</p>${faUnder(CAT_FA[it.id].spec)}<div class="krim-note"><b>⭐ Dem Kunden erklären:</b>${faUnder("برای مشتری توضیح بده:")}<p dir="ltr">${it.note}</p>${faUnder(CAT_FA[it.id].note)}</div>
 <div class="cat-price"><span>Einzelpreis netto</span><b>${eur(it.price)}</b><small dir="ltr">${it.unit}</small></div>
 ${it.bill==="personal"?`<label class="cat-hours">Einsatzstunden je Kraft / Monat<input type="number" min="0" value="${catHours(it)}" onchange="catSetHours('${it.id}',this.value)"></label>
 <p class="cat-formula" dir="ltr">${q} Kräfte × ${catHours(it)} Std. × ${eur(it.price)} = <b>${eur(line)}</b></p>`:
@@ -77,7 +100,7 @@ ${it.bill==="personal"?`<label class="cat-hours">Einsatzstunden je Kraft / Monat
 <div class="biz-nav"><button class="gbtn" onclick="catPresent()">🤝 کاتالوگ را به مشتری نشان بده</button>
 <button class="gghost" onclick="bizHome()">Business Simulator</button></div>
 <p>⭐ نکته امتحان: هر Maßnahme باید به Risiko وصل باشد؛ تعداد و قیمت بدون دلیل فنی در Konzept نمره کامل نمی‌گیرد.</p>
-<p dir="ltr">„Ich zeige Ihnen jede Kraft, jede Kamera und jedes Gerät mit Menge, Einzelpreis und Gesamtpreis.“</p></div>`;
+<p dir="ltr">„Ich zeige Ihnen jede Kraft, jede Kamera und jedes Gerät mit Menge, Einzelpreis und Gesamtpreis.“</p>${faUnder(CAT_SALES_FA)}</div>`;
 document.getElementById("gameOverlay").scrollTop=keepScroll?y:0;}
 function catTableHTML(){const t=catTotals();
 const rows=CATALOG.filter(it=>catQty(it.id)>0).map(it=>`<tr><td dir="ltr"><b>${it.code}</b> ${it.de}</td>
@@ -97,14 +120,14 @@ const chosen=CATALOG.filter(it=>catQty(it.id)>0);
 document.getElementById("gameWrap").innerHTML=bizHead()+`
 <section class="cat-present"><img src="assets/customer-agreement.webp" alt="Sicherheitsberater zeigt dem Kunden den Katalog">
 <div><span>🤝 KUNDENPRÄSENTATION · ${p?p.label:"Eigene Auswahl"}</span>
-<h2 dir="ltr">Ihr Sicherheitskonzept auf einen Blick</h2>
-<p dir="ltr">„${p?p.customer:"Sehr geehrte Damen und Herren"}, ich zeige Ihnen jetzt genau, wie viele Kräfte, wie viele Kameras und welche Technik Sie erhalten — mit Menge und Preis.“</p>
+<h2 dir="ltr">Ihr Sicherheitskonzept auf einen Blick</h2>${faUnder("طرح حفاظتی شما در یک نگاه")}
+<p dir="ltr">„${p?p.customer:"Sehr geehrte Damen und Herren"}, ich zeige Ihnen jetzt genau, wie viele Kräfte, wie viele Kameras und welche Technik Sie erhalten — mit Menge und Preis.“</p>${faUnder(CAT_PRESENT_FA)}
 <button class="gghost" onclick="bizSpeak('Ich zeige Ihnen genau, wie viele Kräfte, wie viele Kameras und welche Technik Sie erhalten, mit Menge und Preis.')">🔊 Deutsch</button></div></section>
 ${catSummaryHTML()}
 <div class="cat-present-grid">${chosen.map(it=>`<article>${catImg(it)}<b dir="ltr">${catQty(it.id)} × ${it.de}</b>
 <small>${it.fa}${it.bill==="personal"?" · "+catHours(it)+" Std./Monat":""}</small><em>${eur(catLine(it))} netto ${it.bill==="einmal"?"einmalig":"monatlich"}</em></article>`).join("")}</div>
 <div class="academy-card"><b>🧾 Angebot – Kostenaufstellung</b>${catTableHTML()}
-<div class="krim-note"><b>⭐ جمله فروش و امتحان:</b><p dir="ltr">„Die Maßnahmen decken die erkannten Risiken ab. Technik erkennt, Personal reagiert, und alles wird dokumentiert.“</p></div>
+<div class="krim-note"><b>⭐ جمله فروش و امتحان:</b><p dir="ltr">„Die Maßnahmen decken die erkannten Risiken ab. Technik erkennt, Personal reagiert, und alles wird dokumentiert.“</p>${faUnder(CAT_MEASURE_FA)}</div>
 <p>اعتراض قیمت؟ اول Leistung و Risiko را نشان بده، بعد درباره Alternative امن صحبت کن؛ نه تخفیف کور.</p>
 <div class="biz-nav"><button class="gbtn" onclick="catalogHome()">✏️ تعداد و قیمت را تغییر بده</button>
 <button class="gghost" onclick="window.print()">🖨 چاپ کاتالوگ مشتری</button></div></div>`;
