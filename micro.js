@@ -1,5 +1,5 @@
 "use strict";
-/* Micro-Cards v85 — v2.2 learning flow, local mode until Supabase is connected.
+/* Micro-Cards v86 — v2.2 learning flow, local mode until Supabase is connected.
    One task per screen: Scenario -> Vocabulary (max 5) -> Language Lab -> Answer -> Result.
    Scaffolding: L1 full Persian, L2 tap-word translation, L3 100% German.
    INCOMPLETE_SOURCE: visible in Learn marked "In Vorbereitung", excluded from Exam.
@@ -97,7 +97,7 @@ const fbHtml=()=>{const g=GF();return g?g.score("micro")+g.banner("micro"):"";};
 const fbGrade=(total,max,fa,item)=>fb(total>=max*0.7,fa+" امتیاز: "+total+" از "+max+".",total>=max*0.9,item);
 
 const q=()=>QUESTIONS.find(x=>x.id===V.qid);
-function head(title){return `<div class="mc-wrap"><div class="mc-head"><h2>🧩 MICRO-CARDS v85 · ${esc(title)}</h2>`+fbHtml()+`
+function head(title){return `<div class="mc-wrap"><div class="mc-head"><h2>🧩 MICRO-CARDS v86 · ${esc(title)}</h2>`+fbHtml()+`
 <p><span class="mc-local">حالت محلی · Local Mode — Supabase هنوز وصل نیست</span></p>
 <label>کمک فارسی / Scaffolding: <b id="mcLvl">L${S.level}</b></label>
 <input class="mc-slider" type="range" min="1" max="3" step="1" value="${S.level}" oninput="microLevel(this.value)" aria-label="Scaffolding Level">

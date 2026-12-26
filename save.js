@@ -1,12 +1,12 @@
-/* Unified save v85 — one current version, one automatic backup snapshot.
+/* Unified save v86 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v85";
-var SNAP_KEY="ihk-unified-save-v85";
-var OLD_SNAP_KEY="ihk-unified-save-v84"; /* v85: migrate the v84 snapshot, never orphan progress */
+var VERSION="v86";
+var SNAP_KEY="ihk-unified-save-v86";
+var OLD_SNAP_KEY="ihk-unified-save-v85"; /* v86: migrate the v85 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -16,7 +16,8 @@ var KEYS=[
  "ihk-3d-progress-v75",                 /* 3D position/zone/camera (legacy key kept) */
  "ihk-3d-rewards-v79",                  /* 3D world rewards (legacy key kept) */
  "ihk-3d-range-v79",                    /* range guns/best/local money (legacy key kept) */
- "ihk-companion-v85",                   /* companion position/zone/dialogue/talks */
+ "ihk-companion-v86",                   /* companion position/zone/dialogue/talks */
+ "ihk-companion-v85",                   /* v85 companion migration backup */
  "ihk-life-sim-v73",                    /* life-sim stage/onboarding (legacy key kept) */
  "ihk-virtual-life-v1","ihk-house-v1","ihk-missions-v1","ihk-lifelines-v1",
  "ihk-domain-mastery-v1","ihk-game-feedback-v1","ihk-game-collections-v1",
@@ -80,7 +81,7 @@ function status(){
  var app=ls?parse(ls.getItem("fachkraft-slide-academy-v1")):null;
  var pos=ls?parse(ls.getItem("ihk-3d-progress-v75")):null;
  var life=ls?parse(ls.getItem("ihk-life-sim-v73")):null;
- var comp=ls?parse(ls.getItem("ihk-companion-v85")):null;
+ var comp=ls?parse(ls.getItem("ihk-companion-v86")||ls.getItem("ihk-companion-v85")):null;
  var xp=0;
  if(course&&course.modules)Object.keys(course.modules).forEach(function(k){xp+=Math.max(0,Math.round(course.modules[k]||0));});
  return{
@@ -112,11 +113,11 @@ function html(){
   +'<p class="sub">مرحله، پیشرفت، XP، پول، موقعیت و آواتار روی گوشی ذخیره و هنگام ورود بعدی بازیابی می‌شود.'
   +' · <span dir="ltr">Eine Version '+VERSION+': Stufe, Fortschritt, XP, Geld, Position und Avatar werden automatisch gespeichert.</span></p>'
   +'<p class="sub"><b dir="ltr">'+bits.join(" · ")+'</b></p></div>'
-  +'<div class="companion-card" dir="rtl" role="status" aria-label="همراه افسر">'
-  +'<img src="'+((typeof window!=="undefined"&&window.COMPANION_THUMB)||"assets/companion-thumb.webp")+'" alt="همراه افسر با یونیفرم مشکی امنیت">'
-  +'<div><b>همراه افسر · <span dir="ltr">Partnerin des Offiziers</span></b>'
-  +'<p>همیشه کنار افسر: خانه، شهر، اتاق اسلحه و میدان تیر؛ راه می‌رود، می‌نشیند و صحبت می‌کند.</p>'
-  +'<p><span dir="ltr">Immer neben dem Offizier: Wohnung, Stadt, Waffenkammer und Schießstand.</span></p>'
+  +'<div class="couple-card" dir="rtl" role="status" aria-label="افسر و همراه همیشه کنار هم">'
+  +'<img class="couple-poster" src="'+((typeof window!=="undefined"&&window.COUPLE_POSTER)||"assets/couple-poster.webp")+'" alt="افسر عضلانی با پیراهن مشکی و جلیقه و نشان، کنار همراه با موهای دم‌اسبی و یونیفرم مشکی حرفه‌ای">'
+  +'<div><b>مرد و زن همیشه با هم · <span dir="ltr">Offizier &amp; Partnerin immer zusammen</span></b>'
+  +'<p>در خانه، شهر، بازار، ماشین، میدان تیر، مأموریت، پروفایل و بازی‌ها کنار هم‌اند؛ راه می‌روند، می‌نشینند و صحبت می‌کنند.</p>'
+  +'<p><span dir="ltr">Zusammen in Wohnung, Stadt, Markt, Auto, Waffenkammer und Schießraum im Haus, Missionen, Profil und Spielen.</span></p>'
   +'<small>'+(s.companionZone==="city"?"الان: خیابان شهر · Stadtstraße":"الان: آپارتمان · Wohnung")
   +(s.companionSitting?" · کنارت نشسته":" · کنارت ایستاده")
   +' · گفت‌وگوها: '+s.companionTalks+' · وضعیتش خودکار ذخیره می‌شود</small></div></div>';

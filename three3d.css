@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v85 — third-person 3D prototype UI (phone-first) */
+/* IHK Security Life Sim v86 — third-person 3D prototype UI (phone-first) */
 .t3d-overlay{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none;font-family:inherit}
 .t3d-stage{position:absolute;inset:0}
 .t3d-stage canvas{display:block;width:100%;height:100%}
@@ -31,7 +31,7 @@
 .t3d-done{margin-top:16px;width:100%;background:#c9a227;color:#14100c}
 @media (max-width:480px){.t3d-joy{width:118px;height:118px}.t3d-btns{grid-template-columns:repeat(2,66px)}.t3d-btns button{width:66px;height:66px}.t3d-btns .t3d-act{width:142px}.t3d-hud{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.t3d-prompt,.t3d-toast{transition:none}}
-/* v85 training armory + optional range + face view */
+/* v86 training armory + optional range + face view */
 .t3d-face-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);inset-inline-end:10px;background:rgba(8,12,18,.75);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:4}
 .t3d-face-btn.on{background:#c9a227;color:#14100c}
 .t3d-armory{position:absolute;inset:0;z-index:8;background:rgba(5,8,12,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -58,7 +58,7 @@
 .t3d-range-btns .t3d-fire{width:88px;height:88px;justify-self:center;border-radius:50%;color:#fff;border:5px solid #2a2e33;background:radial-gradient(circle at 35% 30%,#e2564a,#7d120c);box-shadow:0 5px 0 rgba(0,0,0,.4)}
 .t3d-range-quit{background:rgba(8,12,18,.8);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:11px;font-weight:800}
 
-/* v85 cinematic film + exact-aim range polish */
+/* v86 cinematic film + exact-aim range polish */
 .t3d-cinema{position:absolute;inset:0;z-index:10;background:#070b10;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
 .t3d-cinema[hidden]{display:none!important}
 .t3d-cinema canvas{flex:1;min-height:0;width:100%;border-radius:16px;border:1px solid rgba(201,162,39,.65);background:#0b0f14}
@@ -69,7 +69,7 @@
 .t3d-cinema-skip{background:rgba(8,12,18,.85);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:12px;font-weight:900;font-size:14px}
 .t3d-armory-card .t3d-cinema-go{width:100%;margin-top:8px;padding:13px;background:linear-gradient(180deg,#f5d76e,#c9a227);color:#14100c}
 
-/* v85 companion: HUD chip, dialogue bubble, profile card */
+/* v86 companion: HUD chip, dialogue bubble, profile card */
 .t3d-companion-chip{display:flex;align-items:center;gap:8px;margin-top:6px;background:rgba(8,12,18,.72);color:#fff;border:1px solid rgba(201,162,39,.85);border-radius:999px;padding:4px 12px 4px 4px;font:inherit;text-align:start;cursor:pointer;pointer-events:auto}
 .t3d-companion-chip img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center 18%;border:2px solid #c9a227}
 .t3d-companion-chip b{color:#f5d76e;font-size:13px;display:block;line-height:1.2}
@@ -86,3 +86,10 @@
 .companion-card p{margin:4px 0;font-size:13px;line-height:1.55}
 .companion-card small{opacity:.9;font-size:12px}
 @media (max-width:480px){.t3d-companion-bubble{bottom:calc(env(safe-area-inset-bottom,0px) + 152px);max-width:82vw}.companion-card img{width:70px;height:70px}}
+
+/* v86 couple card in 3D/HUD/armory */
+.couple-card{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#141820,#080c12);color:#fff;border:1px solid #c9a227;border-radius:18px;padding:12px;margin:10px 0;text-align:start}
+.couple-card .couple-poster{width:150px;max-width:42vw;aspect-ratio:1080/642;object-fit:cover;object-position:center 18%;border-radius:14px;border:2px solid #c9a227;flex:0 0 auto}
+.couple-card b{color:#f5d76e}.couple-card p{margin:4px 0;font-size:13px;line-height:1.55}.couple-card small{opacity:.92;font-size:12px}
+.t3d-companion-chip img{object-fit:cover;object-position:center 18%}
+@media(max-width:560px){.couple-card .couple-poster{width:112px}.couple-card p{font-size:12px}}

@@ -1,5 +1,5 @@
 "use strict";
-/* Wichtige Wörter & Sätze v85 — vocabulary from Musterfragen topics.
+/* Wichtige Wörter & Sätze v86 — vocabulary from Musterfragen topics.
    German term + Persian meaning, simple German definition + Persian underneath,
    ready exam sentence DE + FA, audio, flashcard SRS, semantic writing drill. */
 (function(){
@@ -46,7 +46,7 @@ function vocabHome(){
  const due=dueList().length;
  wrap(head("Wichtige Wörter & Sätze / کلمات و جملات مهم")+`
  <section class="mf-hero"><img src="assets/customer-needs.webp" alt="Lernen"><div>
- <span>WICHTIGE WÖRTER v85 · از موضوع‌های نمونه‌سؤال‌ها</span>
+ <span>WICHTIGE WÖRTER v86 · از موضوع‌های نمونه‌سؤال‌ها</span>
  <b dir="ltr">${WK_TERMS.length} Begriffe · ${WK_TERMS.length} Prüfungssätze</b>
  ${fa("هر کلمه: معنی فارسی، تعریف ساده آلمانی با ترجمه زیرش، جمله آماده امتحان آلمانی و فارسی، صدا، فلش‌کارت و تمرین نوشتن.")}
  </div></section>

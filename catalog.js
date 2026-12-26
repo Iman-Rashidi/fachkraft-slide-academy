@@ -1,5 +1,5 @@
 "use strict";
-/* Exact Security Catalog v85 — personnel, cameras, access/alarm, equipment.
+/* Exact Security Catalog v86 — personnel, cameras, access/alarm, equipment.
    Real-photo cards, quantities, unit prices, customer presentation.
    All prices are hypothetical training prices, net plus 19% VAT. */
 const CAT_KEY="security-catalog-v28";
@@ -26,7 +26,7 @@ const CATALOG=[
 {id:"aed",cat:"ausruestung",code:"EQ-03",de:"AED + Erste-Hilfe-Ausstattung",fa:"دستگاه شوک AED و کمک اولیه",spec:"Wandkasten, Verbandmaterial, Prüfung und Unterweisung",img:"assets/catalog-equipment.webp",q:2,price:1190,unit:"€ / Stück einmalig",bill:"einmal",note:"Erste Hilfe bis zum Rettungsdienst 112."},
 {id:"zaun",cat:"ausruestung",code:"EQ-04",de:"Zaun, Tor & Außenbeleuchtung",fa:"حصار، در و نور محوطه",spec:"Übersteigschutz, Sichtachse, LED-Flutlicht, Torsicherung",img:"assets/catalog-equipment.webp",q:3,price:145,unit:"€ / Meter einmalig",bill:"einmal",note:"Perimeter verzögert Täter und macht ihn sichtbar."}];
 
-/* v85 simple Persian under German catalog specification and customer explanation. */
+/* v86 simple Persian under German catalog specification and customer explanation. */
 const CAT_FA={
 objektkraft:{spec:"لباس فرم، بی‌سیم، گشت کنترل، دفتر نگهبانی و حفاظت از خود",note:"دو نیرو هم‌زمان: گشت و مرکز کنترل خالی نمی‌ماند."},
 empfangskraft:{spec:"لیست مهمان، کارت شناسایی، تلفن، حق محل و حریم داده",note:"پذیرش دوستانه همراه کنترل جدی ورود."},

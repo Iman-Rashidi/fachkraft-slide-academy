@@ -1,5 +1,5 @@
 "use strict";
-/* v85 IHK Security Life Sim: 3-click onboarding, interactive apartment,
+/* v86 IHK Security Life Sim: 3-click onboarding, interactive apartment,
    economy/energy, patrol car, IHK training centres (Notwehr §32,
    Gefahren, Deeskalation, Einsatzsimulation, Erste Hilfe) and daily
    random incident cards. Original code/assets only; no One State RP
@@ -33,7 +33,7 @@ function energy(){return wallet()?wallet().energy().energy:0;}
 function officer(){
  const p=window.ProfileAvatar?ProfileAvatar.state():null;
  const stage=window.ProfileAvatar?ProfileAvatar.stageFor(p?p.li:0):0;
- return{src:`assets/officer-stage-${stage}.webp`,
+ return{src:"assets/officer-couple-avatar.webp",companion:"assets/companion-avatar.webp",poster:"assets/couple-poster.webp",stage:stage,
   rank:p?p.level.name:"Praktikant",rankFa:p?p.level.fa:"کارآموز",
   outfit:p?p.level.outfitFa:"پیراهن معمولی و کوله‌پشتی"};
 }
@@ -196,9 +196,9 @@ function apartmentHtml(){
    <button class="ls-spot ${pos===id?"on":""}" style="left:${s.x}%;top:${s.y}%"
     onclick="LifeSim.apartmentAct('${id}')" aria-label="${esc(s.fa)}">
     ${s.icon}<small>${s.fa}</small><small dir="ltr">${s.de}</small></button>`).join("")}
-  <figure class="ls-char ${pos==="bed"?"ls-sleep":""}" style="left:${spot.x}%;top:${spot.y}%">
-   <img src="${o.src}" alt="کاراکتر ${esc(o.rankFa)} با لباس ${esc(o.outfit)}" draggable="false">
-   <figcaption><span dir="ltr">${esc(o.rank)}</span> · ${esc(o.rankFa)}
+  <figure class="ls-char couple-ls-char ${pos==="bed"?"ls-sleep":""}" style="left:${spot.x}%;top:${spot.y}%">
+   <span class="couple-pair"><img src="${o.src}" alt="افسر عضلانی با پیراهن مشکی، جلیقه و نشان" draggable="false"><img src="${o.companion}" alt="همراه با موهای دم‌اسبی و یونیفرم مشکی حرفه‌ای" draggable="false"></span>
+   <figcaption><span dir="ltr">${esc(o.rank)}</span> · ${esc(o.rankFa)} · همیشه با هم
    <small>${esc(o.outfit)}</small></figcaption>
    ${pos==="bed"?`<span class="house-zzz" aria-hidden="true">Z z z</span>`:""}
   </figure>
@@ -211,7 +211,9 @@ function apartmentHtml(){
  ${pos==="door"?`<div class="wallet-actions">
   <button class="gf-col-btn" onclick="LifeSim.startPatrol()">🚓 گشت‌زنی با ماشین · Streifenfahrt</button>
   <button class="gf-col-btn" onclick="LifeSim.close();openVirtualLife()">🛡️ شیفت و مأموریت IHK</button>
-  <button class="gf-col-btn" onclick="CharacterActions.travel('market')">🚶🛒 راه برو به بازار</button></div>`:""}
+  <button class="gf-col-btn" onclick="CharacterActions.travel('market')">🚶🛒 راه برو به بازار</button>
+  <button class="gf-col-btn" onclick="LifeSim.close();GameHouse.open();GameHouse.act('armory')">🎯 اتاق اسلحه داخل خانه</button>
+  <button class="gf-col-btn" onclick="LifeSim.close();GameHouse.open();GameHouse.act('range')">🔫 اتاق تیراندازی داخل خانه</button></div>`:""}
  </section>`;
 }
 
@@ -256,6 +258,7 @@ function patrolHtml(){
  const car=window.MiniGames&&MiniGames.ownedCar?MiniGames.ownedCar():null;
  return `<section class="ls-panel" dir="rtl" aria-label="گشت‌زنی با خودرو">
  <h3>🚓 گشت‌زنی · <span dir="ltr">Streifenfahrt · Patrol Car</span></h3>
+ ${window.Participants?window.Participants.coupleHtml("ماشین و گشت شهر","Auto & Stadtstreife",true):""}
  <img class="ls-wide-img" src="${car?car.img:"assets/market-car-patrol.webp"}"
   alt="${car?esc(car.fa):"ماشین گشت امنیتی"}">
  <p>پشت فرمان ماشین گشت بنشین، <b>START</b> بزن و پدال <b>Gas</b> را نگه دار؛
@@ -634,7 +637,7 @@ function incidentsHtml(){
 
 /* ---------- Hub ---------- */
 function html(){
- return `<div class="ls-wrap" dir="rtl">${onboardHtml()}${apartmentHtml()}
+ return `<div class="ls-wrap" dir="rtl">${window.Participants?window.Participants.coupleHtml("خانه، شهر، بازار، ماشین، میدان تیر، مأموریت و بازی‌ها","Wohnung, Stadt, Markt, Auto, Schießstand, Missionen & Spiele"):""}${onboardHtml()}${apartmentHtml()}
  ${economyHtml()}${patrolHtml()}${centersHtml()}${incidentsHtml()}
  ${st.log.length?`<section class="ls-panel"><h3>📜 دفتر زندگی مجازی · Lebenstagebuch</h3>
  ${st.log.slice(0,6).map(l=>`<p>• ${esc(l.fa)} <small dir="ltr">${esc(l.de)}</small></p>`).join("")}
@@ -643,8 +646,8 @@ function html(){
 function homeHtml(){
  const o=officer();
  return `<section class="life-home ls-home" dir="rtl" aria-label="شبیه‌ساز زندگی مجازی امنیت">
- <img src="${o.src}" alt="کاراکتر کارآموز امنیت">
- <span><b>🏙️ IHK Security Life Sim v85 · زندگی مجازی کارآموز امنیت در آلمان</b>
+ <img src="assets/couple-thumb.webp" alt="افسر و همراه همیشه کنار هم">
+ <span><b>🏙️ IHK Security Life Sim v86 · زندگی مجازی کارآموز امنیت در آلمان</b>
  <small>شروع ۳ کلیکی ${st.onboard.done?"✅":"("+st.onboard.step+"/۳)"} ·
  آپارتمان تعاملی · موجودی ${fmt(balance())} · انرژی ${energy()}/۱۰۰ ·
  مراکز IHK ${passedCenters()}/${CENTERS.length} · کارت اتفاق امروز ${
@@ -658,7 +661,7 @@ function open(){
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true"
   aria-label="شبیه‌ساز زندگی مجازی کارآموز امنیت">
  <div class="gf-col life-col" dir="rtl">
- <div class="gf-col-top"><b>🏙️ IHK Security Life Sim v85</b>
+ <div class="gf-col-top"><b>🏙️ IHK Security Life Sim v86</b>
  <button class="gf-col-x" onclick="LifeSim.close()" aria-label="بستن">✕</button></div>
  <div id="lifeSimBody">${html()}</div>
  <div class="gf-col-actions"><button onclick="LifeSim.close()">بستن</button></div>

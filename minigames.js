@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-games v85: safe target range (targets only, no people) and
+/* Mini-games v86: safe target range (targets only, no people) and
    driving course with the bought/equipped car. Touch controls, energy
    cost, XP + fictional euro rewards, Persian/German. */
 (function(){
@@ -12,6 +12,7 @@ function head(titleFa,titleDe){
  return `<div class="mini-head" dir="rtl"><button class="ghost" onclick="MiniGames.home()">بازگشت · Zurück</button>
  <div><h1>${esc(titleFa)}</h1><p dir="ltr">${esc(titleDe)}</p></div>
  <div class="mini-wallet">موجودی ${wallet()?wallet().fmt(wallet().balance()):"۰ €"}<br>انرژی ${energy()}/۱۰۰</div></div>
+ ${window.Participants?window.Participants.coupleHtml("میدان تیر، ماشین و بازی‌ها","Schießstand, Auto & Spiele",true):""}
  ${wallet()?wallet().energyHtml():""}`;
 }
 function home(){
@@ -172,7 +173,7 @@ function ringPointsAt(px,py,el){
  return dist<=.18?10:dist<=.38?8:dist<=.62?6:dist<=.85?4:dist<=1?2:0;
 }
 function shootAt(ev,el){
- /* v85: click/tap shoots exactly at the aim point under the finger/mouse */
+ /* v86: click/tap shoots exactly at the aim point under the finger/mouse */
  if(!shoot||shoot.done||shoot.lock)return;
  el=el||ev.currentTarget;
  aimMove(ev,el);

@@ -1,5 +1,5 @@
 "use strict";
-/* v85 character actions: the animated officer walks between house,
+/* v86 character actions: the animated officer walks between house,
    market, shooting range and driving course, shops with a bag
    animation and takes a shooting pose at the range. Original code
    and generated assets only; Persian/German labels throughout. */
@@ -12,9 +12,9 @@ const PLACES={
  market:{fa:"بازار امنیتی",de:"Sicherheitsmarkt",icon:"🛒",img:"assets/market-vest.webp",
   walkFa:"کاراکتر به سمت بازار راه می‌رود تا خرید کند…",walkDe:"Der Offizier geht zum Markt, um einzukaufen…",
   arriveFa:"رسیدی بازار! خرید کن؛ کاراکتر کیسه خرید را برمی‌دارد",arriveDe:"Am Markt angekommen! Einkaufen; der Offizier nimmt die Einkaufstasche"},
- shooting:{fa:"بازی هدف اختیاری",de:"Optionales Zielspiel",icon:"🎯",img:"assets/shooting-range.webp",
-  walkFa:"کاراکتر به سمت بازی هدف اختیاری راه می‌رود…",walkDe:"Der Offizier geht zum optionales Zielspiel…",
-  arriveFa:"رسیدی بازی هدف اختیاری! کاراکتر در سرگرمی اختیاری است و پیشرفت اصلی نیست",arriveDe:"Am optionales Zielspiel! Der Offizier ist optionaler Spaß, kein Kernfortschritt"},
+ shooting:{fa:"اتاق اسلحه و تیراندازی خانه",de:"Waffenkammer & Schießraum im Haus",icon:"🎯",img:"assets/shooting-range.webp",
+  walkFa:"مرد و زن با هم به اتاق اسلحه داخل خانه می‌روند…",walkDe:"Offizier und Partnerin gehen zusammen in die Waffenkammer im Haus…",
+  arriveFa:"با هم رسیدید اتاق اسلحه خانه! اسلحه خریده‌شده را انتخاب کن و وارد اتاق تیراندازی شو",arriveDe:"Zusammen in der Waffenkammer! Gekaufte Waffe wählen und in den Schießraum gehen"},
  driving:{fa:"پیست رانندگی",de:"Fahrstrecke",icon:"🚗",img:"assets/market-car-patrol.webp",
   walkFa:"کاراکتر به سمت گاراژ و پیست رانندگی راه می‌رود…",walkDe:"Der Offizier geht zur Garage und Fahrstrecke…",
   arriveFa:"رسیدی پیست! با ماشین خریده‌شده رانندگی کن",arriveDe:"An der Fahrstrecke! Mit dem gekauften Auto fahren"}};
@@ -22,24 +22,25 @@ let current="house",walking=false,lastBuy=null;
 function officer(){
  const prof=window.ProfileAvatar?ProfileAvatar.state():null;
  const stage=window.ProfileAvatar?ProfileAvatar.stageFor(prof?prof.li:0):0;
- return {src:`assets/officer-stage-${stage}.webp`,
+ return {src:"assets/officer-couple-avatar.webp",companion:"assets/companion-avatar.webp",poster:"assets/couple-poster.webp",stage:stage,
   rank:prof?prof.level.name:"Praktikant",rankFa:prof?prof.level.fa:"کارآموز",
   outfit:prof?prof.level.outfitFa:""};
 }
 function figureHtml(cls,labelFa,labelDe){
  const o=officer();
- return `<figure class="char-figure ${cls||""}" aria-label="افسر ${esc(o.rankFa)} · ${esc(o.rank)}">
- <img src="${o.src}" alt="چهره واضح افسر با لباس ${esc(o.rankFa)} · ${esc(o.rank)}" draggable="false">
- <figcaption><span dir="ltr">${esc(o.rank)}</span> · ${esc(o.rankFa)}
+ return `<figure class="char-figure couple-figure ${cls||""}" aria-label="افسر و همراه همیشه کنار هم · ${esc(o.rankFa)} · ${esc(o.rank)}">
+ <span class="couple-pair"><img src="${o.src}" alt="افسر عضلانی با پیراهن مشکی چسبان، جلیقه و نشان" draggable="false"><img src="${o.companion}" alt="همراه با موهای دم‌اسبی و یونیفرم مشکی حرفه‌ای امنیت" draggable="false"></span>
+ <figcaption><span dir="ltr">${esc(o.rank)}</span> · ${esc(o.rankFa)} · همیشه با هم
  <small>${esc(labelFa||o.outfit||"")}${labelDe?` · <span dir="ltr">${esc(labelDe)}</span>`:""}</small></figcaption></figure>`;
 }
 function hubHtml(){
  const o=officer();
  return `<section class="char-hub" dir="rtl" aria-label="حرکت کاراکتر افسر">
- <h3>🚶 کاراکتر افسر v85 · <span dir="ltr">Offizier in Bewegung</span></h3>
- <p>کاراکتر راه می‌رود، خرید می‌کند و تیراندازی می‌کند. مقصد را انتخاب کن؛
- افسر با لباس درجه فعلی‌ات (${esc(o.rankFa)} · <span dir="ltr">${esc(o.rank)}</span>) به آنجا می‌رود.</p>
- <p dir="ltr">Der Offizier geht, kauft ein und schießt. Ziel wählen; er läuft in seiner aktuellen Rang-Uniform dorthin.</p>
+ <h3>🚶 کاراکتر افسر v86 · <span dir="ltr">Offizier in Bewegung</span></h3>
+ <p>مرد و زن همیشه با هم راه می‌روند، خرید می‌کنند، رانندگی و تمرین می‌کنند. مقصد را انتخاب کن؛
+ هر دو با یونیفرم مشکی حرفه‌ای (${esc(o.rankFa)} · <span dir="ltr">${esc(o.rank)}</span>) به آنجا می‌روند.</p>
+ <p dir="ltr">Offizier und Partnerin gehen, kaufen, fahren und trainieren immer zusammen. Ziel wählen.</p>
+ ${window.Participants?window.Participants.coupleHtml("خانه، شهر، بازار، ماشین و میدان تیر","Wohnung, Stadt, Markt, Auto & Schießstand",true):""}
  <div class="char-stage" id="charStage">
   <img class="char-stage-bg" src="${PLACES[current].img}" alt="${esc(PLACES[current].fa)} · ${esc(PLACES[current].de)}">
   ${figureHtml("char-idle","در "+PLACES[current].fa,"Im "+PLACES[current].de)}
@@ -59,7 +60,7 @@ function openHub(){
  if(!el){el=document.createElement("div");el.id="charHub";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="حرکت کاراکتر افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>🚶 کاراکتر افسر v85 · <span dir="ltr">Offizier in Bewegung</span></b>
+ <div class="gf-col-top"><b>🚶 کاراکتر افسر v86 · <span dir="ltr">Offizier in Bewegung</span></b>
  <button class="gf-col-x" onclick="CharacterActions.closeHub()" aria-label="بستن">✕</button></div>
  ${hubHtml()}
  <div class="gf-col-actions"><button onclick="CharacterActions.closeHub()">بستن</button></div>
@@ -72,7 +73,7 @@ function arrive(id){
  if(window.ArcadeAudio)ArcadeAudio.ding();
  if(id==="house"&&window.openHouse){closeHub();openHouse();}
  else if(id==="market"&&window.GameWallet){closeHub();GameWallet.open();shoppingScene();}
- else if(id==="shooting"&&window.MiniGames){closeHub();MiniGames.home();}
+ else if(id==="shooting"&&window.GameHouse){closeHub();GameHouse.open();GameHouse.act("armory");}
  else if(id==="driving"&&window.MiniGames){closeHub();MiniGames.home();}
  showArrival(p);
  return id;

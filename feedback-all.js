@@ -1,5 +1,5 @@
 "use strict";
-/* GameFeedback for ALL app sections v85 — same law as the games:
+/* GameFeedback for ALL app sections v86 — same law as the games:
    RICHTIG/FALSCH banner + Persian, correct = star ⭐, milestone/high score
    = crown 👑, wrong = minus −, applause + rotating German praise voice
    (Super! Toll! Fantastisch! Krass! Weiter so!), correct/wrong collections.
@@ -58,13 +58,13 @@ window.fbExamLock=v=>{examLocked=!!v;};
 window.AppFeedback={record,score,html,examLock:window.fbExamLock};
 })();
 
-/* ---- Profile avatar progression v85 ----
+/* ---- Profile avatar progression v86 ----
    Simple officer → new uniform, rank insignia, hairstyle/face options,
    medals/badges. Levels are learning ranks only, not official titles.
    Points from GameFeedback totals: correct answers + crowns. */
 (function(){
 const KEY="ihk-avatar-v1";
-/* v85 rank ladder: simple officer -> Westentraeger (vest) -> Sergeant ->
+/* v86 rank ladder: simple officer -> Westentraeger (vest) -> Sergeant ->
    suit (Anzug) -> officer ranks -> General. INTERNAL GAME RANKS ONLY:
    not official military ranks, not IHK titles/certificates. */
 const LEVELS=[
@@ -124,8 +124,8 @@ function svg(size){
  const topMedal=s.medals.find(m=>m.id==="main1000")||s.medals.find(m=>m.id==="gold750")||
   s.medals.find(m=>m.id==="silver500")||s.medals.find(m=>m.id==="bronze250");
  return `<span class="avatar-photo-wrap" style="width:${w}px;height:${h}px">
-  <img class="avatar-photo" src="assets/officer-stage-${stage}.webp"
-   alt="عکس واقعی افسر امنیت · ${s.level.name} · ${s.level.fa}" width="${w}" height="${h}" loading="lazy">
+  <img class="avatar-photo" src="assets/officer-couple-avatar.webp"
+   alt="افسر عضلانی با پیراهن مشکی چسبان، جلیقه و نشان · ${s.level.name} · ${s.level.fa}" width="${w}" height="${h}" loading="lazy">
   <span class="avatar-photo-rank" dir="ltr">${s.level.name}</span>
   ${topMedal?`<img class="avatar-photo-medal" src="${topMedal.img}" alt="${topMedal.fa}" loading="lazy">`:""}
  </span>`;
@@ -157,7 +157,7 @@ function idCardHtml(s){
  const medalHtml=earned.length?earned.map(m=>`<span class="id-medal">${medalImg(m,38)}<small>${m.fa.split(" · ")[0]}</small></span>`).join("")
   :`<span class="id-medal locked-medal">${medalImg(MEDALS[0],38)}<small>مدال برنز با ۲۵۰ XP</small></span>`;
  return `<section class="officer-id-wrap" aria-label="کارت شناسایی افسر · Dienstausweis">
- <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v85</span></h3>
+ <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v86</span></h3>
  <p class="id-hint">کارت را با دست بکش تا ۳۶۰ درجه بچرخد و پشت آن دیده شود · <span dir="ltr">Karte ziehen: 360° drehen</span></p>
  <div class="officer-id-scene" data-angle="0" role="img" aria-label="کارت شناسایی بازی Iman Rashidi، ${s.level.name}، ${s.g.points} XP"
   onpointerdown="ProfileAvatar.idRotateStart(event,this)" onpointermove="ProfileAvatar.idRotateMove(event,this)"
@@ -166,7 +166,7 @@ function idCardHtml(s){
    <div class="officer-id-face officer-id-front">
     <div class="id-top"><span class="id-crest">♛</span><span><b dir="ltr">IDK ACADEMY</b><small>کارت شناسایی افسر · <span dir="ltr">OFFICER ID CARD</span></small></span><span class="id-chip" aria-hidden="true"></span></div>
     <div class="id-main">
-     <figure class="id-photo"><img src="assets/officer-stage-${stage}.webp" alt="عکس Iman Rashidi با لباس ${s.level.fa}" loading="lazy"><figcaption dir="ltr">${s.level.name}</figcaption></figure>
+     <figure class="id-photo"><img src="assets/officer-couple-avatar.webp" alt="عکس افسر با پیراهن مشکی، جلیقه و نشان · ${s.level.fa}" loading="lazy"><figcaption dir="ltr">${s.level.name}</figcaption></figure>
      <div class="id-fields">
       <div><small>نام · Vorname</small><b dir="ltr">Iman</b></div>
       <div><small>نام خانوادگی · Nachname</small><b dir="ltr">Rashidi</b></div>
@@ -251,7 +251,7 @@ function homeHtml(){
  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
  <p>${s.next?`🔓 بازشدن بعدی · Nächste Stufe: <b dir="ltr">${s.next.name}</b> (${s.next.fa}) — ${s.next.need-s.g.points} XP دیگر · ${pct}٪ · یونیفرم قوی‌تر و حقوق بازی ${s.next.salary.toLocaleString("de-DE")} €`:"👑 ژنرال تمام شدی! بالاترین رتبه داخلی بازی · General erreicht"}</p>
  <p><small>درجه‌ها فقط رتبه داخلی بازی‌اند، نه درجه نظامی یا مدرک رسمی IHK.</small></p>
- ${idCardHtml(s)}${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}<div class="medal-row">${s.medals.length?s.medals.map(m=>`<span class="medal-chip">${medalImg(m,46)}<small>${m.fa}</small></span>`).join(""):`<span class="medal-chip locked-medal">${medalImg(MEDALS[0],54)}<small>با ۲۵۰ XP مدال برنز بگیر</small></span>`}</div>
+ ${window.Participants?window.Participants.coupleHtml("خانه و پروفایل","Zuhause & Profil"):""}${idCardHtml(s)}${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}<div class="medal-row">${s.medals.length?s.medals.map(m=>`<span class="medal-chip">${medalImg(m,46)}<small>${m.fa}</small></span>`).join(""):`<span class="medal-chip locked-medal">${medalImg(MEDALS[0],54)}<small>با ۲۵۰ XP مدال برنز بگیر</small></span>`}</div>
  <button class="act" onclick="ProfileAvatar.open()">👤 پروفایل و تغییر ظاهر · Profil</button>${window.Missions?window.Missions.summaryHtml():""}</div></div>`;
 }
 function optBtn(kind,val,label,unlocked,need){
@@ -340,7 +340,7 @@ function user(session){
  const prof=window.ProfileAvatar?window.ProfileAvatar.state():null;
  const xp=prof?prof.g.points:0;
  const stage=window.ProfileAvatar?window.ProfileAvatar.stageFor(prof?prof.li:0):0;
- return{id:"user",name:"تو · Iman",fa:"شما",img:`assets/officer-stage-${stage}.webp`,
+ return{id:"user",name:"تو · Iman",fa:"شما و همراهت",img:"assets/officer-couple-avatar.webp",
   rank:prof?prof.level.name:"Praktikant",rankFa:prof?prof.level.fa:"کارآموز دانشگاه",
   uniform:prof?prof.level.outfitFa:"پیراهن معمولی، کوله‌پشتی و کتاب",stage,
   xp,sessionXp:(session&&session.xp)||0,tricks:(session&&session.tricks)||0,
@@ -367,28 +367,30 @@ function html(sessions){
  sessions=sessions||{};
  const list=[user(sessions.user),bot("sara",sessions.sara),
   bot("murat",sessions.murat),bot("lena",sessions.lena)];
- return `<div class="participants" dir="rtl" aria-label="بازیکنان، درجه، یونیفرم، مدال و XP">${list.map(card).join("")}</div>`;
+ return `${coupleHtml("بازی‌ها","Spiele",true)}<div class="participants" dir="rtl" aria-label="بازیکنان، درجه، یونیفرم، مدال و XP">${list.map(card).join("")}</div>`;
 }
-function companionCard(){
+function coupleHtml(contextFa,contextDe,compact){
  let talks=0,zone="apartment",sitting=false;
- try{const c=JSON.parse(localStorage.getItem("ihk-companion-v85")||"null");
+ try{const c=JSON.parse(localStorage.getItem("ihk-companion-v86")||localStorage.getItem("ihk-companion-v85")||"null");
   if(c){talks=c.talks||0;zone=c.zone||zone;sitting=!!c.sitting;}}catch(e){}
- return `<div class="companion-card" dir="rtl" role="status" aria-label="همراه افسر">
-  <img src="assets/companion-avatar.webp" alt="همراه افسر با یونیفرم مشکی امنیت" loading="lazy">
-  <div><b>همراه افسر · <span dir="ltr">Partnerin des Offiziers</span></b>
-  <p>همیشه کنار افسر: خانه، شهر، اتاق اسلحه و میدان تیر؛ راه می‌رود، می‌نشیند و صحبت می‌کند. یونیفرم مشکی حرفه‌ای، پرچم آلمان و ایران روی آستین.</p>
-  <p><span dir="ltr">Immer neben dem Offizier: Wohnung, Stadt, Waffenkammer und Schießstand.</span></p>
-  <small>${zone==="city"?"الان: خیابان شهر · Stadtstraße":"الان: آپارتمان · Wohnung"}${sitting?" · کنارت نشسته · Sitzt neben dir":" · کنارت ایستاده · Steht neben dir"} · گفت‌وگوها: ${talks} · وضعیتش خودکار ذخیره می‌شود</small></div></div>`;
+ const where=contextFa||"همه‌جا",whereDe=contextDe||"überall";
+ return `<div class="couple-card ${compact?"compact":""}" dir="rtl" role="status" aria-label="افسر و همراه همیشه کنار هم در ${where}">
+  <img class="couple-poster" src="assets/couple-poster.webp" alt="افسر عضلانی با پیراهن مشکی و جلیقه و نشان، کنار همراه با موهای دم‌اسبی و یونیفرم مشکی حرفه‌ای امنیت" loading="lazy">
+  <div><b>مرد و زن همیشه با هم · <span dir="ltr">Offizier &amp; Partnerin immer zusammen</span></b>
+  <p>در ${where} کنار هم‌اند: خانه، شهر، بازار، ماشین، میدان تیر، مأموریت، پروفایل و بازی‌ها. افسر با پیراهن مشکی چسبان، جلیقه و نشان؛ همراه با موهای دم‌اسبی و یونیفرم مشکی حرفه‌ای.</p>
+  <p><span dir="ltr">Zusammen in ${whereDe}: Wohnung, Stadt, Markt, Auto, Schießstand, Missionen, Profil und Spiele. Professionelle schwarze Uniformen.</span></p>
+  <small>${zone==="city"?"الان: خیابان شهر · Stadtstraße":"الان: آپارتمان · Wohnung"}${sitting?" · کنارت نشسته · Sitzt neben dir":" · کنارت ایستاده · Steht neben dir"} · گفت‌وگوها: ${talks} · وضعیتشان خودکار ذخیره می‌شود</small></div></div>`;
 }
+function companionCard(){return coupleHtml("پروفایل","Profil");}
 function profileHtml(){
  return `<h3>👥 بازیکنان · Teilnehmer</h3>
- <p><small>تو، Murat، Sara و Lena هرکدام عکس واقعی، درجه، مرحله یونیفرم، مدال و پیشرفت XP دارند. درجه‌ها رتبه داخلی بازی‌اند.</small></p>${companionCard()}${html()}`;
+ <p><small>افسر و همراه همیشه کنار هم‌اند؛ تو، Murat، Sara و Lena هرکدام عکس، درجه، مرحله یونیفرم، مدال و پیشرفت XP دارید. درجه‌ها رتبه داخلی بازی‌اند.</small></p>${coupleHtml("پروفایل و بازی‌ها","Profil & Spiele")}${html()}`;
 }
-window.Participants={html,profileHtml,companionCard,user,bot,medalFor,BOTS,
+window.Participants={html,profileHtml,companionCard,coupleHtml,user,bot,medalFor,BOTS,
  imgFor:id=>id==="user"?user().img:(BOTS[id]||{}).img};
 })();
 
-/* ---- Security missions daily/weekly v85 ----
+/* ---- Security missions daily/weekly v86 ----
    Complete lesson, win Hokm, win Nard, practice errors, vocab.
    Each mission: XP bonus points + medal/uniform piece unlock.
    Progress in profile, Persian/German. Berlin day/week reset. */
@@ -470,7 +472,7 @@ function html(){
   "📝 Bericht · گزارش: واقعیت‌ها در Wachbuch",
   "🏁 Schichtende · پایان شیفت: تحویل پست و مدال"][Math.min(4,st.claimedDaily.length)];
  const prof=window.ProfileAvatar?window.ProfileAvatar.state():null;
- return `<h3>🛡️ مأموریت‌های امنیتی · Sicherheitsmissionen</h3>
+ return `${window.Participants?window.Participants.coupleHtml("مأموریت‌ها","Missionen",true):""}<h3>🛡️ مأموریت‌های امنیتی · Sicherheitsmissionen</h3>
  <p><b>داستان شیفت امروز · Schichtgeschichte:</b> ${story}<br>
  ${prof?`رتبه تو: <b dir="ltr">${prof.level.name}</b> · ${prof.level.fa} · ${prof.level.outfitFa}${prof.next?` · بازشدن بعدی: <b dir="ltr">${prof.next.name}</b>`:""}`:""}</p>
  <h4>روزانه · Täglich (${st.day})</h4>${DAILY.map(m=>row(m,"daily")).join("")}
@@ -481,7 +483,7 @@ function html(){
 function garageHtml(){
  const cars=ITEMS.filter(i=>i.cat==="cars"&&isOwned(i.id));
  const active=itemById(w.equipped.car);
- return `<div class="garage-box" dir="rtl"><h4>گاراژ من · <span dir="ltr">Meine Garage</span></h4>
+ return `<div class="garage-box" dir="rtl">${window.Participants?window.Participants.coupleHtml("گاراژ و ماشین","Garage & Auto",true):""}<h4>گاراژ من · <span dir="ltr">Meine Garage</span></h4>
  ${cars.length?`<div class="garage-grid">${cars.map(c=>`
   <button class="garage-car ${active&&active.id===c.id?"active":""}" onclick="GameWallet.equip('${c.id}')">
    ${photoHtml(c,"garage-photo")}<b dir="ltr">${esc(c.de)}</b><span>${esc(c.fa)}</span>
@@ -491,7 +493,7 @@ function garageHtml(){
 
 function summaryHtml(){
  roll();const done=st.claimedDaily.length;
- return `<p>🛡️ مأموریت روزانه · Tagesmissionen: <b>${done}/${DAILY.length}</b> کامل · هفتگی: <b>${st.claimedWeekly.length}/${WEEKLY.length}</b>
+ return `${window.Participants?window.Participants.coupleHtml("مأموریت‌ها","Missionen",true):""}<p>🛡️ مأموریت روزانه · Tagesmissionen: <b>${done}/${DAILY.length}</b> کامل · هفتگی: <b>${st.claimedWeekly.length}/${WEEKLY.length}</b>
  <button class="gf-col-btn" onclick="ProfileAvatar.open()">🎯 مأموریت‌ها</button></p>`;
 }
 roll();
@@ -507,7 +509,7 @@ if(window.GameFeedback&&!window.GameFeedback._missionWrapped){
 }
 })();
 
-/* ---- Combo, lifelines, module colours v85 (design proposals) ---- */
+/* ---- Combo, lifelines, module colours v86 (design proposals) ---- */
 (function(){
 /* Locked module colours across the app */
 const MODULE_COLORS=[
@@ -589,7 +591,7 @@ if(window.GameFeedback&&!window.GameFeedback._comboWrapped){
 }
 })();
 
-/* ---- Five official IHK domains mastery dashboard v85 ----
+/* ---- Five official IHK domains mastery dashboard v86 ----
    Independent of Hokm's four suit content categories (StGB/BGB/StPO/GewO):
    Verhalten ♥ emerald, Recht ♠ navy, WiSo ♣ amber, Konzept ★ purple,
    Kundengespräch ★ purple. Persisted correct/wrong per domain. */
@@ -616,7 +618,7 @@ function domainFor(scope,opts){
  if(/verhalten|umgang|deeskal|situation|رفتار درست/i.test(g))return"verhalten";
  return null; /* general practice is allocated to the least-filled module */
 }
-/* ---- Whole-course XP v85: exactly 1000 XP, split by module caps ----
+/* ---- Whole-course XP v86: exactly 1000 XP, split by module caps ----
    Verhalten 200 + Recht 300 + WiSo 150 + Konzept 200 + Kunde 150 = 1000.
    Correct +10, correct with hint +5, trick/milestone +20, daily mission
    +30, weekly mission +100. Wrong = 0 XP, never a deduction. Module XP
@@ -716,7 +718,7 @@ if(window.GameFeedback&&!window.GameFeedback._domainWrapped){
 }
 })();
 
-/* ---- Game wallet & shop v85 economy ----
+/* ---- Game wallet & shop v86 economy ----
    Fictional in-game euro only. Earn from course XP, wins/milestones,
    missions, medal unlocks, rank promotions and a monthly game-salary
    claim. Spend on uniform pieces, vest/suit styles, medal display,
@@ -817,8 +819,8 @@ function init(){
   w.dailyBonus=w.dailyBonus&&typeof w.dailyBonus==="object"?w.dailyBonus:{day:"",rewards:[],picked:-1,answered:false,correct:null,questionIdx:0};
   if(!w.economyV71){const boost=ECONOMY.startSeed+courseXp()*ECONOMY.xpEuro;
    w.balance+=boost;w.earnedTotal+=boost;w.economyV71=true;
-   w.transactions.unshift({amount:boost,fa:"پاداش تعادل اقتصادی v85؛ درآمد و حقوق بیشتر شد",
-    de:"Wirtschafts-Bonus v85; Einkommen und Gehalt erhöht",at:new Date().toISOString()});}
+   w.transactions.unshift({amount:boost,fa:"پاداش تعادل اقتصادی v86؛ درآمد و حقوق بیشتر شد",
+    de:"Wirtschafts-Bonus v86; Einkommen und Gehalt erhöht",at:new Date().toISOString()});}
  }else{
   const xp=courseXp();
   const medals=Object.keys(MEDAL_BONUS).map(Number).filter(n=>xp>=n);
@@ -1037,14 +1039,14 @@ function equippedHtml(){
 function garageHtml(){
  const cars=ITEMS.filter(i=>i.cat==="cars"&&isOwned(i.id));
  const active=itemById(w.equipped.car);
- return `<div class="garage-box" dir="rtl"><h4>گاراژ من · <span dir="ltr">Meine Garage</span></h4>
+ return `<div class="garage-box" dir="rtl">${window.Participants?window.Participants.coupleHtml("گاراژ و ماشین","Garage & Auto",true):""}<h4>گاراژ من · <span dir="ltr">Meine Garage</span></h4>
  ${cars.length?`<div class="garage-grid">${cars.map(c=>`
   <button class="garage-car ${active&&active.id===c.id?"active":""}" onclick="GameWallet.equip('${c.id}')">
    ${photoHtml(c,"garage-photo")}<b dir="ltr">${esc(c.de)}</b><span>${esc(c.fa)}</span>
    <small>${active&&active.id===c.id?"خودروی فعال":"برای فعال‌کردن لمس کن"}</small></button>`).join("")}</div>`
  :`<p>هنوز خودرویی نداری؛ در دسته خودروهای لوکس از بازار بخر.</p>`}</div>`;
 }
-/* ---- v85 starter pack + daily bonus cards/question ----
+/* ---- v86 starter pack + daily bonus cards/question ----
    Few simple clicks: claim starter pack (money/energy/equipment/food),
    guided first purchase with cashback, then daily random cards and a
    quick Fachkraft question once per Berlin day. Fictional money only. */
@@ -1102,12 +1104,12 @@ function starterHtml(){
  <b>🎁 بسته شروع گرفته شد و خرید اول انجام شد ✅</b>
  <span>Starterpaket erhalten · موجودی ${fmt(w.balance)} · انرژی ${w.energy}/۱۰۰</span></section>`;
  if(st.step===1)return `<section class="starter-panel" dir="rtl" aria-label="خرید اول راهنمایی‌شده">
- <h3>🎁 بسته شروع فعال شد · <span dir="ltr">Starterpaket v85</span></h3>
+ <h3>🎁 بسته شروع فعال شد · <span dir="ltr">Starterpaket v86</span></h3>
  <p>موجودی: <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · بی‌سیم و کیف کمک اولیه در تجهیزات توست.</p>
  ${starterChoiceHtml()}</section>`;
  const gear=STARTER_GEAR.map(itemById).filter(Boolean);
  return `<section class="starter-panel" dir="rtl" aria-label="بسته شروع بازی">
- <h3>🎁 بسته شروع بازی · <span dir="ltr">Starterpaket v85</span></h3>
+ <h3>🎁 بسته شروع بازی · <span dir="ltr">Starterpaket v86</span></h3>
  <p><b>فقط یک کلیک:</b> پول، انرژی، تجهیزات و غذا بگیر و خرید اولت را شروع کن.<br>
  <span dir="ltr">Ein Klick: Geld, Energie, Ausrüstung und Essen erhalten.</span></p>
  <div class="starter-contents">
@@ -1193,7 +1195,7 @@ function dailyHtml(){
  <br>فردا کارت‌های جدید می‌آید · <span dir="ltr">Morgen neue Karten</span></span>
  ${d.answered?"":`<button class="gf-col-practice" onclick="GameWallet.openDaily()">سؤال روزانه · Tagesfrage</button>`}</section>`;
  return `<section class="daily-panel" dir="rtl" aria-label="پاداش روزانه">
- <h3>🎴 پاداش روزانه · <span dir="ltr">Tagesbonus v85</span></h3>
+ <h3>🎴 پاداش روزانه · <span dir="ltr">Tagesbonus v86</span></h3>
  <p>یک کارت شانسی انتخاب کن: پول، انرژی یا XP می‌گیری. بعد یک سؤال سریع فاخ‌کرفت برای پاداش اضافه.<br>
  <span dir="ltr">Eine Glückskarte wählen: Geld, Energie oder XP, danach eine schnelle Fachkraft-Frage.</span></p>
  <button class="starter-claim" onclick="GameWallet.openDaily()">🎴 انتخاب کارت روزانه · Tageskarte wählen</button>
@@ -1217,7 +1219,7 @@ function openDaily(){
  if(!el){el=document.createElement("div");el.id="dailyBonus";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="پاداش روزانه">
  <div class="gf-col wallet-col daily-col" dir="rtl">
- <div class="gf-col-top"><b>🎴 پاداش روزانه v85 · <span dir="ltr">Tagesbonus</span></b>
+ <div class="gf-col-top"><b>🎴 پاداش روزانه v86 · <span dir="ltr">Tagesbonus</span></b>
  <button class="gf-col-x" onclick="GameWallet.closeDaily()" aria-label="بستن">✕</button></div>
  <p>موجودی <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · XP دوره ${courseXp()}/۱۰۰۰</p>
  ${d.picked<0?`<p><b>یک کارت را لمس کن</b> · <span dir="ltr">Tippe eine Karte an</span></p>`:
@@ -1280,17 +1282,18 @@ function answerDaily(choice){
 function summaryHtml(){
  const canSalary=w.lastSalaryMonth!==berlinMonth();
  return `<section class="wallet-panel" dir="rtl" aria-label="کیف پول و فروشگاه بازی">
+ ${window.Participants?window.Participants.coupleHtml("بازار و ماشین","Markt & Auto",true):""}
  <h3>💶 کیف پول بازی · <span dir="ltr">Spiel-Geldbeutel &amp; Shop</span></h3>
  <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
  <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)}</small></p>
- <p>💶 درآمد v85: هر XP = ۲۰ € · برد +۵۰۰ € · روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € ·
+ <p>💶 درآمد v86: هر XP = ۲۰ € · برد +۵۰۰ € · روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € ·
  قبولی امتحان +۲٫۰۰۰ € · حقوق ماهانه کامل درجه: <b dir="ltr">${fmt(salaryAmount())}</b>.
- <span dir="ltr">Einkommen v85: 1 XP = 20 € · volles Spiel-Gehalt ${fmt(salaryAmount())}/Monat.</span>
+ <span dir="ltr">Einkommen v86: 1 XP = 20 € · volles Spiel-Gehalt ${fmt(salaryAmount())}/Monat.</span>
  برای تجهیزات، لباس، غذا، انرژی، خودرو و خانه خرج کن.</p>
  ${starterHtml()}${dailyHtml()}${energyHtml()}${equippedHtml()}${garageHtml()}
  <div class="wallet-actions">
  <button class="gf-col-btn" onclick="GameWallet.open()">فروشگاه بازی · Shop</button>
- <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v85 · Mein Haus</button>
+ <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v86 · Mein Haus</button>
  <button class="gf-col-btn" onclick="GameWallet.claimRest()">استراحت رایگان +۵۰ انرژی</button>
  <button class="gf-col-btn" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
  ${canSalary?"💶 حقوق ماهانه بازی +"+fmt(salaryAmount()):"✅ حقوق این ماه گرفته شد"}</button></div>
@@ -1385,13 +1388,14 @@ function open(cat){
  <div class="gf-col wallet-col" dir="rtl">
  <div class="gf-col-top"><b>فروشگاه بازی · Shop</b>
  <button class="gf-col-x" onclick="GameWallet.close()" aria-label="بستن">✕</button></div>
+ ${window.Participants?window.Participants.coupleHtml("بازار، خرید و ماشین","Markt, Einkauf & Auto",true):""}
  <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
  <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)} · XP تو ${courseXp()}/۱۰۰۰</small></p>
- <p>💶 درآمد جدید v85: هر XP = ۲۰ € بازی (جواب درست ۱۰ XP = ۲۰۰ €) · برد +۵۰۰ € ·
+ <p>💶 درآمد جدید v86: هر XP = ۲۰ € بازی (جواب درست ۱۰ XP = ۲۰۰ €) · برد +۵۰۰ € ·
  مأموریت روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € · قبولی مأموریت امتحان +۲٫۰۰۰ € ·
  مدال برنز/نقره/طلا/اصلی +۲٫۵۰۰/+۵٫۰۰۰/+۷٫۵۰۰/+۱۵٫۰۰۰ € ·
  حقوق ماهانه کامل درجه پرداخت می‌شود و ارتقای درجه پاداش بزرگ دارد.
- <span dir="ltr">Neues Einkommen v85: 1 XP = 20 €, Sieg +500 €, Tagesmission +1.000 €,
+ <span dir="ltr">Neues Einkommen v86: 1 XP = 20 €, Sieg +500 €, Tagesmission +1.000 €,
  Wochenmission +3.000 €, Prüfungsmission +2.000 €, volles Monatsgehalt.</span>
  جواب غلط پول کم نمی‌کند.</p>
  <button class="gf-col-practice" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>

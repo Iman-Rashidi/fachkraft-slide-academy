@@ -593,7 +593,7 @@ function checkWriting(){
 
 
 
-/* ---- v85 Strafanzeige legal panel ---- */
+/* ---- v86 Strafanzeige legal panel ---- */
 const GLEGAL={
 einlass:["Noch kein Delikt; bei Weigerung Hausfriedensbruch / Beleidigung","صرف نداشتن کارت جرم نیست. اگر بعد از اخطار روشن محل را ترک نکند §123 و اگر توهین کند §185 مطرح می‌شود.","Hausrecht; §§123, 185 StGB","§123 و §185 اصولاً Antragsdelikt هستند؛ صاحب حق/فرد توهین‌شده Strafantrag می‌دهد.","رد اتهام: بگو کارت/قرار را داشتی، اخطار خروج روشن نشنیدی یا فوراً محل را ترک کردی؛ شاهد، ساعت ورود و فیلم را درخواست کن."],
 alkohol:["Beleidigung; ggf. Körperverletzung durch Schubsen","توهین مشخص به فرد §185؛ هل‌دادن عمدی و آسیب/درد §223. مستی به‌خودی‌خود جرم این پرونده نیست و ممکن است در Schuld بررسی شود.","§§185, 223 StGB; ggf. §§20, 21, 323a StGB","§185 و §223 اصولاً Strafantrag می‌خواهند؛ در §223 دادستان در صورت نفع عمومی می‌تواند بدون Antrag هم تعقیب کند.","رد اتهام: نبودن قصد/تماس، دفاع از خود، اشتباه هویت یا نبود آسیب را با شاهد و فیلم ثابت کن؛ درباره الکل و حادثه بدون وکیل توضیح عجولانه نده."],
@@ -641,7 +641,7 @@ function legalChoice(kind){
  :"<b>رد اتهام:</b> <span dir='ltr'>Ich bestreite den Vorwurf. Bitte sichern Sie Video und Zeugen.</span>"+faUnder("اتهام را رد می‌کنم. لطفاً فیلم و شاهدها را حفظ کنید.")+"<br>ردکردن به‌تنهایی پرونده را نمی‌بندد؛ مدرک تبرئه، شاهد و فیلم کامل باید بررسی شود و توضیح مفصل بهتر است بعد از دیدن پرونده با وکیل باشد.";
 }
 
-/* ---- v85 story characters & psychology branching ---- */
+/* ---- v86 story characters & psychology branching ---- */
 const GPROFILES={
 einlass:["مراجعه‌کننده خشمگین","ترس از دیررسیدن؛ نیاز: جدی گرفته‌شدن","Sachinhalt + Beziehung"],
 alkohol:["مسافر مست","الکل، شرم و تحریک‌پذیری؛ جمله کوتاه","Eigenschutz + Deeskalation"],
@@ -676,7 +676,7 @@ function faceSVG(stress,guard){
  <img src="${src}" alt="" style="object-position:${pos}"><em>${guard?"Sicherheit":"Gegenüber"} · ${mood}</em></span>`;
 }
 
-/* ---- v85 cinematic animated scene ---- */
+/* ---- v86 cinematic animated scene ---- */
 function cinematicScene(l,stress,guardStress){
  const danger=stress>=70, warn=stress>=40;
  const cam="CAM "+String(G?G.li+1:1).padStart(2,"0")+" · RHEIN-TOWER";
@@ -713,7 +713,7 @@ function gameHead(title){
 }
 function renderGameHome(){
  const done=Object.keys(gstate.best).length;
- const stage=(l,i)=>{const pr=GPROFILES[l.id]||[l.npc,"",""];const unlocked=true; /* v85 control/testing: all stages open */
+ const stage=(l,i)=>{const pr=GPROFILES[l.id]||[l.npc,"",""];const unlocked=true; /* v86 control/testing: all stages open */
  return `<button class="storynode" onclick="startLevel(${i})">
  <img src="${l.img}" alt=""><span class="storynum">${i+1}</span>
  <span class="storytx"><b>${gesc(pr[0])}</b><small>${gesc(l.titleFa)}</small><small>${gesc(pr[1])}</small><em>${gesc(pr[2])}</em></span>
@@ -823,7 +823,7 @@ function speakGame(){
  }catch(e){}
 }
 
-/* ---- v85: Security team, skills, golden flashcards ---- */
+/* ---- v86: Security team, skills, golden flashcards ---- */
 const TEAM=[
  {ava:"🦺",name:"تو · Azubi (3. Lehrjahr)",role:"Fachkraft für Schutz und Sicherheit",fa:"دو استراتژی: Deeskalation یا Rechtliche Konsequenz. تجهیزات: Funkgerät، چراغ‌قوه، Wachbuch، Dienstausweis §34a GewO و کمک‌های اولیه. خونسرد، بدون پیش‌داوری، فاصله ایمن و Ich-Botschaften."},
  {ava:"🕊️",name:"Sara Lindner",role:"Deeskalations-Trainerin · Umgang mit Menschen",fa:"متخصص زبان بدن، Aktives Zuhören و 4-Ohren-Modell. اول تنش را پایین بیاور، بعد قانون را اجرا کن."},

@@ -1,4 +1,4 @@
-/* Dozenten-Akademie v85 */
+/* Dozenten-Akademie v86 */
 .doz-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.doz-nav button{flex:0 0 auto;border:1px solid #8a6d1f;background:#17130a;color:#ffd54a;border-radius:999px;padding:9px 12px;font-weight:700;min-height:44px}
 .doz-hero{position:relative;border:1px solid #8a6d1f;border-radius:18px;overflow:hidden;background:#111;margin:10px 0}.doz-hero img{width:100%;height:220px;object-fit:cover;display:block;filter:brightness(.72)}.doz-hero.small img{height:150px}.doz-hero>div{position:absolute;inset:auto 0 0;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.92));color:#fff;display:flex;flex-direction:column;gap:4px}.doz-hero span{color:#ffd54a;font-size:.78rem;font-weight:800;letter-spacing:.06em}.doz-hero b{font-size:1.08rem;line-height:1.35}.doz-hero small{color:#e8ddba}
 .doz-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.doz-stats div{background:#17130a;border:1px solid #5c4a16;border-radius:14px;padding:10px 4px;text-align:center}.doz-stats b{display:block;color:#ffd54a;font-size:1.15rem}.doz-stats span{font-size:.72rem;color:#ddd}

@@ -1,5 +1,5 @@
 "use strict";
-/* IHK HOKM – Das Sicherheitskartenspiel v85
+/* IHK HOKM – Das Sicherheitskartenspiel v86
    Real Iranian Hokm, offline MVP: you + AI teammate vs 2 AI opponents.
    Multiplayer with real friends later via Supabase (server private hands);
    offline questions are cached in the bundle, online answers stay private.
@@ -214,10 +214,10 @@ function botQuestionHtml(){
 
 const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const delay=ms=>new Promise(r=>setTimeout(r,reduced()?0:ms));
-function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v85 · Das Sicherheitskartenspiel</h2>
+function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v86 · Das Sicherheitskartenspiel</h2>
 <p dir="rtl">حکم ایرانی واقعی: تو + هم‌تیمی هوش مصنوعی در برابر دو رقیب هوش مصنوعی (آفلاین). بازی با دوستان واقعی بعداً با Supabase می‌آید؛ دست‌های دیگران پنهان است. بدون تایمر و بدون جریمه.</p>
 <p dir="rtl">⭐ XP دانشی تو: <b>${T.xp}</b> · دورها: ${T.rounds} · برد تیم تو: ${T.wins}</p></div>`;}
-function compactHead(){return `<div class="hk-wrap"><div class="hk-topstrip" dir="rtl"><b>🂡 IHK HOKM v85</b><span>⭐ XP ${T.xp}</span><span>${G.mode==="free"?"آزاد":"تیمی ۲×۲"} · ${G.handSize} کارت</span><button class="hk-helpmini" onclick="hokmHelp()">❓ آموزش</button></div>`;}
+function compactHead(){return `<div class="hk-wrap"><div class="hk-topstrip" dir="rtl"><b>🂡 IHK HOKM v86</b><span>⭐ XP ${T.xp}</span><span>${G.mode==="free"?"آزاد":"تیمی ۲×۲"} · ${G.handSize} کارت</span><button class="hk-helpmini" onclick="hokmHelp()">❓ آموزش</button></div>`;}
 function home(){G=null;wrap().innerHTML=head()+tutorialHtml()+`<button class="hk-btn gold hk-helpbtn" onclick="hokmHelp()">❓ آموزش قدم‌به‌قدم بازی حکم</button>`+`
 <div class="hk-legend" dir="rtl">${SUITS.map(s=>`<span class="${s.red?"":""}"><b dir="ltr">${s.sym} ${esc(s.name)}</b><br>${esc(s.fa)}</span>`).join("")}</div>
 <div class="hk-msg" dir="rtl"><b>قانون ساده:</b> حاکم چند کارت اول را می‌بیند و حکم را انتخاب می‌کند. اگر از خال شروع‌شده کارت داری باید همان خال را بازی کنی. بعد از انداختن کارت، سؤالش می‌آید: درست = قدرت کامل +۱۰ XP (با راهنما +۵)، اشتباه = ۰ XP و قدرت مؤثر کارت ۱ و غیرحکم فقط برای همان دست؛ خال کارت عوض نمی‌شود. امتیاز دانش جدا از امتیاز دست است؛ هر دست +۲ امتیاز بازی و برد دست +۲۰ XP دوره (سقف حقوق ۳۰۰ از ۱۰۰۰).</div>

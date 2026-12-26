@@ -1,5 +1,5 @@
 "use strict";
-/* Arcade audio v85 — all sound generated locally with WebAudio.
+/* Arcade audio v86 — all sound generated locally with WebAudio.
    No external files, no recordings: dice rattle in a bowl, card shuffle,
    santur/setar-like plucked strings + soft daf rhythm, win jingle.
    Starts only after a user tap. Shared mute/volume for Hokm + Nard. */

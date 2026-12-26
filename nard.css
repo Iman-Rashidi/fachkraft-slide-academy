@@ -1,4 +1,4 @@
-/* IHK NARD v85 — walnut board, emerald/gold points, bowl dice, thumb zone */
+/* IHK NARD v86 — walnut board, emerald/gold points, bowl dice, thumb zone */
 .nd-head{background:linear-gradient(145deg,#2a1a0e,#050505);border:1px solid #c9a227;border-radius:18px;padding:13px;margin-bottom:10px;color:#fff}
 .nd-head-compact{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin-bottom:6px;border-radius:14px}
 .nd-head-compact h2{font-size:1.02rem!important;margin:0!important;white-space:nowrap}
