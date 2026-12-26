@@ -63,7 +63,7 @@ var CATEGORY_PACK={
  roads:"low-poly-city-kit",transport:"low-poly-city-kit",
  interiors:"low-poly-city-kit"};
 
-/* The 32 live CITY_BUILDINGS ids in three3d.js. Keeping the mapping in
+/* The 33 live CITY_BUILDINGS ids in three3d.js. Keeping the mapping in
    this module makes a missing/extra model entry testable without
    changing gameplay coordinates, colliders, doors or missions. */
 var BUILDING_CATEGORY={
@@ -75,7 +75,8 @@ var BUILDING_CATEGORY={
  houses:"residential",park:"parks",plaza:"parks",parking:"transport",
  bus:"transport",gas:"transport",taxi:"transport",garage:"transport",
  bank:"commercial",school:"public",university:"public",army:"public",
- "refugee-home":"residential",stadium:"public",rathaus:"public",museum:"public"};
+ "refugee-home":"residential",stadium:"public",rathaus:"public",museum:"public",
+ "golden-house":"commercial"};
 
 function plannedEntry(id,category){
  var pack=ASSET_PACKS[CATEGORY_PACK[category]];
