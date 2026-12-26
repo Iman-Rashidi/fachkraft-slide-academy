@@ -1,4 +1,4 @@
-# Fachkraft Slide Academy v109 — Open World RP City + priority systems
+# Fachkraft Slide Academy v110 — Open World RP City + priority systems
 
 Priority systems first (before further 3D upgrades):
 - Radio teammate HUD: partner status, Elias dispatch / Julia police
@@ -868,7 +868,7 @@ Bright house rooms/walls, TV, vases, daylight window, entrance/exit door, rugs, 
 - Honest limit: procedural face/geometry, not photoreal GLB; cloud and
   Samsung S23 Ultra phone confirmation still needed before publishing.
 
-## v109 — Separate ApartmentScene / CityScene (local, not published)
+## v110 — Separate ApartmentScene / CityScene (local, not published)
 
 - Two independent `THREE.Scene` instances: `ApartmentScene` (interior,
   wardrobe/equipment, animated exit) and `CityScene` (streets, buildings,
@@ -882,10 +882,21 @@ Bright house rooms/walls, TV, vases, daylight window, entrance/exit door, rugs, 
   Officer + partner groups move between scenes; player, companion,
   outfit/avatar, mission (cityRp) and progress/rewards objects are the
   same references before and after — XP/money/stage untouched.
-- Save migration from v107 snapshot (`ihk-unified-save-v109`, old
+- Save migration from v107 snapshot (`ihk-unified-save-v110`, old
   `ihk-unified-save-v107` read); existing v107 module storage keys kept.
-- Tests: `npm test` PASS incl. v109 scene-state transfer (inactive scene
+- Tests: `npm test` PASS incl. v110 scene-state transfer (inactive scene
   renders/updates = 0, shared state identity preserved), exactly one
   renderer / two scenes / one active render call; precache 168.
 - Not yet cloud/phone verified (Samsung S23 Ultra): enter/exit transfer,
   both characters visible in each scene, no HUD overlap.
+
+## v110 — Compact HUD, physical buildings, prison walk (local, not published)
+- HUD text shrunk to edge chips; wanted banner one line; prison small
+  bottom sheet, non-essential HUD hidden in prison; minimap/steal/radio
+  no longer overlap; centre scene stays clear.
+- Every registry building: dark plinth, corner pillars, accent parapet,
+  canopy, framed glass entrance, side windows, sign; street trees,
+  planters, bench and awning stripes; brighter city lighting.
+- Characters natural head (scale 1.38, headScale 1.18).
+- Both walk inside prison behind bars (bounds z<=3.35, bars at z=3.8),
+  joystick above panel. Save migration v109 -> v110.

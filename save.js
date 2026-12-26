@@ -1,15 +1,15 @@
-/* Unified save v109 — one current version, one automatic backup snapshot.
+/* Unified save v110 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v109";
+var VERSION="v110";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v109";
-var OLD_SNAP_KEY="ihk-unified-save-v108"; /* v109: migrate v108 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v110";
+var OLD_SNAP_KEY="ihk-unified-save-v109"; /* v110: migrate v109 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -67,7 +67,7 @@ function restoreMissing(){
  return restored;
 }
 
-/* v109 audit: bound-clamp known numeric progress so edited localStorage
+/* v110 audit: bound-clamp known numeric progress so edited localStorage
    cannot inject absurd XP/money/energy. Local data can still be edited;
    authoritative scoring is the server outbox (submit_city_mission_v1). */
 function clampEntry(k,v){
@@ -150,7 +150,7 @@ function importBackup(text){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v109.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v110.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();

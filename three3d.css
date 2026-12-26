@@ -311,3 +311,70 @@
   .t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 114px)}
   .t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 148px)}
 }
+
+/* ===== v110 compact HUD: text never covers the scene =====
+   Small translucent chips at edges; centre stays clear for the
+   characters and physical buildings. Prison = small bottom sheet. */
+.t3d-hud{max-width:min(30vw,170px);padding:4px 7px;font-size:10px;opacity:.92}
+.t3d-hud b{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3d-hud .t3d-state,.t3d-hud .t3d-env{display:none}
+.t3d-companion-chip{display:none!important}
+.t3d-minimap{width:62px;height:62px;opacity:.92}
+.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 72px);padding:3px 9px;font-size:11px}
+.t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 100px);max-width:44vw;font-size:10px}
+.t3d-weather-btn,.t3d-time-btn{display:none!important}
+.t3d-quickbar{top:calc(env(safe-area-inset-top,0px) + 92px);gap:5px}
+.t3d-quickbar button{min-width:0;padding:5px 8px;font-size:11px;border-radius:999px;opacity:.94}
+.t3d-quickbar button small{display:none}
+.t3d-love-btn{top:calc(env(safe-area-inset-top,0px) + 82px)}
+.t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 116px)}
+.t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 150px)}
+.t3d-love-btn,.t3d-punch-btn,.t3d-weapon-btn{padding:5px 8px;font-size:11px;max-width:30vw;opacity:.94}
+.t3d-face-btn{top:calc(env(safe-area-inset-top,0px) + 42px);padding:4px 8px;font-size:10.5px}
+.t3d-close{padding:5px 9px;font-size:11px}
+.t3d-toast{top:calc(env(safe-area-inset-top,0px) + 128px);max-width:min(52vw,280px);font-size:11px}
+.t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 158px);width:min(300px,62vw);
+ padding:5px 10px;border-radius:999px}
+.t3d-wanted b{display:inline;font-size:14px}
+.t3d-wanted small{display:inline;font-size:11px;margin-inline-start:6px}
+.t3d-wanted-bars{height:5px;margin:3px 0 1px}
+.t3d-radio-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 158px);
+ width:min(72vw,380px);padding:5px 9px;opacity:.94}
+.t3d-radio-sub{display:none}
+.t3d-radio-main{font-size:11px}
+.t3d-radio-actions button{padding:4px 3px;font-size:10.5px}
+.t3d-companion-bubble{bottom:calc(env(safe-area-inset-bottom,0px) + 216px);
+ max-width:min(52vw,260px);padding:6px 9px;font-size:11.5px}
+.t3d-companion-bubble img{width:34px;height:34px}
+.t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 238px);font-size:11.5px;padding:5px 11px}
+.t3d-help{display:none}
+/* prison: compact bottom sheet, scene + bars stay visible */
+.t3d-prison{bottom:calc(env(safe-area-inset-bottom,0px) + 128px);
+ width:min(340px,78vw);padding:9px 12px 11px;border-width:2px;border-radius:16px}
+.t3d-prison b{font-size:15px}
+.t3d-prison p{margin:3px 0;font-size:12px;line-height:1.35}
+.t3d-prison-time{font-size:15px!important}
+.t3d-prison-pay{padding:9px 10px;font-size:13.5px;border-radius:999px}
+/* in prison hide every non-essential HUD element */
+.t3d-overlay.t3d-in-prison .t3d-quickbar,
+.t3d-overlay.t3d-in-prison .t3d-love-btn,
+.t3d-overlay.t3d-in-prison .t3d-punch-btn,
+.t3d-overlay.t3d-in-prison .t3d-weapon-btn,
+.t3d-overlay.t3d-in-prison .t3d-radio-hud,
+.t3d-overlay.t3d-in-prison .t3d-companion-bubble,
+.t3d-overlay.t3d-in-prison .t3d-dest-btn,
+.t3d-overlay.t3d-in-prison .t3d-nav-label,
+.t3d-overlay.t3d-in-prison .t3d-face-btn{display:none!important}
+@media (max-width:480px){
+ .t3d-hud{max-width:28vw}
+ .t3d-wanted{width:min(280px,66vw)}
+ .t3d-prison{width:min(320px,80vw);bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
+}
+/* v110 cloud fix: minimap/steal/radio never overlap */
+.t3d-minimap{width:56px;height:56px}
+.t3d-steal-btn{left:auto;right:8px;transform:none;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 218px);
+ max-width:44vw;padding:8px 11px;font-size:12px}
+.t3d-radio-hud{width:min(64vw,340px);bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+.t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+.t3d-joy,.t3d-btns{z-index:18}

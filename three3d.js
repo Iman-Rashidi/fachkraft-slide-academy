@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v109 — Three.js third-person prototype.
+/* IHK Security Life Sim v110 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -10,7 +10,7 @@ var DEFAULT_AVATAR={hair:"short",hairColor:"#17120e",beard:true,beardColor:"#241
    uploaded reference (1000306774): oversized egg head with blue band,
    slate-blue uniform, gold epaulettes/cuffs/buckle, chest pockets + tie,
    big pale C-hands, segmented shin guards, big rounded blue shoes. */
-var SECURITY103={scale:1.62,headScale:1.95,blue:0x2f4d7d,darkBlue:0x243d66,gold:0xd9a441,paleHand:0xf3e3d3,partnerSameScale:true};
+var SECURITY103={scale:1.38,headScale:1.18,blue:0x2f4d7d,darkBlue:0x243d66,gold:0xd9a441,paleHand:0xf3e3d3,partnerSameScale:true};
 var HAIR_STYLES=["short","buzz","mohawk","bald"];
 var SKINS=["#f2c9a4","#e0ac7e","#c98e64","#a06a42","#6f4527"];
 var UNIFORMS=["#2f4d7d","#243d66","#37598c","#1f3557","#2b4a73"]; /* v107 blue uniform shades */
@@ -28,7 +28,7 @@ var APT107=ApartmentV107?{exit:ApartmentV107.EXIT,bounds:ApartmentV107.BOUNDS,
  fixtures:ApartmentV107.FIXTURES,validate:ApartmentV107.validate}:
  {exit:{x:0,z:6.6,interact:{x:0,z:5.9,r:1.7},thresholdZ:6.35,doorHalf:0.65},
   bounds:{minX:-6.2,maxX:6.2,minZ:-4.6,maxZ:6.45},fixtures:[],validate:function(){return{ok:false,errors:["module missing"]};}};
-/* v109 scene architecture: ApartmentScene and CityScene are separate
+/* v110 scene architecture: ApartmentScene and CityScene are separate
    THREE.Scene instances behind ONE WebGLRenderer. Only the active scene
    is rendered/updated; academy + prison belong to CityScene. Player,
    companion, outfit, mission and progress objects are never recreated
@@ -932,7 +932,7 @@ var CITIZEN_SCENARIOS={
          ["بگو چیزی مهمی نبود و برو","Sagen, es war nichts, und gehen",0,"اطلاعات پزشکی و حادثه مهم است.","Medizinische Infos sind wichtig."],
          ["تشخیص قطعی پزشکی بده","Sichere Diagnose stellen",0,"تشخیص وظیفه پزشک است، نه نگهبان.","Diagnose ist Arztsache."]]}]}
 };
-var BOUNDS={apartment:APT107.bounds,city:{minX:CITY_BOUNDS.minX,maxX:CITY_BOUNDS.maxX,minZ:CITY_BOUNDS.minZ,maxZ:CITY_BOUNDS.maxZ},academy:{minX:99.8,maxX:112.2,minZ:-4.6,maxZ:5.8},prison:{minX:116.4,maxX:123.6,minZ:-4.6,maxZ:5.8}};
+var BOUNDS={apartment:APT107.bounds,city:{minX:CITY_BOUNDS.minX,maxX:CITY_BOUNDS.maxX,minZ:CITY_BOUNDS.minZ,maxZ:CITY_BOUNDS.maxZ},academy:{minX:99.8,maxX:112.2,minZ:-4.6,maxZ:5.8},prison:{minX:116.6,maxX:123.4,minZ:-4.4,maxZ:3.35} /* v110 walk inside, behind bars z=3.8 */};
 /* Pure movement physics (unit-testable without a browser).
    v107 urgent visibility fix: a corrupt/NaN y, vy, dt, heading or camera
    yaw must never leave the officer below the floor, invisible with only
@@ -1434,10 +1434,11 @@ function updateWantedBanner(){
   b.hidden=false;
   var escapePct=Math.min(100,Math.round(w.escape/(7+w.stars*1.5)*100));
   var catchPct=Math.round(w.catchMeter*100);
-  b.innerHTML="<b>🚨 تحت تعقیب "+wantedStarsText(w.stars)+" · <span dir='ltr'>Gesucht "+w.stars+"/5</span></b>"+
-   "<small>"+lv.equipmentFa+"<br><span dir='ltr'>"+lv.equipmentDe+"</span></small>"+
-   "<span class='t3d-wanted-bars'><i class='escape' style='width:"+escapePct+"%'></i></span>"+
-   "<small>فرار/مخفی شدن "+escapePct+"٪ · Flucht "+escapePct+"% · دستگیری "+catchPct+"٪ · Festnahme "+catchPct+"%</small>";
+  /* v110 compact: stars + police count + escape/catch in ONE line */
+  b.innerHTML="<b>🚨 "+wantedStarsText(w.stars)+" "+w.stars+"/5 · 👮"+lv.police+"</b>"+
+   "<small>فرار "+escapePct+"٪ · دستگیری "+catchPct+"٪</small>"+
+   "<span class='t3d-wanted-bars'><i class='escape' style='width:"+escapePct+"%'></i></span>";
+  if(S.ov)S.ov.classList.toggle("t3d-in-prison",w.phase==="prison");
 }
 function startSiren(){
   if(!S||S.siren)return;
@@ -1877,7 +1878,7 @@ function openCityMissionQuestion(id){
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
 }
 
-/* v109 audit fix: mall mission is playable — de-escalation decision
+/* v110 audit fix: mall mission is playable — de-escalation decision
    (wrong = retry, no XP loss), then incident report, only then reward.
    Arriving at the mall alone never pays. */
 function openMallMission(){
@@ -2328,7 +2329,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v109</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v110</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -2358,8 +2359,7 @@ function open(){
    '<button type="button" data-car="exit">🚪 پیاده شو<small>Aussteigen</small></button></div>' +
    '<div class="t3d-wanted" hidden role="status" aria-label="ستاره تحت تعقیب پلیس"></div>'+
    '<div class="t3d-prison" hidden role="dialog" aria-label="زندان پلیس RP"><b>⛓️ زندان پلیس RP · <span dir="ltr">RP-Gefängnis</span></b>'+
-   '<p>شما و همراهتان پشت میله‌ها هستید. دست‌ها بسته است تا زمان تمام شود یا جریمه بدهید.<br><small>Ihr seid hinter Gittern. Warten oder Strafe zahlen.</small></p>'+
-   '<p class="t3d-prison-time"></p><p class="t3d-prison-balance"></p>'+
+   '<p class="t3d-prison-time"></p><p class="t3d-prison-balance"></p><p>🕹️ با جوی‌استیک داخل زندان راه بروید · Im Gefängnis gehen</p>'+
    '<button type="button" class="t3d-prison-pay">💵 پرداخت جریمه $50 و آزادی · $50 zahlen und frei</button></div>'+
    '<div class="t3d-hearts" aria-hidden="true"></div>'+
    '<button type="button" class="t3d-dest-btn">🧭 هدف · Ziel</button>'+
@@ -2974,11 +2974,11 @@ function applyEnv3D(){
   S.scene.background=new T.Color(e.sky[0],e.sky[1],e.sky[2]);
   if(S.scene.fog){S.scene.fog.color.copy(S.scene.background);
     S.scene.fog.near=e.fogNear;S.scene.fog.far=e.fogFar;}
-  if(S.sun)S.sun.intensity=e.sun;
-  if(S.hemi)S.hemi.intensity=0.9+e.ambient*1.1;
-  if(S.amb)S.amb.intensity=Math.max(0.55,e.ambient); /* faces readable */
+  if(S.sun)S.sun.intensity=Math.max(1.9,e.sun); /* v110 bright city */
+  if(S.hemi)S.hemi.intensity=Math.max(2.1,0.9+e.ambient*1.1);
+  if(S.amb)S.amb.intensity=Math.max(1.0,e.ambient); /* faces readable */
   if(S.renderer&&S.renderer.toneMappingExposure!=null)
-    S.renderer.toneMappingExposure=1.35+e.dayF*0.5;
+    S.renderer.toneMappingExposure=Math.max(1.8,1.35+e.dayF*0.5);
   (S.cityLamps||[]).forEach(function(m){m.emissiveIntensity=0.25+e.lamp*1.8;});
   if(S.rain){S.rain.visible=!!e.rain&&S.p.zone==="city";
     if(S.rain.visible){S.rain.position.set(S.p.x,0,S.p.z);
@@ -3023,7 +3023,7 @@ function init3D(){
   renderer.setPixelRatio(pr);renderer.shadowMap.enabled=!S.safe3d;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.85;}
   S.stage.appendChild(renderer.domElement);S.renderer=renderer;
-  /* v109: two independent scenes, ONE renderer (created above).
+  /* v110: two independent scenes, ONE renderer (created above).
      `scene` is only the current build target; S.scene is the active
      scene and is the only one passed to renderer.render(). */
   var apartmentScene=new T.Scene();apartmentScene.name="ApartmentScene";
@@ -3831,6 +3831,39 @@ function init3D(){
         for(var bl=0;bl<3;bl++)pbox(b.x-b.w/2+1.6+bl*2.8,2.6+bl*0,b.z+b.d/2+0.45,2.0,0.14,0.9,0x9aa0a6,0.8,0.1);
       }
     });
+    /* v110 physical buildings: dark plinth, corner pillars, accent
+       parapet, framed glass entrance + canopy, side windows, big sign —
+       every registry building reads as a solid physical building. */
+    CITY_BUILDINGS.forEach(function(b){
+      if(b.open)return;
+      var acc=b.accent||0xc9a227,zf=b.z+b.d/2;
+      pbox(b.x,0.22,b.z,b.w+0.7,0.44,b.d+0.7,0x2e333b,0.9,0.05); /* plinth */
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(cn){
+        pbox(b.x+cn[0]*(b.w/2-0.14),b.h/2,b.z+cn[1]*(b.d/2-0.14),0.34,b.h,0.34,0x232830,0.75,0.15);});
+      pbox(b.x,b.h+0.32,b.z,b.w+0.75,0.22,b.d+0.75,acc,0.55,0.2); /* parapet */
+      pbox(b.x,2.42,zf+0.32,2.7,0.16,0.85,acc,0.5,0.25);          /* canopy */
+      pbox(b.x-1.05,1.15,zf+0.1,0.18,2.3,0.18,0x232830,0.6,0.3);
+      pbox(b.x+1.05,1.15,zf+0.1,0.18,2.3,0.18,0x232830,0.6,0.3);
+      glowBox(b.x,1.15,zf+0.08,1.75,2.15,0.07,0x7fc6e8,0.35);    /* glass door */
+      for(var sw2=0;sw2<2;sw2++)for(var sr=0;sr<2;sr++){
+        var sy=1.8+sr*1.6;if(sy>b.h-0.6)continue;
+        pbox(b.x-b.w/2-0.04,sy,b.z-1+sw2*2,0.06,0.95,0.85,0x9fc6e8,0.15,0.35);
+        pbox(b.x+b.w/2+0.04,sy,b.z-1+sw2*2,0.06,0.95,0.85,0x9fc6e8,0.15,0.35);}
+      if(b.existing)sign2(b.x,b.h+0.95,zf+0.2,(b.de+" · "+b.fa),Math.min(7.5,b.w+1));
+      /* v110 street life: trees, planters, bench, awning stripes */
+      [-1,1].forEach(function(sd){
+        var tx=b.x+sd*(b.w/2+0.9);
+        pcyl(tx,0.75,zf+1.5,0.13,1.5,0x5a4632);
+        var crown=new T.Mesh(new T.SphereGeometry(0.85,14,11),pbr(0x2e7d46,0.9,0));
+        crown.position.set(tx,2.05,zf+1.5);crown.castShadow=true;scene.add(crown);
+        pbox(b.x+sd*2.1,0.32,zf+0.85,1.15,0.64,0.55,0x6b4a2f,0.85,0);
+        glowBox(b.x+sd*2.1,0.72,zf+0.85,1.0,0.22,0.42,0x3f9e57,0.25);
+      });
+      pbox(b.x-b.w/2+1.2,0.48,zf+1.7,1.9,0.13,0.55,0x8a6a4a,0.85,0);
+      pbox(b.x-b.w/2+0.45,0.24,zf+1.7,0.14,0.48,0.5,0x333333,0.7,0.2);
+      pbox(b.x-b.w/2+1.95,0.24,zf+1.7,0.14,0.48,0.5,0x333333,0.7,0.2);
+      for(var aw=0;aw<5;aw++)pbox(b.x-1.6+aw*0.8,2.62,zf+0.55,0.72,0.08,1.0,aw%2?0xffffff:acc,0.8,0);
+    });
     cityColliders().forEach(function(c){colliders.push(c);});
     /* ---- wardrobe & equipment clearly visible in the house ---- */
     (function wardrobeEquipment(){
@@ -4033,7 +4066,7 @@ function applyChibi103(T,mat,ch,isPartner){
   [ch.armL,ch.armR].forEach(function(a){a.scale.set(1.30,1,1.30);});
   [ch.legL,ch.legR].forEach(function(l){l.scale.set(1.32,1,1.32);});
   ch.headG.scale.setScalar(SECURITY103.headScale);          /* oversized egg head */
-  ch.headG.position.y+=0.10;
+  ch.headG.position.y+=0.03; /* v110 natural head, not huge */
   if(isPartner){
     ch.torso.scale.x*=0.86; /* feminine narrower shoulders/waist vs officer */
     [ch.armL,ch.armR].forEach(function(a){a.scale.set(1.08,1,1.08);});
