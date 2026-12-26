@@ -1,5 +1,5 @@
 "use strict";
-/* v69 officer house: realistic rooms cropped from the generated luxury
+/* v70 officer house: realistic rooms cropped from the generated luxury
    villa sheet, furniture/decorations bought with fictional game euro
    earned from XP/answers, room upgrades, placement and rest energy. */
 (function(){
@@ -198,7 +198,7 @@ function studyHtml(){
 }
 function summaryHtml(){
  return `<section class="wallet-panel house-panel" dir="rtl" aria-label="خانه افسر">
- <h3>خانه من · <span dir="ltr">Mein Haus v69</span></h3>
+ <h3>خانه من · <span dir="ltr">Mein Haus v70</span></h3>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  <p>سطح خانه: <b>${houseLevel()} از ۴</b> · آسایش: <b>${comfort()}</b> ·
  وسایل خریده‌شده: <b>${h.owned.length} از ${FURN.length}</b></p>
@@ -213,7 +213,7 @@ function open(){
  const placed=FURN.filter(f=>h.placed[r.id].includes(f.id));
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="خانه افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>خانه من v69 · <span dir="ltr">Mein Haus</span></b>
+ <div class="gf-col-top"><b>خانه من v70 · <span dir="ltr">Mein Haus</span></b>
  <button class="gf-col-x" onclick="GameHouse.close()" aria-label="بستن">✕</button></div>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  <p class="wallet-balance">موجودی پول بازی: <b dir="ltr">${fmt(balance())}</b>

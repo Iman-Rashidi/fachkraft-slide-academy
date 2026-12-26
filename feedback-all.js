@@ -157,7 +157,7 @@ function idCardHtml(s){
  const medalHtml=earned.length?earned.map(m=>`<span class="id-medal">${medalImg(m,38)}<small>${m.fa.split(" · ")[0]}</small></span>`).join("")
   :`<span class="id-medal locked-medal">${medalImg(MEDALS[0],38)}<small>مدال برنز با ۲۵۰ XP</small></span>`;
  return `<section class="officer-id-wrap" aria-label="کارت شناسایی افسر · Dienstausweis">
- <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v69</span></h3>
+ <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v70</span></h3>
  <p class="id-hint">کارت را با دست بکش تا ۳۶۰ درجه بچرخد و پشت آن دیده شود · <span dir="ltr">Karte ziehen: 360° drehen</span></p>
  <div class="officer-id-scene" data-angle="0" role="img" aria-label="کارت شناسایی بازی Iman Rashidi، ${s.level.name}، ${s.g.points} XP"
   onpointerdown="ProfileAvatar.idRotateStart(event,this)" onpointermove="ProfileAvatar.idRotateMove(event,this)"
@@ -274,7 +274,7 @@ function open(){
  XP کل دوره <b>${s.g.points}/۱۰۰۰</b> · 💶 حقوق بازی ${s.level.salary.toLocaleString("de-DE")} €/ماه (خیالی) · 👑 تاج ${s.g.crowns} · ⭐ ستاره ${s.g.stars} · جواب درست ${s.g.correct} · − ${s.g.minuses}<br>
  <small>درجه‌ها (گروهبان تا ژنرال تمام) فقط رتبه داخلی بازی‌اند، نه درجه نظامی رسمی و نه مدرک یا عنوان IHK. با XP، ستاره، تاج و مأموریت باز می‌شوند. سرعت نمره دانش نیست؛ اشتباه XP کم نمی‌کند و جریمه ندارد.</small></p>
  ${idCardHtml(s)}${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}${ladderHtml(s)}
- ${window.Participants?window.Participants.profileHtml():""}${window.DomainMastery?window.DomainMastery.html():""}${window.Missions?window.Missions.html():""}<h3>${gearMedal(34)} مدال‌ها و نشان‌ها</h3><div class="medal-row">${MEDALS.map(m=>`<span class="medal-chip ${m.test(s.g)?"":"locked-medal"}">${medalImg(m,58)}<small>${m.fa}</small></span>`).join("")}</div>
+ ${window.VirtualLife?window.VirtualLife.incomeHtml()+window.VirtualLife.boardHtml():""}${window.Participants?window.Participants.profileHtml():""}${window.DomainMastery?window.DomainMastery.html():""}${window.Missions?window.Missions.html():""}<h3>${gearMedal(34)} مدال‌ها و نشان‌ها</h3><div class="medal-row">${MEDALS.map(m=>`<span class="medal-chip ${m.test(s.g)?"":"locked-medal"}">${medalImg(m,58)}<small>${m.fa}</small></span>`).join("")}</div>
  <div class="gf-col-actions"><button onclick="ProfileAvatar.close()">بستن</button></div>
  </div></div>`;
 }
@@ -1013,7 +1013,7 @@ function summaryHtml(){
  ${energyHtml()}${equippedHtml()}${garageHtml()}
  <div class="wallet-actions">
  <button class="gf-col-btn" onclick="GameWallet.open()">فروشگاه بازی · Shop</button>
- <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v69 · Mein Haus</button>
+ <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v70 · Mein Haus</button>
  <button class="gf-col-btn" onclick="GameWallet.claimRest()">استراحت رایگان +۵۰ انرژی</button>
  <button class="gf-col-btn" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
  ${canSalary?"💶 حقوق ماهانه بازی +"+fmt(salaryAmount()):"✅ حقوق این ماه گرفته شد"}</button></div>
