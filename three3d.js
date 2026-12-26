@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v79 — Three.js third-person prototype.
+/* IHK Security Life Sim v80 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -92,7 +92,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v79</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v80</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
    '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span></div>'+
    '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
    '<button type="button" class="t3d-custom-btn">👤 ظاهر · Aussehen</button>'+
@@ -422,7 +422,7 @@ function init3D(){
   for(i=0;i<5;i++){cyl(52+i*6.5,1.7,7.6,0.09,3.4,0x333333);var lamp=new T.Mesh(new T.SphereGeometry(0.22,10,8),mat(0xffedb0));lamp.position.set(52+i*6.5,3.5,7.6);scene.add(lamp);
     cyl(54+i*6.5,0.7,-2.5,0.16,1.4,0x5a4632);var tree=new T.Mesh(new T.SphereGeometry(0.95,12,10),mat(0x2e7d46));tree.position.set(54+i*6.5,2.1,-2.5);tree.castShadow=true;scene.add(tree);}
 
-  /* ---- chic black-gold apartment detailing (v79) ---- */
+  /* ---- chic black-gold apartment detailing (v80) ---- */
   (function chic(){
     var gold=0xc9a227,black=0x141419,charcoal=0x23262e,cream=0xf2ead8;
     function emissiveBox(x,y,z,w,h,d,col,inten){
@@ -641,6 +641,27 @@ function buildCharacter(T,mat){
     limbSeg(elbow,0,0,0,0.27,0.052,0.042,av.uniform);               /* forearm */
     sph(elbow,0,-0.30,0.01,0.045,0.065,0.035,av.skin,0.62);         /* hand */
     if(side<0){var watch=cyl(elbow,0,-0.245,0,0.055,0.055,0.035,0x14181f,0.4);watch.rotation.x=0;}
+    /* German flag patch on the upper arm (v80, per reference image):
+       curved black-red-gold sleeve patch with gold border, wrapped on the
+       outer upper arm so it follows arm swing; added last so the elbow
+       child index used by the animator stays unchanged. */
+    try{
+      var fc=document.createElement("canvas");fc.width=256;fc.height=144;
+      var fx=fc.getContext("2d");
+      fx.fillStyle="#0a0a0a";fx.fillRect(0,0,256,48);
+      fx.fillStyle="#dd0000";fx.fillRect(0,48,256,48);
+      fx.fillStyle="#ffcc00";fx.fillRect(0,96,256,48);
+      fx.fillStyle="rgba(0,0,0,0.16)";for(var fy=6;fy<144;fy+=10)fx.fillRect(0,fy,256,2); /* fabric weave */
+      fx.strokeStyle="#c9a227";fx.lineWidth=10;fx.strokeRect(5,5,246,134);
+      var ftex=new T.CanvasTexture(fc);ftex.encoding=T.sRGBEncoding;ftex.anisotropy=8;
+      var thetaC=side>0?Math.PI/2:-Math.PI/2,thetaLen=1.6;
+      var flag=new T.Mesh(
+        new T.CylinderGeometry(0.068,0.066,0.062,24,1,true,thetaC-thetaLen/2,thetaLen),
+        new T.MeshStandardMaterial({map:ftex,roughness:0.85,metalness:0,
+          polygonOffset:true,polygonOffsetFactor:-2}));
+      flag.position.set(0.015*side,-0.115,0);flag.castShadow=true;
+      flag.name="german-flag-patch";pivot.add(flag);
+    }catch(e){}
     return pivot;
   }
   function leg(side){
@@ -670,7 +691,7 @@ function render3D(dt){
   ch.g.position.set(p.x,Math.max(p.sitting?baseY:0,p.y)+(crouch?-0.34:0),p.z);
   ch.g.rotation.y=p.heading;
   ch.g.rotation.x=p.pose==="lie"&&p.sitting?-Math.PI/2.15:0;
-  /* Mature realistic animation (v79): blended walk/run/sprint gait with
+  /* Mature realistic animation (v80): blended walk/run/sprint gait with
      knee lift in swing-through, elbow drive, hip roll/yaw, counter-rotating
      torso, head stabilisation, landing dip, jump/fall pose, idle weight
      shift and breathing. All joints damped — no snapping, not childish. */
@@ -774,6 +795,12 @@ function render2D(){
   c.fillStyle=S.avatar.uniform;c.beginPath();c.arc(0,0,scale*0.34,0,7);c.fill();
   c.fillStyle=S.avatar.skin;c.beginPath();c.arc(0,scale*0.1,scale*0.2,0,7);c.fill();
   c.fillStyle=S.avatar.hairColor;c.beginPath();c.arc(0,-scale*0.05,scale*0.2,Math.PI,0);c.fill();
+  /* German flag sleeve patches (v80) on both upper arms, 2D fallback */
+  [-1,1].forEach(function(sd){var px2=sd*scale*0.30,py2=-scale*0.10,pw=scale*0.13,ph=scale*0.045;
+    c.fillStyle="#0a0a0a";c.fillRect(px2-pw/2,py2,pw,ph);
+    c.fillStyle="#dd0000";c.fillRect(px2-pw/2,py2+ph,pw,ph);
+    c.fillStyle="#ffcc00";c.fillRect(px2-pw/2,py2+ph*2,pw,ph);
+    c.strokeStyle="#c9a227";c.lineWidth=1;c.strokeRect(px2-pw/2,py2,pw,ph*3);});
   c.restore();
   if(S.tapTarget){c.strokeStyle="#f5d76e";c.lineWidth=3;c.beginPath();
     c.arc(ox+S.tapTarget.x*scale,oy+S.tapTarget.z*scale,14,0,7);c.stroke();}
@@ -825,7 +852,7 @@ function claimWorldReward(key,xp,euro,domain,fa,de){
   if(givenEuro)parts.push("+"+walletFmt(givenEuro));
   return {xp:givenXp,euro:givenEuro,msg:parts.length?(" · جایزه: "+parts.join(" · ")):""};
 }
-/* ---------- training armory + optional shooting range (v79) ----------
+/* ---------- training armory + optional shooting range (v80) ----------
    Integrated from the uploaded house/range prototype: armory cabinet in the
    apartment, buy/select/sell training guns, 60s moving-target canvas range
    with ADS zoom, reload, spare mags, recoil/flash/shells and sounds.
@@ -1113,7 +1140,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v79 · کاراکتر قابل‌کنترل · آپارتمان و شهر · جوی‌استیک · 3D-Welt · Third-Person</button>';
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v80 · کاراکتر قابل‌کنترل · آپارتمان و شهر · جوی‌استیک · 3D-Welt · Third-Person</button>';
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,openArmory:openArmory};
 window.openThree3D=open;

@@ -1,3 +1,8 @@
+## v80 — German Flag Sleeve Patch
+
+- German flag patch (black-red-gold, gold border) added on both upper arms of the 3D character, curved around the outer sleeve so it follows arm swing/animation; placement/colours per the reference image (procedural canvas texture, reference image itself not embedded). Also drawn on both arms in the 2D offline fallback and in standalone `ihk-wohnung-3d.html`.
+- Version/cache bumped to v80; storage keys unchanged so progress/avatar/rewards are preserved. Not yet phone-verified.
+
 ## v79 — House Armory + Optional Shooting Range (uploaded prototype integrated)
 
 - Uploaded house/range HTML inspected safely (24,640 bytes; only external ref Three.js r128 CDN; no other network calls found). Its features integrated into the existing 3D overlay, preserving joystick/camera/RUN/JUMP/CROUCH/SIT/ACT, real face photo, natural character/environment and storage keys.
