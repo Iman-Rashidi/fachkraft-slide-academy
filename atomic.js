@@ -1,5 +1,5 @@
 "use strict";
-/* Atomic Skills v56 (v3.0) + Zusatzfragen.
+/* Atomic Skills v57 (v3.0) + Zusatzfragen.
    7-step flow: 1 Diagnostic, 2 Single Skill, 3 Contrast, 4 Rapid Decision,
    5 Speak -> Edit -> Template -> Write, 6 Transfer, 7 Interleaved Timed.
    Zusatzfragen are separate from the 51 past-paper tasks. Local mode. */
@@ -23,7 +23,7 @@ let V={view:"home",skill:null,step:1,extra:null,reveal:0,result:null,rapidDone:{
 const wrap=()=>document.getElementById("gameWrap");
 function fa(t){return `<div class="mc-fa" dir="rtl"><b>ترجمه ساده:</b> ${esc(t)}</div>`;}
 function de(t){return `<div class="mc-de" dir="ltr">${esc(t)}</div>`;}
-function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🧠 ATOMIC SKILLS v56 · ${esc(t)}</h2><p><span class="mc-local">حالت محلی · Local</span> سطح کمک L${S.level}</p></div>`;}
+function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🧠 ATOMIC SKILLS v57 · ${esc(t)}</h2><p><span class="mc-local">حالت محلی · Local</span> سطح کمک L${S.level}</p></div>`;}
 function home(){V.view="home";wrap().innerHTML=head("مهارت‌های اتمی + سؤال اضافه")+
 `<div class="mc-card"><p>مسیر ۷ مرحله‌ای: تشخیص ← یک مهارت ← تضاد ← تصمیم سریع ← گفتن/ویرایش/قالب/نوشتن ← انتقال ← مرور درهم‌تنیده زمان‌دار.</p>
 <button class="mc-btn" onclick="atomicWeekly()">📅 خلاصه هفتگی فارسی</button> <button class="mc-btn" onclick="atomicDashboard()">🗂 داشبورد FSRS</button> <button class="mc-btn" onclick="atomicInterleaved()">⏱ آزمون درهم‌تنیده</button> <button class="mc-btn" onclick="atomicFullExam(60)">📝 شبیه‌سازی Verhalten ۶۰</button> <button class="mc-btn" onclick="atomicFullExam(90)">📝 شبیه‌سازی Recht ۹۰</button></div>

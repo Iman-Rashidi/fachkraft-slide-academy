@@ -1,5 +1,5 @@
 "use strict";
-/* Learning Loop v56 (v2.3) — state machine per question:
+/* Learning Loop v57 (v2.3) — state machine per question:
    WHY -> SCENARIO -> VOCAB -> LAB -> ATTEMPT1 (hint only, no full answer)
    -> DIAGNOSTIC (user chooses root cause) -> REMEDIATION by cause
    -> GRADUAL REVEAL beginner/exam/pro (max 3 new terms, FA gloss)
@@ -31,14 +31,14 @@ const CAUSES=[["CONCEPT","مفهوم را نفهمیدم"],["VOCABULARY","کلم
 let V={qid:null,stage:"WHY",attempt:0,result:null,cause:null,reveal:0,transfer:null,retries:0};
 const wrap=()=>document.getElementById("gameWrap");
 const q=()=>window.MICRO_QUESTIONS.find(x=>x.id===V.qid);
-function head(){return `<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v56 · Aufgabe ${q()?q().num:""}</h2>
+function head(){return `<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v57 · Aufgabe ${q()?q().num:""}</h2>
 <p><span class="mc-local">حالت محلی · Local — Supabase وصل نیست</span> سطح کمک: <b>L${S.level}</b> · قبولی پیاپی ${S.scaffold.passes}/3 · ناکامی پیاپی ${S.scaffold.failures}/2</p>
 <p dir="ltr" style="font-size:.85rem">WHY → SCENARIO → VOCAB → LAB → ATTEMPT → DIAGNOSTIC → REMEDIATION → REVEAL → TRANSFER</p></div>`;}
 function fa(t){return `<div class="mc-fa" dir="rtl"><b>ترجمه ساده:</b> ${esc(t)}</div>`;}
 function de(t){return `<div class="mc-de" dir="ltr">${esc(t)}</div>`;}
 function actions(back,next,label){return `<div class="mc-actions">${back?`<button class="mc-btn ghost" onclick="loopGo('${back}')">⬅ قبلی</button>`:`<button class="mc-btn ghost" onclick="loopHome()">فهرست</button>`}${next?`<button class="mc-btn" onclick="loopGo('${next}')">${label||"بعدی ➡"}</button>`:""}</div>`;}
 window.loopGo=s=>{V.stage=s;render();window.scrollTo(0,0);};
-function loopHome(){V.qid=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v56</h2>
+function loopHome(){V.qid=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v57</h2>
 <p>اول «چرا»، بعد سناریو و کلمه در متن، تلاش اول فقط راهنما (بدون جواب کامل)، تشخیص ریشه خطا با انتخاب خودت، درمان همان علت، آشکارسازی تدریجی و در پایان انتقال مستقل به محیط جدید.</p>
 <p><span class="mc-local">حالت محلی · حداکثر ۲ بار تلاش مجدد · ۳ قبولی = سطح کمک کمتر، ۲ ناکامی = کمک بیشتر</span></p></div>`+
 window.MICRO_QUESTIONS.filter(x=>x.status==="COMPLETE").map(x=>`<button class="mc-q" onclick="loopOpen('${x.id}')"><b>Aufgabe ${x.num}</b> · ${esc(x.op)} · ${x.points} Punkte · انتقال: ${esc(TRANSFER[x.id].env)}<br><span dir="ltr">${esc(x.promptDe)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(x.promptFa)}</small></button>`).join("")+"</div>";}

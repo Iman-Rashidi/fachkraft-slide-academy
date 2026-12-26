@@ -151,3 +151,45 @@
  .hk-table{height:318px;min-height:318px}.hk-table.qmode{height:258px;min-height:258px}
  .hk-scenario-img{display:none}
 }
+/* v57 one-screen phone: compact strip, no overlap, hand visible */
+.hk-wrap{padding:2px 2px 10px}
+.hk-topstrip{padding:5px 9px;margin-bottom:4px;font-size:.86rem;border-radius:10px}
+.hk-score{flex-wrap:nowrap!important;gap:4px;margin:0 0 4px}
+.hk-score .hk-chip{flex:1 1 0;min-width:0;padding:4px 2px;font-size:.74rem;line-height:1.25;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-score .hk-chip b{display:inline;font-size:.86rem}
+.hk-score .hk-chip small{display:inline;font-size:.7rem}
+.hk-score .trump-chip{flex:1.5 1 0}
+.hk-badge.trump,.hk-badge.team{display:none!important}
+.hk-table{height:min(40vh,308px);min-height:268px;border-width:6px;border-radius:34px;padding:8px 6px}
+.hk-table.qmode{height:238px;min-height:238px}
+.hk-seat.top{top:4px}.hk-seat.bottom{bottom:3px}
+.hk-seat.left{left:1px;top:50%}.hk-seat.right{right:1px;top:50%}
+.hk-avatar{width:30px;height:30px;font-size:1rem}
+.hk-seat .who{font-size:.74rem;padding:2px 7px}
+.hk-back{width:17px;height:25px;margin-inline-start:-8px}
+.hk-center{inset:56px 44px 40px}
+.hk-table.qmode .hk-center{inset:50px 42px 36px}
+.hk-trick{width:150px;height:150px}
+.hk-played{width:56px;height:80px;padding:4px}
+.hk-played b{font-size:1rem}.hk-played small{font-size:.6rem}
+.hk-deck{left:10px;bottom:38px;width:36px;height:54px}
+.hk-msg{padding:6px 9px;margin:4px 0;line-height:1.55;font-size:.92rem;border-radius:11px}
+.hk-rule{padding:6px 9px;margin:4px 0;line-height:1.55;font-size:.9rem}
+.hk-handlabel{margin:2px 0 0;font-size:.92rem}
+.hk-hand{padding:10px 4px 4px;min-height:0}
+.hk-card{flex:0 0 62px;height:94px;margin-inline-start:-12px;padding:6px}
+.hk-card b{font-size:1.25rem}
+.hk-bottombar{position:static;margin-top:6px;padding:0;gap:6px;background:transparent}
+.hk-bottombar .hk-btn{min-height:46px;padding:6px;font-size:.98rem}
+.hk-actions{position:static}
+@media(max-width:480px){
+ .hk-table{height:min(39vh,296px);min-height:262px}
+ .hk-table.qmode{height:232px;min-height:232px}
+ .hk-center{inset:54px 40px 38px}
+ .hk-trick{width:144px;height:144px}.hk-played{width:54px;height:78px}
+ .hk-card{flex-basis:60px;height:92px}
+}
+@media(max-height:700px){
+ .hk-table{height:252px;min-height:252px}.hk-table.qmode{height:218px;min-height:218px}
+ .hk-card{height:86px}
+}
