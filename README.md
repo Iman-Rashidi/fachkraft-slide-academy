@@ -1,3 +1,9 @@
+## v78 — Real Face Photo + Natural 3D
+
+- `face.js` defines `window.FACE` (uploaded 280x294 face photo) loaded before `three3d.js`; standalone `ihk-wohnung-3d.html` embeds it — share carefully, it contains a personal face photo.
+- Curved sphere-shell face with source UV mapping (centre 130,135; scales 115/145), canvas feathered edges blending into skin, procedural face fallback if photo fails. Controls preserved (joystick, camera swipe, tap-floor + face view in standalone).
+- Realistic proportions/materials, ACES lighting, soft shadows, wood/wall/rug canvas textures.
+
 ## v77 — Natural 3D Officer + Apartment Lighting/Textures
 
 Procedural Three.js officer rebuilt with natural proportions: tapered torso, segmented arms/legs with hands and boots, detailed face (eye whites/iris/pupil/highlight, lids, brows, nose, lips, ears, cheekbones), layered hair and salt-and-pepper jaw beard, SECURITY chest patch, epaulettes, radio with antenna, belt pouches and watch. Apartment gained procedural canvas textures (wood-plank floor, subtle wall, patterned rug), warm ceiling/desk point lights with emissive shades, window fill light, ACES tone mapping, skirting boards and picture frames. Standalone `ihk-wohnung-3d.html` regenerated with the same character/scene (tap-floor walk and face view kept). Storage keys unchanged so saved progress/avatar survive. Not yet phone-verified.

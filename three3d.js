@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v77 — Three.js third-person prototype.
+/* IHK Security Life Sim v78 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -83,7 +83,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v77</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v78</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
    '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span></div>'+
    '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
    '<button type="button" class="t3d-custom-btn">👤 ظاهر · Aussehen</button>'+
@@ -416,16 +416,22 @@ function buildCharacter(T,mat){
   sph(headG,0.062,0.10,0.085,0.045,0.04,0.04,av.skin,0.62);
   sph(headG,-0.118,0.16,0,0.022,0.04,0.032,av.skin,0.65);           /* ears */
   sph(headG,0.118,0.16,0,0.022,0.04,0.032,av.skin,0.65);
-  var nose=sph(headG,0,0.135,0.122,0.026,0.045,0.035,av.skin,0.6);nose.rotation.x=0.25;
-  sph(headG,0,0.095,0.128,0.034,0.018,0.02,av.skin,0.6);            /* nose base */
-  var lips=sph(headG,0,0.045,0.108,0.042,0.014,0.018,0x9a5a52,0.55);
+
+  /* Real face photo (window.FACE, 280x294) on a curved head shell.
+     Source UV mapping preserved from uploaded prototype: centre (130,135),
+     x scale 115, y scale 145 -> correct aspect, no stretched sticker.
+     Canvas feathering blends edges into procedural skin; fallback = procedural face. */
+  var procFace=new T.Group();headG.add(procFace);
+  var nose=sph(procFace,0,0.135,0.122,0.026,0.045,0.035,av.skin,0.6);nose.rotation.x=0.25;
+  sph(procFace,0,0.095,0.128,0.034,0.018,0.02,av.skin,0.6);            /* nose base */
+  var lips=sph(procFace,0,0.045,0.108,0.042,0.014,0.018,0x9a5a52,0.55);
   [-0.048,0.048].forEach(function(x){
-    sph(headG,x,0.205,0.108,0.030,0.020,0.016,0xf4f1ea,0.35);       /* eye white */
-    sph(headG,x,0.205,0.121,0.0145,0.0145,0.008,0x3a2415,0.3);      /* iris */
-    sph(headG,x,0.205,0.128,0.007,0.007,0.004,0x0a0a0a,0.25);       /* pupil */
-    sph(headG,x+0.005,0.212,0.131,0.0035,0.0035,0.002,0xffffff,0.2);/* highlight */
-    var lid=sph(headG,x,0.222,0.106,0.032,0.010,0.014,av.skin,0.65);/* upper lid */
-    var brow=box(headG,x,0.252,0.112,0.062,0.013,0.016,av.hairColor,0.9);brow.rotation.z=x<0?-0.10:0.10;
+    sph(procFace,x,0.205,0.108,0.030,0.020,0.016,0xf4f1ea,0.35);       /* eye white */
+    sph(procFace,x,0.205,0.121,0.0145,0.0145,0.008,0x3a2415,0.3);      /* iris */
+    sph(procFace,x,0.205,0.128,0.007,0.007,0.004,0x0a0a0a,0.25);       /* pupil */
+    sph(procFace,x+0.005,0.212,0.131,0.0035,0.0035,0.002,0xffffff,0.2);/* highlight */
+    var lid=sph(procFace,x,0.222,0.106,0.032,0.010,0.014,av.skin,0.65);/* upper lid */
+    var brow=box(procFace,x,0.252,0.112,0.062,0.013,0.016,av.hairColor,0.9);brow.rotation.z=x<0?-0.10:0.10;
   });
   if(av.hair!=="bald"){
     var hair=sph(headG,0,0.235,-0.018,0.122,0.115,0.126,av.hairColor,0.92);
@@ -440,16 +446,50 @@ function buildCharacter(T,mat){
   }
   if(av.beard){
     /* salt-and-pepper jaw beard: layered spheres along jaw, mouth left visible */
-    sph(headG,0,0.005,0.055,0.095,0.075,0.085,av.beardColor,0.97);
-    sph(headG,-0.075,0.055,0.045,0.045,0.075,0.06,av.beardColor,0.97);
-    sph(headG,0.075,0.055,0.045,0.045,0.075,0.06,av.beardColor,0.97);
-    sph(headG,0,-0.035,0.075,0.065,0.05,0.055,av.beardColor,0.97);  /* chin */
-    sph(headG,-0.035,0.075,0.105,0.045,0.016,0.025,av.beardColor,0.97); /* moustache */
-    sph(headG,0.035,0.075,0.105,0.045,0.016,0.025,av.beardColor,0.97);
-    sph(headG,-0.045,-0.01,0.105,0.04,0.045,0.03,0x8a8a8a,0.97);    /* grey patches */
-    sph(headG,0.05,0.0,0.10,0.035,0.04,0.028,0x9a9a9a,0.97);
-    sph(headG,0,-0.055,0.085,0.045,0.03,0.03,0x7d7d7d,0.97);
+    sph(procFace,0,0.005,0.055,0.095,0.075,0.085,av.beardColor,0.97);
+    sph(procFace,-0.075,0.055,0.045,0.045,0.075,0.06,av.beardColor,0.97);
+    sph(procFace,0.075,0.055,0.045,0.045,0.075,0.06,av.beardColor,0.97);
+    sph(procFace,0,-0.035,0.075,0.065,0.05,0.055,av.beardColor,0.97);  /* chin */
+    sph(procFace,-0.035,0.075,0.105,0.045,0.016,0.025,av.beardColor,0.97); /* moustache */
+    sph(procFace,0.035,0.075,0.105,0.045,0.016,0.025,av.beardColor,0.97);
+    sph(procFace,-0.045,-0.01,0.105,0.04,0.045,0.03,0x8a8a8a,0.97);    /* grey patches */
+    sph(procFace,0.05,0.0,0.10,0.035,0.04,0.028,0x9a9a9a,0.97);
+    sph(procFace,0,-0.055,0.085,0.045,0.03,0.03,0x7d7d7d,0.97);
   }
+
+  (function addPhotoFace(){
+    if(typeof window==="undefined"||!window.FACE)return;
+    try{
+      var fg=new T.SphereGeometry(1,48,36,0.12,Math.PI-0.24,Math.PI*0.20,Math.PI*0.80);
+      var P=fg.attributes.position,U=fg.attributes.uv;
+      for(var i=0;i<P.count;i++)U.setXY(i,(130+P.getX(i)*115)/280,1-(135-P.getY(i)*145)/294);
+      var cv=document.createElement("canvas");cv.width=560;cv.height=588;
+      var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
+      var fm=new T.MeshStandardMaterial({map:tex,transparent:true,roughness:0.62,metalness:0,
+        emissive:0x2a2a2a,emissiveMap:tex,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});
+      var shell=new T.Mesh(fg,fm);shell.position.set(0,0.17,0.0015);shell.scale.set(0.1165,0.1465,0.1235);
+      shell.visible=false;shell.renderOrder=3;headG.add(shell);
+      var img=new Image();
+      img.onload=function(){
+        var c=cv.getContext("2d");c.clearRect(0,0,560,588);
+        try{c.filter="contrast(1.04) saturate(1.03) brightness(1.01)";}catch(e){}
+        c.drawImage(img,0,0,560,588); /* full 280x294 frame, aspect preserved */
+        try{c.filter="none";}catch(e){}
+        /* feather elliptical edges into skin underneath (no hard sticker rim) */
+        c.globalCompositeOperation="destination-in";
+        var gr=c.createRadialGradient(280,286,120,280,294,292);
+        gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(0.72,"rgba(0,0,0,1)");
+        gr.addColorStop(0.90,"rgba(0,0,0,0.55)");gr.addColorStop(1,"rgba(0,0,0,0)");
+        c.fillStyle=gr;c.save();c.translate(280,294);c.scale(0.92,1);c.translate(-280,-294);
+        c.fillRect(0,0,560,588);c.restore();
+        c.globalCompositeOperation="source-over";
+        tex.needsUpdate=true;shell.visible=true;procFace.visible=false;
+        if(S)S.facePhotoReady=true;
+      };
+      img.onerror=function(){shell.visible=false;procFace.visible=true;};
+      img.src=window.FACE;
+    }catch(e){procFace.visible=true;}
+  })();
   function arm(side){
     var pivot=new T.Group();pivot.position.set(0.27*side,0.54,0);torso.add(pivot);
     sph(pivot,0,0,0,0.085,0.09,0.085,av.uniform,0.85);              /* shoulder */
@@ -487,11 +527,18 @@ function render3D(dt){
   ch.g.position.set(p.x,Math.max(p.sitting?baseY:0,p.y)+(crouch?-0.34:0),p.z);
   ch.g.rotation.y=p.heading;
   ch.g.rotation.x=p.pose==="lie"&&p.sitting?-Math.PI/2.15:0;
-  var swing=p.moving?Math.sin(p.phase)*(S.input.run?0.85:0.6):0;
-  var idle=Math.sin(performance.now()/900)*0.04;
+  /* mature gait: counter arm/leg swing, hip bob+roll, breathing at idle */
+  var gait=p.moving?Math.sin(p.phase):0;
+  var swing=gait*(S.input.run?0.78:0.52);
+  var breathe=Math.sin(performance.now()/1400);
+  var idle=breathe*0.025;
+  ch.hips.position.y=0.96+(p.moving?Math.abs(Math.cos(p.phase))*(S.input.run?0.045:0.028):breathe*0.006);
+  ch.hips.rotation.z=p.moving?gait*0.045:0;
+  ch.torso.rotation.y=p.moving?-gait*0.10:Math.sin(performance.now()/3200)*0.03;
+  ch.torso.scale.set(1+breathe*0.008,1+breathe*0.012,1+breathe*0.010);
   if(p.sitting&&p.pose!=="lie"){ch.legL.rotation.x=-1.45;ch.legR.rotation.x=-1.45;ch.armL.rotation.x=-0.5;ch.armR.rotation.x=-0.5;}
   else if(crouch){ch.legL.rotation.x=-0.9;ch.legR.rotation.x=0.55;ch.armL.rotation.x=swing*0.5-0.3;ch.armR.rotation.x=-swing*0.5-0.3;ch.torso.rotation.x=0.32;}
-  else{ch.legL.rotation.x=swing;ch.legR.rotation.x=-swing;ch.armL.rotation.x=-swing*0.8+idle;ch.armR.rotation.x=swing*0.8-idle;ch.torso.rotation.x=p.moving&&S.input.run?0.16:0;}
+  else{ch.legL.rotation.x=swing;ch.legR.rotation.x=-swing;ch.armL.rotation.x=-swing*0.72+idle;ch.armR.rotation.x=swing*0.72-idle;ch.torso.rotation.x=p.moving&&S.input.run?0.16:0;}
   ch.armL.rotation.z=0.09;ch.armR.rotation.z=-0.09;
   ch.headG.rotation.y=p.moving?0:Math.sin(performance.now()/2400)*0.22;
   /* third-person camera */
@@ -533,7 +580,7 @@ function render2D(){
   c.fillText(p.sitting?"نشسته · Sitzen":(S.input.crouch?"چمباتمه · Hocken":S.input.run?"دویدن · Laufen":"راه رفتن · Gehen"),w/2,44);
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v77 · کاراکتر قابل‌کنترل · آپارتمان و شهر · جوی‌استیک · 3D-Welt · Third-Person</button>';
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v78 · کاراکتر قابل‌کنترل · آپارتمان و شهر · جوی‌استیک · 3D-Welt · Third-Person</button>';
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,nearestInteract:nearestInteract};
 window.openThree3D=open;
