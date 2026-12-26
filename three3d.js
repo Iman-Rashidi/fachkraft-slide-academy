@@ -2737,9 +2737,11 @@ function togglePanel(force){
    companionHtml()+
    "<div class='t3d-row'><button type='button' class='t3d-chip t3d-companion-talk'>صحبت کن · Sprich mit ihr</button></div>"+
    "<button type='button' class='t3d-chip t3d-done'>تمام · Fertig</button>";
+  p.querySelectorAll("[data-key='gender']").forEach(function(b){if(b.dataset.val===av.gender)b.classList.add("on");});
   p.querySelectorAll("[data-key]").forEach(function(b){b.addEventListener("click",function(){
     var k=b.dataset.key,v=b.dataset.val;
     if(k==="beard")v=v==="1";if(k==="height")v=parseFloat(v);
+    if(k==="gender"&&v==="female")S.avatar.beard=false;
     S.avatar[k]=v;saveAvatar(S.avatar);applyAvatar();togglePanel(true);
   });});
   p.querySelectorAll("[data-save]").forEach(function(b){b.addEventListener("click",function(){saveAvatar(S.avatar,b.dataset.save);toast("ظاهر ذخیره شد · Aussehen gespeichert");});});
@@ -4415,6 +4417,7 @@ function buildCharacter(T,mat){
   box(cuffs,0,0.055,0,0.035,0.035,0.025,0x8a97a3,0.35);
   cuffs.position.set(-0.255,0.02,0.04);cuffs.rotation.y=0.35;hips.add(cuffs);
   applyChibi103(T,mat,{g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR},false);
+  if(av.gender==="female"){hips.scale.x*=1.08;headG.scale.x*=0.96;}
   g.scale.setScalar(safeHeight(av.height)*SECURITY103.scale); /* v107 big officer, same scale as partner */
   /* v107 visibility: no frustum culling on animated scaled parts, every
      mesh opaque + double-sided (except the feathered photo face shell),
@@ -5162,7 +5165,8 @@ function render3D(dt){
   ch.hips.rotation.z=damp(ch.hips.rotation.z,A.move*gait*0.055+(1-A.move)*idleShift*0.02-A.turn*0.06*A.move,10);
   ch.hips.rotation.y=damp(ch.hips.rotation.y,A.move*gait*0.07,10);
   ch.torso.rotation.y=damp(ch.torso.rotation.y,-A.move*gait*0.11+(1-A.move)*Math.sin(performance.now()/3400)*0.035,9);
-  ch.torso.scale.set(1.22+breathe*0.010,1+breathe*0.010,1.15+breathe*0.016); /* v107 chunky chest */
+  var torsoWidth=S.avatar.gender==="female"?0.98:1.22;
+  ch.torso.scale.set(torsoWidth+breathe*0.010,1+breathe*0.010,(S.avatar.gender==="female"?1.02:1.15)+breathe*0.016); /* gender-specific torso silhouette */
   ch.armL.position.y=0.54+breathe*0.006*(1-A.move*0.5); /* shoulders rise with breath */
   ch.armR.position.y=0.54+breathe*0.006*(1-A.move*0.5);
   ch.headG.position.y=0.80+breathe*0.0035*(1-A.move); /* v107 big head raised */
