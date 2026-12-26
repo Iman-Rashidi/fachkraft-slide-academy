@@ -53,6 +53,10 @@ function render(){
 function renderModules(){
   $("#app").innerHTML=`<h1>${t("آموزش اسلایدی فاخ‌کرفت","Fachkraft Slide Academy")}</h1>
   <p class="sub">${t("فقط آموزش: اسلاید، توضیح فارسی/آلمانی، صدا و سؤال. ماژول‌ها به ترتیب باز می‌شوند.","Nur Lernen: Folien, Erklärung Persisch/Deutsch, Stimme und Fragen. Module öffnen sich der Reihe nach.")}</p>
+  <div class="card game-card"><b>${t("🎮 بخش جدا · بازی داستانی فاخ‌کرفت","🎮 Umgang mit Menschen · Deeskalation-Spiel")}</b>
+  <p>${t("همه ۱۵ مرحله برای کنترل و تست باز است؛ بدون قفل. ۱۵ مرحله امتحانی: Umgang mit Menschen و پرونده‌های مارکوس، کوین، تیمو، لنا، دکتر آرنولد، سوفیا، لوکاس، ویکتور، هانا و دنیس. نوار تنش را زیر ۲۰٪ بیاور؛ Herr Weber هر انتخاب را تحلیل می‌کند و در پایان نوشتن آلمانی با نمره و پاسخ مدل TOP می‌گیری.","Alle 15 Level sind für Kontrolle/Test freigeschaltet; keine Sperre. 15 Prüfungslevel: Umgang mit Menschen plus Marcus, Kevin, Timo, Lena, Dr. Arnold, Sophia, Lukas, Viktor, Hannah und Dennis. Spannung unter 20 % bringen; Herr Weber analysiert jede Entscheidung, danach deutsches Schreiben mit Punkten und TOP-Modellantwort.")}</p>
+  <div class="home-game-actions"><button class="act home-game-main" onclick="openGame()">${t("🎮 GAME · ورود به بازی و همه سناریوها","🎮 GAME · Spiel und alle Szenarien öffnen")}</button>
+  <button class="act home-mission-main" onclick="openMission()">${t("⭐ MISSION 01 · Streifendienst","⭐ MISSION 01 · Streifendienst")}</button></div></div>
   <div class="card voice-test"><b>${t("تست صدا","Stimmtest")}</b>
   <div class="voice"><button type="button" class="ghost" onclick="testVoice('fa')">🔊 تست فارسی</button>
   <button type="button" class="ghost" onclick="testVoice('de')">🔊 Deutsch testen</button>
@@ -62,9 +66,7 @@ function renderModules(){
   <p>${window.matchMedia("(display-mode: standalone)").matches?t("اپ نصب شده است.","App ist installiert."):t("برای دانلود روی گوشی نصب کن؛ آیکون جدا با شماره ۲ دارد.","Auf dem Handy installieren; eigenes Icon mit Nummer 2.")}</p>
   <button class="act" onclick="installApp()">${t("نصب اپ شماره ۲","App Nr. 2 installieren")}</button>
   <p class="sub">${t("اگر دکمه نصب نیامد: کروم ⋮ ← نصب برنامه؛ آیفون Safari ← اشتراک‌گذاری ← افزودن به صفحه اصلی.","Falls kein Installationsdialog: Chrome ⋮ → App installieren; iPhone Safari → Teilen → Zum Home-Bildschirm.")}</p></div>
-  <div class="card game-card"><b>${t("🎮 بخش جدا · بازی داستانی فاخ‌کرفت","🎮 Umgang mit Menschen · Deeskalation-Spiel")}</b>
-  <p>${t("۱۵ مرحله امتحانی: Umgang mit Menschen و پرونده‌های مارکوس، کوین، تیمو، لنا، دکتر آرنولد، سوفیا، لوکاس، ویکتور، هانا و دنیس. نوار تنش را زیر ۲۰٪ بیاور؛ Herr Weber هر انتخاب را تحلیل می‌کند و در پایان نوشتن آلمانی با نمره و پاسخ مدل TOP می‌گیری.","15 Prüfungslevel: Umgang mit Menschen plus Marcus, Kevin, Timo, Lena, Dr. Arnold, Sophia, Lukas, Viktor, Hannah und Dennis. Spannung unter 20 % bringen; Herr Weber analysiert jede Entscheidung, danach deutsches Schreiben mit Punkten und TOP-Modellantwort.")}</p>
-  <button class="act" onclick="openGame()">${t("ورود به بازی داستانی","Deeskalation-Spiel starten")}</button></div>`+
+`+
   MODULES.map((m,i)=>{
     const done=state.done.includes(m.id), un=moduleUnlocked(i), started=(state.max[m.id]||0)>0;
     return `<button class="mod" ${un?"":"disabled"} onclick="openMenu(${i})"><span class="ic">${i+1}</span>

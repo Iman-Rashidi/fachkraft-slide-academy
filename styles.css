@@ -131,3 +131,6 @@ button.wide{width:100%;margin:10px 0}.rub{display:flex;gap:10px;align-items:flex
 .voice-status.ok{border-color:#22c55e;color:#bbf7d0}
 .voice-status.error{border-color:#ef4444;color:#fecaca}
 .card.voice-test{border-color:#d4af37}
+
+/* v21 visible Game/Mission home actions */
+.home-game-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.home-game-actions .act{width:100%;min-height:58px;font-size:17px;line-height:1.5;box-shadow:0 0 0 2px rgba(212,175,55,.35),0 8px 24px rgba(0,0,0,.35)}.home-mission-main{background:#fff3c4!important}

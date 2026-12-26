@@ -1,5 +1,5 @@
 "use strict";
-/* Security Academy v20 — optimized cinematic 3D (CSS 3D + lightweight canvas), no external assets */
+/* Security Academy v21 — optimized cinematic 3D (CSS 3D + lightweight canvas), no external assets */
 const AKEY="security-academy-v20";
 let astate=JSON.parse(localStorage.getItem(AKEY)||"{}");
 astate.answers=astate.answers||{}; astate.vocab=astate.vocab||{}; astate.exams=astate.exams||[];
@@ -64,7 +64,7 @@ function academyPerformance(){const rows=aWeak().map(([t,s])=>`<div class="skill
 function speakText(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 window.openAcademy=openAcademy;window.academyVocab=academyVocab;window.academyLaw=academyLaw;window.academyScenarios=academyScenarios;window.academyExam=academyExam;window.answerAQuiz=answerAQuiz;window.nextAQuiz=nextAQuiz;window.academyInstructor=academyInstructor;window.academyPerformance=academyPerformance;window.speakText=speakText;window.astate=astate;window.asave=asave;
 
-/* Mission 01 Streifendienst v20 — core scenario, free German writing, intelligent correction */
+/* Mission 01 Streifendienst v21 — core scenario, free German writing, intelligent correction */
 astate.mission=astate.mission||{xp:0,best:0,attempts:0,medals:{}};
 const MRANKS=[[0,"Sicherheitsanwärter"],[80,"Sicherheitsmitarbeiter"],[160,"Senior Sicherheitsmitarbeiter"],[260,"Einsatzleiter"],[380,"Sicherheitsinspektor"],[520,"Chief Security Officer"]];
 const MDIFF=["1 واژگان و قانون","2 انتخاب پاسخ","3 مکالمه","4 نوشتن آزاد آلمانی","5 چند مشکل هم‌زمان","6 آزمون زمان‌دار IHK"];
@@ -113,4 +113,5 @@ ${warnings.length?`<div class="mission-alert"><b>تصحیح مربی:</b><br>${w
 <p><b>جاافتاده:</b> ${missing.join(" · ")||"هیچ‌کدام"}</p>
 <details open><summary>پاسخ مدل IHK</summary><p dir="ltr">Ich halte Eigenschutz und Sicherheitsabstand ein, trenne die Personen räumlich und höre beide ruhig und getrennt an. Ich prüfe Zeugen, Video und Beweise. Es besteht nur ein Verdacht auf Diebstahl nach §242 StGB. Eine vorläufige Festnahme nach §127 Abs. 1 StPO ist nur bei frischer Tat und unbekannter Identität oder Fluchtverdacht zulässig. Ich durchsuche niemanden, rufe bei Bedarf die Polizei (110), informiere den Einsatzleiter und dokumentiere alles im Wachbuch. Das Hausrecht übe ich nur im Auftrag des Hausrechtsinhabers verhältnismäßig aus.</p></details>
 <button class="gbtn" onclick="missionHome()">مأموریت و درجه‌ها</button><button class="gghost" onclick="startMission()">تکرار مأموریت</button></div>`;}
-window.missionHome=missionHome;window.startMission=startMission;window.evaluateMission=evaluateMission;
+function openMission(){openGame();missionHome();}
+window.openMission=openMission;window.missionHome=missionHome;window.startMission=startMission;window.evaluateMission=evaluateMission;

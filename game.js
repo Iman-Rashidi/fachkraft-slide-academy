@@ -719,11 +719,11 @@ function gameHead(title){
 }
 function renderGameHome(){
  const done=Object.keys(gstate.best).length;
- const stage=(l,i)=>{const pr=GPROFILES[l.id]||[l.npc,"",""];const unlocked=i===0||gstate.best[GLEVELS[i-1].id]!=null||gstate.best[l.id]!=null;
- return `<button class="storynode" ${unlocked?"":"disabled"} onclick="startLevel(${i})">
+ const stage=(l,i)=>{const pr=GPROFILES[l.id]||[l.npc,"",""];const unlocked=true; /* v21 control/testing: all stages open */
+ return `<button class="storynode" onclick="startLevel(${i})">
  <img src="${l.img}" alt=""><span class="storynum">${i+1}</span>
  <span class="storytx"><b>${gesc(pr[0])}</b><small>${gesc(l.titleFa)}</small><small>${gesc(pr[1])}</small><em>${gesc(pr[2])}</em></span>
- <span class="storybadge">${gstate.best[l.id]!=null?"✓ "+gstate.best[l.id]:unlocked?"▶ بازی":"🔒 قفل"}</span></button>`;};
+ <span class="storybadge">${gstate.best[l.id]!=null?"✓ "+gstate.best[l.id]:"▶ بازی · باز"}</span></button>`;};
  document.getElementById("gameWrap").innerHTML=gameHead("🎮 بخش جدا · بازی داستانی فاخ‌کرفت")+
  `<section class="storyhero cine-hero"><img src="assets/stadium-crowd.webp" alt=""><div class="cine-rain"></div><div class="cine-scan"></div><div class="cine-alarm"></div><div class="cine-hud top"><span class="rec">● LIVE</span><span>RHEIN-TOWER · NACHTSCHICHT</span><span>20:00</span></div>
  <div><b>Nachtschicht im Rhein-Tower</b><span>شیفت سرنوشت‌ساز · روان‌شناسی، قانون و نوشتن امتحان IHK</span>
@@ -734,7 +734,7 @@ function renderGameHome(){
  <div class="teamgrid">${TEAM.map(t=>`<div class="teamcard"><div class="teamava">${t.ava}</div><b>${t.name}</b><br><small>${t.role}</small><p>${t.fa}</p></div>`).join("")}</div>
  <div class="castgrid">${GLEVELS.slice(5).map(l=>{const pr=GPROFILES[l.id];return `<div class="castcard"><img src="${l.img}" alt=""><b>${gesc(pr[0])}</b><small>${gesc(pr[1])}</small><em>${gesc(pr[2])}</em></div>`}).join("")}</div>
  <button class="gbtn" onclick="openAcademy()">🏛 Security Academy · حالت سه‌بعدی سینمایی</button> <button class="gbtn" onclick="openCards()">🃏 فلش‌کارت جملات طلایی E-R-M-D-P</button>
- <h3 class="storyh">۲) نقشه داستان · ۱۵ مرحله</h3>`+
+ <h3 class="storyh">۲) نقشه داستان · ۱۵ مرحله · همه باز برای کنترل</h3>`+
  GACTS.map(a=>`<section class="actbox"><h4>${a[0]}</h4><p class="gsub">${a[1]}</p>${GLEVELS.slice(a[2],a[3]).map((l,j)=>stage(l,a[2]+j)).join("")}</section>`).join("")+
  `<div class="ears"><div class="ear"><b>Sachinhalt</b><br>محتوای واقعی</div><div class="ear"><b>Selbstoffenbarung</b><br>احساس و نیاز</div><div class="ear"><b>Beziehung</b><br>احترام و رابطه</div><div class="ear"><b>Appell</b><br>درخواست پنهان</div></div>
  <p class="gsub">قانون طلایی: فاصله ۱٫۵–۲ متر · نیم‌رخ · دست باز · صدای آرام · Ich-Botschaft · جایگزین · خبر کمک · ثبت در Wachbuch.</p>`;

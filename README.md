@@ -52,3 +52,6 @@ Strafanzeige legal panel v18: every one of the 15 game cases has a collapsible/e
 
 ## v20 Security Academy
 Optimized cinematic 3D mode (CSS 3D + lightweight canvas): Academy vocabulary, Law Simulator, realistic missions, timed written exam, instructor voice, performance and adaptive weak-topic training.
+
+## v21 Game unlocked for control
+All 15 story-game stages are open for control/testing (no sequential lock). The home screen shows prominent **GAME** and **MISSION 01 · Streifendienst** buttons at the top. Cache v21.
