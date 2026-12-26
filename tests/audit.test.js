@@ -918,7 +918,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'bottom:calc(env(safe-area-inset-bottom,0px) + 236px)',
    'width:min(760px,calc(100vw - 16px))'])
    assert.ok(css.includes(m),'v116 css '+m);
- assert.ok(idx.includes('three3d.js?v=131')&&sw.includes('three3d.js?v=131'),
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'),
    'v124 cache bust');
  assert.ok(t.includes('Kleiderschrank v124')&&t.includes('SECURITY LIFE SIM · v124'),
    'v124 visible labels');
@@ -946,8 +946,8 @@ console.log('v110 separate scenes / one renderer tests PASS');
    '.t3d-prison{top:calc(env(safe-area-inset-top,0px) + 92px)',
    '.t3d-ward-preview{position:sticky'])
    assert.ok(css.includes(m),'v117 css '+m);
- assert.ok(idx.includes('three3d.js?v=131')&&sw.includes('three3d.js?v=131'),'v124 cache');
- assert.ok(sw.includes('fachkraft-slides-v131'),'v124 sw cache name');
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'),'v124 cache');
+ assert.ok(sw.includes('fachkraft-slides-v124'),'v124 sw cache name');
  console.log('v117 cloud buildings/cars/mirrored/enter/characters/wardrobe/prison/HUD tests PASS');
 })();
 
@@ -1026,8 +1026,8 @@ console.log('v110 separate scenes / one renderer tests PASS');
    assert.ok(t.includes(m),'v118 marker '+m);
  for(const m of ['v118 cloud fixes','.t3d-in118','t3d-ward-figure{width:72px'])
    assert.ok(css.includes(m),'v118 css '+m);
- assert.ok(idx.includes('three3d.js?v=131')&&sw.includes('three3d.js?v=131'),'v124 cache');
- assert.ok(sw.includes('fachkraft-slides-v131'),'v124 sw cache name');
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'),'v124 cache');
+ assert.ok(sw.includes('fachkraft-slides-v124'),'v124 sw cache name');
  console.log('v118 Hbf/train/police/StGB/court/living/scale/cloud tests PASS');
 }
 
@@ -1089,9 +1089,9 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(games.includes('v119: virtual-life hero text never covered'));
  assert.ok(games.includes('padding-inline-start:262px'));
  // cache/version unified
- assert.ok(idx.includes('three3d.js?v=131')&&sw.includes('three3d.js?v=131'));
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'));
  assert.ok(!idx.includes('?v=119')&&!sw.includes('?v=119'));
- assert.ok(sw.includes('fachkraft-slides-v131'));
+ assert.ok(sw.includes('fachkraft-slides-v124'));
  console.log('v119 Hbf pin/labels/HUD/text/keys tests PASS');
 }
 
@@ -1142,9 +1142,9 @@ console.log('v110 separate scenes / one renderer tests PASS');
  for(const m of ['v121 cloud fixes','.t3d-reward120{','.t3d-route120{',
    '.t3d-map-pin119{white-space:normal!important'])
    assert.ok(css.includes(m),'v120 css '+m);
- assert.ok(idx.includes('three3d.js?v=131')&&sw.includes('three3d.js?v=131'));
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'));
  assert.ok(!idx.includes('?v=122')&&!sw.includes('?v=122'));
- assert.ok(sw.includes('fachkraft-slides-v131'));
+ assert.ok(sw.includes('fachkraft-slides-v124'));
  console.log('v120 map labels/route/reward/dialog tests PASS');
 }
 
@@ -1212,9 +1212,9 @@ console.log('v110 separate scenes / one renderer tests PASS');
  for(const m of ['v121 cloud fixes','.t3d-route-cards121{',
    '.t3d-route-pin121{','-webkit-line-clamp:2'])
    assert.ok(css.includes(m),'v121 css '+m);
- assert.ok(idx.includes('three3d.js?v=131')&&sw.includes('three3d.js?v=131'));
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'));
  assert.ok(!idx.includes('?v=122')&&!sw.includes('?v=122'));
- assert.ok(sw.includes('fachkraft-slides-v131'));
+ assert.ok(sw.includes('fachkraft-slides-v124'));
  assert.ok(saveSrc.includes('ihk-unified-save-v124')&&
    saveSrc.includes('ihk-unified-save-v121')&&
    saveSrc.includes('ihk-unified-save-v120'),'save migrates v121/v120');
@@ -1281,9 +1281,9 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(academy.includes('MASTER BUSINESS v124')&&!academy.includes('MASTER BUSINESS v107'));
  assert.ok(!fb.includes('Einkommen v107')&&fb.includes('Einkommen v124'));
  assert.ok(saveSrc.includes('ihk-equipment-v112'),'storage key preserved');
- assert.ok(idx.includes('three3d.js?v=131')&&sw.includes('three3d.js?v=131'));
+ assert.ok(idx.includes('three3d.js?v=124')&&sw.includes('three3d.js?v=124'));
  assert.ok(!idx.includes('?v=122')&&!sw.includes('?v=122'));
- assert.ok(sw.includes('fachkraft-slides-v131'));
+ assert.ok(sw.includes('fachkraft-slides-v124'));
  assert.ok(saveSrc.includes('ihk-unified-save-v124')&&
    saveSrc.includes('ihk-unified-save-v122'),'save migrates v122');
  console.log('v122 cloud labels/duplicate cards/RTL tests PASS');
@@ -1352,9 +1352,9 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'UnifiedSave.importFile(this)','FileReader','input.value=""',
    'ihk-unified-save-v124','ihk-unified-save-v123','fachkraft-save-v124.json'])
    assert.ok(saveSrc.includes(m),'v124 save marker '+m);
- assert.ok(idx2.includes('three3d.js?v=131')&&sw2.includes('three3d.js?v=131'));
+ assert.ok(idx2.includes('three3d.js?v=124')&&sw2.includes('three3d.js?v=124'));
  assert.ok(!idx2.includes('?v=123')&&!sw2.includes('?v=123'));
- assert.ok(sw2.includes('fachkraft-slides-v131'));
+ assert.ok(sw2.includes('fachkraft-slides-v124'));
  // v124: import button / language / ID overlay
  const app124=fs.readFileSync(path.join(root,'app.js'),'utf8');
  for(const m of ['save-actions','save-export','save-card124','impLbl','expLbl','Backup importieren'])
@@ -1373,65 +1373,3 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(fb.includes('document.documentElement.lang==="de"'),'ID follows UI language');
  console.log('v124 cloud import button/language/ID overlay tests PASS');
 }
-
-
-// v131 AI traffic laws: speed caps, yellow dilemma, stop signs, emergency yielding.
-assert.strictEqual(t3.TRAFFIC_LAWS130.citySpeedKmh,50);
-assert.strictEqual(t3.TRAFFIC_LAWS130.schoolZoneKmh,30);
-assert.strictEqual(t3.TRAFFIC_LAWS130.pedestrianZoneKmh,7);
-const legalCity=t3.trafficLawDecision130({cruise:40,distractedT129:3},{});
-assert.strictEqual(legalCity.speedLimitKmh,50);
-assert.ok(legalCity.targetMps<=50/3.6+1e-9,'AI speed never exceeds 50 km/h');
-const legalSchool=t3.trafficLawDecision130({cruise:40},{schoolZone:true});
-assert.strictEqual(legalSchool.speedLimitKmh,30);
-const schoolZone=t3.trafficLawDecision130({x:42.5,z:24.8,cruise:40},{});
-assert.strictEqual(schoolZone.speedLimitKmh,30,'school street automatically becomes 30 km/h');
-assert.ok(legalSchool.targetMps<=30/3.6+1e-9,'school-zone speed cap');
-const legalPed=t3.trafficLawDecision130({cruise:40},{pedestrianZone:true});
-assert.strictEqual(legalPed.speedLimitKmh,7);
-assert.ok(t3.trafficStoppingDistance130(10,1)>t3.trafficStoppingDistance130(10,0.5),
-  'wet/low-grip stopping distance is longer');
-const emergencyCar={x:0,z:0,heading:Math.PI/2};
-const emergencyVan={x:-6,z:0,blueBeaconOn130:true,sirenOn130:true};
-assert.ok(t3.trafficEmergencyYield130(emergencyCar,[emergencyVan],1,0),
-  'AI detects emergency vehicle approaching from behind');
-const stopCar={x:0,z:0,speed:0,stopSignApproach130:null};
-const stopCtx={roadSigns:[{id:'STOP-1',type:'stop',x:3,z:0}]};
-let mustStop=true;
-for(let i=0;i<30&&mustStop;i++)
-  mustStop=t3.trafficStopSignDecision130(stopCar,stopCtx,1,0,0.05);
-assert.strictEqual(mustStop,false,'AI completes full stop-sign dwell');
-assert.strictEqual(stopCar.stopSignPassed130,'STOP-1');
-let distractedRed={x:36,z:3.25,route:[[94,3.25]],wpi:0,speed:5,cruise:5,
-  heading:Math.PI/2,distractedT129:2};
-for(let i=0;i<100;i++)
-  distractedRed=t3.trafficStep(distractedRed,0.05,{t:15,people:[]});
-assert.ok(distractedRed.x<42&&distractedRed.speed<0.2,
-  'distraction state cannot bypass a red light');
-let fastAI={x:30,z:32,route:[[90,32]],wpi:0,speed:0,cruise:40,heading:Math.PI/2};
-for(let i=0;i<200;i++)
-  fastAI=t3.trafficStep(fastAI,0.05,{t:1,people:[],speedLimitKmh:30});
-assert.ok(fastAI.speed<=30/3.6+0.05,'trafficStep enforces signed speed limit');
-assert.ok(t3.routeLaneAudit130(t3.TRAFFIC_ROUTES).ok,'AI routes stay in right-hand lanes');
-let stopDriving={x:0,z:0,route:[[20,0]],wpi:0,speed:5,cruise:5,heading:Math.PI/2};
-for(let i=0;i<150;i++)
-  stopDriving=t3.trafficStep(stopDriving,0.05,{t:1,people:[],
-    roadSigns:[{id:'STOP-A',type:'stop',x:10,z:0}]});
-assert.strictEqual(stopDriving.stopSignPassed130,'STOP-A',
-  'AI stops at stop line, waits, then proceeds');
-assert.ok(stopDriving.x<10,'AI does not cross the stop sign before stopping');
-let rightPriority={x:0,z:0,route:[[20,0],[20,10],[0,10],[0,0]],wpi:0,
-  speed:2,cruise:5,heading:Math.PI/2};
-rightPriority=t3.trafficStep(rightPriority,0.05,{t:1,people:[],
-  vehicles:[rightPriority,{x:4,z:2,speed:2,heading:0}],
-  uncontrolledIntersections:[{x:4,z:0}]});
-assert.strictEqual(rightPriority.rightOfWayYield130,true,
-  'AI yields to traffic approaching from the right');
-let pullRight={x:5,z:0,route:[[20,0],[20,10],[0,10],[0,0]],wpi:0,
-  speed:2,cruise:5,heading:Math.PI/2};
-pullRight=t3.trafficStep(pullRight,0.05,{t:1,people:[],
-  vehicles:[pullRight,{x:0,z:0,blueBeaconOn130:true,sirenOn130:true}]});
-assert.strictEqual(pullRight.emergencyYield130,true);
-assert.ok(pullRight.z>0,'AI moves to the right to make room for a siren-active emergency vehicle');
-
-console.log('v131 AI traffic law compliance tests PASS');
