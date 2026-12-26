@@ -9,15 +9,15 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=110'));assert.ok(!idx.includes('?v=109'));
+assert.ok(idx.includes('?v=112'));assert.ok(!idx.includes('?v=111'));
 // save schema/validation/corrupt/export-import in fake storage
-let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v109':JSON.stringify({version:'v109',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
+let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v111':JSON.stringify({version:'v111',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){}};
 delete require.cache[require.resolve('../save.js')];
 const save=require('../save.js');
-assert.strictEqual(save.VERSION,'v110');assert.strictEqual(save.SCHEMA_VERSION,2);
+assert.strictEqual(save.VERSION,'v112');assert.strictEqual(save.SCHEMA_VERSION,2);
 assert.strictEqual(JSON.parse(store['ihk-course-xp-v1']).modules.recht,135,'corrupt entry restored');
-assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v110']).entries),'unknown key filtered');
+assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v112']).entries),'unknown key filtered');
 assert.strictEqual(save.validEntry('ihk-course-xp-v1','{bad'),false);
 assert.strictEqual(save.validateSnapshot({schemaVersion:99,entries:{}}),false);
 const api=global.window.UnifiedSave;assert.ok(api.exportBackup&&api.importBackup);
@@ -253,7 +253,7 @@ for(const marker of ['apartmentV107','S.exit107','createApartmentExit','wallColl
  assert.ok(t3src.includes(marker),'missing '+marker);
 assert.ok(!t3src.includes('var door=box(-0.88,1.42,6.18'),'duplicate static door panel removed');
 assert.ok(!t3src.includes('box(-5.6,1.15,1.8,1.4,2.3,2.6'),'duplicate closed wardrobe removed');
-assert.ok(idx.includes('apartment-v107.js?v=110')&&idx.includes('apartment-exit-v107.js?v=110')&&idx.includes('character-face-v107.js?v=110'),'modules loaded before three3d');
+assert.ok(idx.includes('apartment-v107.js?v=112')&&idx.includes('apartment-exit-v107.js?v=112')&&idx.includes('character-face-v107.js?v=112'),'modules loaded before three3d');
 assert.ok(idx.indexOf('apartment-v107.js')<idx.indexOf('three3d.js'),'module order');
 console.log('v107 apartment/exit/face tests PASS');
 
@@ -319,12 +319,12 @@ console.log('v110 separate scenes / one renderer tests PASS');
 (function(){
  const fs=require('fs'),assert=require('assert');
  const css=fs.readFileSync('three3d.css','utf8'),t=fs.readFileSync('three3d.js','utf8');
- assert(css.includes('v110 compact HUD'),'compact HUD css');
+ assert(css.includes('v112 compact HUD'),'compact HUD css');
  assert(css.includes('.t3d-overlay.t3d-in-prison .t3d-quickbar'),'prison hides quickbar');
  assert(css.includes('width:min(340px,78vw)'),'prison compact sheet');
- assert(t.includes('v110 compact: stars + police count'),'wanted one line');
+ assert(t.includes('v112 compact: stars + police count'),'wanted one line');
  assert(!t.includes('lv.equipmentFa+"<br>'),'wanted essay removed');
- assert(t.includes('v110 physical buildings'),'physical buildings');
+ assert(t.includes('v112 physical buildings'),'physical buildings');
  assert(t.includes('/* plinth */')&&t.includes('/* canopy */')&&t.includes('/* glass door */'),'building details');
  assert(!t.includes('پشت میله‌ها هستید. دست‌ها بسته'),'prison long text removed');
  console.log('v110 compact HUD / physical buildings / prison tests PASS');
@@ -337,8 +337,99 @@ console.log('v110 separate scenes / one renderer tests PASS');
  const c=t3.companionStep({x:120,z:1.2,zone:'prison',heading:0},p,0.05);
  assert.ok(c.x>=t3.BOUNDS.prison.minX&&c.x<=t3.BOUNDS.prison.maxX&&c.z<=t3.BOUNDS.prison.maxZ,'partner walks inside prison');
  const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8');
- assert(t.includes('v110 bright city')&&t.includes('v110 street life'),'bright living city');
+ assert(t.includes('v112 bright city')&&t.includes('v112 street life'),'bright living city');
  assert(t.includes('headScale:1.18'),'natural head');
  assert(css.includes('.t3d-steal-btn{left:auto;right:8px'),'steal no overlap');
  console.log('v110 prison walk / cloud fixes tests PASS');
+})();
+/* v111 buildings visible + realistic cars + cloud fixes */
+(function(){
+ const assert=require('assert'),fs=require('fs');
+ const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8');
+ // solid building bodies (mall/security-hq had no body), facades, windows
+ for(const m of ['v112 solid building bodies','v112-solid-building-','FACADE111',
+   'dark window frame','bright glass','mullion V','floor bands',
+   'missing storefront','storefront mullions','dark roof slab','v112-prison-annex'])
+   assert.ok(t.includes(m),'missing building '+m);
+ // realistic cars everywhere
+ for(const m of ['function realCar111','v112-car-glass-cabin','v112-car-windshield',
+   'v112-car-wheel','v112-car-hubcap','v112-car-wheel-arch','v112-car-headlight',
+   'v112-car-taillight','v112-car-mirror','v112-car-grille','v112-car-front-bumper',
+   'v112-car-plate-front','v112-patrol-car-body'])
+   assert.ok(t.includes(m),'missing car '+m);
+ assert.ok((t.match(/realCar111\(/g)||[]).length>=5,'police+patrol+traffic+old cars use realCar111');
+ assert.ok(!t.includes('box(-0.15,armored?1.48:1.12'),'old box cabin gone');
+ // XP single source
+ assert.ok(t.includes('courseXpTotal111')&&t.includes('courseXpAward111'),'xp single source');
+ assert.ok(t.includes('ihk-course-xp-v1'),'course key shared');
+ assert.ok(!t.includes('if(!window.CourseXP){givenXp=xp'),'no second xp counter');
+ // 2D cloud: bright, pseudo-3D facades, car shape, small figures, prison
+ for(const m of ['drawCar2D','drawPerson2D','pseudo-3D facades','v112 bright city',
+   'no huge circles','never pitch dark','زندان پلیس · Gefängnis'])
+   assert.ok(t.includes(m),'missing 2d '+m);
+ assert.ok(t.includes('scale=Math.min(w,h)/9.5'),'2d readable scale');
+ assert.ok(!t.includes('/5.2'),'old huge 2d scale gone');
+ // prison findable: minimap mapping + marker
+ assert.ok(t.includes('prison cell mapping')&&t.includes('prison marker at police'),'prison on minimap');
+ // HUD no-overlap final cascade
+ assert.ok(css.includes('v112 HUD no-overlap'),'hud css');
+ assert.ok(css.includes('.t3d-nav-label{display:none!important}'),'nav label hidden');
+ console.log('v111 buildings/cars/cloud tests PASS');
+})();
+/* v112 modular equipment registry/renderer/wardrobe/inventory/presets/save */
+(function(){
+ const assert=require('assert'),fs=require('fs');
+ const eq=require('../equipment-v112.js');
+ assert.ok(eq.REGISTRY.length>=24,'registry items');
+ assert.strictEqual(eq.SLOTS.length,12,'12 slots');
+ for(const it of eq.REGISTRY){
+   assert.ok(eq.slotById(it.slot),it.id+' slot exists');
+   assert.ok(eq.ATTACH_POINTS[eq.attachPoint(it)],it.id+' attach point');
+   assert.ok(it.fa&&it.de&&it.kind,it.id+' fa/de/kind');
+ }
+ let st=eq.defaultState();
+ assert.strictEqual(st.preset,'patrol');
+ assert.strictEqual(st.equipped.head,'cap-blue');
+ assert.ok(eq.equippedItems(st).length>=10,'default equipped set');
+ // equip owned / locked / unknown, one per slot
+ let r=eq.equip(st,'cap-black');assert.ok(r.ok&&r.state.equipped.head==='cap-black');
+ assert.strictEqual(r.attach,'head');
+ r=eq.equip(st,'cap-gold');assert.ok(!r.ok&&r.reason==='locked'&&r.needXp===500);
+ r=eq.equip(st,'nope');assert.ok(!r.ok);
+ r=eq.unequip(st,'head');assert.ok(!r.state.equipped.head);
+ // XP unlock
+ const un=eq.unlockState(st,600);
+ assert.ok(un.gained.includes('cap-gold')&&un.gained.includes('uniform-gala'),'xp unlock');
+ r=eq.equip(un.state,'cap-gold');assert.ok(r.ok);
+ // presets: locked skipped, owned applied
+ r=eq.applyPreset(st,'gala');
+ assert.ok(r.ok&&r.skipped.includes('cap-gold'),'gala locked skipped');
+ assert.strictEqual(r.state.equipped.feet,'boots');
+ r=eq.applyPreset(un.state,'gala');
+ assert.strictEqual(r.state.equipped.head,'cap-gold');
+ assert.strictEqual(r.state.preset,'gala');
+ // custom preset save/apply + sanitize junk
+ r=eq.saveCustomPreset(eq.equip(st,'torch').state,2);
+ const r2=eq.applyCustomPreset(r.state,2);
+ assert.ok(r2.ok&&r2.state.equipped.beltL==='torch');
+ assert.ok(!eq.applyCustomPreset(st,3).ok,'empty custom slot');
+ const junk=eq.sanitize({owned:['cap-blue','evil'],equipped:{head:'evil',vest:'cap-blue',beltL:'radio'},preset:'nope',custom:{1:{head:'cap-black',x:'y'}}});
+ assert.ok(!junk.equipped.head&&!junk.equipped.vest&&junk.equipped.beltL==='radio','sanitize');
+ assert.strictEqual(junk.custom[1].head,'cap-black');
+ // save/load roundtrip with fake storage
+ const store={};const fake={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v;}};
+ eq.save(eq.equip(st,'torch').state,fake);
+ assert.strictEqual(eq.load(fake).equipped.beltL,'torch','save roundtrip');
+ assert.ok(store[eq.SAVE_KEY],'save key written');
+ // integration: renderer, wardrobe UI, load order, precache, save keys
+ const t=fs.readFileSync('three3d.js','utf8'),idx=fs.readFileSync('index.html','utf8'),
+       sw=fs.readFileSync('sw.js','utf8'),save=fs.readFileSync('save.js','utf8');
+ for(const m of ['renderEquipment112','v112-equipment','openWardrobeEquipment',
+   'data-preset','data-eq-save','data-eq-load','loadEquipment','saveEquipment',
+   'equipmentEquipped("holster-training")'])
+   assert.ok(t.includes(m),'missing '+m);
+ assert.ok(idx.indexOf('equipment-v112.js')<idx.indexOf('three3d.js'),'equipment loads first');
+ assert.ok(sw.includes('equipment-v112.js?v=112'),'precache equipment');
+ assert.ok(save.includes('ihk-equipment-v112'),'unified save includes equipment');
+ console.log('v112 equipment tests PASS');
 })();
