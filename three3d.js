@@ -962,7 +962,10 @@ function trafficStoppingDistance130(speedMps,grip){
 function trafficEmergencyYield130(car,vehicles,fx,fz){
  var found=null;
  (vehicles||[]).forEach(function(o){
-  if(!o||o===car||!(o.sirenOn130||o.sirenOn||o.sirenActive))return;
+  if(!o||o===car)return;
+  var blue=!!(o.blueBeaconOn130||o.beaconOn130||o.beaconActive);
+  var siren=!!(o.sirenOn130||o.sirenOn||o.sirenActive);
+  if(!blue||!siren)return;
   var dx=o.x-car.x,dz=o.z-car.z,lon=dx*fx+dz*fz;
   var lat=Math.abs(dx*fz-dz*fx),dist=Math.hypot(dx,dz);
   if(lon<0&&lon>-18&&lat<3.6&&dist<19&&(!found||dist<found.distance))
