@@ -9,15 +9,15 @@ assert.ok(sw.includes('Promise.allSettled'),'resilient precache');
 // index refs exist + v105
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const m of idx.matchAll(/(?:src|href)="([^"]+)"/g)){const u=m[1].split('?')[0]; if(!u.startsWith('http'))assert.ok(fs.existsSync(path.join(root,u)),'missing index ref '+u);}
-assert.ok(idx.includes('?v=114'));assert.ok(!idx.includes('?v=113'));
+assert.ok(idx.includes('?v=116'));assert.ok(!idx.includes('?v=115'));
 // save schema/validation/corrupt/export-import in fake storage
-let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v113':JSON.stringify({version:'v113',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
+let store={'ihk-course-xp-v1':'{corrupt','ihk-unified-save-v114':JSON.stringify({version:'v114',at:1,entries:{'ihk-course-xp-v1':JSON.stringify({modules:{recht:135}}),'evil-key':'{}'}})};
 global.window={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){}};
 delete require.cache[require.resolve('../save.js')];
 const save=require('../save.js');
-assert.strictEqual(save.VERSION,'v114');assert.strictEqual(save.SCHEMA_VERSION,2);
+assert.strictEqual(save.VERSION,'v116');assert.strictEqual(save.SCHEMA_VERSION,2);
 assert.strictEqual(JSON.parse(store['ihk-course-xp-v1']).modules.recht,135,'corrupt entry restored');
-assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v114']).entries),'unknown key filtered');
+assert.ok(!('evil-key' in JSON.parse(store['ihk-unified-save-v116']).entries),'unknown key filtered');
 assert.strictEqual(save.validEntry('ihk-course-xp-v1','{bad'),false);
 assert.strictEqual(save.validateSnapshot({schemaVersion:99,entries:{}}),false);
 const api=global.window.UnifiedSave;assert.ok(api.exportBackup&&api.importBackup);
@@ -253,7 +253,7 @@ for(const marker of ['apartmentV107','S.exit107','createApartmentExit','wallColl
  assert.ok(t3src.includes(marker),'missing '+marker);
 assert.ok(!t3src.includes('var door=box(-0.88,1.42,6.18'),'duplicate static door panel removed');
 assert.ok(!t3src.includes('box(-5.6,1.15,1.8,1.4,2.3,2.6'),'duplicate closed wardrobe removed');
-assert.ok(idx.includes('apartment-v107.js?v=114')&&idx.includes('apartment-exit-v107.js?v=114')&&idx.includes('character-face-v107.js?v=114'),'modules loaded before three3d');
+assert.ok(idx.includes('apartment-v107.js?v=116')&&idx.includes('apartment-exit-v107.js?v=116')&&idx.includes('character-face-v107.js?v=116'),'modules loaded before three3d');
 assert.ok(idx.indexOf('apartment-v107.js')<idx.indexOf('three3d.js'),'module order');
 console.log('v107 apartment/exit/face tests PASS');
 
@@ -284,7 +284,7 @@ assert.strictEqual(ss.progress.xp,150,'XP untouched by transfers');
 for(const marker of ['apartmentScene.name="ApartmentScene"','cityScene.name="CityScene"',
  'S.scenes={apartment:apartmentScene,city:cityScene}','function activateScene(zone)',
  'activateScene(zone); /* one renderer','S.collidersByScene',
- 'if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);}',
+ 'if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);',
  'animateCompanion(dt);if(S.activeSceneId==="city"){animateCityLife(dt);syncWanted3D(dt);}',
  'tickSceneState(S.sceneState,true);S.renderer.render(S.scene,S.camera)'])
   assert.ok(t3src.includes(marker),'missing scene marker '+marker);
@@ -365,9 +365,9 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(!t.includes('if(!window.CourseXP){givenXp=xp'),'no second xp counter');
  // 2D cloud: bright, pseudo-3D facades, car shape, small figures, prison
  for(const m of ['drawCar2D','drawPerson2D','pseudo-3D facades','v112 bright city',
-   'no huge circles','never pitch dark','زندان پلیس · Gefängnis'])
+   'v116 responsive 2D scale','never pitch dark','زندان پلیس · Gefängnis'])
    assert.ok(t.includes(m),'missing 2d '+m);
- assert.ok(t.includes('scale=Math.min(w,h)/9.5'),'2d readable scale');
+ assert.ok(t.includes('Math.min(54,w/26,h/15.5)'),'2d readable scale');
  assert.ok(!t.includes('/5.2'),'old huge 2d scale gone');
  // prison findable: minimap mapping + marker
  assert.ok(t.includes('prison cell mapping')&&t.includes('prison marker at police'),'prison on minimap');
@@ -429,7 +429,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'equipmentEquipped("holster-training")'])
    assert.ok(t.includes(m),'missing '+m);
  assert.ok(idx.indexOf('equipment-v112.js')<idx.indexOf('three3d.js'),'equipment loads first');
- assert.ok(sw.includes('equipment-v112.js?v=114'),'precache equipment');
+ assert.ok(sw.includes('equipment-v112.js?v=116'),'precache equipment');
  assert.ok(save.includes('ihk-equipment-v112'),'unified save includes equipment');
  console.log('v112 equipment tests PASS');
 })();
@@ -535,7 +535,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
        sw=fs.readFileSync('sw.js','utf8');
  assert.ok(idx.indexOf('characters-v113.js')<idx.indexOf('three3d.js'),
    'characters load before three3d');
- assert.ok(sw.includes('characters-v113.js?v=114'),'precache characters');
+ assert.ok(sw.includes('characters-v113.js?v=116'),'precache characters');
  for(const m of ['v113 stylized reference officer (male)',
    'v113 stylized reference officer (female)','v113 stylized citizen',
    'v113 stylized police','v113 punch via animation manager',
@@ -639,13 +639,13 @@ console.log('v110 separate scenes / one renderer tests PASS');
    &&std.includes('license check'),'standard doc sections');
  console.log('v113 animation manager/retarget/license tests PASS');
 })();
-/* v114 cloud fixes: 2D buildings/cars, wardrobe preview, auto-close
+/* v115 retained cloud fixes: 2D buildings/cars, wardrobe preview, auto-close
    dialog, prison labels/walk, single balance, panel scroll */
 (function(){
  const assert=require('assert'),fs=require('fs');
  const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8');
  // 2D buildings: cull + sign pill on facade + sidewalk/awning/trees
- for(const m of ['v114 cull offscreen','v114 sign pill ON the building',
+ for(const m of ['v115 cull offscreen','v115 sign pill ON the building',
    'sidewalk in front of every building','street trees flanking'])
    assert.ok(t.includes(m),'2D building '+m);
  assert.ok(!t.includes('c.fillText(b.fa,ox+b.x*scale'),'loose building label removed');
@@ -654,7 +654,7 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(!t.includes('drawCar2D(car.x,car.z,(car.heading||0)-Math.PI/2'),
    'mirrored car heading removed');
  for(const m of ['"POLIZEI"','"TAXI"','kind==="ambulance"','kind==="fire"',
-   'mirrors, door seams, plate','v114 offscreen cull'])
+   'mirrors, door seams, plate','v115 offscreen cull'])
    assert.ok(t.includes(m),'2D car '+m);
  // wardrobe preview + scroll preserve + close
  for(const m of ['t3d-ward-preview','t3d-ward-icons','equippedNames',
@@ -669,11 +669,11 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'invisible bubble must not block touches');
  // prison: non-modal walk, labels, bars over characters, balance+fine
  assert.ok(t.includes('prison panel is non-modal'),'prison walk uiOpen');
- for(const m of ['v114 cell first','bars OVER characters',
-   '🛏️ تخت · Bett','🚽 توالت · WC','v114 prison label pill',
+ for(const m of ['v115 cell first','bars OVER characters',
+   '🛏️ تخت · Bett','🚽 توالت · WC','v115 prison label pill',
    'same balance + fine, one currency'])
    assert.ok(t.includes(m),'prison '+m);
- const cellAt=t.indexOf('v114 cell first'),personAt=t.indexOf('drawPerson2D(p.x,p.z'),
+ const cellAt=t.indexOf('v115 cell first'),personAt=t.indexOf('drawPerson2D(p.x,p.z'),
        barsAt=t.indexOf('bars OVER characters');
  assert.ok(cellAt<personAt&&personAt<barsAt,'prison layer order cell<person<bars');
  // balances single source
@@ -683,5 +683,244 @@ console.log('v110 separate scenes / one renderer tests PASS');
  // panel scroll opt-in (overlay touch-action:none must not block sheets)
  assert.ok(css.includes('touch-action:pan-y;overscroll-behavior:contain'),
    'panel touch scroll');
- console.log('v114 cloud fixes tests PASS');
+ console.log('v115 cloud fixes tests PASS');
+})();
+/* v115 building GLB registry/loader/manager/LOD/license/fallback */
+(async function(){
+ const assert=require('assert'),fs=require('fs');
+ const B=require('../buildings-v115.js');
+ const t3=require('../three3d.js');
+ assert.strictEqual(B.VERSION,'v115');
+ assert.strictEqual(Object.keys(B.REGISTRY).length,24,'24 building GLB entries');
+ assert.deepStrictEqual(Object.keys(B.REGISTRY).sort(),
+   t3.CITY_BUILDINGS.map(b=>b.id).sort(),'registry matches CITY_BUILDINGS');
+ for(const b of t3.CITY_BUILDINGS){
+   const e=B.buildingModel(b.id);
+   assert.ok(e,b.id+' registry entry');
+   assert.ok(B.CATEGORIES.includes(e.category),b.id+' category');
+   assert.strictEqual(e.status,'planned',b.id+' planned');
+   assert.strictEqual(e.enabled,false,b.id+' disabled until verified');
+   assert.strictEqual(e.licenseStatus,'unverified',b.id+' license unverified');
+   assert.strictEqual(e.fallback,'procedural-existing',b.id+' fallback');
+   for(const lod of ['high','medium','low'])
+     assert.ok(B.validModelPath(e.models[lod]),b.id+' '+lod+' path');
+   const check=B.validateBuildingAsset(e);
+   assert.ok(check.ok,b.id+' planned entry valid');
+   assert.strictEqual(check.loadable,false,b.id+' planned not loadable');
+ }
+ const audit=B.auditBuildingLicenses();
+ assert.ok(audit.ok,'planned registry audit has no enabled failures');
+ assert.strictEqual(audit.checked,24);assert.strictEqual(audit.enabled,0);
+ assert.strictEqual(audit.planned,24);assert.strictEqual(audit.loadable,0);
+ assert.strictEqual(B.auditBuildingLicenses(null,{strict:true}).ok,false,
+   'strict audit fails while licenses are unverified');
+ assert.ok(audit.packs.every(p=>p.licenseStatus==='unverified'&&!p.ok),
+   'candidate packs are unverified leads, not proof');
+ assert.strictEqual(t3.BUILDING_GLB_AUDIT.planned,24);
+ assert.ok(t3.CITY_MODULES.buildings.glbRegistry.mall);
+ assert.ok(t3.CITY_MODULES.glb.buildingSystem===B);
+
+ function readyEntry(id,overrides){
+   const e=B.buildingModel(id||'mall');
+   Object.assign(e,{status:'ready',enabled:true,license:'CC0',
+     licenseStatus:'verified',attribution:'Verified test fixture',
+     sha256:'a'.repeat(64),
+     bytes:{high:1024*1024,medium:512*1024,low:128*1024},
+     triangles:{high:20000,medium:10000,low:3000},
+     modelSize:{x:2,y:2,z:2}},overrides||{});
+   return e;
+ }
+ assert.ok(B.validateBuildingAsset(readyEntry()).loadable,'verified CC0 loadable');
+ assert.strictEqual(B.validateBuildingAsset(
+   readyEntry('mall',{licenseStatus:'unverified'})).loadable,false,
+   'unverified license cannot load');
+ assert.ok(B.validateBuildingAsset(readyEntry('mall',
+   {license:'CC-BY',attribution:null})).reasons
+   .includes('cc-by-needs-attribution'));
+ assert.ok(B.validateBuildingAsset(readyEntry('mall',
+   {bytes:{high:99*1024*1024,medium:1,low:1}})).reasons
+   .includes('high-bytes-over-budget'));
+ assert.ok(B.validateBuildingAsset(readyEntry('mall',
+   {models:{high:'../mall.glb',medium:'assets/buildings/commercial/mall-lod1.glb',
+     low:'assets/buildings/commercial/mall-lod2.glb'}})).reasons
+   .includes('invalid-high-model-path'));
+ assert.ok(B.validateBuildingAsset(readyEntry('mall',
+   {source:'https://example.invalid/nintendo-mall'})).reasons
+   .some(r=>r.startsWith('copied-franchise-asset')));
+ const customRegistry={};
+ assert.ok(B.registerBuildingModel(readyEntry('mall'),customRegistry).ok);
+ assert.strictEqual(B.registerBuildingModel(readyEntry('mall'),
+   customRegistry).ok,false,'duplicate registry id rejected');
+ assert.ok(B.registerBuildingModel(readyEntry('mall'),
+   customRegistry,{replace:true}).ok,'explicit replace allowed');
+
+ assert.strictEqual(B.lodForDistance(10),'high');
+ assert.strictEqual(B.lodForDistance(40),'medium');
+ assert.strictEqual(B.lodForDistance(80),'low');
+ assert.strictEqual(B.lodForDistance(120),'culled');
+ assert.strictEqual(B.lodForDistance(120,{keepAlive:true}),'low',
+   'mission/enterable keep-alive stays low LOD');
+ assert.deepStrictEqual(B.normalizeThresholds({high:50,medium:20,low:30}),
+   {high:50,medium:51,low:52},'thresholds normalized increasing');
+
+ class V{constructor(){this.x=0;this.y=0;this.z=0;}
+   set(x,y,z){this.x=x;this.y=y;this.z=z;}}
+ class Obj{constructor(name){this.name=name||'';this.children=[];
+   this.position=new V();this.rotation=new V();this.scale=new V();
+   this.scale.set=(x,y,z)=>{this.scale.x=x;this.scale.y=y;this.scale.z=z;};
+   this.userData={};this.visible=true;this.parent=null;}
+   add(c){c.parent=this;this.children.push(c);return c;}
+   remove(c){this.children=this.children.filter(x=>x!==c);c.parent=null;}
+   clone(){const c=new Obj(this.name+'-clone');
+     c.position.set(this.position.x,this.position.y,this.position.z);
+     this.children.forEach(ch=>c.add(ch.clone()));return c;}}
+ class Mesh extends Obj{constructor(name){super(name);this.isMesh=true;
+   this.geometry={dispose(){this.disposed=(this.disposed||0)+1;}};
+   this.material={map:{isTexture:true,dispose(){this.disposed=(this.disposed||0)+1;}},
+     dispose(){this.disposed=(this.disposed||0)+1;}};}
+   clone(){const c=new Mesh(this.name+'-clone');c.geometry=this.geometry;
+     c.material=this.material;return c;}}
+ function fakeScene(name){const g=new Obj(name);g.add(new Mesh(name+'-mesh'));return g;}
+
+ let loaderCalls=0;
+ const loader=B.createBuildingLoader({loaderFactory:()=>({
+   load(path,ok){loaderCalls++;ok({scene:fakeScene(path)});}})});
+ await assert.rejects(()=>loader.load(B.buildingModel('mall'),'high'),
+   /not loadable/,'planned GLB never fetched');
+ assert.strictEqual(loaderCalls,0,'planned entry made no loader call');
+ const first=await loader.load(readyEntry(),'high');
+ const second=await loader.load(readyEntry(),'high');
+ assert.strictEqual(loaderCalls,1,'successful GLB template cached');
+ assert.strictEqual(second.fromCache,true);
+ assert.notStrictEqual(first.scene,second.scene,'cached scene cloned per use');
+ assert.strictEqual(first.scene.children[0].castShadow,true,'high LOD shadows');
+ await assert.rejects(()=>B.createBuildingLoader({})
+   .load(readyEntry(),'high'),/GLTFLoader unavailable/);
+ await assert.rejects(()=>B.createBuildingLoader({loaderFactory:()=>({
+   load(path,ok,progress,err){err(new Error('404'));}})})
+   .load(readyEntry(),'high'),/load failed/);
+ await assert.rejects(()=>B.createBuildingLoader({timeoutMs:5,
+   loaderFactory:()=>({load(){}})})
+   .load(readyEntry(),'high'),/timeout/);
+
+ const buildings=[
+   {id:'mall',x:0,z:0,w:6,d:4,h:4,color:0xa85a32,accent:0xc9a227},
+   {id:'shops',x:10,z:0,w:8,d:6,h:5,color:0xdcd6cc,accent:0x5a6b7d},
+   {id:'warehouse',x:120,z:0,w:10,d:7,h:5,color:0xcac2b4,accent:0x6b7280}];
+ const managerRegistry={
+   mall:readyEntry('mall'),shops:readyEntry('shops'),
+   warehouse:readyEntry('warehouse')};
+ const scene=new Obj('CityScene');
+ let managerLoaderCalls=0;
+ const manager=B.createBuildingManager({scene,buildings,
+   registry:managerRegistry,maxLoaded:1,maxConcurrent:1,
+   loader:B.createBuildingLoader({loaderFactory:()=>({
+     load(path,ok){managerLoaderCalls++;ok({scene:fakeScene(path)});}})}),
+   fallbackFactory:b=>{const f=new Obj('fallback-'+b.id);
+     f.position.set(b.x,0,b.z);return f;}});
+ let stats=await manager.update({x:0,z:0});
+ assert.strictEqual(stats.loaded,1,'nearest-first load budget = 1');
+ assert.strictEqual(manager.state('mall').status,'loaded');
+ assert.strictEqual(manager.state('mall').lod,'high');
+ assert.strictEqual(manager.state('mall').fallbackVisible,false,
+   'fallback hidden only after GLB success');
+ assert.strictEqual(manager.state('shops').fallbackVisible,true,
+   'over-budget building keeps fallback');
+ assert.strictEqual(manager.state('warehouse').desiredLod,'culled');
+ assert.strictEqual(managerLoaderCalls,1,'only budgeted model fetched');
+ const mallObject=scene.children.find(o=>o.name==='v115-building-glb-mall');
+ assert.ok(mallObject,'GLB attached to CityScene');
+ assert.strictEqual(mallObject.scale.x,3,'fit width 6 / model 2');
+ assert.strictEqual(mallObject.scale.y,2,'fit height 4 / model 2');
+ stats=await manager.update({x:80,z:0});
+ assert.strictEqual(manager.state('mall').hasObject,false,
+   'far building unloaded');
+ assert.strictEqual(manager.state('mall').fallbackVisible,true,
+   'fallback restored after unload');
+ assert.strictEqual(manager.state('warehouse').status,'loaded',
+   'new nearest building loaded after moving');
+ assert.ok(managerLoaderCalls>=2,'LOD manager loads on approach');
+ manager.dispose();
+ assert.strictEqual(manager.stats().loaded,0,'dispose unloads all');
+
+ const plannedManager=B.createBuildingManager({scene:new Obj('CityScene'),
+   buildings:[buildings[0]],registry:{mall:B.buildingModel('mall')},
+   loader:B.createBuildingLoader({loaderFactory:()=>({
+     load(){throw new Error('must not fetch planned');}})})});
+ stats=await plannedManager.update({x:0,z:0});
+ assert.strictEqual(stats.loaded,0);assert.strictEqual(stats.planned,1);
+ assert.strictEqual(plannedManager.state('mall').status,'fallback');
+ plannedManager.dispose();
+
+ const errorManager=B.createBuildingManager({scene:new Obj('CityScene'),
+   buildings:[buildings[0]],registry:{mall:readyEntry('mall')},
+   loader:B.createBuildingLoader({loaderFactory:()=>({
+     load(path,ok,progress,err){err(new Error('missing'));}})})});
+ await errorManager.update({x:0,z:0});
+ assert.strictEqual(errorManager.state('mall').status,'fallback',
+   'load error returns to fallback');
+ assert.ok(errorManager.state('mall').error.includes('load failed'));
+ errorManager.dispose();
+
+ class FakeGroup extends Obj{}
+ class FakeMesh extends Mesh{constructor(g,m){super('mesh');
+   this.geometry=g;this.material=m;}}
+ const FakeTHREE={Group:FakeGroup,Mesh:FakeMesh,
+   BoxGeometry:class{dispose(){}},MeshStandardMaterial:class{
+     constructor(o){Object.assign(this,o);}dispose(){}}};
+ const fallback=B.createProceduralFallback(FakeTHREE,buildings[0]);
+ const fallbackNames=[];(function walk(o){fallbackNames.push(o.name);
+   (o.children||[]).forEach(walk);})(fallback);
+ for(const name of ['v115-procedural-fallback-mall','v115-fallback-body',
+   'v115-fallback-roof','v115-fallback-door','v115-fallback-window'])
+   assert.ok(fallbackNames.includes(name),'procedural fallback '+name);
+ assert.ok(B.disposeObject(fallback)>0,'fallback dispose releases resources');
+
+ const idx=fs.readFileSync('index.html','utf8'),
+       sw=fs.readFileSync('sw.js','utf8'),
+       t=fs.readFileSync('three3d.js','utf8'),
+       readme=fs.readFileSync('assets/buildings/README.md','utf8');
+ assert.ok(idx.indexOf('buildings-v115.js')<idx.indexOf('three3d.js'),
+   'buildings module loads before three3d');
+ assert.ok(sw.includes('buildings-v115.js?v=116'),'precache buildings module');
+ for(const marker of ['BuildingsV115','BUILDING_GLB_REGISTRY',
+   'BUILDING_GLB_AUDIT','createBuildingManager','createBuildingLoader',
+   'building GLB LOD','Planned/unverified',
+   'S.buildingGlb.dispose()'])
+   assert.ok(t.includes(marker),'missing integration '+marker);
+ assert.ok(readme.includes('No third-party building model has been downloaded'));
+ assert.ok(readme.includes('license-verified'));
+ console.log('v115 building GLB registry/loader/manager/LOD/license/fallback tests PASS');
+})().catch(err=>{console.error(err);process.exitCode=1;});
+
+/* v116 cloud flat/HUD fix: responsive 2D, detailed buildings/cars/people,
+   wardrobe figures + auto-close, prison/HUD no-overlap */
+(function(){
+ const assert=require('assert'),fs=require('fs');
+ const t=fs.readFileSync('three3d.js','utf8'),css=fs.readFileSync('three3d.css','utf8'),
+       idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+ for(const m of ['v116 crisp cloud/phone canvas','v116 responsive 2D scale',
+   'Math.min(54,w/26,h/15.5)','c.setTransform(dpr,0,0,dpr,0,0)',
+   'v116 lane dashes','v116 crosswalks + traffic lights','v116 painter order',
+   'v116 floor bands, side windows, storefront glass, entrance steps',
+   'v116 sign above roof','v116 detailed figure','v116 readable face',
+   'vest stripes, belt, radio, bodycam, handcuffs, shoes',
+   'v116 citizen variety','v116 own patrol car visible in cloud too',
+   'ماشین گشت · Streife','v116 prison interior','v116 academy interior',
+   'v116 apartment interior','closePanelsForSceneChange',
+   'wardrobe/tablet auto-close on transfer','t3d-ward-figures',
+   't3d-ward-figure male','t3d-ward-figure female','wf-skirt','wf-cap',
+   'classList.toggle("t3d-driving"'])
+   assert.ok(t.includes(m),'v116 marker '+m);
+ for(const m of ['v116 cloud visual + HUD final','.t3d-ward-figures',
+   '.t3d-overlay.t3d-driving .t3d-radio-hud',
+   '.t3d-overlay.t3d-in-prison .t3d-steal-btn',
+   'bottom:calc(env(safe-area-inset-bottom,0px) + 236px)',
+   'width:min(760px,calc(100vw - 16px))'])
+   assert.ok(css.includes(m),'v116 css '+m);
+ assert.ok(idx.includes('three3d.js?v=116')&&sw.includes('three3d.js?v=116'),
+   'v116 cache bust');
+ assert.ok(t.includes('Kleiderschrank v116')&&t.includes('SECURITY LIFE SIM · v116'),
+   'v116 visible labels');
+ console.log('v116 cloud buildings/cars/characters/wardrobe/prison/HUD tests PASS');
 })();
