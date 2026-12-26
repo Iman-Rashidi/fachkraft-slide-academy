@@ -37,3 +37,6 @@ Umgang mit Menschen v8: 11 new exam-level chapters in Situationsgerechtes Verhal
 Umgang mit Menschen v9: 3 more exam scenarios — inexperienced colleague + group attack + drunk agitator, stadium entrance crowd pressure, ticket control/train companion fare evader. Real photos colleague-group/stadium-crowd/ticket-control, labels, paragraph, behaviour, trick, memory, a/b/c 20 points model/rubric. Cache v9.
 
 Umgang mit Menschen v10: reception forced entry angry visitor scenario, real photo reception-forced, labels, paragraph, behaviour, trick, memory, a/b/c 20 points model/rubric. Cache v10.
+
+## Umgang mit Menschen – Deeskalation Game (v12)
+5 levels, stress bar, German dialogue with Persian help, Herr Weber analysis (4-Ohren-Modell, Eskalationsstufen, Ich-Botschaften), animated expressions, score. v12 adds German exam writing at the end of every level: write first, keyword check (found/missing, German+Persian), score /20, side-by-side comparison with IHK model answer and Persian explanation; best writing score saved on device. Files: game.js, game.css.

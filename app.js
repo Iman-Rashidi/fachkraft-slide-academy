@@ -61,7 +61,10 @@ function renderModules(){
   <div class="card install"><b>${t("اپ شماره ۲ · Fachkraft Slide Academy 2","App Nr. 2 · Fachkraft Slide Academy 2")}</b>
   <p>${window.matchMedia("(display-mode: standalone)").matches?t("اپ نصب شده است.","App ist installiert."):t("برای دانلود روی گوشی نصب کن؛ آیکون جدا با شماره ۲ دارد.","Auf dem Handy installieren; eigenes Icon mit Nummer 2.")}</p>
   <button class="act" onclick="installApp()">${t("نصب اپ شماره ۲","App Nr. 2 installieren")}</button>
-  <p class="sub">${t("اگر دکمه نصب نیامد: کروم ⋮ ← نصب برنامه؛ آیفون Safari ← اشتراک‌گذاری ← افزودن به صفحه اصلی.","Falls kein Installationsdialog: Chrome ⋮ → App installieren; iPhone Safari → Teilen → Zum Home-Bildschirm.")}</p></div>`+
+  <p class="sub">${t("اگر دکمه نصب نیامد: کروم ⋮ ← نصب برنامه؛ آیفون Safari ← اشتراک‌گذاری ← افزودن به صفحه اصلی.","Falls kein Installationsdialog: Chrome ⋮ → App installieren; iPhone Safari → Teilen → Zum Home-Bildschirm.")}</p></div>
+  <div class="card game-card"><b>${t("🎮 بازی Umgang mit Menschen · Deeskalation","🎮 Umgang mit Menschen · Deeskalation-Spiel")}</b>
+  <p>${t("۵ مرحله امتحانی: ورودی بدون کارت، فرد مست، مدل چهار گوش، وحشت جمعی و تفاوت فرهنگی. نوار تنش را زیر ۲۰٪ بیاور؛ Herr Weber هر انتخاب را تحلیل می‌کند و پاسخ مدل امتحان می‌دهد.","5 Prüfungslevel: Einlass, Alkohol, 4-Ohren-Modell, Massenpanik, interkulturell. Spannung unter 20 % bringen; Herr Weber analysiert jede Entscheidung mit Modellantwort.")}</p>
+  <button class="act" onclick="openGame()">${t("شروع بازی آرام‌سازی","Deeskalation-Spiel starten")}</button></div>`+
   MODULES.map((m,i)=>{
     const done=state.done.includes(m.id), un=moduleUnlocked(i), started=(state.max[m.id]||0)>0;
     return `<button class="mod" ${un?"":"disabled"} onclick="openMenu(${i})"><span class="ic">${i+1}</span>

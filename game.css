@@ -1,0 +1,46 @@
+/* Umgang mit Menschen – Deeskalation game */
+.game-card{border:2px solid #d4af37;background:linear-gradient(135deg,#17130a,#241b05)}
+.game-overlay{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#0b0b0f;color:#f5f0df;padding:10px 10px 90px}
+.game-wrap{max-width:760px;margin:0 auto}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.game-head h2{margin:4px 0;font-size:20px;color:#ffd54a}
+.game-close{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #d4af37;background:#171717;color:#ffd54a;font-weight:700}
+.stressbox{background:#171717;border:1px solid #444;border-radius:14px;padding:10px;margin:8px 0}
+.stressbar{height:22px;background:#2a2a2a;border-radius:999px;overflow:hidden;border:1px solid #555}
+.stressfill{height:100%;transition:width .7s ease,background .7s;border-radius:999px}
+.stresslab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.scene{position:relative;border-radius:16px;overflow:hidden;border:2px solid #d4af37;min-height:210px;background:#222}
+.scene img{width:100%;height:230px;object-fit:cover;display:block;filter:brightness(.82)}
+.scene .npcface{position:absolute;inset-inline-end:10px;bottom:8px;width:104px;height:104px;filter:drop-shadow(0 4px 10px #000)}
+.scene .guardface{position:absolute;inset-inline-start:10px;bottom:8px;width:82px;height:82px;filter:drop-shadow(0 4px 10px #000)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bob{animation:bob 2.2s ease-in-out infinite}.shake{animation:shake .35s ease-in-out infinite}
+.bubble{background:#fff;color:#111;border-radius:16px;padding:12px;margin:10px 0;font-size:16px;line-height:1.55}
+.bubble .who{font-weight:800;color:#7a5b00;font-size:13px}
+.bubble .fahelp{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #bbb;direction:rtl;text-align:right}
+.bubble.showfa .fahelp{display:block}
+.helpbtn{min-height:44px;border-radius:999px;border:1px solid #d4af37;background:#241b05;color:#ffd54a;padding:8px 14px;font-weight:700}
+.choice{display:block;width:100%;text-align:start;margin:8px 0;padding:13px;border-radius:14px;border:1px solid #555;background:#1c1c22;color:#fff;font-size:15px;line-height:1.5;min-height:52px}
+.choice small{display:block;color:#cfc7a8;margin-top:4px}
+.choice:active{border-color:#ffd54a}
+.choice.good{border-color:#39d353;background:#10240f}.choice.bad{border-color:#ff5252;background:#2a0f0f}.choice.mid{border-color:#ffb300;background:#2a2005}
+.weber{background:linear-gradient(135deg,#101826,#1a2438);border:1px solid #5b7fb8;border-radius:14px;padding:12px;margin:10px 0;line-height:1.65}
+.weber b{color:#9fc2ff}
+.model{background:#141005;border:1px solid #d4af37;border-radius:14px;padding:12px;margin:10px 0;line-height:1.65}
+.model b{color:#ffd54a}
+.levelbtn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;margin:8px 0;padding:14px;border-radius:14px;border:1px solid #555;background:#1c1c22;color:#fff;min-height:56px}
+.levelbtn b{color:#ffd54a}
+.gbtn{min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:#ffd54a;color:#111;font-weight:800;margin:6px 4px}
+.gghost{min-height:48px;padding:10px 16px;border-radius:999px;border:1px solid #888;background:transparent;color:#fff;margin:6px 4px}
+.gscore{font-size:30px;color:#ffd54a;text-align:center;font-weight:900}
+.gsub{color:#cfc7a8;line-height:1.6}
+.ears{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.ear{background:#171717;border:1px solid #444;border-radius:12px;padding:10px;line-height:1.5}
+.ear b{color:#ffd54a}
+@media(max-width:480px){.scene img{height:190px}.scene .npcface{width:88px;height:88px}.bubble{font-size:15px}}
+.wbox{background:#171717;border:1px solid #d4af37;border-radius:14px;padding:12px;margin:10px 0;line-height:1.65}
+.wbox b{color:#ffd54a}.wtext{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #888;background:#fff;color:#111;padding:12px;font-size:16px;line-height:1.55;text-align:left}
+.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wchip{border-radius:999px;padding:6px 10px;font-size:13px;border:1px solid #555}
+.wchip.ok{background:#10240f;color:#8dff9a;border-color:#39d353}.wchip.miss{background:#2a0f0f;color:#ffb3b3;border-color:#ff5252}
+.compare{display:grid;gap:8px}@media(min-width:640px){.compare{grid-template-columns:1fr 1fr}}
