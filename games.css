@@ -1,0 +1,18 @@
+/* IHKPuzzleArcade table identity: wooden table, blue felt, big cards, thumb zone */
+.arcade-table{background:linear-gradient(160deg,#8a5a2b,#6b421c 55%,#7d5024);border-radius:22px;padding:12px;box-shadow:inset 0 0 0 4px rgba(0,0,0,.18)}
+.arcade-top{display:flex;gap:8px;justify-content:space-between;background:rgba(20,12,4,.88);color:#fff;border-radius:999px;padding:10px 14px;font-weight:700;flex-wrap:wrap}
+.arcade-felt{background:radial-gradient(ellipse at center,#1d4e89,#123a6b 70%,#0d2c52);border:3px solid #0a2140;border-radius:20px;padding:14px;margin-top:12px}
+.arcade-scenario{background:#fff8ea;color:#1c1c1c;border-radius:16px;padding:16px;font-size:1.15rem;line-height:1.6;box-shadow:0 10px 24px rgba(0,0,0,.35);position:relative}
+.arcade-scenario .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#1450a0;color:#fff;border-radius:999px;padding:3px 14px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.arcade-deck{display:inline-block;background:#1450a0;color:#fff;border:3px solid #fff;border-radius:12px;padding:14px 10px;font-weight:900;box-shadow:4px 4px 0 #dbe7f5,8px 8px 0 #b9cfe8;margin-bottom:10px}
+.arcade-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.arcade-card{min-height:150px;border-radius:16px;background:#fffdf6;color:#1c1c1c;border:4px solid #999;padding:12px 8px;font-size:1.05rem;font-weight:800;cursor:pointer;line-height:1.45}
+.arcade-card small{display:block;font-weight:600;font-size:.9rem;margin-top:6px}
+.arcade-card.ok{border-color:#1e9e4a;color:#0d6e31}.arcade-card.no{border-color:#d43a2f;color:#a51f16}.arcade-card.unk{border-color:#1450a0;color:#0d3f7d}
+.arcade-card:active{transform:scale(.98)}
+.arcade-thumb{position:sticky;bottom:0;display:flex;gap:8px;background:rgba(20,12,4,.95);padding:10px;border-radius:16px;margin-top:12px}
+.arcade-thumb button{flex:1;min-height:56px;border-radius:14px;border:none;font-size:1rem;font-weight:800;cursor:pointer}
+.arcade-hint{background:#ffd75e;color:#1c1c1c}.arcade-next{background:#1450a0;color:#fff}.arcade-vocab{background:#1c2430;color:#fff}
+.arcade-fa{color:#fff;line-height:1.9;font-size:1.05rem}
+@media(max-width:480px){.arcade-cards{gap:7px}.arcade-card{min-height:132px;font-size:.98rem;padding:10px 5px}.arcade-scenario{font-size:1.05rem}}
+@media(prefers-reduced-motion:reduce){.arcade-card:active{transform:none}*{animation:none!important;transition:none!important}}

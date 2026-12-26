@@ -136,3 +136,72 @@ New Musterfragen section (`musterfragen.js`/`musterfragen.css`) from learner-sup
 - Audit vs PDF data: 10 cases, 51 tasks, 494 points in both; no task was missing, but tasks were only reachable after opening a case.
 - Musterfragen home now shows a 51/51 checklist, search, year/set filter chips (Sommer 2024, Sommer 2025 Verhalten/Recht, Winter 2025/26 Verhalten/Recht, Krankenhaus) and every task as a direct numbered row grouped by case.
 - Home and Academy buttons state all 51 tasks. Cache/versioned files v40; progress keys preserved.
+
+## Update v41 — Micro-Cards (v2.2 learning flow, local mode)
+New **MICRO-CARDS** section (`micro.js`/`micro.css`): one task per screen for Sommer 2024
+Verhalten 1a/1b/2a (+2b INCOMPLETE_SOURCE): Scenario with German TTS + Persian toggle →
+max 5 vocabulary → Language Lab (sentence builder + cloze) → timed free-text/voice answer →
+result. Scaffolding slider L1 full Persian / L2 tap-word translation / L3 100% German.
+INCOMPLETE_SOURCE is marked "In Vorbereitung" in Learn and excluded from Exam mode.
+Local semantic rubric grading separates content points (MET/PARTIAL/MISSED/CONTRADICTED,
+anti keyword-stuffing) from German language score 0-100; attempts and FSRS-like review
+scheduling for missed/partial criteria are stored on the phone and labelled local.
+Supabase v2.2 package (schema/RLS/seed/integrity tests/Edge Function) lives in
+`supabase-v2-2/`; it is NOT live until a Supabase project URL + anon key are provided
+through the secure flow. Service-role key is server-env only, never in the frontend.
+Cache v41.
+
+## Update v42 — Learning Loop (v2.3)
+**LEARNING LOOP** (`loop.js`): WHY (why_it_matters per criterion) → SCENARIO → contextual
+VOCAB → LAB → first ATTEMPT (hint only, no full answer; max 2 retries) → DIAGNOSTIC
+micro-check where the learner chooses the root cause (CONCEPT/VOCABULARY/GRAMMAR/
+EXAM_TECHNIQUE) → REMEDIATION by cause (max 3 language errors) → GRADUAL REVEAL
+beginner/exam/pro with max 3 new terms highlighted + Persian gloss → independent
+TRANSFER gate in a new environment (1a club, 1b hospital, 2a mall; pass >=70%).
+Adaptive scaffolding: 3 consecutive passes raise level (less help), 2 failures lower it.
+Mirrors `supabase-v2-2/schema_v2_3_delta.sql`; local until Supabase is connected. Cache v42.
+
+## Update v43 — Atomic Skills (v3.0) + Zusatzfragen
+**ATOMIC SKILLS** (`atomic.js`): 7-step flow diagnostic → single skill → contrast
+(good vs red flag) → rapid decision → speak/edit/template/write → transfer →
+interleaved timed review; weekly Persian summary. Five **Zusatzfragen** (separate
+from the 51 past-paper tasks): Taschenkontrolle (consent/police only), §127 StPO,
+WiSo Arbeitnehmerpflichten, Konzept TOP categories, Hausrecht/Besitzdiener — each
+with rubric, red-flag cap, contrast, sentence template, gradual beginner/exam/pro
+reveal and transfer. Mirrors schema_v3_0_delta.sql + seed_extra_questions.sql in
+`supabase-v2-2/`; local until Supabase connected. Cache v43.
+
+## Update v44 — Standard questions corrected + 2b complete
+Sommer 2024 **2b is now COMPLETE** (four panic factors, rubric 1+1+1+1=4) in
+Micro-Cards and Learning Loop. Zusatzfragen corrected to: §132 StGB Amtsanmaßung
+(pretending official authority; uniform-like clothing alone insufficient),
+Betriebsvereinbarung (can regulate voluntary controls, never physical force),
+emergency-exit marking (never cover unlawfully; secure/report/escalate, approved
+alternative + authority only), EMA/NSL/intervention, §127 StPO. Cache v44.
+
+## Update v45 — FSRS dashboard, weekly summary, interleaved timed exam
+FSRS due dashboard (due/upcoming cards), weekly Persian summary, interleaved timed
+exam mixing Micro-Cards + Zusatzfragen with rubric hidden pre-answer; Micro-Cards
+Exam mode jumps straight to the timed attempt (no vocab/lab/rubric before answering).
+Speech-to-text transcript stays editable before submit. Cache v45.
+
+## Update v46 — Full 60/90 exam simulation + 51 standardized seed
+Full exam simulation: Verhalten 60 min / Recht 90 min, German only, no diagnostic/
+contrast/help, rubric and answers hidden until final submit, total timer, autosave,
+final report across the 5 domains (Verhalten/Recht/WiSo/Konzept/Kundengespräch).
+All 51 past-paper tasks standardized programmatically into
+`supabase-v2-2/seed_all_51_standardized.sql` (+ JSON): rubric, atomic skill, contrast,
+template, transfer, vocabulary per task. Cache v46.
+
+## Update v47 — Prüfungsfallen (educational taxonomy)
+Trap module (`traps.js`): multi-span tap, why, legal conditions, counterfactual,
+separate scores (detection/legal/operator). Categories incl. Unsicherheits-Falle;
+corrected §242/§127, §32 insult vs attack, Hausrecht delegation, §239 non-automatic,
+operator scoring from rubric, absolute words as review prompt. Labelled educational
+taxonomy, not official IHK; seeds AI_VARIANT / NEEDS_LEGAL_REVIEW. Cache v47.
+
+## Update v48 — Mini-Games gamification
+Four mini-games (`games.js`): Term Match, Legal Swipe (JA/NEIN/DEPENDS with
+explanation, no binary oversimplification), Case Cloze, Sequence; daily 7-minute
+mission, local XP with anti-repeat, in-game career ranks (not official), streak
+with freeze, thumb-zone actions. Mirrors schema_gamification.sql. Cache v48.
