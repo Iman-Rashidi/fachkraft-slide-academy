@@ -87,7 +87,7 @@ button.wide{width:100%;margin:10px 0}.rub{display:flex;gap:10px;align-items:flex
 /* v107 visible Game/Mission home actions */
 .home-game-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.home-game-actions .act{width:100%;min-height:58px;font-size:17px;line-height:1.5;box-shadow:0 0 0 2px rgba(212,175,55,.35),0 8px 24px rgba(0,0,0,.35)}.home-mission-main{background:#fff3c4!important}
 
-/* v125 cloud RTL/bidi: every explicitly-directed run is its own isolate,
+/* v126 cloud RTL/bidi: every explicitly-directed run is its own isolate,
    so German words, § references, numbers and € amounts inside Persian
    text (and Persian inside German) can never reorder or mirror. */
 [dir="ltr"],[dir="rtl"]{unicode-bidi:isolate}
@@ -96,7 +96,7 @@ bdi{unicode-bidi:isolate}
 .save-import{display:inline-flex;align-items:center;gap:6px;min-height:48px;cursor:pointer}
 .save-import input{max-width:190px;color:#f5f0e1}
 
-/* v125 cloud import button / language header: export+import are equal
+/* v126 cloud import button / language header: export+import are equal
    button rows that wrap cleanly; native file picker text never shows. */
 .save-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 2px}
 .save-actions .save-export,.save-actions .save-import{flex:1 1 220px;min-width:0;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border:1px solid #d4af37;border-radius:12px;background:#1d1d1d;color:#f5f0e1;font-size:15px;font-weight:700;line-height:1.5;text-align:center;cursor:pointer;overflow-wrap:anywhere}
