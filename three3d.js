@@ -83,7 +83,7 @@ var INTERACTS=[
  {id:"sofa",fa:"مبل · بنشین و استراحت کن",de:"Sofa · Sitzen und ruhen",x:0.4,z:3.4,r:1.7,seat:[0.4,0.55,3.4],pose:"sit"},
  {id:"toilet129",fa:"🚽 توالت خانه · استفاده کن و دست بشوی",de:"WC zu Hause · Benutzen und Hände waschen",x:-5.55,z:2.72,r:1.55,seat:[-6.05,0.62,2.72],pose:"sit"},
  {id:"bathroom129",fa:"🚿 حمام و دوش خانه · وان، دوش و روشویی",de:"Bad & Dusche · Wanne, Dusche, Waschbecken",x:-5.55,z:4.65,r:1.65},
- {id:"gym129",fa:"🏋️ باشگاه آپارتمان · تمرین روزانه و قوی‌تر شو",de:"Wohnungs-Gym · Täglich trainieren, stärker werden",x:3.05,z:-3.35,r:1.75},
+ {id:"gym129",fa:"🏋️ باشگاه آپارتمان · تمرین روزانه و قوی‌تر شو",de:"Wohnungs-Gym · Täglich trainieren, stärker werden",x:3.05,z:-2.8,r:1.75},
  {id:"door",fa:"در خروجی · برو به خیابان شهر",de:"Ausgang · Auf die Straße gehen",x:APT107.exit.interact.x,z:APT107.exit.interact.z,r:APT107.exit.interact.r},
  {id:"car",fa:"ماشین گشت · بنشین و استارت بزن",de:"Streifenwagen · Sitzen und starten",x:64,z:2.6,r:2.2,seat:[64,0.72,2.6],pose:"sit"},
  {id:"office",fa:"دفتر امنیت · مأموریت بگیر",de:"Sicherheitsbüro · Mission holen",x:56,z:-4.6,r:2.0},
@@ -174,7 +174,7 @@ var INTERACTS=[
    weapon shop 77, home door 60, academy interior x=106, prison x=120.
    ===================================================================== */
 var CITY_BOUNDS={minX:28,maxX:98,minZ:-32,maxZ:34};
-/* v129: the living city has one official in-game name everywhere. */
+/* v130: the living city has one official in-game name everywhere. */
 var CITY_NAME126={fa:"شهر طلا",de:"Goldstadt",icon:"🏙️✨",
  labelFa:"شهر طلا · Goldstadt",labelDe:"Goldstadt · شهر طلا"};
 function cityName126(lang){return lang==="de"?CITY_NAME126.labelDe:CITY_NAME126.labelFa;}
@@ -224,19 +224,19 @@ var CITY_BUILDINGS=[
  {id:"hospital",district:"security",fa:"بیمارستان",de:"Krankenhaus",x:52,z:-24,w:10,d:7,h:6,color:0xeef1f2,accent:0x3d8b8b,enterable:true,sign:"KRANKENHAUS · بیمارستان"},
  {id:"cafe",district:"commercial",fa:"کافه",de:"Café",x:61.5,z:-24,w:6,d:6,h:3.4,color:0xe6dccb,accent:0x8a6b4a,enterable:true,sign:"CAFÉ · کافه"},
  {id:"restaurant",district:"commercial",fa:"رستوران",de:"Restaurant",x:74,z:-24,w:9,d:7,h:3.8,color:0xe2d8cc,accent:0x7a5a44,enterable:true,sign:"RESTAURANT · رستوران"},
- {id:"shops",district:"commercial",fa:"فروشگاه‌ها",de:"Geschäfte",x:92,z:-6,w:9,d:7,h:4.4,color:0xdcd6cc,accent:0x5a6b7a,sign:"SHOPS · فروشگاه"},
+ {id:"shops",district:"commercial",fa:"فروشگاه‌ها",de:"Geschäfte",x:92,z:-6,w:9,d:7,h:4.4,color:0xdcd6cc,accent:0x5a6b7a,enterable:true,sign:"SHOPS · فروشگاه"},
  {id:"warehouse",district:"industrial",fa:"انبار",de:"Lagerhalle",x:92,z:-24,w:10,d:7,h:5,color:0xcac2b4,accent:0x6b7280,enterable:true,sign:"LAGER · انبار"},
- {id:"logistics",district:"industrial",fa:"مرکز لجستیک",de:"Logistikzentrum",x:92,z:-12.5,w:9,d:4.6,h:4.6,color:0xc2c8cc,accent:0x54626e,sign:"LOGISTIK · لجستیک"},
- {id:"factory",district:"industrial",fa:"کارخانه",de:"Fabrik",x:74,z:-11,w:9,d:4.4,h:5.4,color:0xc8beb0,accent:0x707a84,sign:"FABRIK · کارخانه"},
- {id:"apartments",district:"residential",fa:"ساختمان‌های مسکونی",de:"Wohnhäuser",x:34,z:13,w:9,d:6,h:8,color:0xe4ded2,accent:0x8a7a66,sign:"WOHNEN · مسکونی"},
- {id:"houses",district:"residential",fa:"خانه‌ها",de:"Häuser",x:34,z:28.5,w:9,d:5.4,h:4,color:0xe8e0d0,accent:0x96755a,sign:"HÄUSER · خانه‌ها"},
+ {id:"logistics",district:"industrial",fa:"مرکز لجستیک",de:"Logistikzentrum",x:92,z:-12.5,w:9,d:4.6,h:4.6,color:0xc2c8cc,accent:0x54626e,enterable:true,sign:"LOGISTIK · لجستیک"},
+ {id:"factory",district:"industrial",fa:"کارخانه",de:"Fabrik",x:74,z:-11,w:9,d:4.4,h:5.4,color:0xc8beb0,accent:0x707a84,enterable:true,sign:"FABRIK · کارخانه"},
+ {id:"apartments",district:"residential",fa:"ساختمان‌های مسکونی",de:"Wohnhäuser",x:34,z:13,w:9,d:6,h:8,color:0xe4ded2,accent:0x8a7a66,enterable:true,sign:"WOHNEN · مسکونی"},
+ {id:"houses",district:"residential",fa:"خانه‌ها",de:"Häuser",x:34,z:28.5,w:9,d:5.4,h:4,color:0xe8e0d0,accent:0x96755a,enterable:true,sign:"HÄUSER · خانه‌ها"},
  {id:"park",district:"park",fa:"پارک و زمین بازی",de:"Park & Spielplatz",x:52,z:13,w:11,d:6,h:0.4,color:0x9fbf94,accent:0x5a8a52,open:true,sign:"PARK · پارک"},
  {id:"plaza",district:"center",fa:"میدان مرکزی",de:"Zentralplatz",x:65,z:13.5,w:10,d:6.4,h:0.4,color:0xd8d2c4,accent:0x9a8a6a,open:true,sign:"PLATZ · میدان"},
  {id:"parking",district:"residential",fa:"پارکینگ",de:"Parkplatz",x:52,z:28.5,w:11,d:5.4,h:0.4,color:0xb9bec2,accent:0x6b7280,open:true,sign:"PARKEN · پارکینگ"},
  {id:"bus",district:"transport",fa:"ایستگاه مرکزی Hbf و اتوبوس",de:"Hauptbahnhof (Hbf) · Bus",x:92,z:13,w:9,d:6,h:3.6,color:0xdde4e8,accent:0x3d6b8b,enterable:true,sign:"HAUPTBAHNHOF Hbf · ایستگاه مرکزی"},
- {id:"gas",district:"transport",fa:"پمپ بنزین",de:"Tankstelle",x:92,z:28.5,w:9,d:5.4,h:3.2,color:0xe6e2d8,accent:0xb08a3d,sign:"TANKSTELLE · پمپ بنزین"},
- {id:"taxi",district:"transport",fa:"ایستگاه تاکسی",de:"Taxistand",x:74,z:28.5,w:8,d:5.4,h:3,color:0xe8e4d4,accent:0xc9a227,sign:"TAXI · تاکسی"},
- {id:"garage",district:"transport",fa:"پارکینگ طبقاتی",de:"Parkhaus",x:74,z:13,w:9,d:6,h:6.4,color:0xc6ccd0,accent:0x5a646e,sign:"PARKHAUS · پارکینگ طبقاتی"},
+ {id:"gas",district:"transport",fa:"پمپ بنزین",de:"Tankstelle",x:92,z:28.5,w:9,d:5.4,h:3.2,color:0xe6e2d8,accent:0xb08a3d,enterable:true,sign:"TANKSTELLE · پمپ بنزین"},
+ {id:"taxi",district:"transport",fa:"ایستگاه تاکسی",de:"Taxistand",x:74,z:28.5,w:8,d:5.4,h:3,color:0xe8e4d4,accent:0xc9a227,enterable:true,sign:"TAXI · تاکسی"},
+ {id:"garage",district:"transport",fa:"پارکینگ طبقاتی",de:"Parkhaus",x:74,z:13,w:9,d:6,h:6.4,color:0xc6ccd0,accent:0x5a646e,enterable:true,sign:"PARKHAUS · پارکینگ طبقاتی"},
  {id:"bank",district:"commercial",fa:"بانک شهر طلا",de:"Goldstadt Bank",x:84,z:-7.5,w:6,d:3,h:4.6,color:0xd8cfb8,accent:0xc9a227,existing:true,door:[84,-4.6],sign:"BANK · بانک"},
  {id:"school",district:"residential",fa:"مدرسه شهر طلا",de:"Goldstadt-Schule",x:42.5,z:28.5,w:7,d:5.4,h:4.2,color:0xe6d8b8,accent:0x2e7d46,enterable:true,door:[42.5,24.8],sign:"SCHULE · مدرسه"},
  {id:"university",district:"residential",fa:"دانشگاه شهر طلا",de:"Universität Goldstadt",x:64,z:28.5,w:11,d:5.4,h:5.6,color:0xd8e2ea,accent:0x33526b,enterable:true,door:[64,24.8],sign:"UNIVERSITÄT · دانشگاه"},
@@ -488,7 +488,7 @@ var CITIZEN_ROSTER=[
  {id:"hans",name:"Hans",fa:"هانس",jobFa:"بازنشسته",jobDe:"Rentner",personality:"friendly",home:"houses",work:"park"},
  {id:"greta",name:"Greta",fa:"گرتا",jobFa:"کتابدار",jobDe:"Bibliothekarin",personality:"shy",home:"apartments",work:"academy"}];
 
-/* v129: 48 named citizens (was 22). Female set is the single source for
+/* v130: 48 named citizens (was 22). Female set is the single source for
    3D + 2D silhouettes; spawns are spread along sidewalk route segments
    (not stacked on waypoints) and far citizens are culled from drawing
    so the bigger crowd stays phone-friendly. */
@@ -512,7 +512,7 @@ var CITIZEN_CULL125=78; /* metres: beyond this, do not draw the citizen */
    Father Matthias, citizen ageing. Pure + deterministic + testable.
    Fictional citizens only; registry/ceremony documents are simulation. */
 var OFFICER_HOME127={fa:"ویلای افسر",de:"Officer Villa",icon:"✨🏠",labelFa:"ویلای افسر · Officer Villa",labelDe:"Officer Villa · ویلای افسر"};
-var GOLDEN_HOUSE126=OFFICER_HOME127; /* v129 compatibility alias: player home */
+var GOLDEN_HOUSE126=OFFICER_HOME127; /* v130 compatibility alias: player home */
 var PRIEST126={id:"father-matthias",name:"Father Matthias",fa:"پدر ماتیاس",
  de:"Pfarrer Matthias",roleFa:"کشیش کلیسای شهر طلا",roleDe:"Pfarrer der Goldstadt-Kirche",
  clothingFa:"ردای مشکی کشیشی (Talar)، یقهٔ سفید (Kollar)، استولای طلایی-سفید (Stola) و صلیب",
@@ -905,59 +905,92 @@ function trafficLightState(t,phase){
   var p=((finiteOr(t,0)+finiteOr(phase,0))%12+12)%12;
   return p<5?"green":(p<6?"yellow":(p<11?"red":"yellow"));
 }
+/* v130 disciplined right-hand lanes (Rechtsverkehr): eastbound uses the
+   south lane, westbound the north lane, northbound the east lane,
+   southbound the west lane. Closed loops on lane centres only. */
 var TRAFFIC_ROUTES=[
- [[32,3.25],[94,3.25],[94,-15.05],[32,-15.05]],
- [[94,5.15],[32,5.15],[32,21.05],[94,21.05]],
- [[41.05,-28],[41.05,30],[64.15,30],[64.15,-28]],
- [[85,-28],[85,30],[65.85,30],[65.85,-28]]];
+ [[41.05,5.15],[65.85,5.15],[65.85,-16.95],[41.05,-16.95]],
+ [[65.85,5.15],[83.05,5.15],[83.05,21.05],[65.85,21.05]],
+ [[42.95,-15.05],[83.05,-15.05],[83.05,3.25],[42.95,3.25]],
+ [[41.05,5.15],[64.15,5.15],[64.15,21.05],[42.95,21.05],[42.95,5.15]]];
 function trafficStep(car,dt,ctx){
   ctx=ctx||{};dt=Math.max(0,Math.min(0.05,finiteOr(dt,0.016)));
-  if(car.crashed129||car.towed129){ /* v129 crashed cars stay, hazards on */
+  if(car.crashed129||car.towed129){ /* v130 crashed cars stay, hazards on */
     car.speed=Math.max(0,finiteOr(car.speed,0)-18*dt);
-    car.stopped=true;car.hazard129=true;car.honk129=false;return car;}
+    car.stopped=true;car.hazard129=true;car.honk129=false;car.indicator130=null;return car;}
   car.distractedT129=Math.max(0,finiteOr(car.distractedT129,0)-dt);
   var distracted=car.distractedT129>0;
-  var wp=car.route[car.wpi||0];
+  var route=car.route||[],wpi=(car.wpi||0)%Math.max(1,route.length);
+  var wp=route[wpi]||[car.x,car.z];
   var dx=wp[0]-car.x,dz=wp[1]-car.z,dist=Math.hypot(dx,dz);
-  if(dist<1.2){car.wpi=((car.wpi||0)+1)%car.route.length;wp=car.route[car.wpi];
+  if(dist<1.15&&route.length){wpi=(wpi+1)%route.length;car.wpi=wpi;wp=route[wpi];
     dx=wp[0]-car.x;dz=wp[1]-car.z;dist=Math.hypot(dx,dz)||1;}
   var fx=dx/dist,fz=dz/dist;
-  var want=(car.cruise||5)*(distracted?1.18:1);
+  /* v130 lane discipline: project onto the current lane segment and
+     steer smoothly back to the lane centre; never drift into the
+     opposite lane or cut the corner across the sidewalk. */
+  var prev=route[(wpi+route.length-1)%route.length]||[car.x,car.z];
+  var sx=wp[0]-prev[0],sz=wp[1]-prev[1],slen=Math.hypot(sx,sz)||1;
+  var ux=sx/slen,uz=sz/slen;
+  var along=(car.x-prev[0])*ux+(car.z-prev[1])*uz;
+  var lat=(car.x-prev[0])*uz-(car.z-prev[1])*ux; /* + = left of travel */
+  car.laneOffset130=Math.round(lat*100)/100;
+  car.lane130=laneFor130(ux,uz,car.x,car.z);
+  var corr=Math.max(-0.55,Math.min(0.55,-lat*0.9)); /* m/s toward centre */
+  /* v130 indicator before the turn at the next waypoint */
+  car.indicator130=null;
+  if(route.length>2&&dist<13){
+    var nwp=route[(wpi+1)%route.length];
+    var turn=(wp[0]-prev[0])*(nwp[1]-wp[1])-(wp[1]-prev[1])*(nwp[0]-wp[0]);
+    if(Math.abs(turn)>4)car.indicator130=turn>0?"right":"left";}
+  var grip=ctx.grip130==null?1:Math.max(0.45,Math.min(1,finiteOr(ctx.grip130,1)));
+  var want=(car.cruise||5)*(distracted?1.18:1)*grip;
+  if(car.indicator130&&dist<7)want=Math.min(want,3.1); /* slow for the turn */
   car.honk129=false;
-  /* stop for red/yellow at the next intersection ahead */
+  /* v130: only the nearest intersection ahead owns the light state;
+     stop line before the junction, never creep through red. */
+  var bestLight=null,bestLon=1e9;
   CITY_INTERSECTIONS.forEach(function(it){
     var ix=it.x-car.x,iz=it.z-car.z;
-    var lon=ix*fx+iz*fz,lat=Math.abs(ix*fz-iz*fx);
-    var axis=Math.abs(fx)>=Math.abs(fz)?"ew":"ns"; /* v126 axis phase */
-    var light=trafficLightFor126(ctx.t,axis,it.phase);
-    car.light126=light;
-    if(!distracted&&lon>2.0&&lon<10&&lat<3.4&&light!=="green")
-      want=Math.min(want,lon<=3.6?0:Math.max(0,(lon-3.6)*1.15));
-  });
-  /* v129 pedestrians: stop + honk warning; distracted driver may not */
+    var lon=ix*fx+iz*fz,latI=Math.abs(ix*fz-iz*fx);
+    if(lon>0&&lon<bestLon&&latI<3.4){bestLon=lon;
+      var axis=Math.abs(fx)>=Math.abs(fz)?"ew":"ns";
+      bestLight={light:trafficLightFor126(ctx.t,axis,it.phase),lon:lon};}});
+  car.light126=bestLight?bestLight.light:"green";
+  if(!distracted&&bestLight&&bestLight.light!=="green"&&bestLon<11)
+    want=Math.min(want,bestLon<=3.8?0:Math.max(0,(bestLon-3.8)*1.1*grip));
+  /* v130 pedestrians: stop + honk warning; distracted driver may not */
   (ctx.people||[]).forEach(function(p){
     var d=honkDecision129({x:car.x,z:car.z,heading:Math.atan2(fx,fz),
       speed:car.speed},p);
     if(d.honk)car.honk129=true;
     if(!distracted&&d.stop)want=0;
   });
-  /* v129 vehicle ahead: keep distance, crashed cars block the lane */
+  /* v130 queue discipline: same-lane vehicle ahead, gap by speed and
+     vehicle lengths, no overtaking through the opposite lane. */
+  var myLen=(vehicleProfile129(car.type).length||4);
   (ctx.vehicles||[]).forEach(function(o){
-    if(o===car)return;
+    if(o===car||o.towed129)return;
     var ox=o.x-car.x,oz=o.z-car.z,lon=ox*fx+oz*fz;
-    var lat=Math.abs(ox*fz-oz*fx);
-    if(lon>0&&lat<1.15){
-      if(o.crashed129&&lon<8.5)want=0;
-      else if(lon<9)want=Math.min(want,Math.max(0,(lon-6.2)*1.25));
+    var latV=Math.abs(ox*fz-oz*fx);
+    if(lon>0&&latV<1.15){
+      var gap=2.2+myLen/2+((vehicleProfile129(o.type).length||4)/2)+
+        Math.abs(car.speed||0)*0.55;
+      if(lon<gap+4.5)
+        want=Math.min(want,Math.max(0,(lon-gap)*1.15));
+      if(o.crashed129&&lon<gap+2.5)want=0;
     }});
   car.speed=finiteOr(car.speed,0);
-  car.speed+=Math.max(-14*dt,Math.min(3.2*dt,want-car.speed));
+  car.speed+=Math.max(-14*dt*grip,Math.min(3.2*dt,want-car.speed));
   if(car.speed<0.02&&want===0)car.speed=0;
-  car.x+=fx*car.speed*dt;car.z+=fz*car.speed*dt;
+  /* forward along lane + capped lateral correction to lane centre */
+  car.x+=(fx*car.speed+uz*corr*Math.min(1,Math.abs(car.speed)))*dt;
+  car.z+=(fz*car.speed-ux*corr*Math.min(1,Math.abs(car.speed)))*dt;
   var targetHeading=Math.atan2(fx,fz);
   var dh=Math.atan2(Math.sin(targetHeading-(car.heading||0)),Math.cos(targetHeading-(car.heading||0)));
   car.heading=(car.heading||0)+dh*Math.min(1,dt*2.4);
   car.stopped=car.speed<0.15;
+  car.brake130=want<car.speed-0.4||(car.stopped&&want===0);
   if(car.honk129&&Math.abs(car.speed)>0.4&&(car.honkT129=(car.honkT129||0)-dt)<=0){
     car.honkT129=2.5;
     if(typeof honkSound129==="function"&&typeof S!=="undefined"&&S&&S.p&&
@@ -965,7 +998,7 @@ function trafficStep(car,dt,ctx){
   return car;
 }
 
-/* ===== v129 realistic traffic accidents + pedestrian safety =====
+/* ===== v130 realistic traffic accidents + pedestrian safety =====
    Physical model: oriented vehicle bodies (OBB), closing speed, delta-v
    by mass, damage/repair cost, fault (rear-end / red light / distracted /
    speeding), Haftpflicht + Vollkasko deductible, occupant + pedestrian
@@ -1230,7 +1263,7 @@ function distractedDriver129(seed){
   de:"Fahrer durch Handy abgelenkt; Lehre: Handy am Steuer ist verboten und gefährlich"};}
 
 
-/* ===== v129 daily life: toilet/bathroom, tired/sleep, apartment gym,
+/* ===== v130 daily life: toilet/bathroom, tired/sleep, apartment gym,
    punch/kick/guard/defense, arrest + luggage search (educational) ===== */
 var LIFE129={gym:{fa:"باشگاه آپارتمان",de:"Wohnungs-Gym",x:2.9,z:-3.5},
  toilet:{fa:"توالت خانه",de:"WC zu Hause",x:-5.55,z:2.72},
@@ -1357,7 +1390,7 @@ function arrestSearch129(ctx){
   noteDe:"Training, NEEDS_LEGAL_REVIEW; privater Sicherheitsdienst ist keine Polizei."};}
 
 
-/* ===== v129 driving laws: speed, red light, fines, points, licence =====
+/* ===== v130 driving laws: speed, red light, fines, points, licence =====
    Educational simulation, NEEDS_LEGAL_REVIEW. Amounts are simplified
    training values, not a current official Bußgeldkatalog. */
 var DRIVING129={cityLimitKmh:50,pedestrianZoneKmh:7,
@@ -1453,16 +1486,19 @@ function drivingRecord129(state,offence,time){
 
 /* CityWeather / day-night: natural daylight default, characters always
    readable (ambient floor), optional cycle + clear/cloudy/rain/fog. */
-var WEATHERS=["clear","cloudy","rain","fog"];
-function envState(minutes,weather){
+var WEATHERS=["clear","cloudy","rain","fog","snow"]; /* v130 winter snow */
+function envState(minutes,weather,seasonId){ /* v130 season-aware daylight */
   var m=((finiteOr(minutes,600)%1440)+1440)%1440;
+  /* v130 seasons shift sunrise/sunset: winter short day, summer long */
+  var dawn=seasonId==="winter"?450:(seasonId==="summer"?240:300);
+  var dusk=seasonId==="winter"?1020:(seasonId==="summer"?1290:1200);
   var dayF; /* 0 night .. 1 full day, smooth dawn/dusk */
-  if(m<300||m>1200)dayF=0;
-  else if(m<450)dayF=(m-300)/150;
-  else if(m<1050)dayF=1;
-  else dayF=1-(m-1050)/150;
+  if(m<dawn||m>dusk)dayF=0;
+  else if(m<dawn+150)dayF=(m-dawn)/150;
+  else if(m<dusk-150)dayF=1;
+  else dayF=1-(m-(dusk-150))/150;
   var w=WEATHERS.indexOf(weather)>=0?weather:"clear";
-  var cloud=w==="clear"?0:(w==="cloudy"?0.45:(w==="rain"?0.7:0.55));
+  var cloud=w==="clear"?0:(w==="cloudy"?0.45:(w==="rain"?0.7:(w==="snow"?0.6:0.55)));
   var sun=Math.max(0.06,(0.25+1.95*dayF)*(1-cloud*0.55));
   var amb=Math.max(0.62,0.62+0.85*dayF-cloud*0.18); /* faces readable at night */
   var skyDay=[0.56,0.72,0.87],skyNight=[0.07,0.10,0.18],skyDusk=[0.92,0.62,0.42];
@@ -1471,10 +1507,10 @@ function envState(minutes,weather){
     var c=n+(skyDay[i]-n)*dayF;return c+(skyDusk[i]-c)*dusk*0.55;});
   if(w==="fog")sky=sky.map(function(c){return c+(0.78-c)*0.55;});
   return {minutes:m,weather:w,dayF:dayF,sun:sun,ambient:amb,sky:sky,
-    fogNear:w==="fog"?18:(w==="rain"?42:70),fogFar:w==="fog"?62:(w==="rain"?110:190),
-    rain:w==="rain",lamp:1-dayF,
-    labelFa:(dayF>0.75?"روز":(dayF>0.25?"غروب/طلوع":"شب"))+" · "+({clear:"صاف",cloudy:"ابری",rain:"بارانی",fog:"مه‌آلود"})[w],
-    labelDe:(dayF>0.75?"Tag":(dayF>0.25?"Dämmerung":"Nacht"))+" · "+({clear:"klar",cloudy:"bewölkt",rain:"Regen",fog:"Nebel"})[w]};
+    fogNear:w==="fog"?18:(w==="rain"||w==="snow"?42:70),fogFar:w==="fog"?62:(w==="rain"||w==="snow"?110:190),
+    rain:w==="rain",snow:w==="snow",season:seasonId||null,lamp:1-dayF,
+    labelFa:(dayF>0.75?"روز":(dayF>0.25?"غروب/طلوع":"شب"))+" · "+({clear:"صاف",cloudy:"ابری",rain:"بارانی",fog:"مه‌آلود",snow:"برفی"})[w],
+    labelDe:(dayF>0.75?"Tag":(dayF>0.25?"Dämmerung":"Nacht"))+" · "+({clear:"klar",cloudy:"bewölkt",rain:"Regen",fog:"Nebel",snow:"Schnee"})[w]};
 }
 function clockText(minutes){
   var m=((Math.floor(finiteOr(minutes,600))%1440)+1440)%1440;
@@ -1737,18 +1773,26 @@ function rewardDialog120(result,balance){
   var xp=Math.max(0,Math.round(finiteOr(result.xp,0))),
       euro=Math.max(0,Math.round(finiteOr(result.euro,0)));
   var status=result.status||(xp||euro?"given":"none");
-  var parts=[];if(xp)parts.push("+"+xp+" XP");if(euro)parts.push("+"+euro+" €");
+  /* v130: a partially capped reward is labelled partial, never as a
+     full reward; euro amounts use de-DE thousand separators. */
+  var partial=!!result.capped&&(xp>0||euro>0);
+  if(partial)status="partial";
+  var fmt=function(n){return n.toLocaleString("de-DE");};
+  var parts=[];if(xp)parts.push("+"+xp+" XP");if(euro)parts.push("+"+fmt(euro)+" €");
   var title=status==="given"?"🎉 جایزه گرفتی! · Belohnung erhalten!":
+    status==="partial"?"🎉 جایزهٔ جزئی گرفتی (سقف روزانه) · Teilbelohnung (Tageslimit)":
     status==="already"?"ℹ️ جایزه امروز قبلاً گرفته شده · Heute schon erhalten":
     status==="capped"?"ℹ️ سقف جایزه امروز پر شد · Tageslimit erreicht":
     "ℹ️ جایزه‌ای داده نشد · Keine Belohnung";
-  return {status:status,title:title,parts:parts,
+  var noteFa=partial?" بخشی از جایزه به سقف روزانه خورد و داده نشد.":"",
+      noteDe=partial?" Ein Teil fiel ans Tageslimit und wurde nicht gezahlt.":"";
+  return {status:status,partial:partial,title:title,parts:parts,
     bodyFa:(parts.length?parts.join(" · ")+" — ":"")+
       "موجودی: "+Math.max(0,Math.round(finiteOr(balance.xp,0)))+" XP · "+
-      Math.max(0,Math.round(finiteOr(balance.euro,0)))+" €",
+      fmt(Math.max(0,Math.round(finiteOr(balance.euro,0))))+" €"+noteFa,
     bodyDe:(parts.length?parts.join(" · ")+" — ":"")+"Stand: "+
       Math.max(0,Math.round(finiteOr(balance.xp,0)))+" XP · "+
-      Math.max(0,Math.round(finiteOr(balance.euro,0)))+" €"};}
+      fmt(Math.max(0,Math.round(finiteOr(balance.euro,0))))+" €"+noteDe};}
 /* One dialog at a time: reward > panel > toast > companion. */
 function dialogPriority120(state){
   state=state||{};
@@ -2332,7 +2376,7 @@ var ROTLICHT_MISSIONS126=[
   whyFa:"Fluchtweg همیشه آزاد، در هر مکانی.",whyDe:"Fluchtwege immer frei, überall."}];
 function rotlichtMission126(id){for(var i=0;i<ROTLICHT_MISSIONS126.length;i++)
   if(ROTLICHT_MISSIONS126[i].id===id)return ROTLICHT_MISSIONS126[i];return null;}
-/* v129 Golden House: licensed adults-only venue with exactly six adult
+/* v130 Golden House: licensed adults-only venue with exactly six adult
    workers. Exterior/security and worker-welfare focus only; no explicit
    content, no services/prices, consent and privacy are explicit. Regular
    health checks are with Dr. Sara Lindner at Goldstadt hospital. */
@@ -2386,7 +2430,7 @@ function goldenHouseSupplies127(){
   fa:"بهداشت خانه طلایی: کاندوم و وسایل سلامت سالم، پلمب‌شده و در تاریخ؛ کنترل موجودی با دکتر سارا لیندنر",
   de:"Golden-House-Hygiene: Kondome und Gesundheitsmaterial intakt, versiegelt und haltbar; Bestandskontrolle mit Dr. Sara Lindner"};}
 
-/* ===== v129 Goldstadt economy, institutions, people and places =====
+/* ===== v130 Goldstadt economy, institutions, people and places =====
    Fictional simulation. Tax is a simple 19% game rule on monthly income;
    real German income tax/VAT rules are different and are not modelled. */
 var TAX_RATE127=0.19;
@@ -2708,7 +2752,7 @@ function stadiumSummary127(){return {club:STADIUM127.club.name,players:STADIUM12
  de:"Goldstadt FC mit "+STADIUM127.club.players.length+" Spielern; Kapitän Nummer 9 Rayan Rashidi"};}
 
 
-/* v129 morale + crime factors: social conditions, not stereotypes.
+/* v130 morale + crime factors: social conditions, not stereotypes.
    Protective factors lower risk; neglect/darkness/low opportunity raise it. */
 var MORALE_FACTORS127=[
  {id:"jobs",icon:"💼",fa:"کار و درآمد",de:"Arbeit und Einkommen",weight:18},
@@ -2755,7 +2799,7 @@ function moraleCrime127(cityDay,cityMinutes){
   de:"Bürgermoral "+avg+"%; Kriminalitätsrisiko "+risk+"% ("+level+"); Arbeit, Wohnen, Schule, Sport, Reinigung, Licht und Vertrauen senken das Risiko"};}
 
 
-/* v129 fictional organised-crime investigation: educational police/prosecutor
+/* v130 fictional organised-crime investigation: educational police/prosecutor
    case. The player never joins, helps or learns criminal methods. */
 var MAFIA127={id:"don-vito-network",fa:"شبکه دون ویتو",de:"Netzwerk von Don Vito",
  boss:{id:"don-vito",name:"Don Vito Moretti",fa:"دون ویتو مورتی",age:61,roleFa:"رئیس شبکه",roleDe:"Boss des Netzwerks",
@@ -2816,8 +2860,8 @@ function mafiaSummary127(){return {boss:MAFIA127.boss.name,members:MAFIA127.memb
  missions:MAFIA127.missions.length,playerCanJoin:false,
  fa:"دون ویتو مورتی، رئیس شبکه؛ ۱۵ عضو در پرونده آموزشی پلیس/دادستانی",
  de:"Don Vito Moretti, Boss des Netzwerks; 15 Mitglieder im Trainingsfall von Polizei/Staatsanwaltschaft"};}
-/* v129 HUD lines: Stadtkasse and mayor each get their own short line so
-   neither is clipped by the narrow HUD column (cloud v129 defect). */
+/* v130 HUD lines: Stadtkasse and mayor each get their own short line so
+   neither is clipped by the narrow HUD column (cloud v130 defect). */
 function hudBudgetLines128(balance,morale,risk,fireFa,firePct){
   var lines=["🏛️ Stadtkasse "+money127(balance),
     "👑 شهردار: رایان رشیدی · Bürgermeister Rayan Rashidi",
@@ -2826,7 +2870,7 @@ function hudBudgetLines128(balance,morale,risk,fireFa,firePct){
   return lines;}
 
 
-/* v129 city cemetery and respectful funerals */
+/* v130 city cemetery and respectful funerals */
 var CEMETERY127={id:"cemetery127",fa:"گورستان شهر طلا",de:"Friedhof Goldstadt",x:34,z:24.8,
  priest:{icon:"⛪",fa:"پدر ماتیاس",name:"Father Matthias",roleFa:"کشیش مراسم خاکسپاری و دلداری خانواده",roleDe:"Pfarrer für Trauerfeier und Trost"},
  undertaker:{icon:"🕊️",fa:"آقای اشنایدر، مسئول مراسم خاکسپاری",name:"Herr Schneider, Bestatter",roleFa:"تابوت، گل، مسیر تشییع و هماهنگی خانواده",roleDe:"Sarg, Blumen, Trauerzug und Familienkoordination"},
@@ -2857,7 +2901,7 @@ function cemeterySummary127(){return {graves:CEMETERY127.graves.length,
  de:"Friedhof Goldstadt mit Kapelle, Gräbern, Blumen und würdevoller Bestattung"};}
 
 
-/* v129 mosque, cinema and disco details (market is MARKET127) */
+/* v130 mosque, cinema and disco details (market is MARKET127) */
 var MOSQUE127={id:"mosque127",fa:"مسجد شهر طلا",de:"Moschee Goldstadt",x:53,z:24.8,
  imam:{icon:"🕌",fa:"امام کریمی",name:"Imam Karimi",roleFa:"امام جماعت و راهنمای جامعه",roleDe:"Imam und Gemeindeleiter",
   lineFa:"در مسجد شهر طلا همه با احترام، آرامش و همسایگی خوب پذیرفته می‌شوند",
@@ -2886,7 +2930,7 @@ var DISCO127={fa:"دیسکوی شهر طلا",de:"Disco Goldstadt",x:80,z:-20,
  safetyDe:"Nur Erwachsene, Türkontrolle, kostenloses Wasser, freie Notausgänge, sichere gelbe Taxis und keine Gewalt"};
 
 
-/* v129 extremist individuals: behaviour-based security training.
+/* v130 extremist individuals: behaviour-based security training.
    Never profile by religion, nationality or appearance. */
 var EXTREMIST127={
  fa:"افراد افراطی و مأموریت‌های امنیتی",de:"Extremistische Einzelpersonen und Sicherheitsmissionen",
@@ -2940,7 +2984,7 @@ function extremistSummary127(){return {individuals:EXTREMIST127.individuals.leng
  de:"6 fiktive extremistische Einzelpersonen mit gefährlichem Verhalten und 4 verhaltensbasierte Sicherheitsmissionen"};}
 
 
-/* v129 Jobcenter: work, training, benefits and rights */
+/* v130 Jobcenter: work, training, benefits and rights */
 var JOBCENTER127={id:"jobcenter127",fa:"جاب‌سنتر شهر طلا",de:"Jobcenter Goldstadt",x:58,z:-19.4,
  caseworker:{icon:"💼",fa:"خانم اشمیت، مسئول پرونده",name:"Frau Schmidt, Fallmanagerin",
   roleFa:"کاریابی، آموزش حرفه‌ای و قرارهای جاب‌سنتر",roleDe:"Arbeitsvermittlung, Ausbildung und Jobcenter-Termine",
@@ -2962,7 +3006,7 @@ var JOBCENTER127={id:"jobcenter127",fa:"جاب‌سنتر شهر طلا",de:"Job
  rightsDe:"Deine Rechte: Termin mit Dolmetscher bei Bedarf, schriftlicher Bescheid, Widerspruchsfrist, Ausbildungshilfe und respektvolle Behandlung ohne Diskriminierung"};
 
 
-/* v129 refugee citizenship registry: granted, rejected, pending, appeal */
+/* v130 refugee citizenship registry: granted, rejected, pending, appeal */
 var CITIZENSHIP127={
  fa:"ثبت تابعیت پناهندگان شهر طلا",de:"Einbürgerungsregister Goldstadt",
  officeFa:"اداره تابعیت شهرداری شهر طلا؛ شهردار رایان رشیدی، مسئول پرونده خانم وبر",
@@ -3000,7 +3044,7 @@ function citizenshipSummary127(){
   de:"Einbürgerungsregister: 2 bewilligt, 2 vorläufig abgelehnt mit Widerspruchsrecht, 2 in Prüfung"};}
 
 
-/* v129 library, museum, post office */
+/* v130 library, museum, post office */
 var LIBRARY127={fa:"کتابخانه شهر طلا",de:"Stadtbibliothek Goldstadt",x:44,z:-19.4,
  librarian:{icon:"📚",fa:"گرتا، کتابدار",name:"Greta, Bibliothekarin",roleFa:"امانت کتاب و بخش کودکان",roleDe:"Ausleihe und Kinderbereich"},
  sections:[
@@ -3028,7 +3072,7 @@ var POST127={fa:"اداره پست شهر طلا",de:"Postamt Goldstadt",x:70,z:
   {icon:"📬",fa:"صندوق پستی",de:"Postfach",price:4,energy:2}]};
 
 
-/* v129 mechanic repair shop */
+/* v130 mechanic repair shop */
 var MECHANIC127={fa:"تعمیرگاه مکانیکی شهر طلا",de:"Autowerkstatt Goldstadt",x:44,z:-11,
  mechanic:{icon:"🔧",fa:"استاد حسن، مکانیک ارشد",name:"Meister Hassan, Kfz-Meister",
   roleFa:"تعمیر ماشین، ترمز، لاستیک و موتور",roleDe:"Auto, Bremsen, Reifen und Motor reparieren",
@@ -3045,7 +3089,7 @@ var MECHANIC127={fa:"تعمیرگاه مکانیکی شهر طلا",de:"Autowerk
  safetyDe:"Vor Reparatur schriftlichen Preis verlangen, Altteil zeigen lassen, Rechnung aufbewahren; unsicheres Auto nicht fahren"};
 
 
-/* v129 car and bicycle shops */
+/* v130 car and bicycle shops */
 var CARSHOP127={fa:"فروشگاه ماشین شهر طلا",de:"Autohaus Goldstadt",x:92,z:-4,
  seller:{icon:"🚗",fa:"آقای وبر، فروشنده ماشین",name:"Herr Weber, Autoverkäufer",roleFa:"ماشین خانوادگی، برقی و تست رانندگی",roleDe:"Familienautos, Elektroautos und Probefahrt"},
  cars:[
@@ -3682,8 +3726,718 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
+
+/* ===== v130 server-authoritative world time + seasons architecture =====
+   The SERVER owns world time. Clients never invent the clock: they ask
+   the server (RPC world_time_v1), estimate the offset from several
+   samples (median, RTT-aware), then interpolate locally with a
+   monotonic clock between resyncs. Rewards, daily caps, incidents and
+   seasons are decided from server world time, so changing the phone
+   clock cannot farm rewards or skip a season. Offline, the last known
+   server time keeps running locally and is marked offline; on reconnect
+   the client resyncs and the server value wins. Architecture (Supabase):
+   table world_clock (singleton: epoch_ms, day_real_seconds, year_days),
+   RPC world_time_v1() returns server_now_ms + world state, RPC
+   submit_city_mission_v1 validates against server day. SQL lives in
+   supabase-v2-2/schema_world_time_v1.sql (local, not live yet).
+   One city day = 600 real seconds (10 min, Iman-approved). One world
+   year = 360 city days, one season = 90 city days, one month = 30. */
+var WORLD_TIME130={dayRealSeconds:600,yearDays:360,seasonDays:90,monthDays:30,
+ epochFa:"مبدأ زمان جهان روی سرور است؛ گوشی فقط نمایش می‌دهد و بین همگام‌سازی‌ها درون‌یابی می‌کند.",
+ epochDe:"Die Weltzeit gehört dem Server; das Handy zeigt sie nur an und interpoliert zwischen Syncs.",
+ rpc:"world_time_v1",table:"world_clock",resyncSeconds:60,maxDriftMs:2500,
+ offlineFa:"آفلاین: آخرین زمان سرور محلی ادامه پیدا می‌کند و با اتصال دوباره، زمان سرور برنده است.",
+ offlineDe:"Offline läuft die letzte Serverzeit lokal weiter; bei Verbindung gewinnt der Server."};
+var SEASONS130=[
+ {id:"spring",fa:"بهار",de:"Frühling",icon:"🌸",tempMin:6,tempMax:18,
+  clothingFa:"ژاکت سبک و کفش راحت",clothingDe:"Leichte Jacke, bequeme Schuhe",
+  grip:0.95,daylight:"normal",incidentFa:"باران بهاری و لغزندگی خفیف",
+  incidentDe:"Frühlingsregen, leicht rutschig"},
+ {id:"summer",fa:"تابستان",de:"Sommer",icon:"☀️",tempMin:18,tempMax:32,
+  clothingFa:"تی‌شرت، کلاه و عینک آفتابی؛ آب همراه داشته باش",
+  clothingDe:"T-Shirt, Kappe, Sonnenbrille; Wasser mitnehmen",
+  grip:1,daylight:"long",incidentFa:"گرمازدگی و شلوغی پارک و استخر",
+  incidentDe:"Hitze, volle Parks und Freibäder"},
+ {id:"autumn",fa:"پاییز",de:"Herbst",icon:"🍂",tempMin:4,tempMax:15,
+  clothingFa:"بارانی، چتر و کفش ضدآب",clothingDe:"Regenjacke, Schirm, wasserdichte Schuhe",
+  grip:0.85,daylight:"shortening",incidentFa:"برگ خیس، مه و ترمز طولانی‌تر",
+  incidentDe:"Nasses Laub, Nebel, längerer Bremsweg"},
+ {id:"winter",fa:"زمستان",de:"Winter",icon:"❄️",tempMin:-6,tempMax:4,
+  clothingFa:"کاپشن گرم، شال، دستکش و کلاه",clothingDe:"Warme Jacke, Schal, Handschuhe, Mütze",
+  grip:0.62,daylight:"short",incidentFa:"برف و یخ: سرعت کم، فاصله بیشتر، نمک‌پاشی شهرداری",
+  incidentDe:"Schnee und Eis: langsam fahren, mehr Abstand, Streudienst"}];
+function season130(dayOfYear){
+ var d=((Math.floor(finiteOr(dayOfYear,0))%360)+360)%360;
+ var s=SEASONS130[Math.floor(d/90)%4];
+ return {id:s.id,fa:s.fa,de:s.de,icon:s.icon,dayOfYear:d,
+  dayInSeason:d%90,tempMin:s.tempMin,tempMax:s.tempMax,grip:s.grip,
+  daylight:s.daylight,clothingFa:s.clothingFa,clothingDe:s.clothingDe,
+  incidentFa:s.incidentFa,incidentDe:s.incidentDe};}
+/* Deterministic server weather from world day + season: every client
+   sees the same weather; the weather button only explains it. */
+function weatherFor130(worldDay,seasonId){
+ var d=Math.max(0,Math.floor(finiteOr(worldDay,0)));
+ var h=(d*2654435761)%100;
+ if(seasonId==="winter")return h<34?"snow":(h<58?"cloudy":(h<74?"fog":(h<86?"rain":"clear")));
+ if(seasonId==="summer")return h<62?"clear":(h<82?"cloudy":(h<93?"rain":"fog"));
+ if(seasonId==="autumn")return h<30?"rain":(h<55?"cloudy":(h<72?"fog":"clear"));
+ return h<38?"clear":(h<62?"cloudy":(h<86?"rain":"fog"));}
+/* Pure world state from server milliseconds since the world epoch. */
+function worldTime130(serverMs){
+ var ms=Math.max(0,finiteOr(serverMs,0));
+ var dayMs=WORLD_TIME130.dayRealSeconds*1000;
+ var worldDay=Math.floor(ms/dayMs);
+ var minutes=((ms%dayMs)/dayMs)*1440;
+ var year=Math.floor(worldDay/360),dayOfYear=worldDay%360;
+ var season=season130(dayOfYear);
+ var weather=weatherFor130(worldDay,season.id);
+ var temp=Math.round(season.tempMin+(season.tempMax-season.tempMin)*
+   (0.35+0.65*Math.max(0,Math.sin((minutes-540)/1440*Math.PI*2))));
+ return {serverMs:ms,worldDay:worldDay,year:year+1,dayOfYear:dayOfYear,
+  month:Math.floor(dayOfYear/30)+1,dayInMonth:(dayOfYear%30)+1,
+  minutes:minutes,clock:clockText(minutes),season:season,weather:weather,
+  tempC:temp,grip:season.grip*(weather==="rain"?0.88:(weather==="snow"?0.8:1)),
+  labelFa:season.icon+" "+season.fa+" · روز "+(dayOfYear%30+1)+" ماه "+
+    (Math.floor(dayOfYear/30)+1)+" · سال "+(year+1)+" · "+clockText(minutes)+
+    " · "+temp+"°C",
+  labelDe:season.icon+" "+season.de+" · Tag "+(dayOfYear%30+1)+", Monat "+
+    (Math.floor(dayOfYear/30)+1)+", Jahr "+(year+1)+" · "+clockText(minutes)+
+    " · "+temp+"°C"};}
+/* Offset estimate from sync samples [{sentMs,serverMs,recvMs}]:
+   median of (server - midpoint), ignoring slow samples. */
+function syncOffset130(samples){
+ var offs=(samples||[]).filter(function(s){
+   return s&&isFinite(s.sentMs)&&isFinite(s.serverMs)&&isFinite(s.recvMs)&&
+     s.recvMs>=s.sentMs&&(s.recvMs-s.sentMs)<4000;})
+  .map(function(s){return s.serverMs-(s.sentMs+s.recvMs)/2;})
+  .sort(function(a,b){return a-b;});
+ if(!offs.length)return null;
+ return offs[Math.floor(offs.length/2)];}
+function interpolate130(sync,monoMs){
+ /* sync={serverMsAtSync,monoAtSync,offsetMs,online}; monotonic local
+    clock only moves forward, server resync corrects drift. */
+ if(!sync||!isFinite(sync.serverMsAtSync))return null;
+ var elapsed=Math.max(0,finiteOr(monoMs,0)-finiteOr(sync.monoAtSync,0));
+ var w=worldTime130(sync.serverMsAtSync+elapsed);
+ w.online=!!sync.online;w.offsetMs=finiteOr(sync.offsetMs,0);
+ w.driftMs=elapsed;return w;}
+
+/* ===== v130 disciplined lanes (Rechtsverkehr) ===== */
+var LANES130={main:{east:5.15,west:3.25},north:{east:-15.05,west:-16.95},
+ south:{east:22.95,west:21.05},west:{north:42.95,south:41.05},
+ cross:{north:65.85,south:64.15},east:{north:84.95,south:83.05},
+ fa:"ترافیک راست‌رو: هر ماشین در خط خودش می‌ماند، راهنما می‌زند، فاصله می‌گیرد و از خط روبه‌رو سبقت نمی‌گیرد.",
+ de:"Rechtsverkehr: jedes Auto bleibt in seiner Spur, blinkt, hält Abstand und überholt nicht über die Gegenspur."};
+function laneFor130(ux,uz,x,z){
+ if(Math.abs(ux)>=Math.abs(uz))
+   return {axis:"ew",dir:ux>=0?"east":"west",
+     fa:ux>=0?"خط شرقی (راست‌رو)":"خط غربی (راست‌رو)",
+     de:ux>=0?"Ostspur (Rechtsverkehr)":"Westspur (Rechtsverkehr)"};
+ return {axis:"ns",dir:uz>=0?"south":"north",
+   fa:uz>=0?"خط جنوبی (راست‌رو)":"خط شمالی (راست‌رو)",
+   de:uz>=0?"Südspur (Rechtsverkehr)":"Nordspur (Rechtsverkehr)"};}
+/* Audit: every long route segment must sit on the correct right-hand
+   lane centre for its direction of travel. */
+function routeLaneAudit130(routes){
+ var laneCentres=[3.25,5.15,-16.95,-15.05,21.05,22.95,41.05,42.95,64.15,65.85,83.05,84.95];
+ var bad=[];
+ (routes||TRAFFIC_ROUTES).forEach(function(route,ri){
+  for(var i=0;i<route.length;i++){
+   var a=route[i],b=route[(i+1)%route.length];
+   var dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+   if(len<8)continue; /* short corner transition */
+   var ok=false;
+   if(Math.abs(dx)>=Math.abs(dz)){ /* east/west: z is the lane */
+     var wantZ=dx>0?[5.15,-15.05,22.95]:[3.25,-16.95,21.05];
+     ok=wantZ.some(function(z){return Math.abs(a[1]-z)<0.01&&Math.abs(b[1]-z)<0.01;});
+   }else{ /* north/south: x is the lane */
+     var wantX=dz<0?[42.95,65.85,84.95]:[41.05,64.15,83.05];
+     ok=wantX.some(function(x){return Math.abs(a[0]-x)<0.01&&Math.abs(b[0]-x)<0.01;});
+   }
+   if(!ok)bad.push({route:ri,seg:i,from:a,to:b});}});
+ return {ok:bad.length===0,bad:bad,laneCentres:laneCentres};}
+
+/* ===== v130 character appearance + uniform system =====
+   One registry for every role: citizen, security, police, army, fire,
+   priest, mafia. Colours/accessories are original, respectful, and
+   readable at phone size; far LOD keeps silhouette + colour only. */
+var APPEARANCE130={
+ citizen:{fa:"شهروند",de:"Bürger:in",uniform:false,
+  torso:"#7a8ba0",legs:"#3a4250",shoes:"#2a2e36",headwear:null,
+  accessories:[],noteFa:"لباس روزمرهٔ متنوع، بدون نشان قدرت",
+  noteDe:"Vielfältige Alltagskleidung, keine Hoheitszeichen"},
+ security:{fa:"نگهبان امنیت",de:"Sicherheitskraft",uniform:true,
+  torso:"#14181f",legs:"#1c2129",shoes:"#101216",headwear:"cap",
+  trim:"#c9a227",accessories:["vest","radio","bodycam","handcuffs","flashlight","nameplate","flag-de","flag-ir"],
+  noteFa:"یونیفرم مشکی-طلایی، جلیقه، بی‌سیم، دوربین بدن و دستبند",
+  noteDe:"Schwarz-goldene Uniform, Weste, Funk, Bodycam, Handschellen"},
+ police:{fa:"پلیس",de:"Polizei",uniform:true,
+  torso:"#2456a8",legs:"#1d3f73",shoes:"#14181d",headwear:"police-cap",
+  trim:"#d9a441",accessories:["badge","epaulettes","radio","belt","reflective-vest"],
+  noteFa:"یونیفرم آبی سلطنتی، کلاه با نوار طلایی و نشان",
+  noteDe:"Königsblaue Uniform, Mütze mit Goldband und Abzeichen"},
+ army:{fa:"ارتش",de:"Bundeswehr (Simulation)",uniform:true,
+  torso:"#5a6644",legs:"#4a5538",shoes:"#2e2a22",headwear:"field-cap",
+  trim:"#8a9464",accessories:["rank-insignia","boots","helmet-duty"],
+  noteFa:"یونیفرم سبز-استتار آموزشی و درجه؛ ارتش پلیس داخلی نیست",
+  noteDe:"Oliv-Tarnuniform und Rangabzeichen; Armee ist keine Innenpolizei"},
+ fire:{fa:"آتش‌نشان",de:"Feuerwehr",uniform:true,
+  torso:"#23262e",legs:"#1c1f26",shoes:"#14161a",headwear:"yellow-helmet",
+  trim:"#f2c14e",accessories:["reflective-stripes","gloves","boots","breathing-apparatus"],
+  noteFa:"لباس عملیات تیره، کلاه زرد و نوار بازتابی",
+  noteDe:"Dunkle Einsatzkleidung, gelber Helm, Reflexstreifen"},
+ priest:{fa:"کشیش",de:"Pfarrer",uniform:true,
+  torso:"#14141a",legs:"#14141a",shoes:"#101014",headwear:null,
+  trim:"#c9a227",accessories:["white-collar","gold-stole","cross"],
+  noteFa:"ردای مشکی (Talar)، یقهٔ سفید (Kollar)، استولای طلایی و صلیب",
+  noteDe:"Schwarzer Talar, weißes Kollar, goldene Stola und Kreuz"},
+ mafia:{fa:"مافیا (مظنون)",de:"Mafia (Verdächtige)",uniform:false,
+  torso:"#1e1e26",legs:"#16161e",shoes:"#0e0e12",headwear:"hat-variant",
+  trim:"#5c1622",accessories:["dark-suit","sunglasses-variant"],
+  noteFa:"کت‌وشلوار تیره؛ فقط مشاهده و گزارش به پلیس، نه عضویت",
+  noteDe:"Dunkle Anzüge; nur beobachten und der Polizei melden, kein Beitritt"}};
+function uniformFor130(role,ctx){
+ ctx=ctx||{};var base=APPEARANCE130[role]||APPEARANCE130.citizen;
+ var out={role:APPEARANCE130[role]?role:"citizen",fa:base.fa,de:base.de,
+  uniform:base.uniform,torso:base.torso,legs:base.legs,shoes:base.shoes,
+  headwear:base.headwear,trim:base.trim||null,
+  accessories:base.accessories.slice(),
+  noteFa:base.noteFa,noteDe:base.noteDe,female:!!ctx.female,
+  skirt:!!(ctx.female&&ctx.skirt),weatherLayer:null};
+ if(ctx.weather==="rain"){out.weatherLayer="raincoat";
+   out.accessories.push("umbrella");}
+ if(ctx.weather==="snow"||ctx.season==="winter"){
+   out.weatherLayer="winter-coat";out.accessories.push("scarf","gloves");}
+ if(ctx.weather==="fog")out.accessories.push("reflective-vest");
+ if(role==="police"&&ctx.trafficDuty&&
+    out.accessories.indexOf("reflective-vest")<0)
+   out.accessories.push("reflective-vest");
+ if(role==="fire"&&ctx.smoke&&
+    out.accessories.indexOf("breathing-apparatus")<0)
+   out.accessories.push("breathing-apparatus");
+ return out;}
+/* Civilian clothing by age + job + weather + season. Deterministic by
+   citizen id: the same person keeps their identity, only the weather
+   layer changes. No stereotyping by origin or religion. */
+var CIVILIAN_PALETTE130=["#b85450","#4a7a9e","#5a8a52","#c9a227","#7a5a9e",
+ "#9e6a4a","#4a9e8a","#a04a6a","#5a6ab8","#8a8a5a","#b87a3a","#3a7a7a"];
+function hash130(s){var h=0;s=String(s||"");for(var i=0;i<s.length;i++)
+ h=(h*31+s.charCodeAt(i))>>>0;return h;}
+function civilianClothing130(citizen,ctx){
+ ctx=ctx||{};citizen=citizen||{};
+ var age=finiteOr(ctx.age,finiteOr(citizen.age,30));
+ var job=String(ctx.job||citizen.jobDe||citizen.work||"");
+ var female=!!(ctx.female||citizen.female);
+ var pal=CIVILIAN_PALETTE130[hash130(citizen.id||citizen.name)%CIVILIAN_PALETTE130.length];
+ var ageGroup=age<13?"child":(age<20?"teen":(age>=65?"elderly":"adult"));
+ var out={ageGroup:ageGroup,torso:pal,legs:"#3a4250",shoes:"#f0f0f0",
+  scale:ageGroup==="child"?0.62:(ageGroup==="teen"?0.86:(ageGroup==="elderly"?0.96:1)),
+  accessories:[],jobLayer:null,weatherLayer:null,female:female,
+  skirt:!!(female&&ageGroup!=="child"&&hash130(citizen.id)%2===0)};
+ if(ageGroup==="child"){out.accessories.push("backpack","colourful-shoes");
+   out.fa="کودک: لباس رنگی و کولهٔ مدرسه";out.de="Kind: bunte Kleidung, Schulranzen";}
+ else if(ageGroup==="teen"){out.accessories.push("hoodie","sneakers","backpack");
+   out.fa="نوجوان: هودی و کفش ورزشی";out.de="Jugendliche:r: Hoodie und Sneaker";}
+ else if(ageGroup==="elderly"){out.accessories.push("cardigan","glasses","cane");
+   out.torso="#8a7a6a";out.fa="سالمند: ژاکت، عینک و عصا، راه‌رفتن آرام‌تر";
+   out.de="Senior:in: Strickjacke, Brille, Stock, langsameres Gehen";}
+ else{out.fa="بزرگسال: لباس روزمره";out.de="Erwachsene:r: Alltagskleidung";}
+ var jobRules=[
+  [/Kranken|Ärzt|Medizin|Apotheker/i,"scrubs-coat","لباس پزشکی و روپوش","Medizinische Kleidung und Kittel"],
+  [/Lehrer|Erzieher|Bibliothekar|Student|Schüler/i,"cardigan-book","ژاکت و کتاب","Strickjacke und Buch"],
+  [/Mechaniker|Elektriker|Bauarbeiter|Fabrik|Lager/i,"overalls","لباس کار و ابزار","Arbeitskleidung und Werkzeug"],
+  [/Taxi/i,"taxi-yellow-black","لباس تاکسی زرد-مشکی","Gelb-schwarze Taxikleidung"],
+  [/Verkäufer|Barista|Köch|Blumen|Grafiker|Journalist|Musiker|Software|Buchhalter|Logistiker|Kurier|Sport/i,"apron-casual","پیش‌بند یا لباس شغلی سبک","Schürze oder leichte Berufskleidung"],
+  [/Sicherheit/i,"security-uniform","یونیفرم امنیت","Sicherheitsuniform"],
+  [/Polizei/i,"police-uniform","یونیفرم پلیس","Polizeiuniform"],
+  [/Feuerwehr/i,"fire-uniform","لباس آتش‌نشانی","Feuerwehrkleidung"],
+  [/Rentner/i,"cardigan","ژاکت بازنشستگی","Rentner-Strickjacke"],
+  [/Sozialarbeiter/i,"friendly-casual","لباس دوستانهٔ مددکاری","Freundliche Sozialarbeits-Kleidung"]];
+ for(var i=0;i<jobRules.length;i++)if(jobRules[i][0].test(job)){
+   out.jobLayer=jobRules[i][1];out.fa+=" · "+jobRules[i][2];
+   out.de+=" · "+jobRules[i][3];break;}
+ if(ctx.weather==="rain"){out.weatherLayer="raincoat-umbrella";
+   out.accessories.push("umbrella","rain-boots");
+   out.fa+=" · بارانی و چتر";out.de+=" · Regenjacke und Schirm";}
+ if(ctx.weather==="snow"||ctx.season==="winter"){
+   out.weatherLayer="winter-coat-scarf-gloves";
+   out.accessories.push("scarf","gloves","warm-hat");
+   out.fa+=" · کاپشن، شال و دستکش";out.de+=" · Winterjacke, Schal, Handschuhe";}
+ if(ctx.weather==="fog"){out.weatherLayer="reflective-scarf";
+   out.accessories.push("reflective-vest");
+   out.fa+=" · جلیقهٔ بازتابی در مه";out.de+=" · Reflexweste im Nebel";}
+ if(ctx.season==="summer"&&ctx.weather==="clear"){
+   out.weatherLayer="summer-light";out.accessories.push("sunglasses");
+   out.fa+=" · لباس سبک تابستانی و عینک آفتابی";
+   out.de+=" · Leichte Sommerkleidung und Sonnenbrille";}
+ return out;}
+
+/* ===== v130 building interiors registry ===== */
+var INTERIOR_ROOMS130={
+ hospital:["reception","emergency","ward","pharmacy","doctor","surgery","maternity","dental","security","elevator"],
+ police:["reception","desk","cells","evidence","interrogation"],
+ fire:["garage","crew-room","equipment","office"],
+ cafe:["counter","tables","kitchen"],restaurant:["dining","kitchen","counter"],
+ warehouse:["shelves","loading","office"],bank:["counter","waiting","vault-door"],
+ school:["classrooms","office","yard-door"],university:["lecture","library","lab"],
+ army:["guardroom","office","equipment"],supermarket:["shelves","checkout","storage"],
+ mall:["shops","food-court","security-desk"],weaponshop:["counter","training-display"],
+ "security-hq":["desk","radio-room","lockers"],academy:["classrooms","mission-board"],
+ home:["living","bedroom","kitchen","bathroom","gym"],
+ shops:["shelves","checkout"],logistics:["sorting","loading","office"],
+ factory:["hall","office","safety-board"],apartments:["lobby","mailboxes","stairs"],
+ houses:["living","kitchen"],gas:["shop","checkout"],taxi:["waiting","dispatch"],
+ garage:["parking-decks","stairs","pay-machine"],bus:["hall","platforms","tickets"],
+ "refugee-home":["reception","rooms","kitchen","counselling","children-room"]};
+function interiorFor130(b){
+ if(!b)return null;
+ var door=buildingDoor(b);
+ var rooms=(INTERIOR_ROOMS130[b.id]||["hall","office"]).slice();
+ return {id:b.id,fa:b.fa,de:b.de,enterable:!b.open,
+  door:door,entry:{x:b.x,z:b.z+b.d/2-1.6},
+  exit:{x:b.x,z:b.z+b.d/2-1.0},outside:{x:door.x,z:door.z+0.6},
+  bounds:buildingRect(b),rooms:rooms,
+  path:[{x:door.x,z:door.z+0.6},{x:b.x,z:b.z+b.d/2-1.0},
+        {x:b.x,z:b.z+b.d/2-1.6},{x:b.x,z:b.z}],
+  fa2:"داخل "+b.fa+": "+rooms.join("، "),
+  de2:"Innen "+b.de+": "+rooms.join(", ")};}
+function interiorsAudit130(){
+ var list=CITY_BUILDINGS.filter(function(b){return !b.open;})
+  .map(interiorFor130);
+ return {count:list.length,
+  allEnterable:list.every(function(x){return x.enterable;}),
+  hospital:list.filter(function(x){return x.id==="hospital";})[0]||null,
+  list:list};}
+
+/* ===== v130 full hospital standard ===== */
+var HOSPITAL130={
+ id:"hospital",x:52,z:-24,w:10,d:7,floors:3,
+ signFa:"بیمارستان شهر طلا",signDe:"Krankenhaus Goldstadt",
+ outside:[
+  {id:"main-entrance",fa:"ورودی اصلی شیشه‌ای کشویی",de:"Haupteingang, automatische Glastür",x:52,z:-19.6},
+  {id:"emergency-entrance",fa:"ورودی اورژانس NOTAUFNAHME",de:"Notaufnahme-Eingang",x:48.5,z:-19.6},
+  {id:"ambulance-bay",fa:"محل توقف آمبولانس و برانکارد",de:"Rettungswagen-Halteplatz mit Trage",x:47,z:-18},
+  {id:"red-cross",fa:"صلیب قرمز بزرگ روی نما",de:"Großes rotes Kreuz an der Fassade",x:52,z:-20.4},
+  {id:"security-post",fa:"پست امنیت بیمارستان و گشت بیرونی",de:"Krankenhaus-Sicherheitsposten, Außenstreife",x:55.5,z:-19.6},
+  {id:"wheelchair",fa:"ویلچر و مسیر بدون مانع",de:"Rollstuhl und barrierefreier Weg",x:50.5,z:-19.2},
+  {id:"parking",fa:"پارکینگ و محل پیاده‌کردن بیمار",de:"Parken und Patienten-Vorfahrt",x:57,z:-17.5},
+  {id:"signs",fa:"تابلوهای راهنمای بخش‌ها فارسی/آلمانی",de:"Wegweiser zu den Abteilungen FA/DE",x:52,z:-18.6},
+  {id:"fire-assembly",fa:"محل تجمع آتش‌سوزی",de:"Feuerwehr-Sammelplatz",x:45,z:-17}],
+ departments:[
+  {id:"reception",floor:0,fa:"پذیرش و تریاژ",de:"Rezeption und Triage",icon:"🛎️",
+   props:["desk","queue-display","waiting-chairs","clock","sanitiser","signs","plants","water"],
+   staffFa:"پذیرش: ثبت، نوبت و راهنمایی؛ اطلاعات پزشکی محرمانه می‌ماند",
+   staffDe:"Rezeption: Anmeldung, Nummern, Auskunft; medizinische Daten bleiben vertraulich"},
+  {id:"emergency",floor:0,fa:"اورژانس",de:"Notaufnahme",icon:"🚑",
+   props:["treatment-beds","curtains","monitor-ecg","iv-stand","oxygen","medical-cart","aed","waste-bins"],
+   staffFa:"دکتر سارا لیندنر و پرستار هانا برگ",
+   staffDe:"Dr. Sara Lindner und Krankenschwester Hanna Berg"},
+  {id:"pharmacy",floor:0,fa:"داروخانه",de:"Apotheke",icon:"💊",
+   props:["shelves","counter","medicine-boxes","fridge"],
+   staffFa:"داروساز: تحویل دارو فقط با نسخه و بررسی تداخل",
+   staffDe:"Apothekerin: Abgabe nur mit Rezept und Wechselwirkungsprüfung"},
+  {id:"security",floor:0,fa:"امنیت بیمارستان",de:"Krankenhaus-Sicherheit",icon:"🛡️",
+   props:["security-desk","cctv-sign","access-control","radio"],
+   staffFa:"امنیت: کنترل دسترسی و آرام‌سازی، بدون دسترسی به پروندهٔ پزشکی",
+   staffDe:"Sicherheit: Zugangskontrolle und Deeskalation, kein Zugriff auf Krankenakten"},
+  {id:"ward",floor:1,fa:"بخش بستری",de:"Station (Bettenstation)",icon:"🛏️",
+   props:["ward-beds","nurse-station","curtains","call-buttons"],
+   staffFa:"دکتر الیاس هارتمان و پرستار نورا ییلماز",
+   staffDe:"Dr. Elias Hartmann und Krankenschwester Nora Yilmaz"},
+  {id:"doctor",floor:1,fa:"اتاق پزشک",de:"Arztzimmer",icon:"🩺",
+   props:["doctor-desk","exam-couch","stethoscope","poster"],
+   staffFa:"معاینه و مشاوره با حفظ حریم بیمار",
+   staffDe:"Untersuchung und Beratung mit Privatsphäre"},
+  {id:"dental",floor:1,fa:"دندان‌پزشکی",de:"Zahnmedizin",icon:"🦷",
+   props:["dental-chair","dental-lamp","sterile-tray"],
+   staffFa:"دندان‌پزشک و صف نوبت دندان",
+   staffDe:"Zahnarzt und Termin-Warteschlange"},
+  {id:"surgery",floor:2,fa:"جراحی و اتاق عمل",de:"Chirurgie und OP",icon:"🏥",
+   props:["op-table","op-lights","sterile-sign","waiting-area"],
+   staffFa:"جراح و تیم استریل؛ ورود فقط با اجازه",
+   staffDe:"Chirurg und Sterilteam; Zutritt nur mit Erlaubnis"},
+  {id:"maternity",floor:2,fa:"زایمان و نوزادان",de:"Geburtshilfe und Neugeborene",icon:"👶",
+   props:["maternity-beds","cribs","privacy-curtains"],
+   staffFa:"ماما و پزشک زنان؛ حریم مادر و نوزاد",
+   staffDe:"Hebamme und Frauenärztin; Privatsphäre für Mutter und Kind"},
+  {id:"elevator",floor:-1,fa:"آسانسور تخت‌بر",de:"Bettenaufzug",icon:"🛗",
+   props:["wide-door","call-button","floor-buttons","emergency-priority"],
+   staffFa:"آسانسور پهن برای تخت و ویلچر، اولویت با اورژانس",
+   staffDe:"Breiter Aufzug für Bett und Rollstuhl, Notfall hat Vorrang"}],
+ floors:[
+  {id:0,fa:"همکف: پذیرش، اورژانس، داروخانه، امنیت",de:"EG: Rezeption, Notaufnahme, Apotheke, Sicherheit"},
+  {id:1,fa:"طبقهٔ ۱: بخش بستری، پزشک، دندان‌پزشکی",de:"OG1: Station, Arztzimmer, Zahnmedizin"},
+  {id:2,fa:"طبقهٔ ۲: جراحی و زایمان",de:"OG2: Chirurgie und Geburtshilfe"}],
+ staffExtra:[
+  {name:"Fatima, Apothekerin",fa:"فاطمه، داروساز",dept:"pharmacy"},
+  {name:"Dr. Jonas Weber, Chirurg",fa:"دکتر یوناس وبر، جراح",dept:"surgery"},
+  {name:"Hebamme Lena Fischer",fa:"لنا فیشر، ماما",dept:"maternity"},
+  {name:"Dr. Mia Klein, Zahnärztin",fa:"دکتر میا کلاین، دندان‌پزشک",dept:"dental"},
+  {name:"Rezeptionistin Sara Ahmadi",fa:"سارا احمدی، پذیرش",dept:"reception"},
+  {name:"Sicherheit Omar Haddad",fa:"عمر حداد، امنیت بیمارستان",dept:"security"}],
+ patients:[
+  {fa:"بیمار اورژانس روی تخت، پردهٔ حریم بسته",de:"Notfallpatient im Bett, Sichtschutz zu",dept:"emergency"},
+  {fa:"بیمار بخش بستری با دکمهٔ فراخوان پرستار",de:"Stationspatient mit Schwesternruf",dept:"ward"},
+  {fa:"مادر و نوزاد در بخش زایمان",de:"Mutter und Neugeborenes in der Geburtshilfe",dept:"maternity"},
+  {fa:"مراجع دندان‌پزشکی در صف نوبت",de:"Zahnpatient in der Termin-Warteschlange",dept:"dental"},
+  {fa:"همراه بیمار در سالن انتظار",de:"Angehörige im Wartebereich",dept:"reception"}],
+ missions:[
+  {id:"triage-help",fa:"کمک به تریاژ و راهنمایی بیمار",de:"Triage-Hilfe und Patientenführung",xp:10,euro:200},
+  {id:"ambulance-handover",fa:"تحویل بیمار آمبولانس به اورژانس",de:"Rettungswagen-Übergabe an die Notaufnahme",xp:15,euro:300},
+  {id:"aggressive-visitor",fa:"آرام‌سازی همراه پرخاشگر بدون زور",de:"Aggressiven Angehörigen ohne Gewalt beruhigen",xp:15,euro:300},
+  {id:"suspicious-bag",fa:"کیف مشکوک: فاصله، امنیت، پلیس",de:"Verdächtige Tasche: Abstand, Sicherheit, Polizei",xp:15,euro:300},
+  {id:"elevator-bed",fa:"انتقال تخت با آسانسور و اولویت اورژانس",de:"Bettentransport mit Aufzug, Notfall-Vorrang",xp:10,euro:200},
+  {id:"lost-visitor",fa:"بازدیدکنندهٔ گمشده و کودک جداافتاده",de:"Verirrter Besucher und getrenntes Kind",xp:10,euro:200},
+  {id:"fire-evacuation",fa:"تخلیهٔ بخش در آتش‌سوزی با آسانسور ممنوع",de:"Stationsevakuierung bei Brand, kein Aufzug",xp:20,euro:400},
+  {id:"pharmacy-queue",fa:"نظم صف داروخانه و حریم نسخه",de:"Ordnung an der Apotheke, Rezept-Privatsphäre",xp:10,euro:200}],
+ lod:{high:28,medium:55,low:95,safeProps:40,
+  fa:"جزئیات بیمارستان نزدیک کامل، دور ساده؛ روی S23 Ultra باید روان بماند",
+  de:"Krankenhaus-Details nah vollständig, fern einfach; auf dem S23 Ultra flüssig"},
+ glb:{status:"planned",enabled:false,licenseStatus:"unverified",
+  fa:"مدل GLB بیمارستان هنوز مجوز تأییدشده ندارد؛ ساختمان فعلی بازی نمایش داده می‌شود",
+  de:"Kein lizenzgeprüftes Krankenhaus-GLB; das prozedurale Gebäude bleibt sichtbar"}};
+function hospitalDept130(id){
+ for(var i=0;i<HOSPITAL130.departments.length;i++)
+  if(HOSPITAL130.departments[i].id===id)return HOSPITAL130.departments[i];
+ return null;}
+function hospitalAudit130(){
+ var ids=HOSPITAL130.departments.map(function(d){return d.id;});
+ var need=["reception","ward","pharmacy","emergency","security","doctor",
+  "surgery","maternity","dental","elevator"];
+ return {departments:ids.length,floors:HOSPITAL130.floors.length,
+  outside:HOSPITAL130.outside.length,missions:HOSPITAL130.missions.length,
+  patients:HOSPITAL130.patients.length,
+  complete:need.every(function(id){return ids.indexOf(id)>=0;}),
+  elevator:!!hospitalDept130("elevator"),
+  glbLoadable:false,glbLicense:HOSPITAL130.glb.licenseStatus};}
+/* Hospital GLB audit: no unclear licence is ever loadable. The exact
+   file, licence text, SHA-256, size, triangles, entrance and interior
+   must be recorded before enabling; until then procedural fallback. */
+function hospitalGlbAudit130(entry){
+ var e=entry||null;
+ if(!e&&typeof BuildingsV115!=="undefined"&&BuildingsV115.buildingModel)
+   e=BuildingsV115.buildingModel("hospital");
+ if(!e)return {ok:false,loadable:false,reasons:["missing-entry"],
+   fallback:"procedural-hospital",licenseStatus:"unverified"};
+ var v=(typeof BuildingsV115!=="undefined"&&BuildingsV115.validateBuildingAsset)?
+   BuildingsV115.validateBuildingAsset(e,{requireInterior:true}):
+   {ok:false,loadable:false,reasons:["validator-missing"],warnings:[]};
+ return {ok:v.ok,loadable:!!v.loadable,reasons:v.reasons,warnings:v.warnings||[],
+  id:e.id,status:e.status,enabled:!!e.enabled,license:e.license||null,
+  claimedLicense:e.claimedLicense||null,licenseStatus:e.licenseStatus,
+  source:e.source,models:e.models,fallback:"procedural-hospital",
+  r128:"GLTFLoader must be injected (r128-compatible); absent loader keeps procedural hospital",
+  lod:{high:28,medium:55,low:95}};}
+
+/* ===== v130 officer hit by car + car theft + dynamic incidents ===== */
+function officerHit130(speedKmh,ctx){
+ ctx=ctx||{};var inj=pedestrianInjury129(speedKmh);
+ return {fall:true,injury:inj,ambulance:true,police:true,
+  energyLoss:Math.min(70,18+inj.level*14),
+  recoverySeconds:14+inj.level*10,bloodScale:inj.bloodScale,
+  companionFirstAid:true,driverFaultPct:ctx.pedestrianPhone?35:100,
+  fa:"افسر زمین افتاد و مصدوم شد؛ همراه کنارش ماند، بانداژ فشاری و تماس ۱۱۲، آمبولانس و پلیس در راه‌اند",
+  de:"Der Offizier ist gestürzt und verletzt; Partnerin bleibt, Druckverband, 112, Rettungswagen und Polizei unterwegs"};}
+function carTheft130(ctx){
+ ctx=ctx||{};var actor=ctx.actor==="citizen"?"citizen":"officer";
+ var policeCar=!!ctx.policeCar;
+ return {actor:actor,policeCar:policeCar,
+  stars:actor==="officer"?(policeCar?2:1):0,
+  alarm:true,witnessed:ctx.witnessed!==false,policeDispatch:true,
+  suspect:actor==="citizen",recoverable:true,
+  fa:actor==="officer"?(policeCar?"دزدیدن ماشین پلیس: +۲ ستاره و تعقیب پلیس":
+    "دزدیدن ماشین شهروند: آژیر، شاهد، +۱ ستاره و تعقیب پلیس"):
+    "شهروند ماشین دزدید: صاحب و شاهد گزارش می‌دهند، پلیس تعقیب می‌کند، افسر امن مشاهده و گزارش می‌کند",
+  de:actor==="officer"?(policeCar?"Polizeiauto gestohlen: +2 Sterne, Verfolgung":
+    "Bürgerauto gestohlen: Alarm, Zeugen, +1 Stern, Verfolgung"):
+    "Bürger stiehlt Auto: Besitzer und Zeugen melden, Polizei verfolgt, Offizier beobachtet sicher und meldet"};}
+/* Dynamic emergency incidents: seeded by server world day + season +
+   weather, so every client sees the same incident schedule. Steps are
+   always secure -> alarm -> help -> document -> handover. */
+var INCIDENTS130=[
+ {id:"traffic-accident",icon:"💥",fa:"تصادف رانندگی",de:"Verkehrsunfall",
+  services:["police","ambulance"],seasons:["spring","summer","autumn","winter"]},
+ {id:"medical-collapse",icon:"🚑",fa:"بیهوشی شهروند در خیابان",de:"Kollaps auf der Straße",
+  services:["ambulance"],seasons:["spring","summer","autumn","winter"]},
+ {id:"fire-smoke",icon:"🔥",fa:"دود و آتش‌سوزی ساختمان",de:"Rauch und Gebäudebrand",
+  services:["fire","police","ambulance"],seasons:["spring","summer","autumn","winter"]},
+ {id:"car-theft",icon:"🚗",fa:"دزدی ماشین توسط شهروند",de:"Autodiebstahl durch Bürger",
+  services:["police"],seasons:["spring","summer","autumn","winter"]},
+ {id:"suspicious-bag",icon:"🎒",fa:"کیف بی‌صاحب مشکوک",de:"Verdächtiger herrenloser Koffer",
+  services:["police"],seasons:["spring","summer","autumn","winter"]},
+ {id:"lost-child",icon:"🧒",fa:"کودک گمشده",de:"Vermisstes Kind",
+  services:["police"],seasons:["spring","summer","autumn","winter"]},
+ {id:"heat-collapse",icon:"🥵",fa:"گرمازدگی در پارک",de:"Hitzekollaps im Park",
+  services:["ambulance"],seasons:["summer"]},
+ {id:"ice-fall",icon:"🧊",fa:"سرخوردن روی یخ و شکستگی",de:"Sturz auf Eis mit Verletzung",
+  services:["ambulance"],seasons:["winter"]},
+ {id:"storm-damage",icon:"🌧️",fa:"طوفان، درخت افتاده و آب‌گرفتگی",de:"Sturm, umgestürzter Baum, Wasser",
+  services:["fire","police"],seasons:["autumn","spring"]},
+ {id:"crowd-crush",icon:"👥",fa:"ازدحام خطرناک در ورودی",de:"Gefährliches Gedränge am Eingang",
+  services:["police","ambulance"],seasons:["summer","spring"]}];
+var INCIDENT_STEPS130=[
+ {id:"secure",fa:"صحنه را امن کن و فاصله بگیر",de:"Szene sichern, Abstand halten"},
+ {id:"alarm",fa:"۱۱۲ / ۱۱۰ و اعلام دقیق مکان",de:"112 / 110 mit genauer Ortsangabe"},
+ {id:"help",fa:"کمک اولیه و آرام‌سازی بدون زور اضافی",de:"Erste Hilfe und Beruhigung ohne unnötige Gewalt"},
+ {id:"document",fa:"عکس، شاهد و یادداشت 5W",de:"Fotos, Zeugen, 5W-Notizen"},
+ {id:"handover",fa:"تحویل به پلیس/آمبولانس/آتش‌نشانی و گزارش",de:"Übergabe an Polizei/Rettung/Feuerwehr und Bericht"}];
+function incidentFor130(worldDay,seasonId,weather,slot){
+ var pool=INCIDENTS130.filter(function(x){
+   return x.seasons.indexOf(seasonId||"spring")>=0;});
+ var h=hash130("incident-"+Math.floor(finiteOr(worldDay,0))+"-"+
+   (seasonId||"")+"-"+(weather||"")+"-"+Math.floor(finiteOr(slot,0)));
+ var inc=pool[h%pool.length];
+ return {id:inc.id,icon:inc.icon,fa:inc.fa,de:inc.de,
+  services:inc.services.slice(),steps:INCIDENT_STEPS130.slice(),
+  worldDay:Math.floor(finiteOr(worldDay,0)),season:seasonId||null,
+  weather:weather||null,
+  fa2:"حادثهٔ پویا: "+inc.fa+" — امن‌کردن، اعلام، کمک، مستندسازی، تحویل",
+  de2:"Dynamischer Vorfall: "+inc.de+" — sichern, melden, helfen, dokumentieren, übergeben"};}
+function incidentReward130(doneSteps,totalSteps){
+ var d=Math.max(0,Math.floor(finiteOr(doneSteps,0)));
+ var tot=Math.max(1,Math.floor(finiteOr(totalSteps,5)));
+ var ratio=Math.min(1,d/tot);
+ return {xp:Math.round(15*ratio),euro:Math.round(300*ratio),
+  complete:d>=tot,ratio:ratio};}
+
+/* ===== v130 audit priorities (tests/CI/hospital/Hbf/train/HUD/GLB) ===== */
+var AUDIT130=[
+ {id:"hud-reward",p:"P0",fa:"HUD بدون هم‌پوشانی و پنجرهٔ جایزهٔ وسط صفحه",
+  de:"HUD ohne Überlappung, Belohnungsdialog zentriert"},
+ {id:"accident-officer",p:"P0",fa:"تصادف سازگار، مصدومیت افسر و آمبولانس",
+  de:"Konsistente Unfälle, verletzter Offizier, Rettungswagen"},
+ {id:"lanes-theft",p:"P0",fa:"خطوط منظم و دزدی ماشین با واکنش پلیس",
+  de:"Disziplinierte Spuren, Autodiebstahl mit Polizeireaktion"},
+ {id:"interiors-hospital",p:"P0",fa:"ورود به ساختمان‌ها و بیمارستان کامل با آسانسور",
+  de:"Gebäude betreten, vollständiges Krankenhaus mit Aufzug"},
+ {id:"appearance-clothing",p:"P0",fa:"یونیفرم نقش‌ها و لباس شهروند بر اساس سن/شغل/هوا",
+  de:"Uniformen und Bürgerkleidung nach Alter/Beruf/Wetter"},
+ {id:"world-time-seasons",p:"P0",fa:"زمان جهانی سرور و فصل‌ها؛ ساعت گوشی ملاک نیست",
+  de:"Server-Weltzeit und Jahreszeiten; Handyuhr entscheidet nicht"},
+ {id:"dynamic-incidents",p:"P0",fa:"حوادث پویای اضطراری با قدم‌های درست کمک",
+  de:"Dynamische Notfall-Vorfälle mit richtigen Hilfeschritten"},
+ {id:"hbf-train",p:"P1",fa:"Hbf و قطار: پیدا شدن، ورود، سکو، مأموریت و HUD",
+  de:"Hbf und Zug: auffindbar, Eingang, Bahnsteig, Missionen, HUD"},
+ {id:"tests-ci",p:"P1",fa:"تست‌ها و CI کامل؛ فایل تست و SQL شهر در گیت‌هاب بررسی شود",
+  de:"Tests und CI vollständig; Testdatei und Stadt-SQL auf GitHub prüfen"},
+ {id:"hospital-glb",p:"P1",fa:"GLB بیمارستان فقط با مجوز CC0 تأییدشده، وگرنه مدل فعلی",
+  de:"Krankenhaus-GLB nur mit geprüfter CC0-Lizenz, sonst prozedural"},
+ {id:"glb-polish",p:"P2",fa:"نمونهٔ GLB و پولیش بصری بعد از مجوز و تست S23",
+  de:"GLB-Beispiel und Politur erst nach Lizenz- und S23-Test"}];
+function auditPriorities130(p){
+ return AUDIT130.filter(function(x){return !p||x.p===p;});}
+
+/* ===== v130 apartment walkability registry ===== */
+var WALK130={
+ toilet:{approach:{x:-4.9,z:2.72},target:{x:-5.55,z:2.72},
+  fa:"مسیر توالت باز است؛ کمد دیگر جلوی توالت نیست",
+  de:"Weg zum WC frei; der Schrank blockiert das WC nicht mehr"},
+ bathroom:{approach:{x:-4.9,z:4.65},target:{x:-5.55,z:4.65},
+  fa:"مسیر حمام و دوش باز است",de:"Weg zu Bad und Dusche frei"},
+ gym:{approach:{x:2.2,z:-2.2},target:{x:3.05,z:-3.35},
+  fa:"ورود به باشگاه آپارتمان باز است؛ روی تشک می‌توان ایستاد",
+  de:"Wohnungs-Gym betretbar; man kann auf der Matte stehen"}};
+function walkable130(colliders){
+ var out={};
+ Object.keys(WALK130).forEach(function(k){
+  var w=WALK130[k];
+  function blocked(p){return (colliders||[]).some(function(c){
+    return p.x>c.minX&&p.x<c.maxX&&p.z>c.minZ&&p.z<c.maxZ;});}
+  out[k]={approachFree:!blocked(w.approach),targetFree:!blocked(w.target),
+   fa:w.fa,de:w.de};});
+ out.ok=Object.keys(WALK130).every(function(k){
+   return out[k].approachFree&&out[k].targetFree;});
+ return out;}
+
+/* ===== v130 City Crime Faction War (Issue #13) =====
+   Rival crime factions fight over territory in Goldstadt. The officer
+   NEVER joins a faction, takes bribes or fights their war: the job is
+   protect citizens, keep distance, de-escalate, call police (110),
+   preserve evidence and report. Tension is seeded by server world day
+   so every client sees the same situation; police/prosecutor response
+   lowers tension over world days. Educational, NEEDS_LEGAL_REVIEW. */
+var FACTIONS130=[
+ {id:"don-vito",fa:"شبکهٔ دون ویتو",de:"Netzwerk von Don Vito",boss:"Don Vito Moretti",
+  territoryFa:"انبار و بندر",territoryDe:"Lager und Hafen",x:70,z:9.4,members:15,
+  crimeFa:"اخاذی، قاچاق و پول‌شویی",crimeDe:"Erpressung, Schmuggel, Geldwäsche"},
+ {id:"hafen-wolfe",fa:"گرگ‌های بندر",de:"Hafen-Wölfe",boss:"Rico Brandt",
+  territoryFa:"بندر و لجستیک",territoryDe:"Hafen und Logistik",x:84,z:-29,members:9,
+  crimeFa:"سرقت بار و دزدی ماشین",crimeDe:"Frachtdiebstahl und Autodiebstahl"},
+ {id:"nacht-falken",fa:"شاهین‌های شب",de:"Nacht-Falken",boss:"Seda Yilmaz",
+  territoryFa:"دیسکو و مرکز خرید",territoryDe:"Disco und Einkaufszentrum",x:80,z:-20,members:7,
+  crimeFa:"مواد، تهدید و درگیری شبانه",crimeDe:"Drogen, Drohungen, nächtliche Schlägereien"}];
+var FACTION_MISSIONS130=[
+ {id:"protect-citizens",fa:"حفاظت از شهروندان و تخلیهٔ امن محل درگیری",
+  de:"Bürger schützen und Konfliktort sicher räumen",xp:15,euro:300},
+ {id:"observe-report",fa:"مشاهده از فاصلهٔ امن و گزارش دقیق به پلیس ۱۱۰",
+  de:"Aus sicherer Distanz beobachten und genau der Polizei melden (110)",xp:15,euro:300},
+ {id:"witness-protection",fa:"حفاظت از شاهد و جلوگیری از تهدید او",
+  de:"Zeugen schützen und Einschüchterung verhindern",xp:15,euro:300},
+ {id:"evidence",fa:"حفظ صحنه و مدرک تا رسیدن پلیس، بدون دست‌کاری",
+  de:"Tatort und Beweise bis zur Polizei sichern, nichts verändern",xp:10,euro:200},
+ {id:"deescalate",fa:"آرام‌سازی هواداران دو گروه بدون ورود به جنگ آن‌ها",
+  de:"Anhänger beider Gruppen beruhigen, ohne in ihren Krieg einzutreten",xp:20,euro:400}];
+function factionWar130(worldDay,policePressure){
+ var d=Math.max(0,Math.floor(finiteOr(worldDay,0)));
+ var pressure=Math.max(0,Math.min(60,finiteOr(policePressure,0)));
+ var base=35+((d*37)%45); /* deterministic daily tension 35..79 */
+ var tension=Math.max(5,Math.min(95,base-pressure));
+ var level=tension>=70?"war":(tension>=50?"clashes":(tension>=30?"tension":"calm"));
+ var hot=FACTIONS130[hash130("faction-"+d)%FACTIONS130.length];
+ return {worldDay:d,tension:tension,level:level,hotspot:hot,
+  playerCanJoin:false,bribes:false,
+  fa:level==="war"?"درگیری شدید گروه‌ها در "+hot.territoryFa+"؛ شهروندان را دور کن، ۱۱۰، مشاهدهٔ امن":
+     level==="clashes"?"زدوخورد گروه‌ها در "+hot.territoryFa+"؛ حفاظت از مردم و گزارش به پلیس":
+     level==="tension"?"تنش بین گروه‌ها در "+hot.territoryFa+"؛ گشت و مشاهدهٔ دقیق":
+     "شهر آرام است؛ پلیس و دادستانی فشار را نگه داشته‌اند",
+  de:level==="war"?"Schwere Bandenkämpfe: "+hot.territoryDe+"; Bürger wegbringen, 110, sicher beobachten":
+     level==="clashes"?"Bandenschlägerei: "+hot.territoryDe+"; Menschen schützen, Polizei melden":
+     level==="tension"?"Spannung zwischen Banden: "+hot.territoryDe+"; Streife und genaue Beobachtung":
+     "Die Stadt ist ruhig; Polizei und Staatsanwaltschaft halten den Druck",
+  missions:FACTION_MISSIONS130.slice()};}
+
+
+/* ===== v130 Autonomous AI citizens (Issue #14) =====
+   Utility AI: each citizen weighs needs (sleep, food, work, social,
+   safety, fun, health) against time, weather, season, morale, money
+   and memory, then picks a goal and a place. Deterministic per
+   citizen + world day + hour, so every client agrees; relationships
+   and memory of the officer change trust and dialogue. No real AI
+   service, no profiling: decisions use needs and situation only. */
+var AI_NEEDS130=["sleep","food","work","social","safety","fun","health"];
+var AI_GOALS130={
+ sleep:{fa:"خواب و استراحت در خانه",de:"Schlafen und Erholung zu Hause",place:"houses"},
+ food:{fa:"خرید و غذا",de:"Einkaufen und Essen",place:"supermarket"},
+ work:{fa:"سر کار رفتن",de:"Zur Arbeit gehen",place:"work"},
+ social:{fa:"دیدار دوست و خانواده در پارک",de:"Freunde und Familie im Park treffen",place:"park"},
+ safety:{fa:"جای امن و نزدیک پلیس",de:"Sicherer Ort nahe der Polizei",place:"police"},
+ fun:{fa:"تفریح، سینما یا جشنواره",de:"Freizeit, Kino oder Festival",place:"cinema"},
+ health:{fa:"پزشک و داروخانه",de:"Arzt und Apotheke",place:"hospital"}};
+function citizenAi130(citizen,ctx){
+ ctx=ctx||{};
+ var hour=Math.floor(finiteOr(ctx.minutes,600)/60)%24;
+ var seed=hash130("ai-"+(citizen&&citizen.id)+"-"+finiteOr(ctx.worldDay,0)+"-"+hour);
+ var morale=finiteOr(ctx.morale,60),weather=ctx.weather||"clear";
+ var scores={
+  sleep:(hour<6||hour>=22)?90:(hour>=20?45:8),
+  food:(hour===7||hour===12||hour===18)?80:25,
+  work:(hour>=8&&hour<17)?75:5,
+  social:(hour>=17&&hour<22)?60:20,
+  safety:finiteOr(ctx.tension,0)>=50?85:(weather==="fog"?40:15),
+  fun:(hour>=18&&hour<23)?55:12,
+  health:finiteOr(ctx.healthNeed,0)>60?88:10};
+ if(weather==="rain"||weather==="snow"){scores.fun-=25;scores.sleep+=15;scores.social-=15;}
+ if(morale<35){scores.social-=20;scores.safety+=20;}
+ if(ctx.season==="summer")scores.fun+=12;
+ if(ctx.season==="winter")scores.sleep+=10;
+ AI_NEEDS130.forEach(function(n,i){scores[n]+=(seed>>(i*3))%11;});
+ var best=AI_NEEDS130.slice().sort(function(a,b){return scores[b]-scores[a];})[0];
+ var goal=AI_GOALS130[best];
+ var trust=Math.max(0,Math.min(100,50+finiteOr(ctx.memoryHelp,0)*8-
+   finiteOr(ctx.memoryHarm,0)*15));
+ return {need:best,scores:scores,goalFa:goal.fa,goalDe:goal.de,
+  place:goal.place==="work"?(citizen&&citizen.work)||"shops":goal.place,
+  trust:trust,
+  fa:"هدف الان: "+goal.fa+" · اعتماد به افسر: "+trust+"٪",
+  de:"Aktuelles Ziel: "+goal.de+" · Vertrauen zum Offizier: "+trust+"%"};}
+function relationship130(a,b,worldDay){
+ var h=hash130("rel-"+a+"-"+b+"-"+Math.floor(finiteOr(worldDay,0)/7));
+ var kinds=[{fa:"دوست",de:"Freundschaft"},{fa:"همکار",de:"Kollegen"},
+  {fa:"همسایه",de:"Nachbarn"},{fa:"خانواده",de:"Familie"},
+  {fa:"آشنا",de:"Bekannte"}];
+ var k=kinds[h%kinds.length];
+ return {kindFa:k.fa,kindDe:k.de,closeness:30+(h%70)};}
+
+/* ===== v130 Elections, protests, festivals (Issue #15) =====
+   Mayor election every 90 world days (one season), peaceful protest
+   is a protected right (Art. 8 GG) the officer protects, seasonal
+   festivals need crowd safety. Officer role: protect, de-escalate,
+   keep routes free, report; never suppress lawful assembly. */
+var ELECTION130={cycleDays:90,
+ candidates:[{name:"Rayan Rashidi",fa:"رایان رشیدی (شهردار فعلی)",de:"Rayan Rashidi (amtierender Bürgermeister)"},
+  {name:"Anna Weber",fa:"آنا وبر",de:"Anna Weber"},
+  {name:"Sofia Klein",fa:"سوفیا کلاین",de:"Sofia Klein"}],
+ fa:"انتخابات شهردار هر ۹۰ روز جهان؛ رأی مخفی در شهرداری",
+ de:"Bürgermeisterwahl alle 90 Welttage; geheime Wahl im Rathaus"};
+function election130(worldDay,vote){
+ var d=Math.max(0,Math.floor(finiteOr(worldDay,0)));
+ var phase=d%ELECTION130.cycleDays;
+ var results=ELECTION130.candidates.map(function(c,i){
+   var votes=20+((hash130("vote-"+Math.floor(d/90)+"-"+c.name))%35)+
+     (vote===c.name?1:0);
+   return {name:c.name,fa:c.fa,de:c.de,votes:votes};});
+ var winner=results.slice().sort(function(a,b){return b.votes-a.votes;})[0];
+ return {worldDay:d,phase:phase,electionDay:phase===0,
+  daysLeft:phase===0?0:ELECTION130.cycleDays-phase,
+  candidates:ELECTION130.candidates,results:results,
+  winner:phase===0?winner:null,fa:ELECTION130.fa,de:ELECTION130.de};}
+var PROTEST130={rightFa:"تظاهرات صلح‌آمیز حق قانون اساسی است (ماده ۸ قانون اساسی)؛ افسر از آن محافظت می‌کند",
+ rightDe:"Friedliche Versammlung ist Grundrecht (Art. 8 GG); der Offizier schützt sie",
+ missions:[{id:"protect-assembly",fa:"حفاظت از تجمع صلح‌آمیز و مسیر راهپیمایی",
+   de:"Friedliche Versammlung und Route schützen",xp:15,euro:300},
+  {id:"counter-demo",fa:"جدا نگه‌داشتن دو گروه مخالف بدون خشونت",
+   de:"Gegendemonstrationen gewaltfrei trennen",xp:20,euro:400},
+  {id:"traffic",fa:"آزاد نگه‌داشتن مسیر آمبولانس و آتش‌نشانی",
+   de:"Rettungswege frei halten",xp:10,euro:200},
+  {id:"deescalate",fa:"گفت‌وگو با برگزارکننده و آرام‌سازی",
+   de:"Mit Veranstalter sprechen und deeskalieren",xp:15,euro:300}]};
+var FESTIVALS130=[
+ {id:"spring-fest",season:"spring",fa:"جشن بهار شهر طلا",de:"Frühlingsfest Goldstadt",place:"plaza"},
+ {id:"summer-fest",season:"summer",fa:"جشن تابستان و کنسرت پارک",de:"Sommerfest und Parkkonzert",place:"park"},
+ {id:"autumn-market",season:"autumn",fa:"بازار پاییزهٔ شهر طلا",de:"Herbstmarkt Goldstadt",place:"market"},
+ {id:"winter-market",season:"winter",fa:"بازار زمستانی و چراغ‌های شهر",de:"Wintermarkt und Stadtlichter",place:"plaza"}];
+function festival130(seasonId){
+ return FESTIVALS130.filter(function(f){return f.season===seasonId;})[0]||
+  FESTIVALS130[0];}
+var FESTIVAL_MISSIONS130=[
+ {id:"crowd-flow",fa:"جریان جمعیت و خروج‌های اضطراری آزاد",de:"Besucherfluss und Notausgänge frei",xp:15,euro:300},
+ {id:"lost-child",fa:"کودک گمشده در جشنواره",de:"Vermissten Kind auf dem Fest",xp:15,euro:300},
+ {id:"entry-check",fa:"کنترل ورودی با احترام و بدون تبعیض",de:"Einlasskontrolle respektvoll, ohne Diskriminierung",xp:10,euro:200},
+ {id:"medical",fa:"کمک پزشکی و آب در گرمای جشن",de:"Medizinische Hilfe und Wasser bei Hitze",xp:10,euro:200}];
+
+/* ===== v130 Christmas & New Year (Issue #16, removed 2 January) =====
+   Seasonal city event: decorations, tree, winter market and missions
+   from 20 December to 1 January, automatically removed on 2 January.
+   Respectful and inclusive: greetings for everyone, no forced ritual. */
+var CHRISTMAS130={fromMonth:12,fromDay:20,toMonth:1,toDay:1,removeMonth:1,removeDay:2,
+ fa:"کریسمس و سال نو شهر طلا: درخت، چراغ‌ها و بازار زمستانی",
+ de:"Weihnachten und Neujahr in Goldstadt: Baum, Lichter, Wintermarkt",
+ greetingFa:"کریسمس و سال نوی مبارک برای همهٔ شهروندان شهر طلا 🎄",
+ greetingDe:"Frohe Weihnachten und ein gutes neues Jahr für alle in Goldstadt 🎄",
+ missions:[{id:"tree-safety",fa:"ایمنی درخت و چراغ‌های میدان",de:"Sicherheit von Baum und Lichtern am Platz",xp:10,euro:200},
+  {id:"market-crowd",fa:"جمعیت بازار زمستانی و مسیر خروج",de:"Wintermarkt: Besucher und Ausgänge",xp:15,euro:300},
+  {id:"fireworks",fa:"ایمنی آتش‌بازی سال نو، فاصله و آتش‌نشانی",de:"Silvester-Feuerwerk: Abstand und Feuerwehr",xp:15,euro:300},
+  {id:"help-elderly",fa:"کمک به سالمندان در سرما و برف",de:"Älteren bei Kälte und Schnee helfen",xp:10,euro:200}]};
+function christmasEvent130(month,day){
+ var m=Math.floor(finiteOr(month,0)),d=Math.floor(finiteOr(day,0));
+ var active=(m===12&&d>=20)||(m===1&&d===1);
+ return {active:active,removed:m===1&&d>=2,
+  fa:active?CHRISTMAS130.fa:"رویداد کریسمس تمام شد و تزئینات در ۲ ژانویه برداشته شد",
+  de:active?CHRISTMAS130.de:"Weihnachtsevent beendet, Dekoration am 2. Januar entfernt",
+  greetingFa:CHRISTMAS130.greetingFa,greetingDe:CHRISTMAS130.greetingDe,
+  missions:active?CHRISTMAS130.missions:[]};}
+
+/* Silvester fireworks: city show 31 Dec evening to 1 Jan 01:00,
+   officer keeps safe distance, protects children/animals, fire
+   brigade ready; private fireworks only where/when allowed. */
+var FIREWORKS130={fa:"آتش‌بازی سیلوستر شهر طلا",de:"Silvester-Feuerwerk Goldstadt",
+ safetyFa:"فاصلهٔ امن، کودکان و حیوانات دور، آتش‌نشانی آماده، فقط در زمان و مکان مجاز",
+ safetyDe:"Sicherer Abstand, Kinder und Tiere weg, Feuerwehr bereit, nur wo und wann erlaubt"};
+function fireworks130(month,day,hour){
+ var m=Math.floor(finiteOr(month,0)),d=Math.floor(finiteOr(day,0)),
+     h=Math.floor(finiteOr(hour,0));
+ var show=(m===12&&d===31&&h>=18)||(m===1&&d===1&&h<1);
+ var season=(m===12&&d>=27&&d<=31);
+ return {show:show,season:season,
+  fa:show?"🎆 "+FIREWORKS130.fa+" شروع شد؛ "+FIREWORKS130.safetyFa:
+     season?"🎆 روزهای سیلوستر ۲۷ تا ۳۱ دسامبر؛ آتش‌بازی اصلی شب ۳۱ دسامبر ساعت ۱۸ به بعد":
+     "آتش‌بازی سیلوستر فقط شب ۳۱ دسامبر تا ۱ ژانویه ساعت ۱",
+  de:show?"🎆 "+FIREWORKS130.de+" läuft; "+FIREWORKS130.safetyDe:
+     season?"🎆 Silvester-Tage 27.–31. Dezember; Hauptfeuerwerk 31.12. ab 18 Uhr":
+     "Silvester-Feuerwerk nur 31.12. bis 01.01. 01:00 Uhr"};}
+
 if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121,normalizeLabel122:normalizeLabel122,dedupeLabels122:dedupeLabels122,dedupeCards122:dedupeCards122,bidiLabel122:bidiLabel122,destKey122:destKey122,CITIZEN_FEMALE125:CITIZEN_FEMALE125,citizenIsFemale125:citizenIsFemale125,citizenSpawn125:citizenSpawn125,CITIZEN_CULL125:CITIZEN_CULL125,CITY_NAME126:CITY_NAME126,cityName126:cityName126,GOLDEN_HOUSE126:GOLDEN_HOUSE126,PRIEST126:PRIEST126,CEREMONY_VENUES126:CEREMONY_VENUES126,CITIZEN_AGES126:CITIZEN_AGES126,familyDefault126:familyDefault126,sanitizeFamily126:sanitizeFamily126,populationStats126:populationStats126,eligibleSingles126:eligibleSingles126,nextCouple126:nextCouple126,marry126:marry126,advanceFamilies126:advanceFamilies126,familySummary126:familySummary126,registry126:registry126,registryEntry126:registryEntry126,ceremonyText126:ceremonyText126,citizenAge126:citizenAge126,childAge126:childAge126,childStage126:childStage126,childScale126:childScale126,spouseOf126:spouseOf126,childrenOf126:childrenOf126,CITY_DAY_REAL_SECONDS126:CITY_DAY_REAL_SECONDS126,CITY_MINUTES_PER_REAL_SECOND126:CITY_MINUTES_PER_REAL_SECOND126,cityClockStep126:cityClockStep126,trafficLightFor126:trafficLightFor126,ROTLICHT_MISSIONS126:ROTLICHT_MISSIONS126,rotlichtMission126:rotlichtMission126,OFFICER_HOME127:OFFICER_HOME127,DOCTOR_SARA127:DOCTOR_SARA127,GOLDEN_HOUSE127:GOLDEN_HOUSE127,GOLDEN_HOUSE_WORKERS127:GOLDEN_HOUSE_WORKERS127,goldenHouseWorker127:goldenHouseWorker127,goldenHouseHealth127:goldenHouseHealth127,goldenHouseSummary127:goldenHouseSummary127,GOLDEN_HOUSE_SUPPLIES127:GOLDEN_HOUSE_SUPPLIES127,goldenHouseSupplies127:goldenHouseSupplies127,
-TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,MAFIA_DEST128:MAFIA_DEST128,hudBudgetLines128:hudBudgetLines128,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127,ACCIDENT129:ACCIDENT129,vehicleProfile129:vehicleProfile129,vehiclePlate129:vehiclePlate129,obbOverlap129:obbOverlap129,impact129:impact129,severity129:severity129,damage129:damage129,occupantInjury129:occupantInjury129,pedestrianInjury129:pedestrianInjury129,brakingDistance129:brakingDistance129,honkDecision129:honkDecision129,fault129:fault129,insurance129:insurance129,dispatch129:dispatch129,accidentSteps129:accidentSteps129,accidentReport129:accidentReport129,sanitizeAccidents129:sanitizeAccidents129,distractedDriver129:distractedDriver129,LIFE129:LIFE129,sanitizeLife129:sanitizeLife129,needs129:needs129,useToilet129:useToilet129,useBathroom129:useBathroom129,sleep129:sleep129,strengthLevel129:strengthLevel129,gymTrain129:gymTrain129,combat129:combat129,arrestSearch129:arrestSearch129,DRIVING129:DRIVING129,speedFine129:speedFine129,redLightFine129:redLightFine129,trafficOffence129:trafficOffence129,sanitizeDriving129:sanitizeDriving129,drivingRecord129:drivingRecord129,};return;}
+TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,MAFIA_DEST128:MAFIA_DEST128,hudBudgetLines128:hudBudgetLines128,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127,ACCIDENT129:ACCIDENT129,vehicleProfile129:vehicleProfile129,vehiclePlate129:vehiclePlate129,obbOverlap129:obbOverlap129,impact129:impact129,severity129:severity129,damage129:damage129,occupantInjury129:occupantInjury129,pedestrianInjury129:pedestrianInjury129,brakingDistance129:brakingDistance129,honkDecision129:honkDecision129,fault129:fault129,insurance129:insurance129,dispatch129:dispatch129,accidentSteps129:accidentSteps129,accidentReport129:accidentReport129,sanitizeAccidents129:sanitizeAccidents129,distractedDriver129:distractedDriver129,LIFE129:LIFE129,sanitizeLife129:sanitizeLife129,needs129:needs129,useToilet129:useToilet129,useBathroom129:useBathroom129,sleep129:sleep129,strengthLevel129:strengthLevel129,gymTrain129:gymTrain129,combat129:combat129,arrestSearch129:arrestSearch129,DRIVING129:DRIVING129,speedFine129:speedFine129,redLightFine129:redLightFine129,trafficOffence129:trafficOffence129,sanitizeDriving129:sanitizeDriving129,drivingRecord129:drivingRecord129,WORLD_TIME130:WORLD_TIME130,SEASONS130:SEASONS130,season130:season130,weatherFor130:weatherFor130,worldTime130:worldTime130,syncOffset130:syncOffset130,interpolate130:interpolate130,LANES130:LANES130,laneFor130:laneFor130,routeLaneAudit130:routeLaneAudit130,APPEARANCE130:APPEARANCE130,uniformFor130:uniformFor130,civilianClothing130:civilianClothing130,INTERIOR_ROOMS130:INTERIOR_ROOMS130,interiorFor130:interiorFor130,interiorsAudit130:interiorsAudit130,HOSPITAL130:HOSPITAL130,hospitalDept130:hospitalDept130,hospitalAudit130:hospitalAudit130,hospitalGlbAudit130:hospitalGlbAudit130,officerHit130:officerHit130,carTheft130:carTheft130,INCIDENTS130:INCIDENTS130,INCIDENT_STEPS130:INCIDENT_STEPS130,incidentFor130:incidentFor130,incidentReward130:incidentReward130,AUDIT130:AUDIT130,auditPriorities130:auditPriorities130,WALK130:WALK130,walkable130:walkable130,FACTIONS130:FACTIONS130,FACTION_MISSIONS130:FACTION_MISSIONS130,factionWar130:factionWar130,AI_NEEDS130:AI_NEEDS130,AI_GOALS130:AI_GOALS130,citizenAi130:citizenAi130,relationship130:relationship130,ELECTION130:ELECTION130,election130:election130,PROTEST130:PROTEST130,FESTIVALS130:FESTIVALS130,festival130:festival130,FESTIVAL_MISSIONS130:FESTIVAL_MISSIONS130,CHRISTMAS130:CHRISTMAS130,christmasEvent130:christmasEvent130,FIREWORKS130:FIREWORKS130,fireworks130:fireworks130,TRAFFIC_ROUTES:TRAFFIC_ROUTES};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -3856,12 +4610,18 @@ var S=null; /* session state */
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
 function bidiSafe117(s){return String(s==null?"":s).replace(/(§\s*\d+[a-z]?)/g,"\u2066$1\u2069");} /* v117 mirrored text fix: §127 never renders 127§ */
 function toast(msg){if(!S)return;
+  if(S.rewardOpen){S.toastQueue130=msg;return;} /* v130 reward first, toast after */
   var bub=S.ov&&S.ov.querySelector(".t3d-companion-bubble");
   if(bub)bub.classList.remove("show"); /* v121 toast replaces companion */
   S.toastEl.textContent=bidiSafe117(msg);S.toastEl.classList.add("show");
   clearTimeout(S.toastT);S.toastT=setTimeout(function(){S.toastEl.classList.remove("show");},3400);}
 /* v121 dedicated reward dialog: separate from toast/companion, close
    button, auto-close, balances from the single source. */
+function closeReward130(){
+  if(!S||!S.ov)return;
+  var box=S.ov.querySelector(".t3d-reward120");if(box)box.hidden=true;
+  S.rewardOpen=false;clearTimeout(S.rewardT);
+  if(S.toastQueue130){var q=S.toastQueue130;S.toastQueue130=null;toast(q);}}
 function showReward120(result){
   if(!S||!S.ov)return null;
   var d=rewardDialog120(result,{xp:courseXpTotal111(),euro:readBalance114()});
@@ -3870,13 +4630,12 @@ function showReward120(result){
   if(bub)bub.classList.remove("show");
   if(S.toastEl)S.toastEl.classList.remove("show");
   box.querySelector(".t3d-reward-title").textContent=d.title;
+  /* v130: balance once, inside bodyFa/bodyDe; no duplicate line */
   box.querySelector(".t3d-reward-body").innerHTML=
-    "<span>"+d.bodyFa+"</span><small dir='ltr'>"+d.bodyDe+"</small>"+
-    "<small>💶 <span dir='ltr' data-balance121>"+
-    readBalance114().toLocaleString("de-DE")+" €</span></small>";
+    "<span>"+d.bodyFa+"</span><small dir='ltr'>"+d.bodyDe+"</small>";
   box.hidden=false;S.rewardOpen=true;
   clearTimeout(S.rewardT);
-  S.rewardT=setTimeout(function(){box.hidden=true;S.rewardOpen=false;},5200);
+  S.rewardT=setTimeout(closeReward130,5200);
   return d;}
 
 /* ---------- v107 sounds: footsteps + door (WebAudio, original) ---------- */
@@ -4309,7 +5068,7 @@ function loadCityRp(){
   if(!d.reputation||typeof d.reputation!=="object")d.reputation={citizens:0,employer:0,police:0};
   if(!d.storyDone||typeof d.storyDone!=="object")d.storyDone={};
   d.families126=sanitizeFamily126(d.families126); /* v126 families/registry */
-  d.budget127=sanitizeCityBudget127(d.budget127); /* v129 Stadtkasse */
+  d.budget127=sanitizeCityBudget127(d.budget127); /* v130 Stadtkasse */
   d.bank127=(d.bank127&&typeof d.bank127==="object")?d.bank127:{savings:500,vote:""};
   try{var today126=berlinDay();
     if(d.families126.lastDate&&d.families126.lastDate!==today126){
@@ -4322,13 +5081,13 @@ function loadCityRp(){
   return d;
 }
 function saveCityRp(){if(S&&S.cityRp)try{localStorage.setItem(CITY_RP_KEY,JSON.stringify(S.cityRp));}catch(e){}}
-function cityEnv(){return envState(S.cityRp.minutes,S.cityRp.weather);}
+function cityEnv(){return envState(S.cityRp.minutes,S.cityRp.weather,S.cityRp.season130);}
 function refreshEnvHud(){
   if(!S||!S.ov)return;var e=cityEnv();
   var elx=S.ov.querySelector(".t3d-env");
   if(elx)elx.textContent="🕐 "+clockText(e.minutes)+" · "+e.labelFa+" · "+e.labelDe;
   var wb=S.ov.querySelector(".t3d-weather-btn");
-  if(wb)wb.textContent=({clear:"☀️ صاف · Klar",cloudy:"☁️ ابری · Bewölkt",rain:"🌧️ باران · Regen",fog:"🌫️ مه · Nebel"})[e.weather];
+  if(wb)wb.textContent=({clear:"☀️ صاف · Klar",cloudy:"☁️ ابری · Bewölkt",rain:"🌧️ باران · Regen",fog:"🌫️ مه · Nebel",snow:"❄️ برف · Schnee"})[e.weather];
   var tb=S.ov.querySelector(".t3d-time-btn");
   if(tb)tb.textContent="🕐 "+clockText(e.minutes)+(S.cityRp.autoTime?" ▶":" ⏸");
   if(S.p.zone==="city"){
@@ -4336,18 +5095,8 @@ function refreshEnvHud(){
     S.zoneEl.textContent=CITY_NAME126.icon+" "+CITY_NAME126.labelFa+" — "+d.fa+" · "+d.de;
   }
 }
-function cycleWeather(){
-  var i=WEATHERS.indexOf(S.cityRp.weather);
-  S.cityRp.weather=WEATHERS[(i+1)%WEATHERS.length];saveCityRp();refreshEnvHud();
-  toast("آب‌وهوا: "+cityEnv().labelFa+" · Wetter: "+cityEnv().labelDe);
-}
-function cycleTime(){
-  /* tap: jump to next phase of day; long auto cycle keeps running */
-  var m=S.cityRp.minutes;
-  S.cityRp.minutes=m<420?600:(m<900?1080:(m<1170?1290:360));
-  saveCityRp();refreshEnvHud();
-  toast("ساعت شهر: "+clockText(S.cityRp.minutes)+" · "+cityEnv().labelFa+" · Stadtzeit "+clockText(S.cityRp.minutes));
-}
+function cycleWeather(){openWorldTime130();} /* v130 server weather, not manual */
+function cycleTime(){openWorldTime130();} /* v130 server world time, not manual */
 function openCityMissions(){
   if(!S)return;S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
   var p=S.panel;p.hidden=false;
@@ -4459,6 +5208,7 @@ function reactCitizens(event){
   });
   saveCityRp();
 }
+function reg126age(c){try{return registryEntry126(ensureFamilies126(),c.id).age;}catch(e){return 35;}}
 function talkCitizen(ci){
   if(!ci||!S)return;
   var c=ci.identity;
@@ -4488,6 +5238,18 @@ function talkCitizen(ci){
       " · پس‌انداز "+money127(acct127.savings)+
       "<br><small>Moral "+citizenMorale127(c,cityDay127())+"% · Einkommen "+money127(acct127.income)+
       " · Steuer "+money127(acct127.tax)+" · Sparen "+money127(acct127.savings)+"</small></p></div>";})()+
+   (function(){var w130=worldNow130();
+     var cloth130=civilianClothing130(c,{age:reg126age(c),
+       weather:S.cityRp.weather,season:S.cityRp.season130,
+       female:citizenIsFemale125(c.id)});
+     var ai130=citizenAi130(c,{minutes:S.cityRp.minutes,
+       worldDay:w130?w130.worldDay:0,weather:S.cityRp.weather,
+       season:S.cityRp.season130,morale:citizenMorale127(c,cityDay127()),
+       tension:factionWar130(w130?w130.worldDay:0,
+         S.cityRp.factionPressure130||0).tension});
+     return "<p>👕 لباس امروز: "+cloth130.fa+"<br><small dir='ltr'>Kleidung: "+
+      cloth130.de+"</small></p><p>🧠 شهروند خودمختار: "+ai130.fa+
+      "<br><small dir='ltr'>Autonomer Bürger: "+ai130.de+"</small></p>";})()+
    "<p>💡 "+dlg.tip.fa+"<br><small>"+dlg.tip.de+"</small></p>"+
    "<button type='button' class='t3d-chip t3d-citizen-help' style='width:100%'>🤝 کمک و راهنمایی · Helfen und beraten</button>"+
    "<div class='t3d-row'><button type='button' class='t3d-chip' data-interact129='guard'>🛡️ گارد و دفاع · Deckung</button>"+
@@ -4514,36 +5276,34 @@ function talkCitizen(ci){
 }
 function enterCityBuilding(b){
   if(!b)return;
-  if(completeStoryAtBuilding(b))return;
-  if(S.cityRp.activeEvent){
-    var ev=RANDOM_EVENTS.filter(function(e){return e.id===S.cityRp.activeEvent;})[0];
-    if(ev&&ev.building===b.id){openRandomEvent(ev);return;}
-  }
-  var active=S.cityRp.active?missionById(S.cityRp.active):null;
-  if(active&&active.building===b.id&&!S.cityRp.done[active.id]){
-    openCityMissionQuestion(active.id);return;
-  }
+  /* v130: officer + companion really enter every building interior;
+     story/event/mission panels open after entry, never instead of it. */
   var todays=CITY_MISSIONS.filter(function(m){return m.building===b.id&&!S.cityRp.done[m.id];})[0];
   if(b.id==="bus"){doorSound(true);teleport("hbf",140,4.6);
     toast("🚉 با هم وارد ایستگاه مرکزی Hbf شدید؛ سکوهای ۱ تا ۴، تابلوی حرکت و قطار سکوی ۲ · Zusammen im Hauptbahnhof: Gleis 1–4, Abfahrtstafel, Zug an Gleis 2");
-    companionSay("city",true);return;} /* v118 Hbf */
+    companionSay("city",true);return;}
   if(b.id==="police"){doorSound(true);teleport("polizei",185,4.6);
-    toast("🚔 با هم وارد پاسگاه پلیس شدید؛ میز نگهبانی، سلول بازداشت، آکادمی StGB و سند آزادی · Zusammen in der Polizeiwache: Wache, Zellen, StGB-Akademie, Entlassung");
-    companionSay("city",true);return;} /* v118 police station */
-  var place127={bank:"bank127",school:"school127",university:"university127",
-    army:"army127","refugee-home":"refugee127",stadium:"stadium127"}[b.id];
-  if(place127){openPlace127(place127);return;} /* v129 */
-  if(b.enterable){
-    doorSound(true);
-    teleport("city",b.x,b.z+b.d/2-1.6);
-    toast("با هم وارد "+b.fa+" شدید · Zusammen in: "+b.de+
-      (todays?" — مأموریت اینجا هست: دکمه 🗺️ شهر RP":""));
-    companionSay("city",true);
-    if(todays)setTimeout(function(){if(S&&!S.uiOpen)openCityMissionQuestion(todays.id);},900);
-    return;
-  }
-  if(todays){openCityMissionQuestion(todays.id);return;}
-  toast(b.fa+" · "+b.de+" — "+districtAt(b.x,b.z).fa+" · "+districtAt(b.x,b.z).de);
+    toast("🚔 با هم وارد پاسگاه پلیس شدید؛ میز نگهبانی، سلول بازداشت، آکادمی StGB و سند آزادی · Zusammen in der Polizeiwache");
+    companionSay("city",true);return;}
+  if(b.id==="home"){doorSound(true);teleport("apartment",0,4.4);
+    toast("🏠 برگشتید به ویلای افسر · Zurück in der Officer Villa");return;}
+  if(b.id==="academy"){doorSound(true);teleport("academy",106,4.6);
+    toast("🎓 با هم وارد آکادمی Fachkraft شدید · Zusammen in der Fachkraft-Akademie");return;}
+  doorSound(true);
+  teleport("city",b.x,b.z+b.d/2-1.6);
+  S.insideBuilding130=b.id;
+  toast("با هم وارد "+b.fa+" شدید · Zusammen in: "+b.de);
+  companionSay("city",true);
+  setTimeout(function(){
+    if(!S||S.uiOpen)return;
+    if(b.id==="hospital"){openHospital130(0);return;}
+    var place127={bank:"bank127",school:"school127",university:"university127",
+      army:"army127","refugee-home":"refugee127",stadium:"stadium127",
+      restaurant:"restaurant127",taxi:"taxi127",garage:"carshop127"}[b.id];
+    if(place127){openPlace127(place127);return;}
+    if(todays){openCityMissionQuestion(todays.id);return;}
+    openInterior130(b);
+  },650);
 }
 
 
@@ -4918,7 +5678,7 @@ function openWardrobeEquipment(){
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
   var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v129</h3>"+
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v130</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
    "<div class='t3d-ward-figures' aria-hidden='true'>"+
@@ -4966,14 +5726,14 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v129</b><span class="t3d-city-name126">'+CITY_NAME126.icon+' '+CITY_NAME126.labelFa+'</span><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v130</b><span class="t3d-city-name126">'+CITY_NAME126.icon+' '+CITY_NAME126.labelFa+'</span><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-pop126"></span><span class="t3d-budget127"></span><span class="t3d-life129"></span><span class="t3d-accident129"></span><span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-mode119">🗺️ دوبعدی/سه‌بعدی · 2D/3D</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
    '<small class="t3d-companion-state">کنارت ایستاده · Steht neben dir</small></span></button></div>'+
    '<div class="t3d-companion-bubble" role="status"><img src="'+companionImgSrc()+'" alt=""><button type="button" class="t3d-bubble-close" aria-label="بستن گفت‌وگو · Dialog schließen">✕</button>'+
    '<div class="t3d-companion-text"></div></div>'+
-   '<div class="t3d-quickbar" role="group" aria-label="دسترسی سریع">'+'<button type="button" class="t3d-tablet-btn">📱 تبلت مأموریت<small>Tablet</small></button>'+'<button type="button" class="t3d-exit-city-btn">🚪 خروج به شهر طلا<small>Ausgang nach Goldstadt</small></button>'+'<button type="button" class="t3d-wardrobe-btn">👔 کمد و تجهیزات<small>Kleiderschrank</small></button><button type="button" class="t3d-accident-btn">🚑 حادثه و بیمه<small>Unfall</small></button><button type="button" class="t3d-life-btn">🏠 زندگی و باشگاه<small>Alltag & Gym</small></button></div>'+'<div class="t3d-radio-hud" role="status"><span class="t3d-radio-main"></span><span class="t3d-radio-sub"></span>'+'<span class="t3d-radio-actions"><button type="button" data-radio="position">📍 موقعیت</button>'+'<button type="button" data-radio="backup">🆘 پشتیبانی</button>'+'<button type="button" data-radio="report">✅ گزارش</button></span></div>'+   '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
+   '<div class="t3d-quickbar" role="group" aria-label="دسترسی سریع">'+'<button type="button" class="t3d-tablet-btn">📱 تبلت مأموریت<small>Tablet</small></button>'+'<button type="button" class="t3d-exit-city-btn">🚪 خروج به شهر طلا<small>Ausgang nach Goldstadt</small></button>'+'<button type="button" class="t3d-wardrobe-btn">👔 کمد و تجهیزات<small>Kleiderschrank</small></button><button type="button" class="t3d-accident-btn">🚑 حادثه و بیمه<small>Unfall</small></button><button type="button" class="t3d-life-btn">🏠 زندگی و باشگاه<small>Alltag & Gym</small></button><button type="button" class="t3d-incident-btn">🚨 حادثهٔ پویا<small>Notfall</small></button><button type="button" class="t3d-faction-btn">⚔️ گروه‌ها<small>Bandenkrieg</small></button><button type="button" class="t3d-world-btn">🌍 زمان و فصل<small>Weltzeit</small></button></div>'+'<div class="t3d-radio-hud" role="status"><span class="t3d-radio-main"></span><span class="t3d-radio-sub"></span>'+'<span class="t3d-radio-actions"><button type="button" data-radio="position">📍 موقعیت</button>'+'<button type="button" data-radio="backup">🆘 پشتیبانی</button>'+'<button type="button" data-radio="report">✅ گزارش</button></span></div>'+   '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
    '<button type="button" class="t3d-custom-btn">👤 ظاهر · Aussehen</button>'+
    '<button type="button" class="t3d-face-btn">🙂 دیدن چهره · Gesicht</button>'+
      '<button type="button" class="t3d-citizens-btn">👥 آموزش با شهروندان · Bürger-Training</button>'+
@@ -5040,8 +5800,11 @@ function open(){
   ov.querySelector(".t3d-guard-btn").addEventListener("click",function(){combatRuntime129("guard");});
   ov.querySelector(".t3d-accident-btn").addEventListener("click",function(){ensureAudio();openAccident129();});
   ov.querySelector(".t3d-life-btn").addEventListener("click",function(){ensureAudio();openLife129();});
+  ov.querySelector(".t3d-incident-btn").addEventListener("click",function(){ensureAudio();openIncident130();});
+  ov.querySelector(".t3d-faction-btn").addEventListener("click",function(){ensureAudio();openFactionWar130();});
+  ov.querySelector(".t3d-world-btn").addEventListener("click",function(){ensureAudio();openWorldTime130();});
   ov.querySelector(".t3d-weapon-btn").addEventListener("click",misuseWeapon);
-  ov.querySelector(".t3d-steal-btn").addEventListener("click",function(){ensureAudio();carButton("enter",true);});
+  ov.querySelector(".t3d-steal-btn").addEventListener("click",function(){ensureAudio();if(!stealCivilianCar130())carButton("enter",true);});
   ov.querySelectorAll("[data-car]").forEach(function(b){
     var act=b.dataset.car;
     b.addEventListener("pointerdown",function(e){ensureAudio();b.setPointerCapture&&e.pointerId!=null&&b.setPointerCapture(e.pointerId);carButton(act,true);e.preventDefault();});
@@ -5054,8 +5817,7 @@ function open(){
   ov.querySelector(".t3d-exit-city-btn").addEventListener("click",exitToCity);
   ov.querySelector(".t3d-wardrobe-btn").addEventListener("click",function(){ensureAudio();openWardrobeEquipment();});
   var rewClose=ov.querySelector(".t3d-reward-close");
-  if(rewClose)rewClose.addEventListener("click",function(){
-    ov.querySelector(".t3d-reward120").hidden=true;if(S)S.rewardOpen=false;});
+  if(rewClose)rewClose.addEventListener("click",function(){closeReward130();});
   var bubClose=ov.querySelector(".t3d-bubble-close");
   if(bubClose)bubClose.addEventListener("click",function(){var b=ov.querySelector(".t3d-companion-bubble");if(b)b.classList.remove("show");if(S)S.compBubbleT=0;});
   ov.querySelectorAll("[data-radio]").forEach(function(b){
@@ -5068,7 +5830,7 @@ function open(){
   ov.querySelector(".t3d-minimap").addEventListener("click",function(){ensureAudio();openBigMap119();}); /* v119 labeled overview, not zoom-only */
   ov.querySelector(".t3d-hbf-btn").addEventListener("click",function(){ensureAudio();setDest119("hbf");}); /* v119 Hbf one tap */
   S.equipment=loadEquipment(); /* v112 inventory/presets */
-  refreshEnvHud();refreshRadioHud();syncScoringOutbox();
+  worldNow130();syncWorldTime130();refreshEnvHud();refreshRadioHud();syncScoringOutbox();
   ov.querySelector(".t3d-dest-btn").addEventListener("click",function(){
     S.destIdx=((S.destIdx||0)+1)%DESTS.length;var d=currentDest();
     toast("هدف: "+d.fa+" · Ziel: "+d.de+" — فلش طلایی را دنبال کن");drawMinimap();});
@@ -5306,7 +6068,7 @@ function saveFamilies126(){ensureFamilies126();saveCityRp();refreshHudStats();
   if(S.rebuildChildren126)S.rebuildChildren126();}
 function esc126(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-/* ===== v129 city services runtime ===== */
+/* ===== v130 city services runtime ===== */
 function cityDay127(){return ensureFamilies126().day||0;}
 function ensureCityBudget127(){
   if(!S.cityRp)S.cityRp=loadCityRp();
@@ -6524,8 +7286,9 @@ function act(){
   if(it.id==="gericht-case"){openCaseProfile();return;}
   if(["bank127","amusement127","school127","university127","market127","army127",
       "refugee127","taxi127","cleaning127","stadium127","restaurant127","fire127",
-      "harbor127","airport127","cemetery127","mosque127","jobcenter127","library127","museum127","post127","mechanic127","carshop127","bikeshop127"].indexOf(it.id)>=0){openPlace127(it.id);return;} /* v129 city services */
-  if(it.id==="mafia127"){openMafia127();return;} /* v129 mafia panel at warehouse */
+      "harbor127","airport127","cemetery127","mosque127","jobcenter127","library127","museum127","post127","mechanic127","carshop127","bikeshop127"].indexOf(it.id)>=0){openPlace127(it.id);return;} /* v130 city services */
+  if(it.id==="mafia127"){openMafia127();return;} /* v130 mafia panel at warehouse */
+  if(it.id==="living-hospital"){enterCityBuilding(buildingById("hospital"));return;} /* v130 enter hospital */
   if(it.id.indexOf("living-")===0){openLivingDistrict(it.id.slice(7));return;} /* v118 living districts */
   if(it.id.indexOf("police-car-")===0){stealPoliceCar(parseInt(it.id.slice(11),10));return;}
   if(it.id==="car"){
@@ -6656,7 +7419,7 @@ function driveStep(dt){
      repair cost in game money, NO injury to officer or partner */
   var hit=null;
   if(nx<CITY_BOUNDS.minX+0.8||nx>CITY_BOUNDS.maxX-0.8||nz<CITY_BOUNDS.minZ+0.8||nz>CITY_BOUNDS.maxZ-0.8)hit="دیوار/مرز شهر";
-  /* v129 traffic-car collisions are physical accidents (damage, police,
+  /* v130 traffic-car collisions are physical accidents (damage, police,
      ambulance, insurance, report), handled by detectCollisions129. */
   if(!hit&&S.colliders)S.colliders.forEach(function(c){
     if(c.maxX<20)return; /* city colliders only */
@@ -6718,27 +7481,30 @@ function loop(ts){
   else if(S.keyMoved){S.input.x=0;S.input.z=0;S.keyMoved=false;}
   S.input.run=S.input.run||!!k["shift"];
   if(S.p.moving&&S.p.sitting)standUp();
-  if(S.uiOpen){S.input.x=0;S.input.z=0;S.input.jump=false;}
+  if(S.uiOpen||S.officerInjured130){S.input.x=0;S.input.z=0;S.input.jump=false;} /* v130 injured officer cannot walk */
   else applyTapTarget();
   if(S.cityRp&&S.cityRp.autoTime){
-    var clock126=cityClockStep126(S.cityRp.minutes,dt); /* day = 10 real min */
-    S.cityRp.minutes=clock126.minutes;
-    if(clock126.daysPassed>0){ /* new Goldstadt day: families grow, citizens age */
-      var adv126=advanceFamilies126(ensureFamilies126(),clock126.daysPassed);
-      S.cityRp.families126=adv126.state;
-      S.cityRp.budget127=advanceCityBudget127(ensureCityBudget127(),clock126.daysPassed).state;
-      saveCityRp();refreshHudStats();
-      if(S.rebuildChildren126)S.rebuildChildren126();
-      if(adv126.events.length)toast(adv126.events[adv126.events.length-1].fa+
-        " · "+adv126.events[adv126.events.length-1].de);}
-    if((S.envTick=(S.envTick||0)+dt)>2){S.envTick=0;refreshEnvHud();saveCityRp();}}
+    var w130=worldNow130(); /* v130 server-authoritative world time */
+    if(w130&&S.worldDaySeen130!==w130.worldDay){
+      var first130=S.worldDaySeen130==null;
+      S.worldDaySeen130=w130.worldDay;
+      if(!first130){ /* new world day: families, budget, season */
+        var adv126=advanceFamilies126(ensureFamilies126(),1);
+        S.cityRp.families126=adv126.state;
+        S.cityRp.budget127=advanceCityBudget127(ensureCityBudget127(),1).state;
+        saveCityRp();refreshHudStats();
+        if(S.rebuildChildren126)S.rebuildChildren126();
+        toast(w130.season.icon+" روز جدید شهر طلا: "+w130.labelFa+" · Neuer Tag: "+w130.labelDe);}}
+    if((S.envTick=(S.envTick||0)+dt)>2){S.envTick=0;refreshEnvHud();saveCityRp();}
+    if((S.worldSyncTick130=(S.worldSyncTick130||0)+dt)>WORLD_TIME130.resyncSeconds){
+      S.worldSyncTick130=0;syncWorldTime130();}}
   recoverPlayer(S.p,false); /* watchdog: floor/grounded recovery every frame */
   if(S.activeSceneId!=="city"&&S.exit107)S.exit107.update(dt); /* apartment-only update */
   if(S.p.zone==="apartment"&&S.exit107&&S.exit107.crossed(S.p)&&!S.exitOpening)exitToCity();
   if(S.loveT>0)S.loveT-=dt;if(S.punchT>0)S.punchT-=dt;
   if(S.driving){driveStep(dt);}else stepPhysics(S.p,S.input,dt);
   lifeTick129(dt);updateCompanion(dt);companionLifeTick129(dt);
-  if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);
+  if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);stepDynamic130(dt);
     if(S.buildingGlb&&(S.buildingGlbTick=(S.buildingGlbTick||0)+dt)>0.35){
       S.buildingGlbTick=0;
       var activeMission=S.cityRp&&S.cityRp.active?missionById(S.cityRp.active):null;
@@ -6985,7 +7751,7 @@ function init3D(){
   box(-4.6,0.35,-3.4,2.2,0.5,3.4,0x1c1c22,null,true);box(-4.6,0.68,-4.6,2.0,0.22,1.0,0xf2ead8);box(-4.6,0.62,-2.6,2.1,0.14,2.2,0x3a2c14); /* bed */
   box(4.4,0.75,-3.9,2.4,0.1,1.1,0x4a3826,null,true);box(4.4,1.25,-4.25,1.5,0.85,0.08,0x101820);box(4.4,1.25,-4.2,1.35,0.72,0.03,0x2e7fb8); /* desk+monitor */
   box(4.4,0.45,-2.7,0.7,0.12,0.7,0x222222);box(4.4,0.95,-2.35,0.7,0.9,0.1,0x222222); /* chair */
-  colliders.push({minX:-6.85,maxX:-5.95,minZ:0.1,maxZ:3.5}); /* v107 one open wardrobe (equipment wall), no duplicate closed wardrobe */
+  colliders.push({minX:-6.85,maxX:-5.95,minZ:0.1,maxZ:2.2}); /* v130 wardrobe ends before toilet: WC path free */
   box(5.9,0.95,2.2,1.3,1.9,1.2,0xb9c4cc,null,true);box(5.22,1.3,2.2,0.05,0.7,0.08,0x666666); /* fridge */
   box(6.35,1.0,-0.8,0.9,2.0,1.5,0x3d4a55,null,true);box(5.88,1.35,-0.8,0.05,0.55,0.9,0xe8a317); /* training armory cabinet */
   cyl(5.86,1.35,-0.8,0.30,0.04,0xf4f1e8).rotation.z=Math.PI/2;cyl(5.84,1.35,-0.8,0.19,0.04,0x1d1d1d).rotation.z=Math.PI/2;cyl(5.82,1.35,-0.8,0.09,0.04,0xc0392b).rotation.z=Math.PI/2; /* target rings */
@@ -7188,7 +7954,7 @@ function init3D(){
     cyl(-6.18,0.48,2.72,0.30,0.48,white);cyl(-6.18,0.75,2.72,0.34,0.09,white);
     cyl(-6.18,0.81,2.72,0.25,0.035,0xd7e8ef);cyl(-6.72,0.92,3.12,0.09,0.22,white).rotation.x=Math.PI/2;
     vase(-6.35,0.86,4.25,0.62);
-    /* v129 bathroom/toilet clearly visible: blue tile sign, towels,
+    /* v130 bathroom/toilet clearly visible: blue tile sign, towels,
        shower water, toilet seat up, paper, hygiene bottles */
     label(-6.80,2.55,4.55,"🚿 حمام و دوش · Bad & Dusche",2.5,Math.PI/2);
     label(-6.80,1.55,2.72,"🚽 توالت · WC",1.7,Math.PI/2);
@@ -7199,7 +7965,7 @@ function init3D(){
     box(-6.45,1.32,2.72,0.42,0.08,0.28,gold);
     [[-6.55,3.25,0x2e9e57],[-6.55,3.42,0xd96c85],[-6.55,3.85,0x2a7fff]].forEach(function(b){
       cyl(b[0],1.02,b[1],0.055,0.24,b[2]);});
-    /* v129 apartment gym: bench, dumbbells, barbell, punching bag, bike */
+    /* v130 apartment gym: bench, dumbbells, barbell, punching bag, bike */
     box(3.05,0.06,-3.35,2.5,0.05,1.9,0x243d66);
     box(3.05,0.09,-3.35,2.25,0.03,1.65,0x33526b);
     label(3.05,2.62,-4.86,"🏋️ باشگاه آپارتمان · Gym",2.5,0);
@@ -7700,10 +8466,28 @@ function init3D(){
       if(b.id==="police"){pbox(fx,0.55,fz,2.2,1.1,0.8,0x2f4d7d,0.7,0.1);
         for(var i=0;i<5;i++)pcyl(b.x+b.w/2-1.6,1.1,zb+0.7+i*0.01,0.035,2.2,0xb9c4cc);
         for(var j=0;j<4;j++)pcyl(b.x+b.w/2-2.4+j*0.55,1.1,zb+0.7,0.035,2.2,0xb9c4cc);}
-      else if(b.id==="hospital"){pbox(fx,0.55,fz,2.4,1.1,0.9,0xffffff,0.6,0.05);
-        pbox(b.x+b.w/2-1.6,0.45,zb+1.4,1.1,0.9,2.4,0xe8f2f8,0.7,0);
+      else if(b.id==="hospital"){ /* v130 decorated hospital interior */
+        pbox(fx,0.55,fz,2.4,1.1,0.9,0xffffff,0.6,0.05); /* reception/triage */
+        sign2(fx,1.75,zb+0.35,"پذیرش · Empfang / Triage",2.6);
+        pbox(b.x+b.w/2-1.6,0.45,zb+1.4,1.1,0.9,2.4,0xe8f2f8,0.7,0); /* emergency bed */
+        sign2(b.x+b.w/2-1.6,1.75,zb+0.35,"اورژانس · Notaufnahme",2.6);
+        pbox(b.x-1.8,0.45,zb+1.4,1.1,0.9,2.4,0xd8f3dc,0.7,0); /* ward bed */
+        sign2(b.x-1.8,1.75,zb+0.35,"بخش بستری · Station",2.4);
+        for(var sh130=0;sh130<4;sh130++) /* pharmacy shelves */
+          pbox(b.x-b.w/2+0.55,0.55+sh130*0.55,b.z+0.8,0.5,0.08,2.2,0x2e9e57,0.6,0.1);
+        sign2(b.x-b.w/2+1.15,2.85,b.z+0.8,"داروخانه · Apotheke",2.2);
+        pbox(b.x+b.w/2-0.85,1.15,b.z+1.9,1.3,2.3,0.9,0xb9c4cc,0.35,0.5); /* elevator */
+        sign2(b.x+b.w/2-0.85,2.65,b.z+1.9,"🛗 آسانسور · Aufzug EG/OG1/OG2",2.4);
+        pbox(b.x+0.4,0.55,b.z+2.2,2.0,1.1,0.8,0x33526b,0.6,0.2); /* security desk */
+        sign2(b.x+0.4,1.75,b.z+2.2,"امنیت · Sicherheit",2.0);
+        sign2(b.x-2.6,2.9,zb+0.35,"اتاق عمل · OP · زایمان · Geburt · دندان · Zahn",3.4);
         glowBox(b.x,b.h-1.0,zb+0.3,0.9,0.28,0.06,0xff2a2a,1.0);
-        glowBox(b.x,b.h-1.0,zb+0.3,0.28,0.9,0.06,0xff2a2a,1.0);}
+        glowBox(b.x,b.h-1.0,zb+0.3,0.28,0.9,0.06,0xff2a2a,1.0);
+        /* outside: ambulance bay, wheelchair route, assembly point */
+        pbox(b.x+3.4,0.06,b.z+b.d/2+1.7,3.6,0.1,2.2,0xd92323,0.8,0);
+        sign2(b.x+3.4,1.5,b.z+b.d/2+2.9,"🚑 آمبولانس · Rettungswagen",2.8);
+        pbox(b.x-3.4,0.06,b.z+b.d/2+1.7,2.6,0.1,1.4,0x2a7fff,0.8,0);
+        sign2(b.x-3.4,1.5,b.z+b.d/2+2.9,"♿ بدون مانع · Barrierefrei",2.6);}
       else if(b.id==="cafe"||b.id==="restaurant"){
         [[-2.2,-1.2],[2.2,-1.2],[-2.2,1.4],[2.2,1.4]].forEach(function(t){
           pcyl(b.x+t[0],0.45,b.z+t[1],0.55,0.08,0x8a6a4a);
@@ -8068,7 +8852,7 @@ function init3D(){
       pbox(84,5.1,-29,4.6,0.22,0.3,0xf2c14e,0.7,0.2);
       pbox(86,3.6,-29,0.7,0.7,0.7,0x8a6a42,0.9,0); /* suspended crate */
       pcyl(86,4.5,-29,0.03,1.1,0x232830);
-      /* ===== v129 Goldstadt services, people and places (3D) ===== */
+      /* ===== v130 Goldstadt services, people and places (3D) ===== */
       (function v127City(){
         var dyn={boats:[],planes:[],fireFlames:[]};
         if(S.cityLife)S.cityLife.v129=dyn;
@@ -9649,7 +10433,7 @@ var LOVE_LINES=[
  {fa:"با هم خانه می‌سازیم، با هم تا قبولی می‌رویم.",de:"Zusammen bauen wir unser Zuhause und schaffen die Prüfung."},
  {fa:"عشق من، مراقب خودت باش؛ من همیشه اینجام.",de:"Meine Liebe, pass auf dich auf; ich bin immer da."}];
 
-/* ===== v129 runtime: daily life, gym, combat, arrest/search, driving ===== */
+/* ===== v130 runtime: daily life, gym, combat, arrest/search, driving ===== */
 function ensureLife129(){
  if(!S.cityRp)S.cityRp=loadCityRp();
  S.cityRp.life129=sanitizeLife129(S.cityRp.life129);
@@ -9877,7 +10661,7 @@ function companionLifeTick129(dt){
  if(!S.compLife129&&S.compLifeNext129<=0){
   var acts=[{id:"toilet",x:-5.55,z:2.72,fa:"همراه به توالت خانه رفت",de:"Partnerin geht ins WC"},
    {id:"bathroom",x:-5.55,z:4.65,fa:"همراه حمام و دوش گرفت",de:"Partnerin duscht"},
-   {id:"gym",x:3.05,z:-3.35,fa:"همراه در باشگاه آپارتمان تمرین می‌کند",de:"Partnerin trainiert im Gym"},
+   {id:"gym",x:3.05,z:-2.8,fa:"همراه در باشگاه آپارتمان تمرین می‌کند",de:"Partnerin trainiert im Gym"},
    {id:"sleep",x:-4.6,z:-3.4,fa:"همراه خسته است و روی تخت خوابید",de:"Partnerin schläft im Bett"}];
   S.compLife129=acts[Math.floor(Math.random()*acts.length)];
   S.compLife129.timer=9;S.compLifeNext129=55+Math.random()*35;
@@ -10012,6 +10796,7 @@ function createAccident129(a,b,ctx){
   smoke:dmgA.smoke||dmgB.smoke,fuelLeak:dmgA.fuelLeak||dmgB.fuelLeak,
   fire:dmgA.fuelLeak||dmgB.fuelLeak,tow:!dmgA.drivable||!dmgB.drivable,
   playerInvolved:!!(ctx.playerA||ctx.playerB),
+  playerSide130:ctx.playerA?"a":(ctx.playerB?"b":null),
   playerFaultPct:ctx.playerA?fault.aPct:(ctx.playerB?fault.bPct:0),
   closingKmh:imp.closingKmh,helped:false,age:0,reported:false};
  acc.units=dispatch129(acc);
@@ -10148,7 +10933,9 @@ function accidentHelpStep129(i){
     Math.max(0.12,(ci.blood129||0.5)*0.45);}});}
  if(step.id==="insurance"&&acc.playerInvolved&&acc.playerFaultPct>0&&
    !acc.deductiblePaid129){
-  var ded=acc.insurance.aDeductibleEur||0;
+  var ded=(acc.playerSide130==="b"?acc.insurance.bDeductibleEur:
+    acc.insurance.aDeductibleEur)||0; /* v130 correct player side */
+  acc.deductiblePaid129=true;
   if(ded>0){var paid=walletSpend(ded,"فرانشیز بیمه تصادف","Kasko-Selbstbeteiligung Unfall");
    toast(paid?"🛡️ فرانشیز بیمه "+ded+" € پول بازی پرداخت شد · Selbstbeteiligung bezahlt":
     "🛡️ فرانشیز "+ded+" € در پرونده ماند؛ پول بازی کافی نیست · Selbstbeteiligung offen");}}
@@ -10166,7 +10953,7 @@ function stepResponders129(dt){
  A.responders.forEach(function(r){
   if(r.state==="drive"){
    var dx=r.targetX-r.x,dz=r.targetZ-r.z,d=Math.hypot(dx,dz);
-   r.etaSec=Math.max(0,r.etaSec-dt);
+   r.etaSec=Math.max(0,d/7.5); /* v130 ETA matches actual drive speed */
    if(d<0.7){r.state="work";r.workT=0;r.speed=0;}
    else{var sp=Math.min(8.5,2.2+d*0.35);r.speed=sp;
     r.x+=dx/d*sp*dt;r.z+=dz/d*sp*dt;r.heading=Math.atan2(dx,dz);}}
@@ -10183,7 +10970,7 @@ function stepResponders129(dt){
    recordDrivingOffence129("hit-and-run",{},false);
    commitOffense("hit-and-run129");
    toast("🚔 فرار از صحنه تصادف! پلیس دنبالت است · Unfallflucht! Polizei verfolgt dich");}}
- if(allWork&&acc.age>24){
+ if(allWork&&(acc.helped||acc.age>55)){ /* v130 never erase help/injury early */
   if(S.cityLife){
    S.cityLife.cars.forEach(function(car){
     if(car.crashed129){
@@ -10219,7 +11006,7 @@ function scheduleAccidentEvents129(dt){
   if(free.length){
    var ci=free[Math.floor(Math.random()*free.length)];
    ci.crossing129={phase:"to-road",t:0,phone:Math.random()<0.28};
-   ci.x=63.2;ci.z=0.4;ci.heading=Math.PI/2;ci.state="crossing";
+   ci.x=65;ci.z=1.2;ci.heading=0;ci.state="crossing"; /* v130 cross main road lanes z=3.25/5.15 */
    A.crossing=ci;
    toast(ci.crossing129.phone?
     "🚶📱 عابر با موبایل به خط عابر نزدیک می‌شود؛ ماشین‌ها باید بایستند و بوق بزنند":
@@ -10229,9 +11016,9 @@ function scheduleAccidentEvents129(dt){
   if(p.injured129){A.crossing=null;return;}
   p.crossing129.t+=dt;
   var speed=p.crossing129.phone?1.65:1.15;
-  p.x+=speed*dt;p.heading=Math.PI/2;p.moving=true;
+  p.z+=speed*dt;p.heading=0;p.moving=true; /* v130 south across both lanes */
   p.phase=(p.phase||0)+dt*7;
-  if(p.x>67.2){p.state="walking";p.crossing129=null;A.crossing=null;
+  if(p.z>7.4){p.state="walking";p.crossing129=null;A.crossing=null;
    toast("✅ عابر سالم از خیابان رد شد · Fußgänger sicher über die Straße");}}}
 function detectCollisions129(){
  var A=ensureAccident129();
@@ -10253,8 +11040,9 @@ function detectCollisions129(){
    a.speed=Math.min(a.speed||0,0.4);b.speed=Math.min(b.speed||0,0.4);
    var push=Math.max(0.02,imp.depth/2);
    a.x-=imp.nx*push;a.z-=imp.nz*push;b.x+=imp.nx*push;b.z+=imp.nz*push;}}
- /* player car vs traffic */
- if(S.driving||Math.hypot((S.carX||64)-S.p.x,(S.carZ||2.6)-S.p.z)<8){
+ /* player car vs traffic: only while driving is it player fault;
+    a parked car hit while the officer is on foot is property damage */
+ if(S.driving){
   var player={x:S.carX||64,z:S.carZ||2.6,heading:S.carHeading||Math.PI/2,
    speed:S.driving?(S.carSpeed||0):0,type:"player"};
   for(var k=0;k<cars.length;k++){
@@ -10277,12 +11065,18 @@ function detectCollisions129(){
    var car=cars[cj];
    if(car.towed129||car.crashed129)continue;
    var d=Math.hypot(car.x-person.x,car.z-person.z);
-   if(d<1.55&&Math.abs(car.speed||0)>1.15&&
+   var hd=honkDecision129({x:car.x,z:car.z,heading:car.heading,
+     speed:car.speed},person); /* v130 ahead/lateral geometry */
+   if(d<1.55&&hd.ahead&&Math.abs(car.speed||0)>1.15&&
       ((car.distractedT129||0)>0||Math.abs(car.speed||0)>7)){
-    if(person.player129||person.companion129){
+    if(person.player129&&!S.officerInjured130){
+     createOfficerAccident130(car,{index:cj,
+       distracted:(car.distractedT129||0)>0});return;}
+    if(person.companion129){
      car.speed=0;car.hazard129=true;
-     toast("🚶 ماشین نزدیک تو ترمز کرد و بوق زد؛ سالم ماندی · Auto bremste und hupte, du bist sicher");
+     toast("🚶 ماشین نزدیک همراهت ترمز کرد و بوق زد؛ سالم ماند · Auto bremste und hupte, Partnerin sicher");
      honkSound129();return;}
+    if(person.player129)return;
     createPedestrianAccident129(car,person,{index:cj,
      distracted:(car.distractedT129||0)>0,
      pedestrianPhone:!!(person.crossing129&&person.crossing129.phone)});
@@ -10303,6 +11097,323 @@ function stepAccidents129(dt){
  detectCollisions129();
  stepResponders129(dt);
  drivingLawTick129(dt);}
+
+
+/* ===== v130 runtime: world time/seasons, officer injury, car theft,
+   hospital/interiors, dynamic incidents, faction war, appearance ===== */
+function worldNow130(){
+ /* Server-authoritative: if a Supabase config is present the offset
+    comes from world_time_v1; offline the last server time continues
+    locally (monotonic) and is honestly marked offline. */
+ if(!S.worldSync130){
+   var saved=null;
+   try{saved=JSON.parse(localStorage.getItem("ihk-world-time-v130")||"null");}catch(e){}
+   var base=saved&&isFinite(saved.serverMs)?saved.serverMs:
+     (S.cityRp&&S.cityRp.worldMs130)||(600/1440)*600000;
+   S.worldSync130={serverMsAtSync:base,monoAtSync:performance.now(),
+     offsetMs:0,online:false};}
+ var w=interpolate130(S.worldSync130,performance.now());
+ if(w&&S.cityRp){S.cityRp.worldMs130=w.serverMs;
+   S.cityRp.minutes=w.minutes;S.cityRp.weather=w.weather;
+   S.cityRp.season130=w.season.id;S.cityRp.worldDay130=w.worldDay;}
+ return w;}
+function syncWorldTime130(){
+ /* One resync attempt; failure keeps offline interpolation. The anon
+    key/config is injected by the host page, never hard-coded here. */
+ try{
+  var cfg=window.__SUPABASE__||window.SUPABASE_CONFIG||null;
+  if(!cfg||!cfg.url||!cfg.anonKey||!window.fetch)return;
+  var sent=Date.now();
+  fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/world_time_v1",{
+    method:"POST",headers:{"Content-Type":"application/json",
+      apikey:cfg.anonKey,Authorization:"Bearer "+cfg.anonKey},
+    body:"{}"}).then(function(r){return r.json();}).then(function(j){
+    var recv=Date.now();
+    var serverMs=j&&(j.server_ms||j.serverMs);
+    if(!isFinite(serverMs))return;
+    var off=syncOffset130([{sentMs:sent,serverMs:serverMs,recvMs:recv}]);
+    S.worldSync130={serverMsAtSync:serverMs,monoAtSync:performance.now(),
+      offsetMs:off||0,online:true};
+    try{localStorage.setItem("ihk-world-time-v130",
+      JSON.stringify({serverMs:serverMs,at:recv}));}catch(e){}
+    refreshEnvHud();
+  }).catch(function(){});
+ }catch(e){}}
+function openWorldTime130(){
+ var w=worldNow130();if(!w)return;
+ var s=w.season;
+ var p130=panel118("<h3>🌍 زمان جهانی سرور و فصل‌ها · Server-Weltzeit &amp; Jahreszeiten</h3>"+
+  "<p><b>"+esc126(w.labelFa)+"</b><br><small dir='ltr'>"+esc126(w.labelDe)+"</small></p>"+
+  "<p>"+s.icon+" فصل: <b>"+s.fa+" · "+s.de+"</b> · دما "+w.tempC+"°C · هوا: "+
+   w.weather+"<br>لباس فصل: "+s.clothingFa+"<br><small dir='ltr'>"+
+   s.clothingDe+"</small><br>خطر فصل: "+s.incidentFa+
+   "<br><small dir='ltr'>"+s.incidentDe+"</small></p>"+
+  "<p>🛰️ "+(w.online?"متصل به سرور: زمان از سرور می‌آید و ساعت گوشی ملاک نیست.":
+    "آفلاین: آخرین زمان سرور محلی ادامه دارد؛ با اتصال، زمان سرور برنده است.")+
+   "<br><small dir='ltr'>"+WORLD_TIME130.epochDe+" RPC: "+
+   WORLD_TIME130.rpc+" · Resync "+WORLD_TIME130.resyncSeconds+"s</small></p>"+
+  "<button type='button' class='t3d-chip' data-civic130='1' style='display:block;width:100%;margin:8px 0'>🗳️ انتخابات، تظاهرات، جشنواره و کریسمس · Wahlen, Protest, Festivals, Weihnachten</button>"+
+  "<p><small>یک روز شهر = ۱۰ دقیقهٔ واقعی · یک سال جهان = ۳۶۰ روز شهر · هر فصل ۹۰ روز · "+
+   "Ein Stadttag = 10 echte Minuten, ein Weltjahr = 360 Stadttage.</small></p>");wireCivic130(p130);}
+function wireCivic130(p){if(p)p.querySelectorAll("[data-civic130]").forEach(function(b){b.addEventListener("click",openCivic130);});}
+function openHospital130(floor){
+ var f=floor==null?(S.hospitalFloor130||0):floor;
+ S.hospitalFloor130=f;
+ var depts=HOSPITAL130.departments.filter(function(d){
+   return d.floor===f||d.id==="elevator";});
+ var cards=depts.map(function(d){
+  return "<div class='t3d-card127'><b>"+d.icon+" "+d.fa+" · "+
+   "<span dir='ltr'>"+d.de+"</span></b><p>"+d.staffFa+
+   "<br><small dir='ltr'>"+d.staffDe+"</small><br><small>"+
+   d.props.join(" · ")+"</small></p></div>";}).join("");
+ var outside=HOSPITAL130.outside.map(function(o){
+  return "<div class='t3d-card127'><b>🏥 "+o.fa+"</b><p><small dir='ltr'>"+
+   o.de+"</small></p></div>";}).join("");
+ var missions=HOSPITAL130.missions.map(function(m){
+  return "<button type='button' class='t3d-chip' data-hosp130='"+m.id+
+   "' style='display:block;width:100%;text-align:start;margin:6px 0'>"+
+   "🛡️ "+m.fa+"<br><small dir='ltr'>"+m.de+" · +"+m.xp+" XP</small></button>";}).join("");
+ var p=panel118("<h3>🏥 بیمارستان شهر طلا · Krankenhaus Goldstadt — "+
+  HOSPITAL130.floors[f].fa+"</h3>"+
+  "<p><small dir='ltr'>"+HOSPITAL130.floors[f].de+"</small></p>"+
+  "<div class='t3d-grid127'>"+cards+"</div>"+
+  "<h3>🛗 آسانسور تخت‌بر · Bettenaufzug</h3>"+
+  HOSPITAL130.floors.map(function(fl,i){
+   return "<button type='button' class='t3d-chip' data-floor130='"+i+
+    "'>"+(i===f?"✅ ":"")+"طبقه "+i+" · "+fl.fa+"</button>";}).join(" ")+
+  "<h3>🚑 بیرون بیمارستان · Außenbereich</h3>"+
+  "<div class='t3d-grid127'>"+outside+"</div>"+
+  "<h3>🛡️ مأموریت‌های امنیت بیمارستان · Krankenhaus-Sicherheitsmissionen</h3>"+
+  missions+
+  "<p><small>"+HOSPITAL130.glb.fa+" · "+HOSPITAL130.lod.fa+"</small></p>");
+ if(!p)return;
+ p.querySelectorAll("[data-floor130]").forEach(function(b){
+  b.addEventListener("click",function(){
+   doorSound(true);openHospital130(parseInt(b.dataset.floor130,10));
+   toast("🛗 آسانسور: "+HOSPITAL130.floors[S.hospitalFloor130].fa+
+    " · Aufzug: "+HOSPITAL130.floors[S.hospitalFloor130].de);});});
+ p.querySelectorAll("[data-hosp130]").forEach(function(b){
+  b.addEventListener("click",function(){
+   var m=HOSPITAL130.missions.filter(function(x){
+     return x.id===b.dataset.hosp130;})[0];if(!m)return;
+   var rw=claimWorldReward("hospital130-"+m.id,m.xp,m.euro,"verhalten",m.fa,m.de);
+   toast("🏥 "+m.fa+rw.msg);bumpReputation("help");});});}
+function openInterior130(b){
+ var it=interiorFor130(b);if(!it)return;
+ var rooms=it.rooms.map(function(r){
+  return "<div class='t3d-card127'><b>🚪 "+esc126(r)+"</b></div>";}).join("");
+ panel118("<h3>🏢 داخل "+esc126(b.fa)+" · <span dir='ltr'>Innen "+
+  esc126(b.de)+"</span></h3>"+
+  "<p>با همراه وارد شدید؛ مسیر ورود و خروج باز است و در جنوب ساختمان است."+
+  "<br><small dir='ltr'>Zusammen eingetreten; Eingang und Ausgang an der Südseite sind frei.</small></p>"+
+  "<div class='t3d-grid127'>"+rooms+"</div>"+
+  "<p><small>"+esc126(it.fa2)+"</small></p>");}
+function openIncident130(){
+ var w=worldNow130();
+ var inc=incidentFor130(w?w.worldDay:0,w?w.season.id:"spring",
+   w?w.weather:"clear",S.incidentSlot130||0);
+ var steps=inc.steps.map(function(s,i){
+  return "<button type='button' class='t3d-chip' data-inc130='"+i+
+   "' style='display:block;width:100%;text-align:start;margin:6px 0'>"+
+   (i+1)+". "+s.fa+"<br><small dir='ltr'>"+s.de+"</small></button>";}).join("");
+ var p=panel118("<h3>"+inc.icon+" حادثهٔ پویای اضطراری · Dynamischer Notfall</h3>"+
+  "<p><b>"+inc.fa+" · <span dir='ltr'>"+inc.de+"</span></b><br>"+
+  "نیروها: "+inc.services.join("، ")+" · فصل و هوای سرور: "+
+  (w?w.season.fa+"، "+w.weather:"—")+
+  "<br><small dir='ltr'>Einsatzkräfte: "+inc.services.join(", ")+"</small></p>"+
+  steps+
+  "<p><small>قدم‌ها به ترتیب: امن‌کردن، اعلام، کمک، مستندسازی، تحویل. "+
+  "Sichern, melden, helfen, dokumentieren, übergeben.</small></p>");
+ if(!p)return;
+ var done=0;
+ p.querySelectorAll("[data-inc130]").forEach(function(b){
+  b.addEventListener("click",function(){
+   var i=parseInt(b.dataset.inc130,10);
+   if(i!==done){toast("اول قدم "+(done+1)+" را انجام بده · Zuerst Schritt "+(done+1));return;}
+   done++;b.disabled=true;b.innerHTML="✅ "+b.innerHTML;
+   if(done>=inc.steps.length){
+    var r=incidentReward130(done,inc.steps.length);
+    var rw=claimWorldReward("incident130-"+inc.worldDay+"-"+inc.id+"-"+
+      (S.incidentSlot130||0),r.xp,r.euro,"verhalten",
+      "حادثهٔ پویا: "+inc.fa,"Dynamischer Vorfall: "+inc.de);
+    S.incidentSlot130=(S.incidentSlot130||0)+1;
+    toast(inc.icon+" حادثه درست مدیریت شد"+rw.msg);
+    bumpReputation("help");}});});}
+function openFactionWar130(){
+ var w=worldNow130();
+ var fw=factionWar130(w?w.worldDay:0,S.cityRp.factionPressure130||0);
+ var facs=FACTIONS130.map(function(f){
+  return "<div class='t3d-card127'><b>🕵️ "+f.fa+" · <span dir='ltr'>"+
+   f.de+"</span></b><p>رئیس: "+f.boss+" · "+f.members+" نفر · قلمرو: "+
+   f.territoryFa+"<br>جرم: "+f.crimeFa+
+   "<br><small dir='ltr'>"+f.territoryDe+" · "+f.crimeDe+"</small></p></div>";}).join("");
+ var missions=fw.missions.map(function(m){
+  return "<button type='button' class='t3d-chip' data-fac130='"+m.id+
+   "' style='display:block;width:100%;text-align:start;margin:6px 0'>"+
+   "🛡️ "+m.fa+"<br><small dir='ltr'>"+m.de+" · +"+m.xp+" XP</small></button>";}).join("");
+ var p=panel118("<h3>⚔️ جنگ گروه‌های تبهکار شهر · Bandenkrieg Goldstadt (Issue #13)</h3>"+
+  "<p><b>تنش: "+fw.tension+"٪ · "+fw.level+"</b><br>"+fw.fa+
+  "<br><small dir='ltr'>"+fw.de+"</small></p>"+
+  "<div class='t3d-grid127'>"+facs+"</div>"+
+  "<p>🚫 افسر عضو هیچ گروهی نمی‌شود و رشوه نمی‌گیرد؛ کار او حفاظت از مردم، "+
+  "مشاهدهٔ امن، گزارش به پلیس و دادستانی است."+
+  "<br><small dir='ltr'>Der Offizier tritt keiner Bande bei und nimmt kein Bestechungsgeld; "+
+  "er schützt Menschen, beobachtet sicher und meldet Polizei und Staatsanwaltschaft.</small></p>"+
+  missions);
+ if(!p)return;
+ p.querySelectorAll("[data-fac130]").forEach(function(b){
+  b.addEventListener("click",function(){
+   var m=fw.missions.filter(function(x){return x.id===b.dataset.fac130;})[0];
+   if(!m)return;
+   var rw=claimWorldReward("faction130-"+fw.worldDay+"-"+m.id,m.xp,m.euro,
+     "recht",m.fa,m.de);
+   S.cityRp.factionPressure130=Math.min(60,
+     (S.cityRp.factionPressure130||0)+8);saveCityRp();
+   toast("🛡️ "+m.fa+rw.msg+" · تنش گروه‌ها کمتر شد");
+   bumpReputation("help");});});}
+function createOfficerAccident130(car,ctx){
+ ctx=ctx||{};var A=ensureAccident129();if(A.active)return A.active;
+ var speedKmh=Math.abs(car.speed||0)*3.6;
+ var hit=officerHit130(speedKmh,ctx);
+ var person={x:S.p.x,z:S.p.z,identity:{fa:"افسر ایمان رشیدی",name:"Iman Rashidi"},
+   injured129:false};
+ var acc=createPedestrianAccident129(car,person,ctx);
+ if(!acc)return acc;
+ acc.officerInvolved=true;acc.pedestrian.name="افسر ایمان رشیدی · Offizier Iman Rashidi";
+ acc.pedestrian.injuryFa=hit.injury.fa;acc.pedestrian.injuryDe=hit.injury.de;
+ acc.report=accidentReport129(acc);
+ S.officerInjured130={t:0,recovery:hit.recoverySeconds,hit:hit,
+   bloodScale:hit.bloodScale};
+ S.p.sitting=true;S.p.pose="lie";S.p.moving=false;
+ S.input.x=0;S.input.z=0;S.tapTarget=null;
+ if(S.comp){S.comp.x=S.p.x+0.9;S.comp.z=S.p.z+0.4;
+   S.comp.heading=Math.atan2(S.p.x-S.comp.x,S.p.z-S.comp.z);
+   S.comp.moving=false;}
+ energyAdd(-hit.energyLoss);
+ toast("🚑 "+hit.fa+" · "+hit.de);
+ companionSay("city",true);refreshHudStats();
+ return acc;}
+function stepOfficerInjury130(dt){
+ var o=S.officerInjured130;if(!o)return;
+ o.t+=dt;S.input.x=0;S.input.z=0;S.p.moving=false;
+ S.p.sitting=true;S.p.pose="lie";
+ var A=ensureAccident129();
+ var amb=A.responders.filter(function(r){return r.kind==="ambulance";})[0];
+ var helped=A.active&&A.helpStep>=3;
+ if((amb&&amb.state==="work"&&o.t>6)||o.t>o.recovery+18){
+   S.officerInjured130=null;S.p.sitting=false;S.p.pose=null;
+   teleport("city",52,-17.2); /* hospital emergency entrance */
+   energyAdd(35);
+   toast("🏥 آمبولانس افسر را به اورژانس بیمارستان رساند؛ دکتر سارا لیندنر معاینه کرد و افسر با انرژی کمتر سر پا شد · Rettungswagen brachte den Offizier in die Notaufnahme; Dr. Sara Lindner untersuchte ihn");
+   if(A.active&&!A.active.helped){A.active.helped=helped;}
+   refreshHudStats();}}
+function citizenStealCar130(){
+ var L=S.cityLife;if(!L||S.citizenTheft130)return;
+ var free=L.citizens.filter(function(ci){return !ci.injured129;});
+ var cars=L.cars.filter(function(c){return !c.crashed129&&!c.towed129;});
+ if(!free.length||!cars.length)return;
+ var thief=free[Math.floor(Math.random()*free.length)];
+ var car=cars[Math.floor(Math.random()*cars.length)];
+ var info=carTheft130({actor:"citizen",policeCar:car.type==="police"});
+ S.citizenTheft130={thief:thief,car:car,t:0,info:info,reported:false};
+ car.stolen130=true;car.hazard129=true;car.speed=Math.max(4,car.speed||0);
+ thief.state="stealing";thief.moving=true;
+ toast("🚗🕵️ "+info.fa+" · "+info.de);
+ companionSay("city",true);}
+function stepCitizenTheft130(dt){
+ var th=S.citizenTheft130;if(!th)return;
+ th.t+=dt;
+ th.thief.x=th.car.x;th.thief.z=th.car.z;th.thief.heading=th.car.heading;
+ if(th.t>16&&!th.reported){
+   th.reported=true;
+   var rw=claimWorldReward("citizen-theft130-"+Math.floor(performance.now()/60000),
+     10,200,"recht","مشاهده و گزارش دزدی ماشین شهروند به پلیس",
+     "Autodiebstahl beobachtet und der Polizei gemeldet");
+   toast("🚔 پلیس ماشین دزدیده‌شده را متوقف و شهروند را دستگیر کرد؛ ماشین به صاحبش برگشت"+rw.msg+
+     " · Polizei stoppte das Auto, Täter festgenommen, Auto zurück beim Besitzer");
+   th.car.stolen130=false;th.car.hazard129=false;th.car.speed=0;
+   th.thief.state="arrested";th.thief.moving=false;
+   S.citizenTheft130=null;bumpReputation("help");}}
+function stealCivilianCar130(){
+ if(!S||S.driving||S.p.zone!=="city"||S.wanted.phase==="prison")return false;
+ var L=S.cityLife;if(!L)return false;
+ var best=null,bd=6;
+ L.cars.forEach(function(c){
+   if(c.crashed129||c.towed129||Math.abs(c.speed||0)>2.5)return;
+   var d=Math.hypot(c.x-S.p.x,c.z-S.p.z);
+   if(d<bd){bd=d;best=c;}});
+ if(!best)return false;
+ var info=carTheft130({actor:"officer",policeCar:best.type==="police"});
+ S.carX=best.x;S.carZ=best.z;S.carHeading=best.heading;
+ best.stolen130=true;best.hazard129=true;
+ enterCarCommon(null);S.stolenCivilian130=best;
+ bumpReputation("steal");commitOffense("steal-police-car");
+ toast("🚗 "+info.fa+" · "+info.de);
+ companionSay("city",true);refreshCarUi();
+ return true;}
+function stepDynamic130(dt){
+ if(!S||S.p.zone!=="city")return;
+ stepOfficerInjury130(dt);
+ stepCitizenTheft130(dt);
+ S.dynamic130T=(S.dynamic130T||0)+dt;
+ if(S.dynamic130T>75){
+   S.dynamic130T=0;
+   var w=worldNow130();
+   var fw=factionWar130(w?w.worldDay:0,S.cityRp.factionPressure130||0);
+   if(fw.level==="war"||fw.level==="clashes")
+     toast("⚔️ "+fw.fa+" · "+fw.de);
+   else if(Math.random()<0.4)citizenStealCar130();
+   else{
+     var inc=incidentFor130(w?w.worldDay:0,w?w.season.id:"spring",
+       w?w.weather:"clear",S.incidentSlot130||0);
+     toast(inc.icon+" "+inc.fa2+" · "+inc.de2);}}}
+
+
+function openCivic130(){
+ var w=worldNow130();var el=election130(w?w.worldDay:0,S.cityRp.vote130);
+ var fes=festival130(w?w.season.id:"spring");
+ var now=new Date();var xmas=christmasEvent130(now.getMonth()+1,now.getDate());
+ var fw=fireworks130(now.getMonth()+1,now.getDate(),now.getHours());
+ var cands=el.candidates.map(function(c){
+  return "<button type='button' class='t3d-chip' data-vote130='"+c.name+
+   "' style='display:block;width:100%;text-align:start;margin:6px 0'>🗳️ "+c.fa+
+   "<br><small dir='ltr'>"+c.de+"</small></button>";}).join("");
+ var results=el.results.map(function(r){
+  return "<div class='t3d-card127'><b>"+r.fa+"</b><p>"+r.votes+" رأی · Stimmen</p></div>";}).join("");
+ function missionBtns(list,attr){
+  return list.map(function(m){
+   return "<button type='button' class='t3d-chip' data-"+attr+"='"+m.id+
+    "' style='display:block;width:100%;text-align:start;margin:6px 0'>🛡️ "+m.fa+
+    "<br><small dir='ltr'>"+m.de+" · +"+m.xp+" XP</small></button>";}).join("");}
+ var p=panel118("<h3>🗳️ انتخابات، تظاهرات و جشنواره · Wahlen, Protest, Festivals (Issue #15)</h3>"+
+  "<p>"+el.fa+"<br><small dir='ltr'>"+el.de+"</small><br>"+
+  (el.electionDay?"✅ امروز روز انتخابات است":"تا انتخابات بعدی: "+el.daysLeft+" روز جهان")+"</p>"+
+  cands+"<div class='t3d-grid127'>"+results+"</div>"+
+  "<h3>✊ تظاهرات صلح‌آمیز · Friedliche Versammlung</h3><p>"+PROTEST130.rightFa+
+  "<br><small dir='ltr'>"+PROTEST130.rightDe+"</small></p>"+
+  missionBtns(PROTEST130.missions,"protest130")+
+  "<h3>🎪 جشنوارهٔ فصل · Saisonfestival: "+fes.fa+"</h3>"+
+  "<p><small dir='ltr'>"+fes.de+"</small></p>"+
+  missionBtns(FESTIVAL_MISSIONS130,"fest130")+
+  "<h3>🎄 کریسمس و سیلوستر · Weihnachten &amp; Silvester (Issue #16)</h3>"+
+  "<p>"+xmas.fa+"<br><small dir='ltr'>"+xmas.de+"</small><br>"+
+  xmas.greetingFa+"<br>"+fw.fa+"<br><small dir='ltr'>"+fw.de+"</small></p>"+
+  (xmas.active?missionBtns(CHRISTMAS130.missions,"xmas130"):""));
+ if(!p)return;
+ p.querySelectorAll("[data-vote130]").forEach(function(b){
+  b.addEventListener("click",function(){
+   S.cityRp.vote130=b.dataset.vote130;saveCityRp();
+   toast("🗳️ رأی مخفی ثبت شد: "+b.dataset.vote130+" · Geheime Stimme gespeichert");
+   openCivic130();});});
+ function wire(attr,list,prefix){
+  p.querySelectorAll("[data-"+attr+"]").forEach(function(b){
+   b.addEventListener("click",function(){
+    var m=list.filter(function(x){return x.id===b.dataset[attr];})[0];if(!m)return;
+    var rw=claimWorldReward(prefix+"-"+m.id,m.xp,m.euro,"verhalten",m.fa,m.de);
+    toast("🛡️ "+m.fa+rw.msg);bumpReputation("help");});});}
+ wire("protest130",PROTEST130.missions,"protest130");
+ wire("fest130",FESTIVAL_MISSIONS130,"festival130");
+ wire("xmas130",CHRISTMAS130.missions,"christmas130");}
 
 function loveMoment(){
   if(!S||S.driving){toast("اول از ماشین پیاده شوید · Steigt zuerst aus");return;}
@@ -10423,7 +11534,7 @@ function drawMinimap(){
        pass (priority), unplaceable labels hidden, never stacked */
     mapLabels120.forEach(function(l){
       l.w=Math.min(150,Math.max(44,c.measureText(l.text).width+16));});
-    var mq128=mp(70,9.4);mapLabels120.push({id:"mafia128",text:"🕵️ مافیا · Don Vito",x:mq128.x,y:mq128.y-20,priority:8,w:150}); /* v129 mafia always labelled */
+    var mq128=mp(70,9.4);mapLabels120.push({id:"mafia128",text:"🕵️ مافیا · Don Vito",x:mq128.x,y:mq128.y-20,priority:8,w:150}); /* v130 mafia always labelled */
     var ni0=navInfo(),dq0=mp(ni0.target.x,ni0.target.z);
     mapLabels120.push({id:"dest",text:"🧭 "+ni0.target.fa,x:dq0.x,
       y:dq0.y-18,priority:10,
@@ -10459,7 +11570,7 @@ function drawMinimap(){
     c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(pq2.x-13,pq2.y-10,26,20);
     c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";
     c.fillText("⛓️ زندان",pq2.x,pq2.y+4);
-    /* v129: no fixed Hbf box duplicating the building/destination label; edge marker below stays */
+    /* v130: no fixed Hbf box duplicating the building/destination label; edge marker below stays */
     /* v119 Hbf + police stay findable: edge marker when off-view */
     [["🚉 Hbf",92,17.1,"#c0392b"],["🚔 Polizei",34,-19.4,"#2f4d7d"],["🕵️ Mafia",70,9.4,"#5c1622"]].forEach(function(mk){
       var q=mp(mk[1],mk[2]),em=edgeMarker119(q.x,q.y,W,H,30);
@@ -10469,7 +11580,7 @@ function drawMinimap(){
       c.closePath();c.fill();c.restore();
       c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
       c.fillText(mk[0],Math.max(34,Math.min(W-34,em.x)),Math.max(16,Math.min(H-8,em.y+16)));});
-    /* v129: no fixed Gericht box duplicating its label */
+    /* v130: no fixed Gericht box duplicating its label */
     LIVING118.forEach(function(d){var q=mp(d.x,d.z);
       c.fillStyle="#c9a227";c.beginPath();c.arc(q.x,q.y,7,0,7);c.fill();
       c.fillStyle="#14100c";c.font="bold 10px sans-serif";c.fillText(d.icon,q.x,q.y+3);});
@@ -10570,7 +11681,7 @@ function drawMinimap(){
 function animateCityLife(dt){
   if(!S||!S.cityLife)return;
   var L=S.cityLife;L.t+=dt;
-  if(L.v129){ /* v129 dynamic city */
+  if(L.v129){ /* v130 dynamic city */
     var dyn127=L.v129;
     if(dyn127.ferris)dyn127.ferris.rotation.z+=dt*0.28;
     if(dyn127.carousel)dyn127.carousel.rotation.y+=dt*0.65;
@@ -10616,7 +11727,7 @@ function animateCityLife(dt){
   L.citizens.forEach(function(ci){people.push({x:ci.x,z:ci.z});});
   L.cars.forEach(function(car){
     if(!car.route)return;
-    trafficStep(car,dt,{t:L.t,people:people,vehicles:L.cars});
+    trafficStep(car,dt,{t:L.t,people:people,vehicles:L.cars,grip130:(worldNow130()||{}).grip});
     if(!car.g)return; /* v126 2D traffic state has no mesh */
     car.g.position.set(car.x,0,car.z);
     car.g.rotation.y=car.heading-Math.PI/2;
@@ -10934,7 +12045,7 @@ function stepCityLife2D126(dt){
   var people=[{x:S.p.x,z:S.p.z}];
   if(S.comp)people.push({x:S.comp.x,z:S.comp.z});
   L.citizens.forEach(function(ci){people.push({x:ci.x,z:ci.z});});
-  L.cars.forEach(function(car){trafficStep(car,dt,{t:L.t,people:people,vehicles:L.cars});});
+  L.cars.forEach(function(car){trafficStep(car,dt,{t:L.t,people:people,vehicles:L.cars,grip130:(worldNow130()||{}).grip});});
   stepAccidents129(dt);
   L.citizens.forEach(function(ci){
     citizenLifeTick129(ci,dt,S.cityRp?S.cityRp.minutes:600);
@@ -11089,6 +12200,14 @@ function render2D(){
       c.fillStyle="#f4f6f8";c.fillRect(sd*u*0.34-u*0.24,u*1.06,u*0.48,u*0.07);
       c.fillStyle="#14181d";});
     c.fillStyle="#c9a227";c.beginPath();c.arc(u*0.30,-u*0.55,u*0.14,0,7);c.fill(); /* badge */
+    if(opts&&opts.umbrella){c.fillStyle="#2a4a9e";c.beginPath(); /* v130 rain */
+      c.ellipse(0,-u*1.85,u*1.05,u*0.42,0,Math.PI,0);c.fill();
+      c.strokeStyle="#333";c.lineWidth=2;c.beginPath();
+      c.moveTo(u*0.55,-u*1.85);c.lineTo(u*0.55,-u*0.7);c.stroke();}
+    if(opts&&opts.cane){c.strokeStyle="#5a4632";c.lineWidth=3;c.beginPath();
+      c.moveTo(u*0.95,-u*0.2);c.lineTo(u*1.05,u*1.0);c.stroke();}
+    if(opts&&opts.backpack){c.fillStyle="#c94f7c";
+      c.fillRect(-u*0.95,-u*0.85,u*0.34,u*0.85);}
     if(opts&&opts.priest){ /* v126 Father Matthias clothing */
       c.fillStyle="#14141a";c.beginPath(); /* black cassock/Talar */
       c.moveTo(-u*0.62,-u*0.95);c.lineTo(u*0.62,-u*0.95);
@@ -11176,7 +12295,7 @@ function render2D(){
     c.fillStyle="#f5d76e";c.font="bold 14px sans-serif";c.textAlign="center";
     c.fillText("🎓 آکادمی Fachkraft · Akademie",ox+106*scale,oy+5.55*scale);rect(101.5,-3.4,3.6,3,"#0e3b2e");rect(106,-3.4,3.6,3,"#274156");rect(110.5,-3.4,3.6,3,"#3a2c14");rect(106,1.9,3.2,0.4,"#c9a227");rect(106,6.4,2.4,0.5,"#c9a227");}
   else if(p.zone==="apartment"){rect(0,0.6,14,12,"#c9a87c");rect(0,0.6,6,4,"#8a2f3b");rect(-4.6,-3.4,2.2,3.4,"#33455e");rect(4.4,-3.9,2.4,1.1,"#4a3826");
-    rect(-6.1,1.8,1.5,3.6,"#4a3826"); /* wardrobe + equipment, west wall */
+    rect(-6.1,1.15,1.5,2.1,"#4a3826"); /* v130 wardrobe clear of toilet */
     [0.75,1.27,1.79,2.31].forEach(function(z){rect(-6.1,z,1.1,0.42,"#2f4d7d");});
     rect(-6.1,3.7,1.1,0.9,"#243d66");rect(-6.1,4.45,0.7,0.5,"#ffffff");
     c.fillStyle="#fff";c.font="bold 13px sans-serif";c.textAlign="center";
@@ -11197,7 +12316,7 @@ function render2D(){
     c.fillText("📺 تلویزیون",ox+3.9*scale,oy-4.95*scale);
     c.fillText("🍳 آشپزخانه",ox+5.7*scale,oy-3.75*scale);
     c.fillText("🛋️ نشیمن",ox-1.8*scale,oy+3.45*scale);
-    /* v129 apartment bathroom/toilet/gym clearly visible in 2D/cloud */
+    /* v130 apartment bathroom/toilet/gym clearly visible in 2D/cloud */
     rect(-5.85,4.55,2.15,3.7,"#bfe3ea"); /* bathroom tile */
     rect(-6.25,5.45,1.05,1.85,"#ffffff");rect(-6.25,5.45,0.85,1.6,"#9fd8ef");
     rect(-6.35,3.55,0.82,0.62,"#ffffff"); /* sink */
@@ -11433,7 +12552,7 @@ function render2D(){
           "#"+w.skin.toString(16).padStart(6,"0"),
           "#"+w.hair.toString(16).padStart(6,"0"),true,
           Math.hypot(d.x-p.x,d.z-p.z)<12?w.fa+" · "+w.age:null);});});
-    /* ===== v129 2D/cloud Goldstadt services ===== */
+    /* ===== v130 2D/cloud Goldstadt services ===== */
     (function v1272D(){
       function near127(x,z,r){return Math.hypot(x-p.x,z-p.z)<(r||17);}
       function lab127(text,x,z){if(near127(x,z,19))labelPill118(text,ox+x*scale,oy+z*scale-scale*0.9);}
@@ -11577,10 +12696,17 @@ function render2D(){
         var clothes2=["#7a2e35","#274156","#2e5a44","#8a6a1a","#4a2e5a",
           "#5a6b7d","#9e5a2a","#33526b","#6b3a4a","#2a6b6b"];
         var near126=Math.hypot(ci.x-p.x,ci.z-p.z)<9;
-        drawPerson2D(ci.x,ci.z,ci.heading||0,clothes2[seed%clothes2.length],
+        var cloth130=ci.identity?civilianClothing130(ci.identity,{
+          age:citizenAge126(ensureFamilies126(),ci.identity.id),
+          weather:S.cityRp.weather,season:S.cityRp.season130,female:fem}):null;
+        drawPerson2D(ci.x,ci.z,ci.heading||0,
+          cloth130?cloth130.torso:clothes2[seed%clothes2.length],
           skins2[seed%skins2.length],hairs2[(seed>>2)%hairs2.length],fem,
           near126&&ci.identity?(ci.identity.fa+" · "+
-            citizenAge126(ensureFamilies126(),ci.identity.id)+" ساله"):null);
+            citizenAge126(ensureFamilies126(),ci.identity.id)+" ساله"):null,
+          cloth130?{umbrella:cloth130.accessories.indexOf('umbrella')>=0,
+            cane:cloth130.accessories.indexOf('cane')>=0,
+            backpack:cloth130.accessories.indexOf('backpack')>=0}:null);
         /* v126 children walk beside their parent, sized by age */
         if(ci.identity&&near126){
           childrenOf126(ensureFamilies126(),ci.identity.id)
@@ -11605,7 +12731,27 @@ function render2D(){
             c.beginPath();c.ellipse(ox+car.x*scale,oy+(car.z-0.8)*scale,scale*0.55,scale*0.35,0,0,7);c.fill();}}
         else if(car.honk129)labelPill118("📯 بوق! عابر جلوست · Hupe! Fußgänger",
           ox+car.x*scale,oy+(car.z-1.25)*scale,"#ffe58a");});}
-    /* v129 accident scene 2D: blood pool (non-graphic), injured label,
+    if(S.officerInjured130){ /* v130 officer fallen, ambulance coming */
+      c.fillStyle="rgba(150,20,30,.62)";c.beginPath();
+      c.ellipse(ox+p.x*scale,oy+(p.z+0.25)*scale,scale*0.6,scale*0.32,0,0,7);c.fill();
+      labelPill118("🚑 افسر افتاد و مصدوم شد؛ آمبولانس در راه است · Offizier verletzt, Rettungswagen kommt",
+        ox+p.x*scale,oy+(p.z-1.0)*scale,"#ffb3ab");}
+    (function(){var now130=new Date();
+      var xm130=christmasEvent130(now130.getMonth()+1,now130.getDate());
+      var fw130=fireworks130(now130.getMonth()+1,now130.getDate(),now130.getHours());
+      if(xm130.active){ /* Christmas tree at plaza, removed 2 January */
+        c.fillStyle="#1e6b3a";c.beginPath();
+        c.moveTo(ox+62*scale,oy+13.2*scale);c.lineTo(ox+60.6*scale,oy+16.4*scale);
+        c.lineTo(ox+63.4*scale,oy+16.4*scale);c.closePath();c.fill();
+        c.fillStyle="#f5d76e";c.beginPath();c.arc(ox+62*scale,oy+13.1*scale,scale*0.22,0,7);c.fill();
+        labelPill118("🎄 درخت کریسمس شهر طلا · Weihnachtsbaum",ox+62*scale,oy+12.6*scale,"#d8f3dc");}
+      if(fw130.show){for(var fwI=0;fwI<26;fwI++){
+        var ang=fwI*2.4+performance.now()/900,rr=scale*(1.2+(fwI%5)*0.55);
+        c.fillStyle=["#ff5a5a","#f5d76e","#7fc6e8","#2eff6a","#c94f7c"][fwI%5];
+        c.beginPath();c.arc(ox+62*scale+Math.cos(ang)*rr,
+          oy+10*scale+Math.sin(ang)*rr*0.6,scale*0.13,0,7);c.fill();}
+        labelPill118("🎆 آتش‌بازی سیلوستر · Silvester-Feuerwerk",ox+62*scale,oy+8.2*scale,"#ffe58a");}})();
+    /* v130 accident scene 2D: blood pool (non-graphic), injured label,
        responders with beacons, help pill */
     if(S.cityLife)S.cityLife.citizens.forEach(function(ci){
       if(ci.injured129){
@@ -12524,7 +13670,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v129 · شهر طلا · Goldstadt · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v130 · شهر طلا · Goldstadt · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;
