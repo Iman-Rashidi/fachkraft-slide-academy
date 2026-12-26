@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var AVATAR_KEY="ihk-3d-avatar-v75";var PROGRESS_KEY="ihk-3d-progress-v75";
-var DEFAULT_AVATAR={hair:"short",hairColor:"#17120e",beard:true,beardColor:"#241a12",skin:"#c98e64",uniform:"#2f4d7d",vest:"#243d66",height:1};
+var DEFAULT_AVATAR={gender:"male",hair:"short",hairColor:"#17120e",beard:true,beardColor:"#241a12",skin:"#c98e64",uniform:"#2f4d7d",vest:"#243d66",height:1};
 /* v107 security officer + partner, same big scale/proportions as the
    uploaded reference (1000306774): oversized egg head with blue band,
    slate-blue uniform, gold epaulettes/cuffs/buckle, chest pockets + tie,
@@ -1250,6 +1250,8 @@ function policeTarget(p,vel,index,stars,lastKnown){
 if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
+  av.gender=av.gender==="female"?"female":"male";
+  if(av.gender==="female")av.beard=false;
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
   if(UNIFORMS.indexOf(av.uniform)<0)av.uniform=DEFAULT_AVATAR.uniform;
   if(VESTS.indexOf(av.vest)<0)av.vest=DEFAULT_AVATAR.vest;
@@ -2310,9 +2312,12 @@ function open(){
    '<button type="button" class="t3d-weather-btn">☀️ صاف · Klar</button>'+
     '<button type="button" class="t3d-time-btn">🕐 10:00</button>'+
    '<button type="button" class="t3d-career-btn">📻 تیم و شغل · Team & Karriere</button>'+
-   '<button type="button" class="t3d-punch-btn">👊 مشت تمرینی · Schlag</button>'+
+   '<button type="button" class="t3d-punch-btn">👊 مشت · Schlag</button>'+
+   '<button type="button" class="t3d-kick-btn">🦵 لگد · Tritt</button>'+
+   '<button type="button" class="t3d-defend-btn">🛡️ دفاع · Block</button>'+
+   '<button type="button" class="t3d-cuff-btn">⛓️ دستبند · Fesseln</button>'+
    '<button type="button" class="t3d-love-btn">❤️ بغل و بوسه · Umarmung</button>'+
-   '<button type="button" class="t3d-weapon-btn">🔫 اسلحه تمرینی · Waffe</button>'+
+   '<button type="button" class="t3d-weapon-btn">🎯 اتاق تیراندازی · Schießstand</button>'+
    '<button type="button" class="t3d-steal-btn" hidden>🚔 سوار ماشین پلیس با پارتنر · Polizeiauto mit Partnerin stehlen</button>' +
    '<div class="t3d-car-controls" hidden role="group" aria-label="کنترل ماشین · Autosteuerung">' +
    '<button type="button" data-car="left">◀ چپ<small>Links</small></button>' +
@@ -2355,13 +2360,16 @@ function open(){
   S={ov:ov,stage:ov.querySelector(".t3d-stage"),toastEl:ov.querySelector(".t3d-toast"),promptEl:ov.querySelector(".t3d-prompt"),
      zoneEl:ov.querySelector(".t3d-zone"),stateEl:ov.querySelector(".t3d-state"),panel:ov.querySelector(".t3d-panel"),avatar:av,
      p:restoreProgress(),comp:null,compChar:null,compAnim:{move:0},compBubbleT:0,compTalkT:0,
-     input:{x:0,z:0,run:false,crouch:false,jump:false},keys:{},raf:0,last:0,mode:"loading",engine:null,tapTarget:null,faceView:false,uiOpen:false,rangeSave:loadRangeSave(),range:null,audioCtx:null,rewards:loadRewards(),anim:{move:0,run:0,prevHeading:0,turn:0},wanted:loadWanted(),cityRp:loadCityRp(),policeSim:null,siren:null,weaponT:0,releaseT:0};
+     input:{x:0,z:0,run:false,crouch:false,jump:false},keys:{},raf:0,last:0,mode:"loading",engine:null,tapTarget:null,faceView:false,uiOpen:false,rangeSave:loadRangeSave(),range:null,audioCtx:null,rewards:loadRewards(),anim:{move:0,run:0,prevHeading:0,turn:0},wanted:loadWanted(),cityRp:loadCityRp(),policeSim:null,siren:null,weaponT:0,kickT:0,defendT:0,cuffT:0,rpSuspect:null,releaseT:0};
   S.comp=restoreCompanion(S.p);
   ov.querySelector(".t3d-close").addEventListener("click",close);
   ov.querySelector(".t3d-companion-chip").addEventListener("click",companionTalk);
   ov.querySelector(".t3d-love-btn").addEventListener("click",loveMoment);
   ov.querySelector(".t3d-punch-btn").addEventListener("click",punchCitizen);
-  ov.querySelector(".t3d-weapon-btn").addEventListener("click",misuseWeapon);
+  ov.querySelector(".t3d-kick-btn").addEventListener("click",kickCitizen);
+  ov.querySelector(".t3d-defend-btn").addEventListener("click",defendAction);
+  ov.querySelector(".t3d-cuff-btn").addEventListener("click",cuffSuspect);
+  ov.querySelector(".t3d-weapon-btn").addEventListener("click",function(){ensureAudio();openArmory();});
   ov.querySelector(".t3d-steal-btn").addEventListener("click",function(){ensureAudio();carButton("enter",true);});
   ov.querySelectorAll("[data-car]").forEach(function(b){
     var act=b.dataset.car;
@@ -2665,6 +2673,7 @@ function act(){
   if(S.wanted&&S.wanted.phase==="prison"){toast("در زندان هستی؛ صبر کن یا جریمه $50 بده · Im Gefängnis: warten oder $50 zahlen");return;}
   S.p.interacting=true;setTimeout(function(){if(S)S.p.interacting=false;},650);
   var it=nearestInteract(S.p.x,S.p.z);
+  if(S.p.zone==="city"&&it&&it.id==="citizen-theft"){beginTheftSuspect();return;}
   if(S.p.zone==="city"){
     var ciNear=nearestCitizen(2.4);
     var itDist=it?Math.hypot(it.x-S.p.x,it.z-S.p.z):999;
@@ -2768,7 +2777,7 @@ function togglePanel(force){
   var av=S.avatar;
   function swatches(list,key){return list.map(function(c){return '<button type="button" class="t3d-sw'+(av[key]===c?" on":"")+'" data-key="'+key+'" data-val="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>';}).join("");}
   p.innerHTML="<h3>👤 ساخت شخصیت · Charakter erstellen</h3>"+
-   "<p>مدل مو · Frisur</p><div class='t3d-row'>"+HAIR_STYLES.map(function(h){return '<button type="button" class="t3d-chip'+(av.hair===h?" on":"")+'" data-key="hair" data-val="'+h+'">'+({short:"کوتاه · Kurz",buzz:"خیلی کوتاه · Buzz",mohawk:"موهاوک · Mohawk",bald:"بدون مو · Glatze"})[h]+"</button>";}).join("")+"</div>"+
+   "<p>جنسیت شخصیت · Charakter</p><div class='t3d-row'><button type='button' class='t3d-chip' data-key='gender' data-val='male'>مرد · Mann</button><button type='button' class='t3d-chip' data-key='gender' data-val='female'>زن · Frau</button></div><p>مدل مو · Frisur</p><div class='t3d-row'>"+HAIR_STYLES.map(function(h){return '<button type="button" class="t3d-chip'+(av.hair===h?" on":"")+'" data-key="hair" data-val="'+h+'">'+({short:"کوتاه · Kurz",buzz:"خیلی کوتاه · Buzz",mohawk:"موهاوک · Mohawk",bald:"بدون مو · Glatze"})[h]+"</button>";}).join("")+"</div>"+
    "<p>رنگ مو · Haarfarbe</p><div class='t3d-row'>"+swatches(["#14100c","#2b2118","#5a4028","#8a8a8a","#c9a227"],"hairColor")+"</div>"+
    "<p>ریش · Bart</p><div class='t3d-row'><button type='button' class='t3d-chip"+(av.beard?" on":"")+"' data-key='beard' data-val='1'>با ریش · Mit Bart</button><button type='button' class='t3d-chip"+(!av.beard?" on":"")+"' data-key='beard' data-val='0'>بدون ریش · Ohne Bart</button></div>"+
    "<p>رنگ پوست · Hautton</p><div class='t3d-row'>"+swatches(SKINS,"skin")+"</div>"+
@@ -2780,9 +2789,11 @@ function togglePanel(force){
    companionHtml()+
    "<div class='t3d-row'><button type='button' class='t3d-chip t3d-companion-talk'>صحبت کن · Sprich mit ihr</button></div>"+
    "<button type='button' class='t3d-chip t3d-done'>تمام · Fertig</button>";
+  p.querySelectorAll("[data-key='gender']").forEach(function(b){if(b.dataset.val===av.gender)b.classList.add("on");});
   p.querySelectorAll("[data-key]").forEach(function(b){b.addEventListener("click",function(){
     var k=b.dataset.key,v=b.dataset.val;
     if(k==="beard")v=v==="1";if(k==="height")v=parseFloat(v);
+    if(k==="gender"&&v==="female")S.avatar.beard=false;
     S.avatar[k]=v;saveAvatar(S.avatar);applyAvatar();togglePanel(true);
   });});
   p.querySelectorAll("[data-save]").forEach(function(b){b.addEventListener("click",function(){saveAvatar(S.avatar,b.dataset.save);toast("ظاهر ذخیره شد · Aussehen gespeichert");});});
@@ -2903,6 +2914,7 @@ function loop(ts){
   if(S.activeSceneId!=="city"&&S.exit107)S.exit107.update(dt); /* apartment-only update */
   if(S.p.zone==="apartment"&&S.exit107&&S.exit107.crossed(S.p)&&!S.exitOpening)exitToCity();
   if(S.loveT>0)S.loveT-=dt;if(S.punchT>0)S.punchT-=dt;
+  if(S.kickT>0)S.kickT-=dt;if(S.defendT>0)S.defendT-=dt;if(S.cuffT>0)S.cuffT-=dt;
   if(S.driving){driveStep(dt);}else stepPhysics(S.p,S.input,dt);
   updateCompanion(dt);
   if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);} /* city-only updates */
@@ -4136,6 +4148,7 @@ function buildCharacter(T,mat){
     var pk=box(hips,x,0.055,0.125,0.11,0.025,0.02,0x171d24,0.9);pk.rotation.z=x<0?0.5:-0.5;
     stitch(hips,x,0.075,0.14,0.10,0.006,0.006);});
   var belt=cyl(hips,0,0.13,0,0.21,0.195,0.095,0x14171c,0.55,28);belt.scale.z=0.82; /* duty belt */
+  if(av.gender==="female"){var skirt=new T.Mesh(new T.CylinderGeometry(0.19,0.31,0.34,28,1,true),M(av.uniform,0.88));skirt.name="female-uniform-skirt";skirt.position.set(0,-0.09,0);skirt.castShadow=true;hips.add(skirt);}
   ring(hips,0,0.178,0,0.205,0.008,0x2b333d);ring(hips,0,0.082,0,0.20,0.008,0x2b333d);
   [-0.16,-0.08,0.08,0.16].forEach(function(x){box(hips,x,0.13,0.155,0.028,0.11,0.018,0x05070a,0.9);}); /* belt loops */
   box(hips,0,0.13,0.175,0.105,0.065,0.022,0x2b333d,0.4);            /* buckle frame */
@@ -4270,6 +4283,7 @@ function buildCharacter(T,mat){
     var hair=sph(headG,0,0.235,-0.018,0.122,0.115,0.126,av.hairColor,0.92);
     hair.scale.y*=av.hair==="buzz"?0.72:0.92; /* v107 fix: was =1, unit-sphere cone head */
     sph(headG,0,0.20,-0.075,0.115,0.13,0.07,av.hairColor,0.92);     /* back hair */
+    if(av.gender==="female"){[-1,1].forEach(function(sd){var lock=sph(headG,0.105*sd,-0.12,-0.035,0.038,0.30,0.055,av.hairColor,0.94);lock.rotation.z=sd*0.08;lock.name="female-long-hair-lock";});}
     if(av.hair==="short"||av.hair==="mohawk"){
       sph(headG,-0.105,0.19,-0.01,0.035,0.085,0.09,av.hairColor,0.92); /* sides */
       sph(headG,0.105,0.19,-0.01,0.035,0.085,0.09,av.hairColor,0.92);
@@ -4496,6 +4510,7 @@ function buildCharacter(T,mat){
   box(cuffs,0,0.055,0,0.035,0.035,0.025,0x8a97a3,0.35);
   cuffs.position.set(-0.255,0.02,0.04);cuffs.rotation.y=0.35;hips.add(cuffs);
   applyChibi103(T,mat,{g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR},false);
+  if(av.gender==="female"){hips.scale.x*=1.08;headG.scale.x*=0.96;}
   g.scale.setScalar(safeHeight(av.height)*SECURITY103.scale); /* v107 big officer, same scale as partner */
   /* v107 visibility: no frustum culling on animated scaled parts, every
      mesh opaque + double-sided (except the feathered photo face shell),
@@ -4774,6 +4789,9 @@ function animateCompanion(dt){
   }
   if(S.loveT>0){armLx=-1.15;armRx=-1.15;elbLx=-0.5;elbRx=-0.5;armSpread=0.55;}
   if(S.punchT>0){armRx=-1.55;elbRx=-0.05;torsoX=0.22;}
+  if(S.kickT>0){legRx=-1.05;kneeRx=0.95;torsoX=0.24;armLx=-0.55;armRx=-0.45;}
+  if(S.defendT>0){armLx=-1.10;armRx=-1.10;elbLx=-0.92;elbRx=-0.92;torsoX=0.18;}
+  if(S.cuffT>0){armLx=-0.72;armRx=-1.25;elbLx=-0.82;elbRx=-0.92;torsoX=0.24;}
   var nearArmory=p.zone==="apartment"&&Math.hypot(p.x-5.4,p.z+0.8)<2.4;
   if(ch.trainingGun)ch.trainingGun.visible=nearArmory||!!S.range||S.weaponT>0;
   if(ch.holster)ch.holster.visible=true; /* holstered training weapon in normal mode */
@@ -4863,6 +4881,63 @@ function loveMoment(){
     g.gain.exponentialRampToValueAtTime(0.07,t+0.04);
     g.gain.exponentialRampToValueAtTime(0.001,t+0.5);
     o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.55);});}}catch(e){}
+}
+
+
+function nearestCombatCitizen(maxDist){
+  if(!S||!S.cityLife)return null;
+  var best=null,bd=maxDist||2.6;
+  S.cityLife.citizens.forEach(function(ci){
+    if(!ci||!ci.g||ci.cuffed)return;
+    var x=ci.g.position.x,z=ci.g.position.z,d=Math.hypot(x-S.p.x,z-S.p.z);
+    if(d<bd){bd=d;best=ci;}
+  });
+  return best;
+}
+function kickCitizen(){
+  if(!S||S.p.zone!=="city"||S.driving){toast("لگد فقط در حالت پیاده در شهر · Nur zu Fuß in der Stadt");return;}
+  var target=nearestCombatCitizen(2.5);S.kickT=0.62;
+  if(!target){toast("هدف نزدیک نیست · Kein Ziel in Reichweite");return;}
+  target.stunT=2.0;target.g.rotation.x=-0.55;
+  S.reputation=(S.reputation==null?100:S.reputation)-12;
+  reactCitizens("punch");bumpReputation("punch");commitOffense("kick");
+  toast("🦵 برخورد بازی ثبت شد؛ NPC موقتاً از حرکت ایستاد. استفاده بی‌دلیل پیامد RP دارد.");
+}
+function defendAction(){
+  if(!S||S.p.zone!=="city"||S.driving){toast("دفاع در حالت پیاده فعال می‌شود · Verteidigung zu Fuß");return;}
+  S.defendT=1.15;
+  var threat=nearestCombatCitizen(2.8);
+  if(threat&&threat.state==="aggressive")threat.stunT=0.7;
+  toast("🛡️ حالت دفاع فعال شد؛ تا پایان انیمیشن حرکت را محدود نگه دار · Deckung aktiv");
+}
+function beginTheftSuspect(){
+  if(!S||S.p.zone!=="city")return;
+  var target=nearestCombatCitizen(5.5);
+  if(!target){toast("برای سناریوی سرقت، NPC نزدیک محل لازم است · Kein NPC am Tatort");return;}
+  target.isSuspect=true;target.state="suspect";target.stunT=999;
+  try{var ST=window.THREE;if(ST&&!target.suspectMarker){var sm=new ST.Mesh(new ST.TorusGeometry(0.34,0.035,8,24),new ST.MeshBasicMaterial({color:0xd43d3d,transparent:true,opacity:0.92}));sm.rotation.x=Math.PI/2;sm.position.y=0.06;target.g.add(sm);target.suspectMarker=sm;}}catch(e){}
+  S.rpSuspect={target:target,freshTat:true,identityKnown:false,fleeing:true,cuffed:false,started:Date.now()};
+  toast("🚨 سناریوی سرقت تازه آغاز شد: شاهد مستقیم، فرار و هویت نامعلوم. نزدیک متهم شو؛ دستبند فقط در همین سناریوی آموزشی فعال است.");
+  companionSay("city",true);
+}
+function cuffSuspect(){
+  if(!S||S.p.zone!=="city"||S.driving){toast("دستبند فقط در سناریوی شهری و پیاده · Nur zu Fuß");return;}
+  var q=S.rpSuspect;
+  if(!q||!q.target||q.cuffed){toast("متهم واجد شرایطی در سناریوی فعال وجود ندارد؛ ابتدا سناریوی سرقت تازه را شروع کن.");return;}
+  var ci=q.target,dist=Math.hypot(ci.g.position.x-S.p.x,ci.g.position.z-S.p.z);
+  if(dist>2.25){toast("برای تعامل با متهم نزدیک‌تر شو · Näher an den Verdächtigen");return;}
+  if(!(q.freshTat&&(!q.identityKnown||q.fleeing))){toast("شرایط آموزشی §127 StPO برقرار نیست؛ دستبند نزن · Voraussetzungen nicht erfüllt");return;}
+  S.cuffT=1.55;q.cuffed=true;ci.cuffed=true;ci.state="arrested";ci.stunT=999;
+  try{
+    var T=window.THREE;
+    if(T&&ci.g&&!ci.cuffVisual){
+      var cuff=new T.Mesh(new T.TorusGeometry(0.12,0.022,8,24),new T.MeshStandardMaterial({color:0xcbd2d9,metalness:0.82,roughness:0.28}));
+      cuff.position.set(0,0.62,0.10);cuff.rotation.x=Math.PI/2;ci.g.add(cuff);ci.cuffVisual=cuff;
+    }
+  }catch(e){}
+  q.handoverRequired=true;
+  toast("⛓️ دستبند نمایشی انجام شد. مرحله بعد: تماس فوری با پلیس و تحویل متهم؛ این مکانیک فقط سناریوی آموزشی بازی است.");
+  companionSay("city",true);
 }
 
 function punchCitizen(){
@@ -5183,7 +5258,8 @@ function render3D(dt){
   ch.hips.rotation.z=damp(ch.hips.rotation.z,A.move*gait*0.055+(1-A.move)*idleShift*0.02-A.turn*0.06*A.move,10);
   ch.hips.rotation.y=damp(ch.hips.rotation.y,A.move*gait*0.07,10);
   ch.torso.rotation.y=damp(ch.torso.rotation.y,-A.move*gait*0.11+(1-A.move)*Math.sin(performance.now()/3400)*0.035,9);
-  ch.torso.scale.set(1.22+breathe*0.010,1+breathe*0.010,1.15+breathe*0.016); /* v107 chunky chest */
+  var torsoWidth=S.avatar.gender==="female"?0.98:1.22;
+  ch.torso.scale.set(torsoWidth+breathe*0.010,1+breathe*0.010,(S.avatar.gender==="female"?1.02:1.15)+breathe*0.016); /* gender-specific torso silhouette */
   ch.armL.position.y=0.54+breathe*0.006*(1-A.move*0.5); /* shoulders rise with breath */
   ch.armR.position.y=0.54+breathe*0.006*(1-A.move*0.5);
   ch.headG.position.y=0.80+breathe*0.0035*(1-A.move); /* v107 big head raised */
@@ -5214,6 +5290,10 @@ function render3D(dt){
     elbRx=-(0.28+0.55*A.run)-Math.max(0,gait)*0.18*A.move;
     torsoX=0.028*(1-A.move)+A.move*(0.045+0.12*A.run)+landDip*1.4; /* natural slight forward posture */
   }
+  if(S.punchT>0){armRx=-1.55;elbRx=-0.05;torsoX=0.22;}
+  if(S.kickT>0){legRx=-1.05;kneeRx=0.95;torsoX=0.24;armLx=-0.55;armRx=-0.45;}
+  if(S.defendT>0){armLx=-1.10;armRx=-1.10;elbLx=-0.92;elbRx=-0.92;torsoX=0.18;}
+  if(S.cuffT>0){armLx=-0.72;armRx=-1.25;elbLx=-0.82;elbRx=-0.92;torsoX=0.24;}
   var nearArmory=p.zone==="apartment"&&Math.hypot(p.x-5.4,p.z+0.8)<2.4;
   if(ch.ak)ch.ak.visible=nearArmory||!!S.range||S.weaponT>0;if(ch.holster)ch.holster.visible=true;if(ch.cuffs)ch.cuffs.visible=true;
   if(ch.ak&&ch.ak.visible&&(!p.moving||S.weaponT>0)&&!p.sitting){armLx=-0.95;armRx=-0.75;elbLx=-0.45;elbRx=-0.85;torsoX=0.08;}
