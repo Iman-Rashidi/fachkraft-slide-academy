@@ -1,0 +1,49 @@
+/* IHK-Formular v38 */
+.ihk-controls{display:grid;gap:9px;background:#141414;border:1px solid #4d3f16;border-radius:16px;padding:13px;margin:10px 0}
+.ihk-controls label{display:grid;gap:5px;font-weight:700;color:#ffd54a}
+.ihk-controls input,.ihk-controls select{min-height:46px;border-radius:11px;border:1px solid #8a6d1f;background:#0d0d0d;color:#fff;padding:10px;font-size:1rem;box-sizing:border-box;width:100%}
+.ihk-actions{display:grid;gap:8px;margin:10px 0}
+.ihk-paper{background:#fff;color:#111;border-radius:8px;padding:16px 14px;margin:12px 0;box-shadow:0 8px 30px rgba(0,0,0,.45);font-family:Arial,Helvetica,sans-serif;line-height:1.45}
+.ihk-paper .fa-under{color:#444}
+.ihk-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ihk-kopf{flex:1;min-width:0}.ihk-kopf small{display:block;color:#333}
+.ihk-logo{background:#1b2a4a;color:#fff;font-weight:900;font-size:1.7rem;padding:16px 18px;letter-spacing:1px}
+.ihk-boxes{display:flex;flex-wrap:wrap;margin:5px 0}
+.ihk-boxes>span{display:inline-flex;align-items:center;justify-content:center;width:17px;height:22px;border:1px solid #333;margin:1px;font-weight:700;font-size:.85rem;background:#fff}
+.ihk-nums{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem}
+.ihk-nums label{display:grid;gap:2px}
+.ihk-termin{text-align:right;margin:6px 0}
+.ihk-title{font-size:1.55rem;margin:4px 0 0;line-height:1.2}
+.ihk-berufnr{font-size:1.25rem;margin:0}
+.ihk-bereich{display:flex;gap:14px;align-items:center;margin:10px 0}
+.ihk-bignr{font-size:4.2rem;font-weight:900;line-height:1}
+.ihk-bereich h3{margin:2px 0;font-size:1.05rem}
+.ihk-cols{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+.ihk-cols h4{margin:.2em 0}.ihk-cols ol{margin:4px 0;padding-left:20px;font-size:.86rem}
+.ihk-cols li{margin:5px 0}
+.ihk-bewertung{background:#e9e9e9;border:1px solid #999;padding:11px;margin:14px 0}
+.ihk-scores,.ihk-sign{display:flex;flex-wrap:wrap;gap:14px;margin-top:9px}
+.ihk-scores input{width:58px;min-height:38px;font-size:1rem;text-align:center}
+.ihk-sign input{min-height:38px;font-size:1rem;max-width:190px}
+.ihk-signline{display:inline-block;width:150px;border-bottom:1px solid #111;height:26px;vertical-align:bottom}
+.ihk-survey{border-top:2px solid #111;padding-top:10px;margin:14px 0}
+.ihk-survey label{display:block;margin:7px 0;font-size:.95rem}
+.ihk-falltitle{margin:22px 0 8px;border-bottom:2px solid #111;padding-bottom:5px}
+.ihk-answer{margin:16px 0;page-break-inside:avoid}
+.ihk-answer-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ihk-mini{width:44px;min-height:38px;text-align:center;font-size:1rem;font-weight:700;border:1px solid #999;border-radius:6px}
+.ihk-pts{width:56px}
+.ihk-korrektur{margin-left:auto;color:#666;font-size:.72rem;border-left:1px solid #bbb;padding-left:8px}
+.ihk-task{width:100%;box-sizing:border-box;min-height:44px;border:0;border-bottom:1px solid #999;font-size:.98rem;padding:8px 2px;background:#fff;color:#111}
+#gameWrap textarea.ihk-lines{width:100%;box-sizing:border-box;border:0;color:#111;font-size:1rem;line-height:28px;padding:0 4px;resize:vertical;background:repeating-linear-gradient(#fff,#fff 27px,#9a9a9a 28px);border-radius:0}
+.ihk-answer-foot{display:flex;justify-content:space-between;align-items:center;color:#444;font-size:.82rem;margin-top:5px}
+.ihk-del,.ihk-add{min-height:44px;border:1px solid #8a6d1f;background:#fff8e1;color:#111;border-radius:999px;padding:8px 14px;font-weight:700}
+.ihk-add{width:100%;margin:6px 0 14px}
+.ihk-foot{color:#666;font-size:.75rem;text-align:center;margin-top:24px}
+@media(max-width:560px){.ihk-cols{grid-template-columns:1fr}.ihk-logo{font-size:1.25rem;padding:12px}.ihk-bignr{font-size:3.2rem}.ihk-title{font-size:1.3rem}.ihk-boxes>span{width:15px;height:20px}}
+@media print{
+ body>*{visibility:hidden}
+ .ihk-paper,.ihk-paper *{visibility:visible}
+ .ihk-paper{position:absolute;inset:0;margin:0;box-shadow:none;border-radius:0}
+ .ihk-add,.ihk-del{display:none}
+}

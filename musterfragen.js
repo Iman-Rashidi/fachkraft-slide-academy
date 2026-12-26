@@ -1,9 +1,9 @@
 "use strict";
-/* Musterfragen v37 — paraphrased practice from learner-supplied past-paper photos.
+/* Musterfragen v38 — paraphrased practice from learner-supplied past-paper photos.
    No long verbatim exam text. Learning: German + simple Persian underneath.
    Simulation: German only until submission, then Persian + models. */
 (function(){
-const KEY="musterfragen-v37";let ms;try{ms=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){ms={};}
+const KEY="musterfragen-v38";let ms;try{ms=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){ms={};}
 ms.best=ms.best||{};ms.exams=ms.exams||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ms));}catch(e){}};
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -95,7 +95,7 @@ function score(text,t){const parts=String(text||"").split(/(?<=[.!?])\s+|\n+/).f
 function resultHtml(text,t){const r=score(text,t);return `<div class="mf-result"><b>نمره معنایی: ${r.points} / ${t.points} Punkte</b><p>${r.words} کلمه · مترادف و جمله‌بندی خودت قبول است؛ عین پاسخ مدل لازم نیست.</p>${r.missed.length?`<p class="mf-miss">❌ مفهوم جاافتاده: <b dir="ltr">${esc(r.missed.join(", "))}</b></p>`:"<p>✅ همه مفهوم‌های اصلی را گفتی.</p>"}<h4>پاسخ ساده امتحانی</h4>${de(t.simple)}<h4>پاسخ حرفه‌ای</h4>${de(t.pro,t.mf)}<div class="mf-trap">⚠ <b>دام امتحان:</b> ${de(t.trap)}</div><h4>اصطلاحات کلیدی</h4><div class="mf-terms">${t.terms.map(x=>`<span dir="ltr">${esc(x)}</span>`).join("")}</div></div>`;}
 function openMusterfragen(){openGame();musterHome();}
 function musterHome(){const total=allTasks().length,pts=allTasks().reduce((s,t)=>s+t.points,0);wrap(head("Musterfragen der Vorjahre / نمونه سؤالات سال‌های قبل")+`
-<section class="mf-hero"><img src="assets/stadium-crowd.webp" alt="Prüfung"><div><span>MUSTERFRAGEN v37 · بازنویسی آموزشی</span><b>Erst selbst auf Deutsch schreiben, dann Modellantwort sehen.</b>${fa("اول خودت آلمانی بنویس، بعد پاسخ ساده و حرفه‌ای را ببین. متن سؤال‌ها بازنویسی شده، نه کپی طولانی برگه امتحان.")}</div></section>
+<section class="mf-hero"><img src="assets/stadium-crowd.webp" alt="Prüfung"><div><span>MUSTERFRAGEN v38 · بازنویسی آموزشی</span><b>Erst selbst auf Deutsch schreiben, dann Modellantwort sehen.</b>${fa("اول خودت آلمانی بنویس، بعد پاسخ ساده و حرفه‌ای را ببین. متن سؤال‌ها بازنویسی شده، نه کپی طولانی برگه امتحان.")}</div></section>
 <div class="mf-card"><h3>وضعیت صفحه‌های ارسالی</h3><p>${CASES.length} پرونده · ${total} تکلیف · ${pts} امتیاز تمرینی · همه باز، بدون قفل</p><p>در حالت یادگیری ترجمه ساده فارسی زیر آلمانی است. در شبیه‌سازی تا تحویل فقط آلمانی است.</p><button class="gbtn" onclick="musterComplete()">✅ جدول کامل‌بودن و صفحه‌های غایب</button></div>
 <h3 class="storyh">شبیه‌سازی زمان‌دار · فقط آلمانی تا تحویل</h3>
 <button class="gbtn" onclick="musterExam('s24')">⏱ Sommer 2024 Verhalten · 60 Min. · 100 Punkte</button>
