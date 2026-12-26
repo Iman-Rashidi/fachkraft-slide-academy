@@ -157,7 +157,7 @@ function idCardHtml(s){
  const medalHtml=earned.length?earned.map(m=>`<span class="id-medal">${medalImg(m,38)}<small>${m.fa.split(" · ")[0]}</small></span>`).join("")
   :`<span class="id-medal locked-medal">${medalImg(MEDALS[0],38)}<small>مدال برنز با ۲۵۰ XP</small></span>`;
  return `<section class="officer-id-wrap" aria-label="کارت شناسایی افسر · Dienstausweis">
- <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v72</span></h3>
+ <h3>🪪 کارت شناسایی افسر · <span dir="ltr">Dienstausweis v73</span></h3>
  <p class="id-hint">کارت را با دست بکش تا ۳۶۰ درجه بچرخد و پشت آن دیده شود · <span dir="ltr">Karte ziehen: 360° drehen</span></p>
  <div class="officer-id-scene" data-angle="0" role="img" aria-label="کارت شناسایی بازی Iman Rashidi، ${s.level.name}، ${s.g.points} XP"
   onpointerdown="ProfileAvatar.idRotateStart(event,this)" onpointermove="ProfileAvatar.idRotateMove(event,this)"
@@ -696,7 +696,7 @@ if(window.GameFeedback&&!window.GameFeedback._domainWrapped){
 }
 })();
 
-/* ---- Game wallet & shop v72 economy ----
+/* ---- Game wallet & shop v73 economy ----
    Fictional in-game euro only. Earn from course XP, wins/milestones,
    missions, medal unlocks, rank promotions and a monthly game-salary
    claim. Spend on uniform pieces, vest/suit styles, medal display,
@@ -747,7 +747,7 @@ const ITEMS=[
  {id:"gear-baton",cat:"equipment",slot:"gear",img:"assets/catalog-equipment.webp",de:"Trainingsstock (Übungsgerät)",fa:"باتوم تمرینی آموزشی",price:350,need:100,detailFa:"فقط وسیله تمرین و آموزش؛ سلاح کشنده نیست و برای تمرین کنترل و فاصله است.",detailDe:"Nur Trainingsgerät, keine tödliche Waffe; für Distanz- und Kontrolltraining."},
  {id:"gear-first-aid",cat:"equipment",slot:"gear",img:"assets/market-first-aid.webp",de:"Erste-Hilfe-Set",fa:"کیف کمک‌های اولیه",price:450,detailFa:"باند، گاز استریل و وسایل کمک اولیه برای شیفت.",detailDe:"Verband und Erste-Hilfe-Material für die Schicht."},
  {id:"gear-bodycam",cat:"equipment",slot:"gear",img:"assets/catalog-cameras.webp",de:"Bodycam",fa:"دوربین روی لباس",price:900,need:300,detailFa:"ثبت شفاف حادثه و گزارش دقیق‌تر.",detailDe:"Transparente Dokumentation von Vorfällen."},
- {id:"gear-bow",cat:"equipment",slot:"gear",img:"assets/shooting-range.webp",de:"Sportbogen",fa:"کمان ورزشی تیراندازی",price:600,need:100,detailFa:"کمان ورزشی برای حالت تیراندازی با کمان؛ کشیدن، نشانه‌گیری و رها کردن تیر.",detailDe:"Sportbogen für den Bogenschieß-Modus; ziehen, zielen und Pfeil lösen."},
+ {id:"gear-bow",cat:"equipment",slot:"gear",img:"assets/shooting-range.webp",de:"Sportbogen",fa:"کمان ورزشی تیراندازی",price:600,need:100,detailFa:"کمان ورزشی فقط سرگرمی اختیاری است و در پیشرفت اصلی حساب نمی‌شود.",detailDe:"Sportbogen nur optionaler Spaß, kein Kernfortschritt."},
  {id:"gear-gloves",cat:"equipment",slot:"gear",img:"assets/catalog-personnel.webp",de:"Sicherheitshandschuhe",fa:"دستکش ایمنی",price:250,detailFa:"حفاظت دست در بازرسی و کمک‌رسانی.",detailDe:"Handschutz bei Kontrolle und Hilfeleistung."},
  {id:"clothes-shirt",cat:"clothes",slot:"clothes",img:"assets/officer-stage-0.webp",de:"Diensthemd",fa:"پیراهن خدمت شیک",price:300},
  {id:"clothes-jacket",cat:"clothes",slot:"clothes",img:"assets/officer-stage-3.webp",de:"Einsatzjacke",fa:"کاپشن عملیات",price:800,need:225},
@@ -795,8 +795,8 @@ function init(){
   w.dailyBonus=w.dailyBonus&&typeof w.dailyBonus==="object"?w.dailyBonus:{day:"",rewards:[],picked:-1,answered:false,correct:null,questionIdx:0};
   if(!w.economyV71){const boost=ECONOMY.startSeed+courseXp()*ECONOMY.xpEuro;
    w.balance+=boost;w.earnedTotal+=boost;w.economyV71=true;
-   w.transactions.unshift({amount:boost,fa:"پاداش تعادل اقتصادی v72؛ درآمد و حقوق بیشتر شد",
-    de:"Wirtschafts-Bonus v72; Einkommen und Gehalt erhöht",at:new Date().toISOString()});}
+   w.transactions.unshift({amount:boost,fa:"پاداش تعادل اقتصادی v73؛ درآمد و حقوق بیشتر شد",
+    de:"Wirtschafts-Bonus v73; Einkommen und Gehalt erhöht",at:new Date().toISOString()});}
  }else{
   const xp=courseXp();
   const medals=Object.keys(MEDAL_BONUS).map(Number).filter(n=>xp>=n);
@@ -1000,6 +1000,11 @@ function buy(id){
  if(document.getElementById("walletShop")&&document.getElementById("walletShop").innerHTML)open(activeCat);
  return true;
 }
+function grant(id){
+ const item=itemById(id);if(!item||item.consumable||item.energy)return false;
+ if(!isOwned(id)){w.owned.push(id);addTx(0,"دریافت شروع: "+item.fa,"Starter erhalten: "+item.de);}
+ w.equipped[slotOf(item)]=id;save();applyTheme();return true;
+}
 function equippedHtml(){
  const names=Object.values(w.equipped).map(id=>itemById(id)).filter(Boolean)
   .map(i=>i.icon+" "+i.fa).join(" · ");
@@ -1017,7 +1022,7 @@ function garageHtml(){
    <small>${active&&active.id===c.id?"خودروی فعال":"برای فعال‌کردن لمس کن"}</small></button>`).join("")}</div>`
  :`<p>هنوز خودرویی نداری؛ در دسته خودروهای لوکس از بازار بخر.</p>`}</div>`;
 }
-/* ---- v72 starter pack + daily bonus cards/question ----
+/* ---- v73 starter pack + daily bonus cards/question ----
    Few simple clicks: claim starter pack (money/energy/equipment/food),
    guided first purchase with cashback, then daily random cards and a
    quick Fachkraft question once per Berlin day. Fictional money only. */
@@ -1075,12 +1080,12 @@ function starterHtml(){
  <b>🎁 بسته شروع گرفته شد و خرید اول انجام شد ✅</b>
  <span>Starterpaket erhalten · موجودی ${fmt(w.balance)} · انرژی ${w.energy}/۱۰۰</span></section>`;
  if(st.step===1)return `<section class="starter-panel" dir="rtl" aria-label="خرید اول راهنمایی‌شده">
- <h3>🎁 بسته شروع فعال شد · <span dir="ltr">Starterpaket v72</span></h3>
+ <h3>🎁 بسته شروع فعال شد · <span dir="ltr">Starterpaket v73</span></h3>
  <p>موجودی: <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · بی‌سیم و کیف کمک اولیه در تجهیزات توست.</p>
  ${starterChoiceHtml()}</section>`;
  const gear=STARTER_GEAR.map(itemById).filter(Boolean);
  return `<section class="starter-panel" dir="rtl" aria-label="بسته شروع بازی">
- <h3>🎁 بسته شروع بازی · <span dir="ltr">Starterpaket v72</span></h3>
+ <h3>🎁 بسته شروع بازی · <span dir="ltr">Starterpaket v73</span></h3>
  <p><b>فقط یک کلیک:</b> پول، انرژی، تجهیزات و غذا بگیر و خرید اولت را شروع کن.<br>
  <span dir="ltr">Ein Klick: Geld, Energie, Ausrüstung und Essen erhalten.</span></p>
  <div class="starter-contents">
@@ -1166,7 +1171,7 @@ function dailyHtml(){
  <br>فردا کارت‌های جدید می‌آید · <span dir="ltr">Morgen neue Karten</span></span>
  ${d.answered?"":`<button class="gf-col-practice" onclick="GameWallet.openDaily()">سؤال روزانه · Tagesfrage</button>`}</section>`;
  return `<section class="daily-panel" dir="rtl" aria-label="پاداش روزانه">
- <h3>🎴 پاداش روزانه · <span dir="ltr">Tagesbonus v72</span></h3>
+ <h3>🎴 پاداش روزانه · <span dir="ltr">Tagesbonus v73</span></h3>
  <p>یک کارت شانسی انتخاب کن: پول، انرژی یا XP می‌گیری. بعد یک سؤال سریع فاخ‌کرفت برای پاداش اضافه.<br>
  <span dir="ltr">Eine Glückskarte wählen: Geld, Energie oder XP, danach eine schnelle Fachkraft-Frage.</span></p>
  <button class="starter-claim" onclick="GameWallet.openDaily()">🎴 انتخاب کارت روزانه · Tageskarte wählen</button>
@@ -1190,7 +1195,7 @@ function openDaily(){
  if(!el){el=document.createElement("div");el.id="dailyBonus";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="پاداش روزانه">
  <div class="gf-col wallet-col daily-col" dir="rtl">
- <div class="gf-col-top"><b>🎴 پاداش روزانه v72 · <span dir="ltr">Tagesbonus</span></b>
+ <div class="gf-col-top"><b>🎴 پاداش روزانه v73 · <span dir="ltr">Tagesbonus</span></b>
  <button class="gf-col-x" onclick="GameWallet.closeDaily()" aria-label="بستن">✕</button></div>
  <p>موجودی <b dir="ltr">${fmt(w.balance)}</b> · انرژی ${w.energy}/۱۰۰ · XP دوره ${courseXp()}/۱۰۰۰</p>
  ${d.picked<0?`<p><b>یک کارت را لمس کن</b> · <span dir="ltr">Tippe eine Karte an</span></p>`:
@@ -1256,14 +1261,14 @@ function summaryHtml(){
  <h3>💶 کیف پول بازی · <span dir="ltr">Spiel-Geldbeutel &amp; Shop</span></h3>
  <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
  <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)}</small></p>
- <p>💶 درآمد v72: هر XP = ۲۰ € · برد +۵۰۰ € · روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € ·
+ <p>💶 درآمد v73: هر XP = ۲۰ € · برد +۵۰۰ € · روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € ·
  قبولی امتحان +۲٫۰۰۰ € · حقوق ماهانه کامل درجه: <b dir="ltr">${fmt(salaryAmount())}</b>.
- <span dir="ltr">Einkommen v72: 1 XP = 20 € · volles Spiel-Gehalt ${fmt(salaryAmount())}/Monat.</span>
+ <span dir="ltr">Einkommen v73: 1 XP = 20 € · volles Spiel-Gehalt ${fmt(salaryAmount())}/Monat.</span>
  برای تجهیزات، لباس، غذا، انرژی، خودرو و خانه خرج کن.</p>
  ${starterHtml()}${dailyHtml()}${energyHtml()}${equippedHtml()}${garageHtml()}
  <div class="wallet-actions">
  <button class="gf-col-btn" onclick="GameWallet.open()">فروشگاه بازی · Shop</button>
- <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v72 · Mein Haus</button>
+ <button class="gf-col-btn" onclick="window.GameHouse&&GameHouse.open()">خانه من v73 · Mein Haus</button>
  <button class="gf-col-btn" onclick="GameWallet.claimRest()">استراحت رایگان +۵۰ انرژی</button>
  <button class="gf-col-btn" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
  ${canSalary?"💶 حقوق ماهانه بازی +"+fmt(salaryAmount()):"✅ حقوق این ماه گرفته شد"}</button></div>
@@ -1358,11 +1363,11 @@ function open(cat){
  <button class="gf-col-x" onclick="GameWallet.close()" aria-label="بستن">✕</button></div>
  <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
  <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)} · XP تو ${courseXp()}/۱۰۰۰</small></p>
- <p>💶 درآمد جدید v72: هر XP = ۲۰ € بازی (جواب درست ۱۰ XP = ۲۰۰ €) · برد +۵۰۰ € ·
+ <p>💶 درآمد جدید v73: هر XP = ۲۰ € بازی (جواب درست ۱۰ XP = ۲۰۰ €) · برد +۵۰۰ € ·
  مأموریت روزانه +۱٫۰۰۰ € · هفتگی +۳٫۰۰۰ € · قبولی مأموریت امتحان +۲٫۰۰۰ € ·
  مدال برنز/نقره/طلا/اصلی +۲٫۵۰۰/+۵٫۰۰۰/+۷٫۵۰۰/+۱۵٫۰۰۰ € ·
  حقوق ماهانه کامل درجه پرداخت می‌شود و ارتقای درجه پاداش بزرگ دارد.
- <span dir="ltr">Neues Einkommen v72: 1 XP = 20 €, Sieg +500 €, Tagesmission +1.000 €,
+ <span dir="ltr">Neues Einkommen v73: 1 XP = 20 €, Sieg +500 €, Tagesmission +1.000 €,
  Wochenmission +3.000 €, Prüfungsmission +2.000 €, volles Monatsgehalt.</span>
  جواب غلط پول کم نمی‌کند.</p>
  <button class="gf-col-practice" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
@@ -1383,7 +1388,7 @@ function open(cat){
 }
 function close(){const el=document.getElementById("walletShop");if(el)el.innerHTML="";}
 init();
-window.GameWallet={open,close,buy,equip,earn,spend,claimSalary,claimRest,summaryHtml,equippedHtml,garageHtml,
+window.GameWallet={open,close,buy,equip,grant,earn,spend,claimSalary,claimRest,summaryHtml,equippedHtml,garageHtml,
  starterHtml,claimStarter,starterBuy,starterChoices,dailyHtml,openDaily,closeDaily,pickDailyCard,answerDaily,closeCelebrate,DAILY_QUESTIONS,
  energyHtml,energy:energyState,addEnergy,useEnergy,detail,rotateStart,rotateMove,rotateEnd,
  balance:()=>w.balance,state:()=>JSON.parse(JSON.stringify(w)),ITEMS,CATS,ECONOMY,MEDAL_BONUS,

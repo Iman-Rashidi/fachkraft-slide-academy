@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-games v72: safe target range (targets only, no people) and
+/* Mini-games v73: safe target range (targets only, no people) and
    driving course with the bought/equipped car. Touch controls, energy
    cost, XP + fictional euro rewards, Persian/German. */
 (function(){
@@ -19,11 +19,11 @@ function home(){
  $app().innerHTML=`${head("مینی‌گیم‌های امنیتی","Sicherheits-Mini-Spiele")}
  <div class="mini-grid" dir="rtl">
   <section class="card mini-card">
-   <img src="assets/shooting-range.webp" alt="میدان تیر امن با هدف‌ها">
-   <h2>میدان تیر امن · <span dir="ltr">Sicherer Schießstand</span></h2>
+   <img src="assets/shooting-range.webp" alt="بازی هدف اختیاری با هدف‌ها">
+   <h2>بازی هدف اختیاری · <span dir="ltr">Optionales Zielspiel</span></h2>
    <p>فقط به هدف‌های دایره‌ای شلیک کن؛ هیچ آدمی در بازی نیست. ۱۰ هدف، هزینه انرژی ۱۰.</p>
    <p dir="ltr">Nur auf runde Ziele schießen; keine Menschen. 10 Ziele, Energiekosten 10.</p>
-   <button class="act" onclick="MiniGames.startShoot()">شروع میدان تیر · Start</button>
+   <button class="act" onclick="MiniGames.startShoot()">شروع بازی هدف اختیاری · Start</button>
   </section>
   <section class="card mini-card">
    <img src="assets/shooting-range.webp" alt="تیراندازی با کمان به هدف">
@@ -76,20 +76,20 @@ function reward(scope,score,max,fa,de){
 }
 /* ---- Safe target shooting range ---- */
 function startShoot(){
- if(!needEnergy(10,"میدان تیر","Schießstand"))return;
+ if(!needEnergy(10,"بازی هدف اختیاری","optionales Zielspiel"))return;
  wallet().useEnergy(10);
  shoot={left:10,hits:0,shots:0,score:0,done:false,aimX:50,aimY:50,marker:null,recoil:false};
  renderShoot("هدف را لمس کن · Ziel antippen");
 }
 function renderShoot(msg){
  const x=8+Math.random()*76,y=8+Math.random()*68;
- $app().innerHTML=`${head("میدان تیر امن","Sicherer Schießstand")}
+ $app().innerHTML=`${head("بازی هدف اختیاری","Optionales Zielspiel")}
  <div class="mini-score" dir="rtl"><span>هدف باقی‌مانده ${shoot.left}</span>
  <span>اصابت ${shoot.hits}</span><span>شلیک ${shoot.shots}</span><span>امتیاز حلقه‌ها ${shoot.score}</span><span>انرژی ${energy()}/۱۰۰</span></div>
  <p dir="rtl">${esc(msg||"")} · فقط هدف‌ها، بدون آدم · Nur Ziele, keine Menschen</p>
  <div class="shoot-range ${shoot.recoil?"recoil":""}" dir="ltr"
   onclick="MiniGames.shootMiss(event)" onpointermove="MiniGames.aimMove(event,this)"
-  role="application" aria-label="میدان تیر امن، فقط هدف‌ها">
+  role="application" aria-label="بازی هدف اختیاری، فقط هدف‌ها">
   <img class="shoot-bg" src="assets/shooting-range.webp" alt="" draggable="false">
   <button class="shoot-target" style="left:${x}%;top:${y}%" aria-label="هدف"
    onclick="MiniGames.shootHit(event)"><span></span></button>
@@ -151,8 +151,8 @@ function shootMiss(ev){
 }
 function finishShoot(){
  shoot.done=true;
- const r=reward("games",Math.round(shoot.score/10),10,"میدان تیر امن","Sicherer Schießstand");
- $app().innerHTML=`${head("نتیجه میدان تیر","Ergebnis Schießstand")}
+ const r=reward("games",Math.round(shoot.score/10),10,"بازی هدف اختیاری","Optionales Zielspiel");
+ $app().innerHTML=`${head("نتیجه بازی هدف اختیاری","Ergebnis optionales Zielspiel")}
  <div class="card mini-result" dir="rtl">
  <h2>${r.great?"Fantastisch!":r.good?"Super!":"تمرین کن، دوباره می‌شود"}</h2>
  <p>اصابت ${shoot.hits} از ۱۰ · امتیاز حلقه‌ها ${shoot.score}/۱۰۰ · جایزه XP +${r.xp} · پول بازی +${wallet().fmt(r.euro)}</p>
@@ -181,7 +181,7 @@ function renderArchery(msg){
  <span>انرژی ${energy()}/۱۰۰</span></div>
  <p dir="rtl">${esc(msg||"")} · Bogen ziehen, zielen, loslassen</p>
  <div class="archery-range" dir="ltr" onpointermove="MiniGames.archeryAim(event,this)"
-  role="application" aria-label="میدان تیراندازی با کمان، فقط هدف">
+  role="application" aria-label="بازی هدف اختیاریاندازی با کمان، فقط هدف">
   <img class="shoot-bg" src="assets/shooting-range.webp" alt="" draggable="false">
   <span class="archery-target"><span></span></span>
   <span class="shoot-crosshair" style="left:${archery.aimX}%;top:${archery.aimY}%"></span>

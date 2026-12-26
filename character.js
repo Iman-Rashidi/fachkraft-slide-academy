@@ -1,5 +1,5 @@
 "use strict";
-/* v72 character actions: the animated officer walks between house,
+/* v73 character actions: the animated officer walks between house,
    market, shooting range and driving course, shops with a bag
    animation and takes a shooting pose at the range. Original code
    and generated assets only; Persian/German labels throughout. */
@@ -12,9 +12,9 @@ const PLACES={
  market:{fa:"بازار امنیتی",de:"Sicherheitsmarkt",icon:"🛒",img:"assets/market-vest.webp",
   walkFa:"کاراکتر به سمت بازار راه می‌رود تا خرید کند…",walkDe:"Der Offizier geht zum Markt, um einzukaufen…",
   arriveFa:"رسیدی بازار! خرید کن؛ کاراکتر کیسه خرید را برمی‌دارد",arriveDe:"Am Markt angekommen! Einkaufen; der Offizier nimmt die Einkaufstasche"},
- shooting:{fa:"میدان تیر امن",de:"Sicherer Schießstand",icon:"🎯",img:"assets/shooting-range.webp",
-  walkFa:"کاراکتر به سمت میدان تیر راه می‌رود…",walkDe:"Der Offizier geht zum Schießstand…",
-  arriveFa:"رسیدی میدان تیر! کاراکتر در حالت تیراندازی است؛ فقط به هدف‌ها شلیک کن",arriveDe:"Am Schießstand! Der Offizier ist in Schießhaltung; nur auf Ziele schießen"},
+ shooting:{fa:"بازی هدف اختیاری",de:"Optionales Zielspiel",icon:"🎯",img:"assets/shooting-range.webp",
+  walkFa:"کاراکتر به سمت بازی هدف اختیاری راه می‌رود…",walkDe:"Der Offizier geht zum optionales Zielspiel…",
+  arriveFa:"رسیدی بازی هدف اختیاری! کاراکتر در سرگرمی اختیاری است و پیشرفت اصلی نیست",arriveDe:"Am optionales Zielspiel! Der Offizier ist optionaler Spaß, kein Kernfortschritt"},
  driving:{fa:"پیست رانندگی",de:"Fahrstrecke",icon:"🚗",img:"assets/market-car-patrol.webp",
   walkFa:"کاراکتر به سمت گاراژ و پیست رانندگی راه می‌رود…",walkDe:"Der Offizier geht zur Garage und Fahrstrecke…",
   arriveFa:"رسیدی پیست! با ماشین خریده‌شده رانندگی کن",arriveDe:"An der Fahrstrecke! Mit dem gekauften Auto fahren"}};
@@ -36,7 +36,7 @@ function figureHtml(cls,labelFa,labelDe){
 function hubHtml(){
  const o=officer();
  return `<section class="char-hub" dir="rtl" aria-label="حرکت کاراکتر افسر">
- <h3>🚶 کاراکتر افسر v72 · <span dir="ltr">Offizier in Bewegung</span></h3>
+ <h3>🚶 کاراکتر افسر v73 · <span dir="ltr">Offizier in Bewegung</span></h3>
  <p>کاراکتر راه می‌رود، خرید می‌کند و تیراندازی می‌کند. مقصد را انتخاب کن؛
  افسر با لباس درجه فعلی‌ات (${esc(o.rankFa)} · <span dir="ltr">${esc(o.rank)}</span>) به آنجا می‌رود.</p>
  <p dir="ltr">Der Offizier geht, kauft ein und schießt. Ziel wählen; er läuft in seiner aktuellen Rang-Uniform dorthin.</p>
@@ -59,7 +59,7 @@ function openHub(){
  if(!el){el=document.createElement("div");el.id="charHub";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="حرکت کاراکتر افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>🚶 کاراکتر افسر v72 · <span dir="ltr">Offizier in Bewegung</span></b>
+ <div class="gf-col-top"><b>🚶 کاراکتر افسر v73 · <span dir="ltr">Offizier in Bewegung</span></b>
  <button class="gf-col-x" onclick="CharacterActions.closeHub()" aria-label="بستن">✕</button></div>
  ${hubHtml()}
  <div class="gf-col-actions"><button onclick="CharacterActions.closeHub()">بستن</button></div>

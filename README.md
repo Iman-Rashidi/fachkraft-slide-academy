@@ -574,3 +574,27 @@ overflow converts to game money. Then one quick Fachkraft question
 (German with Persian underneath, rotating pool) for +500 € and +5 XP
 when correct, no deduction when wrong. Persian/German throughout,
 fictional game money only. Cache v72.
+
+## v73 — IHK Security Life Sim
+Virtual life of a Fachkraft security trainee in Germany: 3-click
+onboarding (wardrobe → coffee/basic radio → door/first shift at
+14.50 €/hour sample wage + start bonus, 500 € Startguthaben top-up),
+interactive apartment (bed sleep to 100% energy, computer desk to IHK
+missions/Hokm/Nard, wardrobe equip owned uniform/gear, fridge food/
+drink energy, door to shift/patrol), economy/energy/profile panel,
+patrol car driving with existing START/GAS engine sound, and daily
+random incident cards (3 deterministic Berlin-day cards, German with
+Persian underneath, money/XP reward, wrong answers saved to Offene
+Akten without XP deduction).
+Core progression is IHK training centres only, each with 3 scenario
+decisions (pass at 2/3, first-pass bonus): Notwehr-Akademie §32 StGB,
+Gefahrenzentrum, Deeskalationszentrum, Einsatzsimulation and
+Erste-Hilfe-Zentrum. No Schießstand/weapon/Waffensachkunde core
+progression; bow/shooting mini-games are optional fun only and do not
+affect ranks, medals or unlocks. Original code/assets only, no One
+State RP code/assets. Persian/German throughout, fictional game money
+and internal ranks, educational practice not an official IHK exam.
+Database design saved as supabase-v2-2/schema_life_sim_v1.sql (profile
+balance/energy/onboarding/apartment, market items, inventory, training
+centres/progress, incident cards/results, RLS read-own/catalogue,
+server-only writes; not live). Cache v73.

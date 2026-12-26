@@ -1,5 +1,5 @@
 "use strict";
-/* v72 officer house: realistic rooms cropped from the generated luxury
+/* v73 officer house: realistic rooms cropped from the generated luxury
    villa sheet, furniture/decorations bought with fictional game euro
    earned from XP/answers, room upgrades, placement and rest energy. */
 (function(){
@@ -177,7 +177,7 @@ function sceneHtml(r,lvl){
   <button class="gf-col-btn" onclick="GameHouse.act('eat')">🍽️ غذا · Essen</button>
   <button class="gf-col-btn" onclick="GameHouse.act('car')">🚗 گاراژ · Garage</button>
   <button class="gf-col-btn" onclick="CharacterActions.travel('market')">🚶🛒 راه برو به بازار · Zum Markt gehen</button>
-  <button class="gf-col-btn" onclick="CharacterActions.travel('shooting')">🚶🎯 راه برو به میدان تیر · Zum Schießstand gehen</button>
+  <button class="gf-col-btn" onclick="CharacterActions.travel('shooting')">🚶🎯 راه برو به بازی هدف اختیاری · Zum optionales Zielspiel gehen</button>
   <button class="gf-col-btn" onclick="CharacterActions.travel('driving')">🚶🚗 راه برو به رانندگی · Zum Fahren gehen</button>
  </div>
  ${a==="study"?studyHtml():""}
@@ -198,7 +198,7 @@ function studyHtml(){
 }
 function summaryHtml(){
  return `<section class="wallet-panel house-panel" dir="rtl" aria-label="خانه افسر">
- <h3>خانه من · <span dir="ltr">Mein Haus v72</span></h3>
+ <h3>خانه من · <span dir="ltr">Mein Haus v73</span></h3>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  <p>سطح خانه: <b>${houseLevel()} از ۴</b> · آسایش: <b>${comfort()}</b> ·
  وسایل خریده‌شده: <b>${h.owned.length} از ${FURN.length}</b></p>
@@ -213,7 +213,7 @@ function open(){
  const placed=FURN.filter(f=>h.placed[r.id].includes(f.id));
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="خانه افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>خانه من v72 · <span dir="ltr">Mein Haus</span></b>
+ <div class="gf-col-top"><b>خانه من v73 · <span dir="ltr">Mein Haus</span></b>
  <button class="gf-col-x" onclick="GameHouse.close()" aria-label="بستن">✕</button></div>
  ${photo("assets/house-exterior.webp","خانه لوکس افسر","Luxushaus","house-exterior")}
  <p class="wallet-balance">موجودی پول بازی: <b dir="ltr">${fmt(balance())}</b>
