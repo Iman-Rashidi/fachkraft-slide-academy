@@ -1,5 +1,5 @@
 "use strict";
-/* Prüfungsfallen v50 — educational taxonomy, NOT official IHK classification.
+/* Prüfungsfallen v56 — educational taxonomy, NOT official IHK classification.
    Multi-span tap: learner taps suspected trap spans, then why + legal conditions
    + counterfactual. Separate scores: trap detection / legal reasoning / operator.
    Absolute words prompt review, never auto-wrong. Operator scoring from rubric. */
@@ -80,12 +80,14 @@ const TRAPS=[
  counterFa:"بدون فرار و با هویت معلوم، §127 کامل نمی‌شد.",confidence:.9},
 ];
 
+const TRAP_FA={"t242-127": {"titleFa": "سرقت ماده ۲۴۲ با بازداشت ماده ۱۲۷ یکی نیست", "textFa": "مرتکب تلفن همراه می‌دزدد و فرار می‌کند. نگهبان او را نگه می‌دارد و پلیس را خبر می‌کند.", "whyFa": ["«تلفن می‌دزدد»: مال منقول دیگری، برداشتن و قصد تصاحب.", "«فرار می‌کند»: خطر فرار شرط بازداشت است، نه عنصر سرقت.", "«پلیس را خبر می‌کند»: درست؛ پلیس فوری، بدون مجازات شخصی."]}, "t32-insult": {"titleFa": "دفاع مشروع ماده ۳۲: توهین با حمله یکی نیست", "textFa": "بازدیدکننده با صدای بلند به نگهبان توهین می‌کند. نگهبان او را می‌زند و می‌گوید دفاع مشروع بود.", "whyFa": ["«توهین می‌کند»: ممکن است ماده ۱۸۵ باشد، اما حمله بدنی فعلی نیست.", "«او را می‌زند»: ضربه در برابر کلمات لازم و متناسب نیست.", "«دفاع مشروع»: حمله غیرقانونیِ در حال وقوع می‌خواهد."]}, "t-hausrecht": {"titleFa": "حق صاحب مکان: نماینده مالک، بدون اختیارات دولتی", "textFa": "نگهبان می‌گوید: «من مثل پلیس حق صاحب مکان دارم و حالا کیفتان را بازرسی می‌کنم.»", "whyFa": ["«مثل پلیس»: افراد خصوصی اختیارات حاکمیتی ندارند.", "«کیفتان را بازرسی می‌کنم»: فقط با رضایت یا توسط پلیس.", "«حق صاحب مکان»: نگهبان آن را برای صاحب محل اعمال می‌کند؛ منع ورود ممکن است."]}, "t239": {"titleFa": "سلب آزادی ماده ۲۳۹ خودکار نیست", "textFa": "نگهبان سارق در حال فرار را کوتاه نگه می‌دارد تا پلیس برسد. همکار می‌گوید: «این همیشه سلب آزادی است.»", "whyFa": ["«کوتاه نگه می‌دارد»: بازداشت قانونی کوتاه طبق ماده ۱۲۷ توجیه دارد.", "«همیشه»: کلمه مطلق؛ بررسی کن، خودکار درست یا غلط نیست.", "«سلب آزادی»: به غیرقانونی بودن، مدت و شدت بستگی دارد."]}, "t-operator": {"titleFa": "فعل سؤال: «توضیح بده» مثال پرونده می‌خواهد", "textFa": "تکلیف: ناکامی و پرخاشگری را با مثال پرونده توضیح بدهید. پاسخ: ناکامی یک احساس است. پرخاشگری یک رفتار است.", "whyFa": ["«توضیح بدهید»: یعنی توضیح + نشان دادن در پرونده.", "«با مثال پرونده»: بدون ارتباط با پرونده نمره روبریک کم می‌شود.", "«احساس»: تعریف درست است، اما ناقص است."]}, "t-absolute": {"titleFa": "کلمه‌های مطلق: بررسی کن، خودکار غلط نیست", "textFa": "«نیروهای امنیتی هرگز نباید خشونت به کار ببرند و همیشه باید پلیس را خبر کنند.»", "whyFa": ["«هرگز»: دفاع مشروع می‌تواند خشونت را توجیه کند؛ بررسی کن.", "«همیشه»: خبر کردن پلیس اغلب درست است، اما در هر موضوع کوچکی وظیفه نیست.", "«خشونت»: فقط با شرایط محدود مجاز است."]}, "twin-a": {"titleFa": "سوپرمارکت الف: هویت را فرض نکن", "textFa": "شخص ناشناسی مدت زیادی کنار قفسه ایستاده است. نگهبان فکر می‌کند: حتماً سارق است، نگهش می‌دارم.", "whyFa": ["«شخص ناشناس»: هویت و جرم معلوم نیست؛ چیزی فرض نکن.", "«حتماً سارق»: ظن مدرک نیست؛ مشاهده کن، متهم نکن.", "«نگهش می‌دارم»: بدون جرم مشهود، بازداشت ماده ۱۲۷ نیست."]}, "twin-b": {"titleFa": "سوپرمارکت ب: ظن در برابر ماده ۱۲۷", "textFa": "بعد از سرقتِ دیده‌شده شخص فرار می‌کند، اما بعد کارت شناسایی نشان می‌دهد. نگهبان می‌گوید: با کارت، ماده ۱۲۷ همیشه منتفی است.", "whyFa": ["«سرقت دیده‌شده»: وضعیت جرم مشهود را جدا بررسی کن.", "«فرار می‌کند»: خطر فرار دلیل مستقل بازداشت است.", "«همیشه منتفی»: کارت فقط دلیل هویت را حذف می‌کند، نه فرار و وضعیت را."]}};
+TRAPS.forEach(t=>{const f=TRAP_FA[t.id];t.titleFa=f.titleFa;t.textFa=f.textFa;t.spans.forEach((sp,i)=>sp.whyFa=f.whyFa[i]);});
 let V={trap:null,tapped:new Set(),checked:false};
 const wrap=()=>document.getElementById("gameWrap");
-function home(){V.trap=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 IHKTrapAnalyzer v50</h2>
+function home(){V.trap=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 IHKTrapAnalyzer v56</h2>
 <p><span class="mc-local">طبقه‌بندی آموزشی ما — رسمی IHK نیست · Educational taxonomy, not official IHK</span></p>
 <p>روی عبارت‌های مشکوک بزن، بعد چرا، شرایط قانونی و حالت خلاف واقع را ببین. نمره‌ها جدا: تشخیص دام / استدلال حقوقی / فعل سؤال.</p></div>`+
-TRAPS.map(t=>`<button class="mc-q" onclick="trapOpen('${t.id}')"><b dir="ltr">${esc(t.title)}</b><br><small>${esc(t.cat)} · NEEDS_LEGAL_REVIEW · اطمینان ${Math.round(t.confidence*100)}٪</small></button>`).join("")+"</div>";}
+TRAPS.map(t=>`<button class="mc-q" onclick="trapOpen('${t.id}')"><b dir="ltr">${esc(t.title)}</b><small class="fa-under" dir="rtl" lang="fa">${esc(t.titleFa)}</small><br><small>${esc(t.cat)} · NEEDS_LEGAL_REVIEW · اطمینان ${Math.round(t.confidence*100)}٪</small></button>`).join("")+"</div>";}
 window.trapOpen=id=>{V={trap:TRAPS.find(t=>t.id===id),tapped:new Set(),checked:false};render();};
 function render(){const t=V.trap;let text=esc(t.text);
  t.spans.forEach((s,i)=>{text=text.replace(esc(s.t),`<button type="button" class="mc-word" style="${V.tapped.has(i)?"background:#c9a227;color:#111":""}" onclick="trapTap(${i})">${esc(s.t)}</button>`);});
@@ -95,12 +97,12 @@ function render(){const t=V.trap;let text=esc(t.text);
   const traps=t.spans.filter(s=>s.trap).length;
   const detect=Math.max(0,Math.round((tp-fp)/traps*100));
   result=`<div class="mc-score"><div>تشخیص دام<b>${detect}%</b></div><div>استدلال حقوقی<b>${tp}/${traps}</b></div><div>فعل/روش<b>${t.cat==="OPERATOR_FALLE"?(tp?"بررسی شد":"جا افتاد"):"—"}</b></div></div>`+
-  t.spans.map(s=>`<div class="mc-crit">${s.trap?"🪤":"✅"} <b dir="ltr">${esc(s.t)}</b><br><span dir="rtl">${esc(s.why)}</span></div>`).join("")+
+  t.spans.map(s=>`<div class="mc-crit">${s.trap?"🪤":"✅"} <b dir="ltr">${esc(s.t)}</b><br><span dir="ltr">${esc(s.why)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(s.whyFa)}</small></div>`).join("")+
   `<h3>شرایط قانونی</h3><div class="mc-de" dir="ltr">${esc(t.legalDe)}</div><div class="mc-fa" dir="rtl">${esc(t.legalFa)}</div>
    <h3>اگر برعکس بود؟</h3><div class="mc-de" dir="ltr">${esc(t.counterDe)}</div><div class="mc-fa" dir="rtl">${esc(t.counterFa)}</div>`;}
- wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 ${esc(t.title)}</h2>
+ wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🪤 <span dir="ltr">${esc(t.title)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(t.titleFa)}</small></h2>
  <p><span class="mc-local">${esc(t.cat)} · AI_VARIANT · NEEDS_LEGAL_REVIEW · طبقه‌بندی آموزشی، نه رسمی IHK</span></p></div>
- <div class="mc-card"><p dir="rtl">عبارت‌های دام را لمس کن:</p><div class="mc-de" dir="ltr">${text}</div>${result}</div>
+ <div class="mc-card"><p dir="rtl">عبارت‌های دام را لمس کن:</p><div class="mc-de" dir="ltr">${text}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(t.textFa)}</small></div>${result}</div>
  <div class="mc-actions"><button class="mc-btn ghost" onclick="trapHome()">فهرست دام‌ها</button>
  <button class="mc-btn" onclick="trapCheck()">بررسی ✅</button></div></div>`;}
 window.trapTap=i=>{V.tapped.has(i)?V.tapped.delete(i):V.tapped.add(i);render();};

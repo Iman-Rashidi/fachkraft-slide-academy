@@ -13,7 +13,7 @@
 .mc-slider{width:100%;accent-color:#c9a227;height:44px}
 .mc-levels{display:flex;justify-content:space-between;gap:6px;font-size:.85rem}
 .mc-levels b{color:#ffd75e}
-.mc-actions{position:sticky;bottom:0;display:flex;gap:8px;background:rgba(5,5,5,.94);padding:10px 0;z-index:5}
+.mc-actions{position:static;display:flex;gap:8px;background:rgba(5,5,5,.94);padding:10px 0;z-index:5}
 .mc-btn{flex:1;min-height:52px;border-radius:14px;border:1px solid #c9a227;background:linear-gradient(145deg,#3a2d08,#171205);color:#ffe9a8;font-size:1rem;font-weight:700;cursor:pointer;padding:10px}
 .mc-btn.ghost{background:#151515;color:#f5ead2}
 .mc-btn:disabled{opacity:.45}
@@ -37,3 +37,7 @@
 @media(max-width:480px){.mc-wrap{padding:8px 8px 92px}.mc-card{padding:13px}.mc-de{font-size:1rem}}
 
 .mc-de mark{background:#c9a227;color:#111;border-radius:4px;padding:0 3px}
+
+.fa-under{display:block;direction:rtl;text-align:right;line-height:1.9;margin-top:6px;font-size:.95em}
+.mc-q .fa-under{color:#ffe9a8}
+.mc-block .fa-under{font-size:.85em}

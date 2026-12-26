@@ -1,5 +1,5 @@
 "use strict";
-/* Learning Loop v50 (v2.3) — state machine per question:
+/* Learning Loop v56 (v2.3) — state machine per question:
    WHY -> SCENARIO -> VOCAB -> LAB -> ATTEMPT1 (hint only, no full answer)
    -> DIAGNOSTIC (user chooses root cause) -> REMEDIATION by cause
    -> GRADUAL REVEAL beginner/exam/pro (max 3 new terms, FA gloss)
@@ -31,17 +31,17 @@ const CAUSES=[["CONCEPT","مفهوم را نفهمیدم"],["VOCABULARY","کلم
 let V={qid:null,stage:"WHY",attempt:0,result:null,cause:null,reveal:0,transfer:null,retries:0};
 const wrap=()=>document.getElementById("gameWrap");
 const q=()=>window.MICRO_QUESTIONS.find(x=>x.id===V.qid);
-function head(){return `<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v50 · Aufgabe ${q()?q().num:""}</h2>
+function head(){return `<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v56 · Aufgabe ${q()?q().num:""}</h2>
 <p><span class="mc-local">حالت محلی · Local — Supabase وصل نیست</span> سطح کمک: <b>L${S.level}</b> · قبولی پیاپی ${S.scaffold.passes}/3 · ناکامی پیاپی ${S.scaffold.failures}/2</p>
 <p dir="ltr" style="font-size:.85rem">WHY → SCENARIO → VOCAB → LAB → ATTEMPT → DIAGNOSTIC → REMEDIATION → REVEAL → TRANSFER</p></div>`;}
-function fa(t){return S.level<3?`<div class="mc-fa" dir="rtl">${esc(t)}</div>`:"";}
+function fa(t){return `<div class="mc-fa" dir="rtl"><b>ترجمه ساده:</b> ${esc(t)}</div>`;}
 function de(t){return `<div class="mc-de" dir="ltr">${esc(t)}</div>`;}
 function actions(back,next,label){return `<div class="mc-actions">${back?`<button class="mc-btn ghost" onclick="loopGo('${back}')">⬅ قبلی</button>`:`<button class="mc-btn ghost" onclick="loopHome()">فهرست</button>`}${next?`<button class="mc-btn" onclick="loopGo('${next}')">${label||"بعدی ➡"}</button>`:""}</div>`;}
 window.loopGo=s=>{V.stage=s;render();window.scrollTo(0,0);};
-function loopHome(){V.qid=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v50</h2>
+function loopHome(){V.qid=null;wrap().innerHTML=`<div class="mc-wrap"><div class="mc-head"><h2>🔁 LEARNING LOOP v56</h2>
 <p>اول «چرا»، بعد سناریو و کلمه در متن، تلاش اول فقط راهنما (بدون جواب کامل)، تشخیص ریشه خطا با انتخاب خودت، درمان همان علت، آشکارسازی تدریجی و در پایان انتقال مستقل به محیط جدید.</p>
 <p><span class="mc-local">حالت محلی · حداکثر ۲ بار تلاش مجدد · ۳ قبولی = سطح کمک کمتر، ۲ ناکامی = کمک بیشتر</span></p></div>`+
-window.MICRO_QUESTIONS.filter(x=>x.status==="COMPLETE").map(x=>`<button class="mc-q" onclick="loopOpen('${x.id}')"><b>Aufgabe ${x.num}</b> · ${esc(x.op)} · ${x.points} Punkte · انتقال: ${esc(TRANSFER[x.id].env)}<br><span dir="ltr">${esc(x.promptDe)}</span></button>`).join("")+"</div>";}
+window.MICRO_QUESTIONS.filter(x=>x.status==="COMPLETE").map(x=>`<button class="mc-q" onclick="loopOpen('${x.id}')"><b>Aufgabe ${x.num}</b> · ${esc(x.op)} · ${x.points} Punkte · انتقال: ${esc(TRANSFER[x.id].env)}<br><span dir="ltr">${esc(x.promptDe)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(x.promptFa)}</small></button>`).join("")+"</div>";}
 window.loopOpen=id=>{V={qid:id,stage:"WHY",attempt:0,result:null,cause:null,reveal:0,transfer:null,retries:0};render();};
 function langErrors(text){const e=[];const t=text.trim();
  if(t&&!/^[A-ZÄÖÜ]/.test(t))e.push("جمله را با حرف بزرگ شروع کن.");
@@ -56,7 +56,7 @@ function render(){const x=q();if(!x)return loopHome();let h=head();
  else if(V.stage==="SCENARIO"){h+=`<div class="mc-card"><div class="mc-step">مرحله ۲ · سناریو</div>${de("Konzert vor der Bühne: Zwei Besucherinnen versuchen, über die Absperrung zur Bühne zu gelangen.")}${fa("کنسرت جلوی صحنه: دو تماشاگر می‌خواهند از نرده بالا بروند.")}${de(x.promptDe)}${fa(x.promptFa)}</div>`+actions("WHY","VOCAB");}
  else if(V.stage==="VOCAB"){h+=`<div class="mc-card"><div class="mc-step">مرحله ۳ · کلمات در متن سناریو (حداکثر ۵)</div>`+
   x.vocab.slice(0,5).map(v=>`<div class="mc-vocab"><b dir="ltr">${esc(v.term)}</b>${de(v.defDe+" — "+v.ex)}${fa(v.fa)}</div>`).join("")+`</div>`+actions("SCENARIO","LAB");}
- else if(V.stage==="LAB"){const b=x.lab.builder;h+=`<div class="mc-card"><div class="mc-step">مرحله ۴ · آزمایشگاه زبان</div><p>جمله درست را در ذهنت بساز، بعد بلند بگو:</p>${de(b.blocks.join(" · "))}<button class="mc-btn ghost" onclick="this.nextElementSibling.style.display='block'">نشان بده</button><div style="display:none">${de(b.target)}</div></div>`+actions("VOCAB","ATTEMPT","تلاش اول ➡");}
+ else if(V.stage==="LAB"){const b=x.lab.builder;h+=`<div class="mc-card"><div class="mc-step">مرحله ۴ · آزمایشگاه زبان</div><p>جمله درست را در ذهنت بساز، بعد بلند بگو:</p>${de(b.target)}${fa(window.MICRO_LAB_FA[x.id].builderFa)}${de(b.blocks.join(" · "))}${fa("بلوک‌های جمله بالا هستند؛ به ترتیب درست کنار هم بگذار.")}<button class="mc-btn ghost" onclick="this.nextElementSibling.style.display='block'">نشان بده</button><div style="display:none">${de(b.target)}</div></div>`+actions("VOCAB","ATTEMPT","تلاش اول ➡");}
  else if(V.stage==="ATTEMPT"){h+=`<div class="mc-card"><div class="mc-step">مرحله ۵ · تلاش ${V.attempt+1} — خودت بنویس (جواب کامل هنوز نشان داده نمی‌شود)</div>${de(x.promptDe)}${fa(x.promptFa)}
   <textarea class="mc-answer" id="loopAnswer" dir="ltr" lang="de" placeholder="Schreiben Sie auf Deutsch …"></textarea>
   <div class="mc-actions"><button class="mc-btn" onclick="loopSubmit()">تحویل ✅</button></div></div>`+actions("LAB",null);}
@@ -79,7 +79,7 @@ function render(){const x=q();if(!x)return loopHome();let h=head();
  else if(V.stage==="REVEAL"){const levels=[["ساده / Beginner",x.beginner],["امتحانی / Exam",x.exam],["حرفه‌ای / Pro",x.pro]];
   h+=`<div class="mc-card"><div class="mc-step">مرحله ۸ · آشکارسازی تدریجی</div>`+
   levels.slice(0,V.reveal+1).map(l=>{let txt=esc(l[1]);REVEAL_TERMS[x.id].forEach(t=>{txt=txt.replace(t.t,"<mark>"+t.t+"</mark>");});
-   return `<h3>${l[0]}</h3><div class="mc-de" dir="ltr">${txt}</div>`;}).join("")+
+   return `<h3>${l[0]}</h3><div class="mc-de" dir="ltr">${txt}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(x.promptFa)} این پاسخ مدل همان نکته‌ها را می‌گوید.</small></div>`;}).join("")+
   `<p dir="rtl">اصطلاح‌های جدید (حداکثر ۳): ${REVEAL_TERMS[x.id].map(t=>`<b dir="ltr">${esc(t.t)}</b> = ${esc(t.fa)}`).join(" · ")}</p></div>
   <div class="mc-actions">${V.reveal<2?`<button class="mc-btn" onclick="loopReveal()">سطح بعدی جواب</button>`:`<button class="mc-btn" onclick="loopGo('TRANSFER')">انتقال مستقل ➡</button>`}</div>`;}
  else if(V.stage==="TRANSFER"){const t=TRANSFER[x.id];

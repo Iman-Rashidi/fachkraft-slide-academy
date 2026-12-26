@@ -297,3 +297,7 @@ Kundengespräch shown as Kunde on points, full name in label/question),
 smaller bowl/dice clear of the status text, and bottom controls are static
 after the question instead of sticky over it. Hokm v54 preserved.
 Cache/versioned files v55.
+
+
+## v56 — Persian under every German question
+IHKPuzzleArcade (swipe/cloze/match/sequence/simple/evidence), Trap Analyzer, Micro-Cards, Learning Loop and Atomic Skills now show a simple Persian translation directly under every German question/situation/option in learning mode. Bottom action bars are no longer sticky over content. Full-exam simulation remains German-only by design.

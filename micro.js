@@ -1,12 +1,12 @@
 "use strict";
-/* Micro-Cards v50 — v2.2 learning flow, local mode until Supabase is connected.
+/* Micro-Cards v56 — v2.2 learning flow, local mode until Supabase is connected.
    One task per screen: Scenario -> Vocabulary (max 5) -> Language Lab -> Answer -> Result.
    Scaffolding: L1 full Persian, L2 tap-word translation, L3 100% German.
    INCOMPLETE_SOURCE: visible in Learn marked "In Vorbereitung", excluded from Exam.
    Local semantic rubric grading: content points separate from language score 0-100.
    FSRS-like local scheduling for MISSED/PARTIAL criteria (labelled local). */
 (function(){
-const KEY="fachkraft-micro-v50";
+const KEY="fachkraft-micro-v56";
 let S=JSON.parse(localStorage.getItem(KEY)||"{}");
 S.level=S.level||1; S.attempts=S.attempts||[]; S.fsrs=S.fsrs||{};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
@@ -88,10 +88,11 @@ const QUESTIONS=[
  pro:"Verstärkend wirken hohe Personendichte mit Gedränge, eingeschränkte Sicht durch Dunkelheit oder Rauch, unbekannte beziehungsweise versperrte Flucht- und Rettungswege und ein Informationsdefizit ohne klare Durchsagen; hinzu kommen können Alkohol und Lärm. Gegenmaßnahmen sind freie Rettungswege, Beleuchtung, ruhige Durchsagen und geschultes Personal."}
 ];
 
+const LAB_FA={"s2024-1a": {"builderFa": "از روی حفاظت از خود فاصله ایمنی نگه می‌دارم.", "clozeFa": "آرام با تماشاگران صحبت می‌کنم و خطر را توضیح می‌دهم.", "optFa": {"ruhig": "آرام", "aggressiv": "پرخاشگرانه", "Gefahr": "خطر", "Musik": "موسیقی"}}, "s2024-1b": {"builderFa": "ناکامی یک احساس است، پرخاشگری یک رفتار است.", "clozeFa": "هدف مسدودشده ناکامی می‌سازد، توهین پرخاشگری است.", "optFa": {"Frustration": "ناکامی", "Aggression": "پرخاشگری", "Ruhe": "آرامش", "Hilfe": "کمک"}}, "s2024-2a": {"builderFa": "در هجوم وحشت مردم بی‌کنترل از خطر فرار می‌کنند.", "clozeFa": "هجوم وحشت یعنی فرار، انجماد وحشت یعنی بی‌حرکتی.", "optFa": {"Bewegungslosigkeit": "بی‌حرکتی", "Musik": "موسیقی", "Ruhe": "آرامش"}}, "s2024-2b": {"builderFa": "تنگی، دود، مسیرهای فرار مسدود و نبود اطلاعات وحشت را بیشتر می‌کند.", "clozeFa": "مسیرهای فرار آزاد و اطلاع‌رسانی آرام وحشت را کم می‌کند.", "optFa": {"Fluchtwege": "مسیرهای فرار", "Durchsagen": "اطلاع‌رسانی‌ها", "Musik": "موسیقی", "Alkohol": "الکل"}}};
 let V={mode:"LEARN",qid:null,step:0,built:[],cloze:[],timer:null,left:0,started:0,showFa:false,pop:"",result:null};
 const wrap=()=>document.getElementById("gameWrap");
 const q=()=>QUESTIONS.find(x=>x.id===V.qid);
-function head(title){return `<div class="mc-wrap"><div class="mc-head"><h2>🧩 MICRO-CARDS v50 · ${esc(title)}</h2>
+function head(title){return `<div class="mc-wrap"><div class="mc-head"><h2>🧩 MICRO-CARDS v56 · ${esc(title)}</h2>
 <p><span class="mc-local">حالت محلی · Local Mode — Supabase هنوز وصل نیست</span></p>
 <label>کمک فارسی / Scaffolding: <b id="mcLvl">L${S.level}</b></label>
 <input class="mc-slider" type="range" min="1" max="3" step="1" value="${S.level}" oninput="microLevel(this.value)" aria-label="Scaffolding Level">
@@ -102,8 +103,7 @@ function deBlock(text){ // L2: tap words
  const html=text.split(/(\s+)/).map(w=>{const k=norm(w);return DICT[k]?`<button type="button" class="mc-word" onclick="microWord('${k}')">${esc(w)}</button>`:esc(w);}).join("");
  return `<div class="mc-de" dir="ltr">${html}</div>${V.pop?`<div class="mc-pop" dir="rtl">${esc(V.pop)}</div>`:""}`;}
 window.microWord=k=>{V.pop=k+" = "+(DICT[k]||"");microRender();};
-function faBlock(text){if(S.level===3)return "";if(S.level===1||V.showFa)return `<div class="mc-fa" dir="rtl">${esc(text)}</div>`;
- return `<button class="mc-btn ghost" onclick="microToggleFa()">کمک فارسی</button>`;}
+function faBlock(text){return `<div class="mc-fa" dir="rtl"><b>ترجمه ساده:</b> ${esc(text)}</div>`;}
 window.microToggleFa=()=>{V.showFa=!V.showFa;microRender();};
 function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="de-DE";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 window.microSpeak=()=>{const x=q();speak(V.step===0?SCENARIO.de:x.promptDe);};
@@ -118,7 +118,7 @@ function microHome(){
  <button class="mc-btn ${V.mode==="EXAM"?"":"ghost"}" onclick="microMode('EXAM')">⏱ آزمون Exam</button></div></div>`+
  QUESTIONS.map(x=>{const inc=x.status==="INCOMPLETE_SOURCE";
   if(V.mode==="EXAM"&&inc)return `<div class="mc-q"><b>Aufgabe ${x.num}</b> · ${x.points} Punkte <span class="mc-badge warn">In Vorbereitung — در آزمون نیست</span></div>`;
-  return `<button class="mc-q" onclick="microOpen('${x.id}')"><b>Aufgabe ${x.num}</b> · ${esc(x.op)} · ${x.points} Punkte ${inc?'<span class="mc-badge warn">In Vorbereitung · منبع ناقص</span>':'<span class="mc-badge">COMPLETE</span>'}<br><span dir="ltr">${esc(x.promptDe)}</span>${S.level<3?`<br>${esc(x.promptFa)}`:""}</button>`;}).join("")+
+  return `<button class="mc-q" onclick="microOpen('${x.id}')"><b>Aufgabe ${x.num}</b> · ${esc(x.op)} · ${x.points} Punkte ${inc?'<span class="mc-badge warn">In Vorbereitung · منبع ناقص</span>':'<span class="mc-badge">COMPLETE</span>'}<br><span dir="ltr">${esc(x.promptDe)}</span><br><small class="fa-under" dir="rtl" lang="fa">${esc(x.promptFa)}</small></button>`;}).join("")+
  `</div>`;
 }
 window.microMode=m=>{V.mode=m;microHome();};
@@ -132,18 +132,18 @@ function microRender(){if(!V.qid)return microHome();const x=q();const inc=x.stat
   <div class="mc-step" style="margin-top:14px">سؤال / Aufgabe ${x.num} · ${esc(x.op)}</div>${deBlock(x.promptDe)}${faBlock(x.promptFa)}
   ${inc?`<p><span class="mc-badge warn">In Vorbereitung — منبع ناقص؛ فقط یادگیری، بدون آزمون و بدون نمره</span></p>`:""}</div>`+nav(null,inc?null:1);}
  else if(V.step===1){h+=`<div class="mc-card"><div class="mc-step">۲ از ۵ · کلمات کلیدی (حداکثر ۵)</div>`+
-  x.vocab.slice(0,5).map(v=>`<div class="mc-vocab"><b dir="ltr">${esc(v.term)}</b><div class="mc-de" dir="ltr">${esc(v.defDe)}<br><i>${esc(v.ex)}</i></div>${S.level<3?`<div class="mc-fa" dir="rtl">${esc(v.fa)}</div>`:""}</div>`).join("")+`</div>`+nav(0,2);}
+  x.vocab.slice(0,5).map(v=>`<div class="mc-vocab"><b dir="ltr">${esc(v.term)}</b><div class="mc-de" dir="ltr">${esc(v.defDe)}<br><i>${esc(v.ex)}</i></div><div class="mc-fa" dir="rtl">${esc(v.fa)}</div></div>`).join("")+`</div>`+nav(0,2);}
  else if(V.step===2){const b=x.lab.builder,c=x.lab.cloze;
   h+=`<div class="mc-card"><div class="mc-step">۳ از ۵ · آزمایشگاه زبان / Language Lab</div>
-  <p>جمله را با لمس بلوک‌ها بساز:</p><div class="mc-built" dir="ltr">${esc(V.built.join(" "))||"…"}</div>
+  <p>جمله را با لمس بلوک‌ها بساز:</p><div class="mc-de" dir="ltr">${esc(b.target)}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(LAB_FA[x.id].builderFa)}</small></div><div class="mc-built" dir="ltr">${esc(V.built.join(" "))||"…"}</div>
   <div class="mc-blocks">${b.blocks.map((bl,i)=>`<button class="mc-block ${V.built.includes(bl)?"used":""}" ${V.built.includes(bl)?"disabled":""} onclick="microBlock(${i})">${esc(bl)}</button>`).join("")}</div>
   <button class="mc-btn ghost" onclick="microBlockReset()">از اول</button>
   <p id="mcBuildMsg">${V.built.join(" ")===b.target?"✅ درست شد!":""}</p>
-  <hr><p>جای خالی را پر کن:</p><div class="mc-de" dir="ltr">${esc(c.text)}</div>
-  <div class="mc-blocks">${c.options.map(o=>`<button class="mc-block ${V.cloze.includes(o)?"used":""}" onclick="microCloze('${esc(o)}')">${esc(o)}</button>`).join("")}</div>
+  <hr><p>جای خالی را پر کن:</p><div class="mc-de" dir="ltr">${esc(c.text)}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(LAB_FA[x.id].clozeFa)}</small></div>
+  <div class="mc-blocks">${c.options.map(o=>`<button class="mc-block ${V.cloze.includes(o)?"used":""}" onclick="microCloze('${esc(o)}')"><span dir="ltr">${esc(o)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(LAB_FA[x.id].optFa[o]||"")}</small></button>`).join("")}</div>
   <p>${V.cloze.length?esc(V.cloze.join(" / "))+(JSON.stringify(V.cloze)===JSON.stringify(c.missing)?" ✅":""):""}</p></div>`+nav(1,3,"نوشتن پاسخ ➡");}
  else if(V.step===3){h+=`<div class="mc-card"><div class="mc-step">۴ از ۵ · پاسخ تو به آلمانی</div>
-  <div class="mc-de" dir="ltr">${esc(x.promptDe)}</div>${S.level<3?faBlock(x.promptFa):""}
+  <div class="mc-de" dir="ltr">${esc(x.promptDe)}</div>${faBlock(x.promptFa)}
   <p>⏱ <span class="mc-timer" id="mcTimer">${fmt(V.left)}</span> · ${x.points} Punkte · اول خودت بنویس، مدل بعد از تحویل.</p>
   <textarea class="mc-answer" id="mcAnswer" dir="ltr" lang="de" placeholder="Schreiben Sie hier auf Deutsch …"></textarea>
   <div class="mc-actions"><button class="mc-btn ghost" onclick="microVoice()">🎤 گفتن آلمانی</button>
@@ -153,9 +153,9 @@ function microRender(){if(!V.qid)return microHome();const x=q();const inc=x.stat
   <div class="mc-score"><div>محتوا / Inhalt<b>${r.total} / ${x.points}</b></div><div>زبان آلمانی / Sprache<b>${r.language} / 100</b></div></div>
   ${r.criteria.map(c=>`<div class="mc-crit"><span class="${c.status==="MET"?"mc-met":c.status==="PARTIAL"?"mc-part":c.status==="CONTRADICTED"?"mc-contra":"mc-miss"}">${c.status}</span> <b dir="ltr">${esc(c.de)}</b> — ${c.points}/${c.max}<br><span dir="rtl">${esc(c.fa)} · ${esc(c.reason)}</span></div>`).join("")}
   <p dir="rtl">${esc(r.feedbackFa)}</p>
-  <h3>پاسخ ساده</h3><div class="mc-de" dir="ltr">${esc(x.beginner)}</div>
-  <h3>پاسخ امتحانی</h3><div class="mc-de" dir="ltr">${esc(x.exam)}</div>
-  <h3>پاسخ حرفه‌ای</h3><div class="mc-de" dir="ltr">${esc(x.pro)}</div>
+  <h3>پاسخ ساده</h3><div class="mc-de" dir="ltr">${esc(x.beginner)}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(x.promptFa)} پاسخ مدل همین نکته‌ها را به آلمانی ساده می‌گوید.</small></div>
+  <h3>پاسخ امتحانی</h3><div class="mc-de" dir="ltr">${esc(x.exam)}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> همان پاسخ، کامل‌تر و با جمله‌های امتحانی؛ معیارهای فارسی بالا را با آن مقایسه کن.</small></div>
+  <h3>پاسخ حرفه‌ای</h3><div class="mc-de" dir="ltr">${esc(x.pro)}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> همان پاسخ در سطح حرفه‌ای؛ معنی‌اش همان معیارهای فارسی بالاست.</small></div>
   <p><span class="mc-local">معیارهای جاافتاده در مرور FSRS محلی ذخیره شدند</span></p></div>
   <div class="mc-actions"><button class="mc-btn ghost" onclick="microHome()">فهرست سؤال‌ها</button><button class="mc-btn" onclick="microOpen('${x.id}')">دوباره تمرین</button></div>`;}
  wrap().innerHTML=h+"</div>";
@@ -216,5 +216,5 @@ window.microSubmit=()=>{const x=q();const ta=document.getElementById("mcAnswer")
  scheduleFSRS(x,r);save();V.step=4;microRender();window.scrollTo(0,0);};
 window.microHome=microHome;window.microRender=microRender;
 window.openMicro=function(){if(typeof openGame==="function")openGame();microHome();};
-window.MICRO_QUESTIONS=QUESTIONS;window.microGrade=grade;
+window.MICRO_QUESTIONS=QUESTIONS;window.MICRO_LAB_FA=LAB_FA;window.MICRO_SCENARIO=SCENARIO;window.microGrade=grade;
 })();

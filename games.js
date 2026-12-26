@@ -1,5 +1,5 @@
 "use strict";
-/* Mini-Games v50 — gamification, local XP anti-repeat, in-game ranks only.
+/* Mini-Games v56 — gamification, local XP anti-repeat, in-game ranks only.
    4 games: Term Match, Legal Swipe (with DEPENDS), Case Cloze, Sequence.
    Daily 7-minute mission, streak + freeze, thumb-zone bottom actions. */
 (function(){
@@ -19,18 +19,21 @@ function touchStreak(){const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Eu
 function award(id,xp){touchStreak();if(S.done[id])return 0;S.done[id]=true;S.xp+=xp;save();return xp;}
 const MATCH=[["Eigenschutz","حفاظت از خود"],["Deeskalation","تنش‌زدایی"],["Hausrecht","حق صاحب مکان"],["Panikstarre","انجماد وحشت"],["Betriebsrat","شورای کارکنان"],["Risikoanalyse","تحلیل ریسک"]];
 const SWIPE=[
-{id:"sw1",q:"Tasche mit Gewalt öffnen, wenn Kontrolle verweigert wird?",a:"UNZULÄSSIG",fa:"نه؛ فقط رضایت داوطلبانه یا پلیس. Hausrecht یعنی منع ورود."},
-{id:"sw2",q:"Beleidigung allein erlaubt einen Schlag als Notwehr?",a:"UNZULÄSSIG",fa:"نه؛ §32 حمله فعلی می‌خواهد، توهین به‌تنهایی نه."},
-{id:"sw3",q:"Dieb flieht, Identität unbekannt: vorläufig festnehmen?",a:"ZULÄSSIG",fa:"بله، §127 با شرایط و پلیس فوری."},
-{id:"sw4",q:"Ausweis gezeigt: §127 immer ausgeschlossen?",a:"SACHVERHALT_UNKLAR",fa:"بستگی دارد؛ کارت فقط دلیل هویت را حذف می‌کند، خطر فرار باقی می‌ماند."},
-{id:"sw5",q:"Notausgangsschild abdecken, wenn Ausgang blockiert ist?",a:"SACHVERHALT_UNKLAR",fa:"فقط با مسیر جایگزین تأییدشده و مجوز؛ خودسرانه هرگز."},
-{id:"sw6",q:"EMA-Alarm: allein in das dunkle Lager gehen?",a:"UNZULÄSSIG",fa:"نه؛ NSL، Alarmplan و Eigenschutz."}];
+{id:"sw1",q:"Tasche mit Gewalt öffnen, wenn Kontrolle verweigert wird?",qFa:"آیا وقتی بازرسی رد می‌شود، کیف را با زور باز کنیم؟",a:"UNZULÄSSIG",fa:"نه؛ فقط رضایت داوطلبانه یا پلیس. Hausrecht یعنی منع ورود."},
+{id:"sw2",q:"Beleidigung allein erlaubt einen Schlag als Notwehr?",qFa:"آیا توهین به‌تنهایی اجازه می‌دهد به‌عنوان دفاع مشروع بزنیم؟",a:"UNZULÄSSIG",fa:"نه؛ §32 حمله فعلی می‌خواهد، توهین به‌تنهایی نه."},
+{id:"sw3",q:"Dieb flieht, Identität unbekannt: vorläufig festnehmen?",qFa:"سارق فرار می‌کند و هویتش معلوم نیست؛ بازداشت موقت کنیم؟",a:"ZULÄSSIG",fa:"بله، §127 با شرایط و پلیس فوری."},
+{id:"sw4",q:"Ausweis gezeigt: §127 immer ausgeschlossen?",qFa:"کارت شناسایی نشان داده شد؛ آیا ماده ۱۲۷ همیشه منتفی است؟",a:"SACHVERHALT_UNKLAR",fa:"بستگی دارد؛ کارت فقط دلیل هویت را حذف می‌کند، خطر فرار باقی می‌ماند."},
+{id:"sw5",q:"Notausgangsschild abdecken, wenn Ausgang blockiert ist?",qFa:"وقتی خروجی مسدود است، تابلوی خروجی اضطراری را بپوشانیم؟",a:"SACHVERHALT_UNKLAR",fa:"فقط با مسیر جایگزین تأییدشده و مجوز؛ خودسرانه هرگز."},
+{id:"sw6",q:"EMA-Alarm: allein in das dunkle Lager gehen?",qFa:"هشدار دزدگیر؛ تنها وارد انبار تاریک شویم؟",a:"UNZULÄSSIG",fa:"نه؛ NSL، Alarmplan و Eigenschutz."}];
 const CLOZE={text:"Ich halte ___, spreche ___ an, erkläre die ___ und dokumentiere den ___.",
- options:["Abstand","ruhig","Gefahr","Vorfall","Musik","Gewalt"],missing:["Abstand","ruhig","Gefahr","Vorfall"]};
-const SEQ={title:"Reihenfolge Konzert-Vorfall",steps:["Eigenschutz und Abstand","Ruhig ansprechen","Gefahr erklären und Aufforderung","Unterstützung anfordern","Dokumentieren"]};
+ textFa:"فاصله نگه می‌دارم، آرام صحبت می‌کنم، خطر را توضیح می‌دهم و حادثه را ثبت می‌کنم.",
+ options:[{de:"Abstand",fa:"فاصله"},{de:"ruhig",fa:"آرام"},{de:"Gefahr",fa:"خطر"},{de:"Vorfall",fa:"حادثه"},{de:"Musik",fa:"موسیقی"},{de:"Gewalt",fa:"خشونت"}],
+ missing:["Abstand","ruhig","Gefahr","Vorfall"]};
+const SEQ={title:"Reihenfolge Konzert-Vorfall",titleFa:"ترتیب اقدام در حادثه کنسرت",
+ steps:[{de:"Eigenschutz und Abstand",fa:"حفاظت از خود و فاصله"},{de:"Ruhig ansprechen",fa:"آرام صحبت کردن"},{de:"Gefahr erklären und Aufforderung",fa:"توضیح خطر و درخواست روشن"},{de:"Unterstützung anfordern",fa:"درخواست کمک"},{de:"Dokumentieren",fa:"ثبت و گزارش کردن"}]};
 let V={view:"home",matchSel:null,matchDone:new Set(),swipe:0,cloze:[],seq:[],dailyEnd:0};
 const wrap=()=>document.getElementById("gameWrap");
-function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🎲 IHKPuzzleArcade v50 · ${esc(t)}</h2>
+function head(t){return `<div class="mc-wrap"><div class="mc-head"><h2>🎲 IHKPuzzleArcade v56 · ${esc(t)}</h2>
 <p>⭐ XP ${S.xp} · رتبه درون‌بازی: <b dir="ltr">${esc(rank())}</b> (رسمی نیست) · 🔥 زنجیره ${S.streak} روز · 🧊 انجماد ${S.freezes}</p></div>`;}
 function home(){V.view="home";wrap().innerHTML=head("بازی‌های کوچک")+
 `<div class="mc-card"><button class="mc-btn" onclick="gameDaily()">⏱ مأموریت روزانه ۷ دقیقه‌ای</button> <button class="mc-btn" onclick="gameModes()">🂡 حالت‌ها: حکم/تخته/مدرک</button> <button class="mc-btn" onclick="gameSimple()">🧩 ۱۰ پازل ساده کنسرت/آتش/ایمنی کار</button>
@@ -48,7 +51,7 @@ function render(){let h=head(V.view);
   if(!s)h+=`<div class="mc-card">✅ تمام شد +${award("swipe1",40)} XP</div>`;
   else h+=`<div class="arcade-table"><div class="arcade-top"><span>⭐ ${S.xp} XP</span><span>🏆 ${esc(rank())}</span><span>🔥 ${S.streak} Tage</span></div>
    <div class="arcade-felt"><span class="arcade-deck">IHK ✓</span>
-   <div class="arcade-scenario" dir="ltr"><span class="tag">IHK Prüfungsfallen</span>${esc(s.q)}</div>
+   <div class="arcade-scenario" dir="ltr"><span class="tag">IHK Prüfungsfallen · دام‌های امتحان</span>${esc(s.q)}<small class="arcade-qfa" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(s.qFa)}</small></div>
    <p class="arcade-fa" dir="rtl">کدام کارت درست است؟ فارسی همیشه اینجاست.</p>
    <div class="arcade-cards">
    <button class="arcade-card ok" onclick="swipeAns('ZULÄSSIG')">✅ Zulässig<small>مجاز</small></button>
@@ -60,17 +63,18 @@ function render(){let h=head(V.view);
    <button class="arcade-next" onclick="swipeNext()">Weiter ➡</button></div>
    </div></div>`;}
  else if(V.view==="cloze"){const i=V.cloze.length;const done=i>=CLOZE.missing.length;
-  const opts=done?[]:[CLOZE.missing[i],"Musik","Gewalt"].sort();
+  const optDe=done?[]:[CLOZE.missing[i],"Musik","Gewalt"].sort();
+  const opts=optDe.map(d=>CLOZE.options.find(o=>o.de===d));
   h+=`<div class="mc-card"><p dir="rtl">مثال روزمره: نگهبان آرام صحبت می‌کند و فاصله می‌گیرد. حالا یک جای خالی، فقط ۳ گزینه:</p>
-  <div class="mc-de" dir="ltr">${esc(CLOZE.text)}</div>
+  <div class="mc-de" dir="ltr">${esc(CLOZE.text)}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(CLOZE.textFa)}</small></div>
   <p dir="ltr">${esc(V.cloze.join(" / "))}</p>
-  <div class="mc-blocks">${opts.map(o=>`<button class="mc-block" onclick="clozePick('${o}')">${esc(o)}</button>`).join("")}</div>
+  <div class="mc-blocks">${opts.map(o=>`<button class="mc-block" onclick="clozePick('${o.de}')"><span dir="ltr">${esc(o.de)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(o.fa)}</small></button>`).join("")}</div>
   <p>${done?"✅ +"+award("cloze1",25)+" XP":"اشتباه جریمه ندارد؛ دوباره تلاش کن."}</p></div>`;}
  else if(V.view==="seq"){const shuffled=[SEQ.steps[2],SEQ.steps[0],SEQ.steps[4],SEQ.steps[1],SEQ.steps[3]];
-  h+=`<div class="mc-card"><p dir="rtl">به ترتیب درست بزن:</p>
-  ${shuffled.map(s=>`<button class="mc-q" dir="ltr" ${V.seq.includes(s)?"disabled":""} onclick="seqPick('${esc(s)}')">${esc(s)}</button>`).join("")}
+  h+=`<div class="mc-card"><div class="mc-de" dir="ltr">${esc(SEQ.title)}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(SEQ.titleFa)}</small></div><p dir="rtl">به ترتیب درست بزن:</p>
+  ${shuffled.map(s=>`<button class="mc-q" ${V.seq.includes(s.de)?"disabled":""} onclick="seqPick('${esc(s.de)}')"><span dir="ltr">${esc(s.de)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(s.fa)}</small></button>`).join("")}
   <p dir="ltr">${V.seq.map((s,i)=>(i+1)+". "+esc(s)).join("<br>")}</p>
-  <p>${JSON.stringify(V.seq)===JSON.stringify(SEQ.steps)?"✅ +"+award("seq1",25)+" XP":""}</p></div>`;}
+  <p>${JSON.stringify(V.seq)===JSON.stringify(SEQ.steps.map(x=>x.de))?"✅ +"+award("seq1",25)+" XP":""}</p></div>`;}
  h+=`<div class="mc-actions"><button class="mc-btn ghost" onclick="gamesHome()">🎲 بازی‌ها</button></div></div>`;
  wrap().innerHTML=h;}
 window.matchDe=i=>{V.matchSel=i;};
@@ -83,24 +87,24 @@ window.clozePick=o=>{if(o===CLOZE.missing[V.cloze.length])V.cloze.push(o);render
 window.seqPick=s=>{if(!V.seq.includes(s))V.seq.push(s);render();};
 
 const SIMPLE=[
-{id:"p1",env:"Konzert",q:"Besucher klettert über die Absperrung. Was zuerst?",o:["Abstand und ruhig ansprechen","Am Bein ziehen","Wegschauen"],a:0,fa:"اول فاصله و صحبت آرام."},
-{id:"p2",env:"Konzert",q:"Rauch auf der Bühne. Was machst du?",o:["Ruhe bewahren, Durchsage, Ausgänge frei","Alle durch eine Tür drängen","Musik lauter"],a:0,fa:"آرامش، اطلاع‌رسانی، خروجی آزاد."},
-{id:"p3",env:"Feuer",q:"Kleines Feuer im Papierkorb, Rauch steigt. Zuerst?",o:["Personen warnen, 112, nur sicher löschen","Wasser auf Elektrogerät","Tür offen lassen und gehen"],a:0,fa:"هشدار، ۱۱۲، فقط اگر امن است خاموش کن."},
-{id:"p4",env:"Feuer",q:"Notausgang ist blockiert. Richtig?",o:["Freimachen, melden, dokumentieren","Schild abdecken","Ignorieren"],a:0,fa:"آزاد کن، گزارش بده، ثبت کن؛ تابلو را نپوشان."},
-{id:"p5",env:"Arbeitssicherheit",q:"Kollege ohne Helm auf der Baustelle?",o:["Freundlich stoppen und Helm geben","Foto machen und lachen","Nichts sagen"],a:0,fa:"مؤدبانه متوقف کن و کلاه بده."},
-{id:"p6",env:"Arbeitssicherheit",q:"Öl auf dem Boden, Rutschgefahr?",o:["Bereich sichern, melden, reinigen lassen","Darüber laufen","Verstecken"],a:0,fa:"محل را امن کن و گزارش بده."},
-{id:"p7",env:"Supermarkt",q:"Unbekannte Person am Regal. Sicher ein Dieb?",o:["Nein, beobachten, nichts annehmen","Ja, festhalten","Ja, Tasche durchsuchen"],a:0,fa:"نه؛ مشاهده کن، فرض نکن."},
-{id:"p8",env:"Supermarkt",q:"Dieb flieht, Identität unbekannt?",o:["§127 prüfen, Polizei rufen","Stundenlang einsperren","Bestrafen"],a:0,fa:"شرایط §127 و پلیس فوری."},
-{id:"p9",env:"Konzert",q:"Person ist bewusstlos. Erste Schritte?",o:["Eigenschutz, ansprechen, 112, Atmung prüfen","Wasser ins Gesicht","Allein lassen"],a:0,fa:"حفاظت خود، صدا کردن، ۱۱۲، تنفس."},
-{id:"p10",env:"Feuer",q:"Brandmelder ohne Feuer gedrückt?",o:["Ernst nehmen, prüfen, melden","Alarm ignorieren","Melder zerstören"],a:0,fa:"جدی بگیر، بررسی و گزارش کن."}];
+{id:"p1",env:"Konzert",envFa:"کنسرت",q:"Besucher klettert über die Absperrung. Was zuerst?",qFa:"تماشاگر از نرده بالا می‌رود. اول چه کار می‌کنی؟",o:["Abstand und ruhig ansprechen","Am Bein ziehen","Wegschauen"],oFa:["فاصله بگیر و آرام صحبت کن","پایش را بکش","نگاه نکن"],a:0,fa:"اول فاصله و صحبت آرام."},
+{id:"p2",env:"Konzert",envFa:"کنسرت",q:"Rauch auf der Bühne. Was machst du?",qFa:"روی صحنه دود است. چه می‌کنی؟",o:["Ruhe bewahren, Durchsage, Ausgänge frei","Alle durch eine Tür drängen","Musik lauter"],oFa:["آرامش، اطلاع‌رسانی، خروجی‌ها آزاد","همه را از یک در هل بده","موسیقی را بلندتر کن"],a:0,fa:"آرامش، اطلاع‌رسانی، خروجی آزاد."},
+{id:"p3",env:"Feuer",envFa:"آتش",q:"Kleines Feuer im Papierkorb, Rauch steigt. Zuerst?",qFa:"آتش کوچک در سطل زباله و دود بالا می‌رود. اول؟",o:["Personen warnen, 112, nur sicher löschen","Wasser auf Elektrogerät","Tür offen lassen und gehen"],oFa:["به مردم هشدار بده، ۱۱۲، فقط اگر امن است خاموش کن","روی وسیله برقی آب بریز","در را باز بگذار و برو"],a:0,fa:"هشدار، ۱۱۲، فقط اگر امن است خاموش کن."},
+{id:"p4",env:"Feuer",envFa:"آتش",q:"Notausgang ist blockiert. Richtig?",qFa:"خروجی اضطراری مسدود است. درست چیست؟",o:["Freimachen, melden, dokumentieren","Schild abdecken","Ignorieren"],oFa:["آزاد کن، گزارش بده، ثبت کن","تابلو را بپوشان","نادیده بگیر"],a:0,fa:"آزاد کن، گزارش بده، ثبت کن؛ تابلو را نپوشان."},
+{id:"p5",env:"Arbeitssicherheit",envFa:"ایمنی کار",q:"Kollege ohne Helm auf der Baustelle?",qFa:"همکار در کارگاه کلاه ایمنی ندارد؟",o:["Freundlich stoppen und Helm geben","Foto machen und lachen","Nichts sagen"],oFa:["مؤدبانه متوقف کن و کلاه بده","عکس بگیر و بخند","چیزی نگو"],a:0,fa:"مؤدبانه متوقف کن و کلاه بده."},
+{id:"p6",env:"Arbeitssicherheit",envFa:"ایمنی کار",q:"Öl auf dem Boden, Rutschgefahr?",qFa:"روغن روی زمین و خطر لغزش؟",o:["Bereich sichern, melden, reinigen lassen","Darüber laufen","Verstecken"],oFa:["محل را امن کن، گزارش بده، بگذار تمیز کنند","از رویش رد شو","پنهانش کن"],a:0,fa:"محل را امن کن و گزارش بده."},
+{id:"p7",env:"Supermarkt",envFa:"سوپرمارکت",q:"Unbekannte Person am Regal. Sicher ein Dieb?",qFa:"شخص ناشناس کنار قفسه است. حتماً سارق است؟",o:["Nein, beobachten, nichts annehmen","Ja, festhalten","Ja, Tasche durchsuchen"],oFa:["نه؛ مشاهده کن و چیزی فرض نکن","بله، نگهش دار","بله، کیفش را بازرسی کن"],a:0,fa:"نه؛ مشاهده کن، فرض نکن."},
+{id:"p8",env:"Supermarkt",envFa:"سوپرمارکت",q:"Dieb flieht, Identität unbekannt?",qFa:"سارق فرار می‌کند و هویتش معلوم نیست؟",o:["§127 prüfen, Polizei rufen","Stundenlang einsperren","Bestrafen"],oFa:["شرایط ماده ۱۲۷ را بررسی کن و پلیس را خبر کن","ساعت‌ها حبسش کن","مجازاتش کن"],a:0,fa:"شرایط §127 و پلیس فوری."},
+{id:"p9",env:"Konzert",envFa:"کنسرت",q:"Person ist bewusstlos. Erste Schritte?",qFa:"شخص بیهوش است. قدم‌های اول؟",o:["Eigenschutz, ansprechen, 112, Atmung prüfen","Wasser ins Gesicht","Allein lassen"],oFa:["حفاظت از خود، صدا کردن، ۱۱۲، بررسی تنفس","آب به صورتش بزن","تنهایش بگذار"],a:0,fa:"حفاظت خود، صدا کردن، ۱۱۲، تنفس."},
+{id:"p10",env:"Feuer",envFa:"آتش",q:"Brandmelder ohne Feuer gedrückt?",qFa:"دکمه اعلام حریق بدون آتش زده شده؟",o:["Ernst nehmen, prüfen, melden","Alarm ignorieren","Melder zerstören"],oFa:["جدی بگیر، بررسی کن، گزارش بده","هشدار را نادیده بگیر","دکمه را خراب کن"],a:0,fa:"جدی بگیر، بررسی و گزارش کن."}];
 let SP={i:0};
 window.gameSimple=()=>{SP.i=0;simpleRender();};
 function simpleRender(){const x=SIMPLE[SP.i];
  if(!x){wrap().innerHTML=head("پازل‌های ساده")+`<div class="mc-card">✅ هر ۱۰ پازل تمام شد +${award("simple10",50)} XP</div><div class="mc-actions"><button class="mc-btn" onclick="gamesHome()">بازی‌ها</button></div></div>`;return;}
- wrap().innerHTML=head("پازل ساده "+(SP.i+1)+"/10 · "+x.env)+`<div class="mc-card">
+ wrap().innerHTML=head("پازل ساده "+(SP.i+1)+"/10 · "+x.env+" · "+x.envFa)+`<div class="mc-card">
  <p dir="rtl">مثال روزمره، آلمانی کوتاه، فارسی همیشه هست. اشتباه جریمه ندارد.</p>
- <div class="mc-de" dir="ltr">${esc(x.q)}</div>
- ${x.o.map((o,i)=>`<button class="mc-q" dir="ltr" onclick="simpleAns(${i})">${i+1}. ${esc(o)}</button>`).join("")}
+ <div class="mc-de" dir="ltr">${esc(x.q)}<small class="fa-under" dir="rtl" lang="fa"><b>ترجمه ساده:</b> ${esc(x.qFa)}</small></div>
+ ${x.o.map((o,i)=>`<button class="mc-q" onclick="simpleAns(${i})"><span dir="ltr">${i+1}. ${esc(o)}</span><small class="fa-under" dir="rtl" lang="fa">${esc(x.oFa[i])}</small></button>`).join("")}
  <p id="simpleMsg"></p></div>
  <div class="mc-actions"><button class="mc-btn ghost" onclick="gamesHome()">بازی‌ها</button></div></div>`;}
 window.simpleAns=i=>{const x=SIMPLE[SP.i];const ok=i===x.a;
@@ -125,7 +129,7 @@ window.gameProgress=()=>{const pct=Math.min(100,Math.round(S.xp/900*100));
  <p dir="rtl">رتبه فعلی: ${esc(rank())} — مدرک رسمی نیست.</p></div>
  <div class="mc-actions"><button class="mc-btn" onclick="gamesHome()">بازی‌ها</button></div></div>`;};
 window.gameEvidence=()=>{wrap().innerHTML=head("کارت مدرک")+`<div class="arcade-table"><div class="arcade-felt">
- <div class="arcade-scenario" dir="ltr"><span class="tag">Evidence</span>Nach einem Diebstahl: Welche Karte sichert Beweise richtig?</div>
+ <div class="arcade-scenario" dir="ltr"><span class="tag">Evidence</span>Nach einem Diebstahl: Welche Karte sichert Beweise richtig?<small class="arcade-qfa" dir="rtl" lang="fa"><b>ترجمه ساده:</b> بعد از سرقت، کدام کارت مدرک‌ها را درست حفظ می‌کند؟</small></div>
  <div class="arcade-cards">
  <button class="arcade-card ok" onclick="evidenceAns(true)">🎥 Video sichern<small>ویدیو را حفظ کن</small></button>
  <button class="arcade-card no" onclick="evidenceAns(false)">🧹 Spuren wegwischen<small>ردها را پاک کن</small></button>
@@ -136,5 +140,5 @@ window.evidenceAns=ok=>{document.getElementById("evMsg").textContent=ok?"✅ د�
 
 window.gamesHome=home;
 window.openGames=function(){if(typeof openGame==="function")openGame();home();};
-window.GAME_RANK=rank;window.GAME_STATE=()=>S;
+window.PUZZLE_DATA={MATCH,SWIPE,CLOZE,SEQ,SIMPLE};window.GAME_RANK=rank;window.GAME_STATE=()=>S;
 })();

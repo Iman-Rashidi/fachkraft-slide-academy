@@ -10,9 +10,11 @@
 .arcade-card small{display:block;font-weight:600;font-size:.9rem;margin-top:6px}
 .arcade-card.ok{border-color:#1e9e4a;color:#0d6e31}.arcade-card.no{border-color:#d43a2f;color:#a51f16}.arcade-card.unk{border-color:#1450a0;color:#0d3f7d}
 .arcade-card:active{transform:scale(.98)}
-.arcade-thumb{position:sticky;bottom:0;display:flex;gap:8px;background:rgba(20,12,4,.95);padding:10px;border-radius:16px;margin-top:12px}
+.arcade-thumb{position:static;display:flex;gap:8px;background:rgba(20,12,4,.95);padding:10px;border-radius:16px;margin-top:12px}
 .arcade-thumb button{flex:1;min-height:56px;border-radius:14px;border:none;font-size:1rem;font-weight:800;cursor:pointer}
 .arcade-hint{background:#ffd75e;color:#1c1c1c}.arcade-next{background:#1450a0;color:#fff}.arcade-vocab{background:#1c2430;color:#fff}
 .arcade-fa{color:#fff;line-height:1.9;font-size:1.05rem}
 @media(max-width:480px){.arcade-cards{gap:7px}.arcade-card{min-height:132px;font-size:.98rem;padding:10px 5px}.arcade-scenario{font-size:1.05rem}}
 @media(prefers-reduced-motion:reduce){.arcade-card:active{transform:none}*{animation:none!important;transition:none!important}}
+
+.arcade-qfa{display:block;direction:rtl;text-align:right;line-height:1.9;margin-top:8px;color:#5a3d00}
