@@ -63,7 +63,7 @@ function renderModules(){
   <button class="act" onclick="installApp()">${t("نصب اپ شماره ۲","App Nr. 2 installieren")}</button>
   <p class="sub">${t("اگر دکمه نصب نیامد: کروم ⋮ ← نصب برنامه؛ آیفون Safari ← اشتراک‌گذاری ← افزودن به صفحه اصلی.","Falls kein Installationsdialog: Chrome ⋮ → App installieren; iPhone Safari → Teilen → Zum Home-Bildschirm.")}</p></div>
   <div class="card game-card"><b>${t("🎮 بازی Umgang mit Menschen · Deeskalation","🎮 Umgang mit Menschen · Deeskalation-Spiel")}</b>
-  <p>${t("۵ مرحله امتحانی: ورودی بدون کارت، فرد مست، مدل چهار گوش، وحشت جمعی و تفاوت فرهنگی. نوار تنش را زیر ۲۰٪ بیاور؛ Herr Weber هر انتخاب را تحلیل می‌کند و پاسخ مدل امتحان می‌دهد.","5 Prüfungslevel: Einlass, Alkohol, 4-Ohren-Modell, Massenpanik, interkulturell. Spannung unter 20 % bringen; Herr Weber analysiert jede Entscheidung mit Modellantwort.")}</p>
+  <p>${t("۱۵ مرحله امتحانی: Umgang mit Menschen و پرونده‌های مارکوس، کوین، تیمو، لنا، دکتر آرنولد، سوفیا، لوکاس، ویکتور، هانا و دنیس. نوار تنش را زیر ۲۰٪ بیاور؛ Herr Weber هر انتخاب را تحلیل می‌کند و در پایان نوشتن آلمانی با نمره و پاسخ مدل TOP می‌گیری.","15 Prüfungslevel: Umgang mit Menschen plus Marcus, Kevin, Timo, Lena, Dr. Arnold, Sophia, Lukas, Viktor, Hannah und Dennis. Spannung unter 20 % bringen; Herr Weber analysiert jede Entscheidung, danach deutsches Schreiben mit Punkten und TOP-Modellantwort.")}</p>
   <button class="act" onclick="openGame()">${t("شروع بازی آرام‌سازی","Deeskalation-Spiel starten")}</button></div>`+
   MODULES.map((m,i)=>{
     const done=state.done.includes(m.id), un=moduleUnlocked(i), started=(state.max[m.id]||0)>0;

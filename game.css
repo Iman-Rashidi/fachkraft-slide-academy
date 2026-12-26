@@ -44,3 +44,19 @@
 .wchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wchip{border-radius:999px;padding:6px 10px;font-size:13px;border:1px solid #555}
 .wchip.ok{background:#10240f;color:#8dff9a;border-color:#39d353}.wchip.miss{background:#2a0f0f;color:#ffb3b3;border-color:#ff5252}
 .compare{display:grid;gap:8px}@media(min-width:640px){.compare{grid-template-columns:1fr 1fr}}
+
+/* v15 team, skills, flashcards */
+.skillbox{background:#171717;border:1px solid #d4af37;border-radius:14px;padding:10px;margin:10px 0}
+.skillrow{display:grid;grid-template-columns:118px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.skillbar{height:16px;background:#2a2a2a;border:1px solid #555;border-radius:999px;overflow:hidden}
+.skillbar div{height:100%;border-radius:999px;transition:width .6s}
+.teamgrid{display:grid;gap:8px;margin:10px 0}@media(min-width:640px){.teamgrid{grid-template-columns:1fr 1fr}}
+.teamcard{background:#1c1c22;border:1px solid #555;border-radius:14px;padding:12px;line-height:1.6}
+.teamcard b{color:#ffd54a}.teamcard p{margin:6px 0 0;color:#e8e0c8}
+.teamava{font-size:34px;line-height:1}
+.consult{background:linear-gradient(135deg,#141005,#241b05);border:2px solid #d4af37;border-radius:16px;padding:12px;margin:10px 0}
+.flashcard{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;min-height:300px;padding:22px;border-radius:20px;border:2px solid #d4af37;background:linear-gradient(145deg,#1c1c22,#2a2005);color:#fff;font-size:17px;line-height:1.7;cursor:pointer}
+.flashcard.flip{background:linear-gradient(145deg,#10240f,#1c1c22)}
+.flashletter{font-size:44px;font-weight:900;color:#ffd54a}
+.flashde{direction:ltr;text-align:center;font-weight:700}
+.flashfa{direction:rtl;color:#8dff9a;font-weight:700}
