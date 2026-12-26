@@ -1,9 +1,9 @@
 "use strict";
-/* v95 Macro Writing + Incident Report Registration.
+/* v96 Macro Writing + Incident Report Registration.
    Persian/German templates, 5W, Sachverhalt, Maßnahmen, police handover,
    saved reports, quality checklist and XP/game-money reward. */
 (function(){
-var KEY="ihk-incident-reports-v95";
+var KEY="ihk-incident-reports-v96";
 var TEMPLATES=[
  {id:"theft127",icon:"🛑",fa:"سرقت تازه و بازداشت موقت §127",de:"Frischer Diebstahl und vorläufige Festnahme §127 StPO",domain:"recht",
   sach:"Am [Datum] um [Uhrzeit] beobachtete ich im [Ort], wie eine männliche Person eine Ware an sich nahm und den Kassenbereich ohne zu bezahlen verließ. Die Person flüchtete in Richtung Ausgang.",
@@ -157,7 +157,7 @@ if(typeof document==="undefined"){
  return;
 }
 var S={reports:[],rewardDay:"",rewarded:{},draft:blank(),msg:"",policeScene:false};
-try{var saved=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("ihk-incident-reports-v95")||"null");if(saved&&Array.isArray(saved.reports))S=saved;}catch(e){}
+try{var saved=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("ihk-incident-reports-v96")||"null");if(saved&&Array.isArray(saved.reports))S=saved;}catch(e){}
 if(!S.draft)S.draft=blank(); if(!S.rewarded)S.rewarded={};
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
  try{if(window.UnifiedSave)UnifiedSave.snapshot(false);}catch(e){}}
@@ -184,7 +184,7 @@ function render(){
  }).join("")||'<p>هنوز گزارشی ثبت نشده است. · Noch kein Bericht gespeichert.</p>';
  document.getElementById("incidentReport").innerHTML=
  '<div class="rep-back"><div class="rep-box" dir="rtl" role="dialog" aria-label="ماکرونویسی و ثبت گزارش">'+
- '<div class="rep-top"><b>🧾 ماکرونویسی و ثبت گزارش v95<br><small dir="ltr">Makro-Schreiben & Ereignisbericht</small></b>'+
+ '<div class="rep-top"><b>🧾 ماکرونویسی و ثبت گزارش v96<br><small dir="ltr">Makro-Schreiben & Ereignisbericht</small></b>'+
  '<button onclick="IncidentReport.close()" aria-label="بستن">✕ بستن · Zu</button></div>'+
  '<p class="rep-intro">قالب را انتخاب کن، 5W و شرح واقعه را کامل کن، جمله‌های آماده را با یک لمس وارد کن و گزارش را ثبت کن. گزارش کامل ۷۰+ امتیاز، <b>+۱۰ XP و ۲۰۰ € پول بازی</b> می‌دهد (هر قالب روزی یک بار).<br><span dir="ltr">Vorlage wählen, 5W und Sachverhalt ausfüllen, Makros einfügen und Bericht registrieren.</span></p>'+
  (S.msg?'<p class="rep-msg" role="status">'+esc(S.msg)+'</p>':"")+
