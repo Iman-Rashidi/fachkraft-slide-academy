@@ -237,3 +237,32 @@ German + Persian (colours rotate per card and never reveal the correct
 answer), Wortschatz notebook, Tipp bottom-left and Weiter bottom-right in
 the thumb zone, readable fan hand, real stored XP (no fake totals). Logic,
 v50 sections and stored XP key preserved. Cache/versioned files v52.
+
+## Update v53 — IHK NARD + Arcade choice + Iranian audio
+**Arcade choice** on home: HOKM or NARD. **IHK NARD – Das
+Einsatz-Brettspiel** (`nard.js`/`nard.css`): streamlined 12-point Persian
+backgammon, 7 white security-action checkers vs 7 black risk checkers
+(AI), bar + bear-off, two dice, doubles = 4 moves + 1 free-hint token
+(moves not replaced), legal-move highlighting, cannot land on 2+
+opponent checkers, hit sends single checker to bar, bar entry first,
+bear-off only from home points 7–12 (exact or oversize if no checker
+farther from off), max-dice-usage rule. Points map to the 5 IHK domains
+(Verhalten/Recht/WiSo/Konzept/Kundengespräch). Question bank emphasises
+crimes and paragraphs (StGB offences, BGB, StPO §127, GewO/BewachV) in
+simple German + Persian with TTS: normal move correct confirms (+10 XP,
+hint +5, free-hint token keeps +10), wrong cancels only that move (die
+spent, no penalty) with Persian explanation; hit move = legal/trap
+paragraph challenge (+15 XP); bear off all 7 wins (+20 XP). No timer.
+Dice visibly shake/spin inside a bowl (کاسه), bowl tilts, dice pour out,
+tumble and settle; generated WebAudio rattle stops at settle, optional
+vibration, reduced-motion fallback, shared mute/volume. Traditional
+Iranian music generated locally (`arcade-audio.js`: santur/setar-like
+plucked strings, soft daf, win jingle; no external/copyrighted audio,
+starts only after user tap, subtle loop). Hokm start now plays generated
+card-shuffle/deal sound + same music. Server package
+`supabase-v2-2/schema_ihk_nard.sql` (server dice/state/legal-move
+validation, private answers with server-shuffled option ids, server
+hint/XP, bot turn, idempotency) + `IHKNardBoard.tsx` (RPC only). Dev
+only, tested locally (Node logic + 300 simulated games, DOM render,
+PostgreSQL 16 full RPC game to a win), not executed in production.
+Cache/versioned files v53; Hokm v52 and all sections preserved.

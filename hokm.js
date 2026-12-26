@@ -1,5 +1,5 @@
 "use strict";
-/* IHK HOKM – Das Sicherheitskartenspiel v52
+/* IHK HOKM – Das Sicherheitskartenspiel v53
    Real Iranian Hokm, offline MVP: you + AI teammate vs 2 AI opponents.
    Multiplayer with real friends later via Supabase (server private hands);
    offline questions are cached in the bundle, online answers stay private.
@@ -140,7 +140,7 @@ const PLAYERS=[{name:"تو",fa:"شما",bot:false,skill:1},{name:"Sara 🤖",fa:
 let G=null;
 const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const delay=ms=>new Promise(r=>setTimeout(r,reduced()?0:ms));
-function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v52 · Das Sicherheitskartenspiel</h2>
+function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v53 · Das Sicherheitskartenspiel</h2>
 <p dir="rtl">حکم ایرانی واقعی: تو + هم‌تیمی هوش مصنوعی در برابر دو رقیب هوش مصنوعی (آفلاین). بازی با دوستان واقعی بعداً با Supabase می‌آید؛ دست‌های دیگران پنهان است. بدون تایمر و بدون جریمه.</p>
 <p dir="rtl">⭐ XP دانشی تو: <b>${T.xp}</b> · دورها: ${T.rounds} · برد تیم تو: ${T.wins}</p></div>`;}
 function home(){G=null;wrap().innerHTML=head()+`
@@ -158,7 +158,7 @@ function home(){G=null;wrap().innerHTML=head()+`
 <p dir="rtl">کارت‌های پایین (۲ تا ۱۰) سؤال سریع یا جای خالی‌اند؛ J/Q/K/A ویژه و عمیق‌اند، مثل §127، §242، Notwehr و Hausrecht. همه سؤال‌ها NEEDS_REVIEW آموزشی‌اند، نه رسمی IHK.</p>
 </div>`;}
 window.hokmHome=home;
-window.hokmStart=function(mode,handSize){
+window.hokmStart=function(mode,handSize){if(window.ArcadeAudio){ArcadeAudio.unlock();ArcadeAudio.shuffle();ArcadeAudio.startMusic();}
  const hakem=G? (G.hakem+1)%4 : 0;
  const d=deal(handSize);
  G={mode,handSize,hands:d.hands,hakem,trump:null,leader:hakem,turn:hakem,trick:[],tricksWon:[0,0,0,0],
