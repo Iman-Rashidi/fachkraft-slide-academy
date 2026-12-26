@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v107 — Three.js third-person prototype.
+/* IHK Security Life Sim v108 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -28,6 +28,33 @@ var APT107=ApartmentV107?{exit:ApartmentV107.EXIT,bounds:ApartmentV107.BOUNDS,
  fixtures:ApartmentV107.FIXTURES,validate:ApartmentV107.validate}:
  {exit:{x:0,z:6.6,interact:{x:0,z:5.9,r:1.7},thresholdZ:6.35,doorHalf:0.65},
   bounds:{minX:-6.2,maxX:6.2,minZ:-4.6,maxZ:6.45},fixtures:[],validate:function(){return{ok:false,errors:["module missing"]};}};
+/* v108 scene architecture: ApartmentScene and CityScene are separate
+   THREE.Scene instances behind ONE WebGLRenderer. Only the active scene
+   is rendered/updated; academy + prison belong to CityScene. Player,
+   companion, outfit, mission and progress objects are never recreated
+   by a scene switch, so their state survives the transfer. */
+var SCENE_FOR_ZONE={apartment:"apartment",city:"city",academy:"city",prison:"city"};
+function sceneIdForZone(zone){return SCENE_FOR_ZONE[zone]||"apartment";}
+function createSceneState(zone,shared){
+ shared=shared||{};
+ return {active:sceneIdForZone(zone),zone:zone||"apartment",switches:0,
+  renders:{apartment:0,city:0},updates:{apartment:0,city:0},
+  player:shared.player||null,companion:shared.companion||null,
+  outfit:shared.outfit||null,mission:shared.mission||null,
+  progress:shared.progress||null};
+}
+function transitionSceneState(state,zone){
+ if(!state)state=createSceneState(zone);
+ var next=sceneIdForZone(zone);
+ if(next!==state.active){state.active=next;state.switches++;}
+ state.zone=zone;return state;
+}
+function tickSceneState(state,rendered){
+ if(!state)return state;
+ state.updates[state.active]++;
+ if(rendered)state.renders[state.active]++;
+ return state;
+}
 var PARKED_POLICE=[{x:58.5,z:-3.4,heading:Math.PI/2},{x:73.5,z:5.6,heading:-Math.PI/2}]; /* v107 stealable blue police cars in the street */
 var INTERACTS=[
  {id:"police-car-0",fa:"ماشین پلیس آبی را با پارتنر بدزد و فرار کن (ستاره تعقیب +۲)",de:"Blaues Polizeiauto mit Partnerin stehlen und fliehen (+2 Sterne)",x:58.5,z:-3.4,r:3.4},
@@ -1220,7 +1247,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -2268,7 +2295,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v107</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v108</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -2387,7 +2414,7 @@ function close(){
     if(S.range){cancelAnimationFrame(S.range.raf);S.range=null;S.ov.querySelector(".t3d-range").hidden=true;}
     S.ov.querySelector(".t3d-armory").hidden=true;S.uiOpen=false;
     try{localStorage.removeItem(PROGRESS_KEY);if(window.UnifiedSave)UnifiedSave.forget(PROGRESS_KEY);}catch(e){}
-    S.p=restoreProgress();S.comp=restoreCompanion(S.p);S.tapTarget=null;S.faceView=false;S.wanted=createWantedState();S.policeSim=null;S.releaseT=0;stopSiren();saveWanted();updateWantedBanner();var pp=S.ov.querySelector(".t3d-prison");if(pp)pp.hidden=true;
+    S.p=restoreProgress();S.comp=restoreCompanion(S.p);activateScene(S.p.zone);S.tapTarget=null;S.faceView=false;S.wanted=createWantedState();S.policeSim=null;S.releaseT=0;stopSiren();saveWanted();updateWantedBanner();var pp=S.ov.querySelector(".t3d-prison");if(pp)pp.hidden=true;
     companionSay("home",true);
     var fb=S.ov.querySelector(".t3d-face-btn");if(fb){fb.classList.remove("on");fb.textContent="🙂 دیدن چهره · Gesicht";}
     toast("از اول شروع شد · Neustart");return;
@@ -2473,8 +2500,33 @@ function sitDown(){
   S.p.sitting=true;toast(S.p.pose==="lie"?"دراز کشیدی، استراحت کن · Du liegst und ruhst dich aus":"نشستی · Du sitzt");
   companionSay(it&&it.id==="desk"?"study":"sit",true);
 }
+function activateScene(zone){
+ if(!S)return sceneIdForZone(zone);
+ var id=sceneIdForZone(zone);
+ S.sceneState=transitionSceneState(S.sceneState||createSceneState(S.p&&S.p.zone,
+  {player:S.p,companion:S.comp,outfit:S.avatar,mission:S.cityRp,progress:S.rewards}),zone);
+ /* shared object references stay identical across the transfer */
+ S.sceneState.player=S.p;S.sceneState.companion=S.comp;
+ S.sceneState.outfit=S.avatar;S.sceneState.mission=S.cityRp;S.sceneState.progress=S.rewards;
+ S.activeSceneId=id;
+ if(!S.scenes)return id; /* 2D fallback / pre-init: state only */
+ var target=S.scenes[id];
+ if(S.scene!==target){
+  S.scene=target;
+  [S.char&&S.char.g,S.compChar&&S.compChar.g,S.navArrow].forEach(function(g){
+   if(g)target.add(g); /* add() detaches from the inactive scene */
+  });
+  var lights=S.sceneLights&&S.sceneLights[id];
+  if(lights){S.hemi=lights.hemi;S.amb=lights.amb;S.sun=lights.sun;S.charLight=lights.charLight;}
+  S.colliders=(S.collidersByScene&&S.collidersByScene[id])||S.colliders;
+  S.camSnap=false; /* frame the couple immediately in the new scene */
+  if(typeof applyEnv3D==="function")applyEnv3D();
+ }
+ return id;
+}
 function teleport(zone,x,z){
   S.p.zone=zone;S.p.x=x;S.p.z=z;S.p.sitting=false;S.p.pose=null;
+  activateScene(zone); /* one renderer, only this scene renders/updates */
   recoverPlayer(S.p,true);
   if(S.comp){var t=companionTarget(S.p);S.comp.x=t.x;S.comp.z=t.z;S.comp.zone=zone;
     S.comp.heading=S.p.heading;S.comp.sitting=false;S.comp.pose=null;saveCompanion();}
@@ -2848,13 +2900,12 @@ function loop(ts){
   if(S.cityRp&&S.cityRp.autoTime){S.cityRp.minutes=(S.cityRp.minutes+dt)%1440;
     if((S.envTick=(S.envTick||0)+dt)>2){S.envTick=0;refreshEnvHud();saveCityRp();}}
   recoverPlayer(S.p,false); /* watchdog: floor/grounded recovery every frame */
-  if(S.exit107)S.exit107.update(dt);
+  if(S.activeSceneId!=="city"&&S.exit107)S.exit107.update(dt); /* apartment-only update */
   if(S.p.zone==="apartment"&&S.exit107&&S.exit107.crossed(S.p)&&!S.exitOpening)exitToCity();
   if(S.loveT>0)S.loveT-=dt;if(S.punchT>0)S.punchT-=dt;
   if(S.driving){driveStep(dt);}else stepPhysics(S.p,S.input,dt);
   updateCompanion(dt);
-  updateWanted(dt);
-  livingWorldTick(dt);
+  if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);} /* city-only updates */
   /* v107 footsteps synced to gait: one step per half phase cycle */
   if(S.p.moving&&S.p.grounded&&!S.p.sitting&&!S.uiOpen){
     var stepIdx=Math.floor(S.p.phase/Math.PI);
@@ -2879,7 +2930,16 @@ function loop(ts){
 
 function applyEnv3D(){
   if(!S||!S.scene||!window.THREE)return;
-  var e=cityEnv(),T=window.THREE;
+  var T=window.THREE;
+  if(S.activeSceneId!=="city"){ /* apartment: fixed bright interior */
+    S.scene.background=new T.Color(0xf3e3c8);
+    if(S.scene.fog){S.scene.fog.color.copy(S.scene.background);S.scene.fog.near=30;S.scene.fog.far=80;}
+    if(S.sun)S.sun.intensity=1.15;if(S.hemi)S.hemi.intensity=2.45;
+    if(S.amb)S.amb.intensity=1.15;
+    if(S.renderer&&S.renderer.toneMappingExposure!=null)S.renderer.toneMappingExposure=1.85;
+    if(S.rain)S.rain.visible=false;return;
+  }
+  var e=cityEnv();
   S.scene.background=new T.Color(e.sky[0],e.sky[1],e.sky[2]);
   if(S.scene.fog){S.scene.fog.color.copy(S.scene.background);
     S.scene.fog.near=e.fogNear;S.scene.fog.far=e.fogFar;}
@@ -2932,15 +2992,33 @@ function init3D(){
   renderer.setPixelRatio(pr);renderer.shadowMap.enabled=!S.safe3d;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.85;}
   S.stage.appendChild(renderer.domElement);S.renderer=renderer;
-  var scene=new T.Scene();scene.background=new T.Color(0x8fb8dd);scene.fog=new T.Fog(0x8fb8dd,70,160);
-  var camera=new T.PerspectiveCamera(50,1,0.05,200);camera.position.set(0,2.6,7.5); /* v107: start outside the character */
-  S.hemi=new T.HemisphereLight(0xffffff,0x9a8a76,2.45);scene.add(S.hemi);S.amb=new T.AmbientLight(0xffffff,1.15);scene.add(S.amb); /* v107: black uniform stays readable */
-  var sun=new T.DirectionalLight(0xfff2dd,2.2);sun.position.set(18,26,12);sun.castShadow=!S.safe3d;
-  sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;
-  scene.add(sun);S.sun=sun;
-  var ceil=new T.PointLight(0xffd9a0,1.35,20,1.3);ceil.position.set(0,2.75,0.6);scene.add(ceil);
-  var deskLamp=new T.PointLight(0xffe6b8,0.9,9,1.5);deskLamp.position.set(4.4,1.9,-3.2);scene.add(deskLamp);
-  var winFill=new T.DirectionalLight(0xbcd8ff,0.65);var charLight=new T.PointLight(0xffe2b0,1.15,9,1.4);scene.add(charLight);S.charLight=charLight;winFill.position.set(-8,6,-14);scene.add(winFill);
+  /* v108: two independent scenes, ONE renderer (created above).
+     `scene` is only the current build target; S.scene is the active
+     scene and is the only one passed to renderer.render(). */
+  var apartmentScene=new T.Scene();apartmentScene.name="ApartmentScene";
+  apartmentScene.background=new T.Color(0xf3e3c8);apartmentScene.fog=new T.Fog(0xf3e3c8,30,80);
+  var cityScene=new T.Scene();cityScene.name="CityScene";
+  cityScene.background=new T.Color(0x8fb8dd);cityScene.fog=new T.Fog(0x8fb8dd,70,160);
+  var scene=apartmentScene;
+  S.scenes={apartment:apartmentScene,city:cityScene};
+  S.apartmentScene=apartmentScene;S.cityScene=cityScene;
+  var camera=new T.PerspectiveCamera(50,1,0.05,200);camera.position.set(0,2.6,7.5);
+  function sceneLights(target,interior){
+    var hemi=new T.HemisphereLight(0xffffff,0x9a8a76,2.45);target.add(hemi);
+    var amb=new T.AmbientLight(0xffffff,1.15);target.add(amb);
+    var sun=new T.DirectionalLight(0xfff2dd,interior?1.15:2.2);
+    sun.position.set(18,26,12);sun.castShadow=!S.safe3d;
+    sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;
+    sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;target.add(sun);target.add(sun.target);
+    var winFill=new T.DirectionalLight(0xbcd8ff,0.65);winFill.position.set(-8,6,-14);target.add(winFill);
+    var charLight=new T.PointLight(0xffe2b0,1.15,9,1.4);target.add(charLight);
+    return {hemi:hemi,amb:amb,sun:sun,charLight:charLight};
+  }
+  S.sceneLights={apartment:sceneLights(apartmentScene,true),city:sceneLights(cityScene,false)};
+  S.hemi=S.sceneLights.apartment.hemi;S.amb=S.sceneLights.apartment.amb;
+  S.sun=S.sceneLights.apartment.sun;S.charLight=S.sceneLights.apartment.charLight;
+  var ceil=new T.PointLight(0xffd9a0,1.35,20,1.3);ceil.position.set(0,2.75,0.6);apartmentScene.add(ceil);
+  var deskLamp=new T.PointLight(0xffe6b8,0.9,9,1.5);deskLamp.position.set(4.4,1.9,-3.2);apartmentScene.add(deskLamp);
   var colliders=[];
   function mat(c,r){return new T.MeshStandardMaterial({color:c,roughness:r==null?0.85:r,metalness:0.05});}
   function box(x,y,z,w,h,d,c,parent,collide){
@@ -2998,7 +3076,8 @@ function init3D(){
   var dlShade=new T.Mesh(new T.CylinderGeometry(0.10,0.20,0.22,16,1,true),
     new T.MeshStandardMaterial({color:0xffe6b8,emissive:0xffd9a0,emissiveIntensity:0.7,side:T.DoubleSide,roughness:0.6}));
   dlShade.position.set(4.4,1.9,-4.35);scene.add(dlShade);
-  /* city */
+  /* city (CityScene build target) */
+  scene=cityScene;
   box(65,-0.06,1,34,0.12,16,0x2e3440);box(65,0.0,4.2,34,0.05,4.6,0x2c2f33); /* ground+road */
   for(var i=0;i<9;i++)box(50+i*3.8,0.04,4.2,1.8,0.02,0.22,0xf5d76e);
   var bcols=[0x2c3242,0x3a2f33,0x27313d,0x3d3428,0x33291f,0x2a2c4a];
@@ -3008,6 +3087,7 @@ function init3D(){
   for(i=0;i<5;i++){cyl(52+i*6.5,1.7,7.6,0.09,3.4,0x333333);var lamp=new T.Mesh(new T.SphereGeometry(0.22,10,8),mat(0xffedb0));lamp.position.set(52+i*6.5,3.5,7.6);scene.add(lamp);
     cyl(54+i*6.5,0.7,-2.5,0.16,1.4,0x5a4632);var tree=new T.Mesh(new T.SphereGeometry(0.95,12,10),mat(0x2e7d46));tree.position.set(54+i*6.5,2.1,-2.5);tree.castShadow=true;scene.add(tree);}
 
+  scene=apartmentScene;
   /* ---- chic black-gold apartment detailing (v107) ---- */
   (function chic(){
     var gold=0xc9a227,black=0x141419,charcoal=0x23262e,cream=0xf2ead8;
@@ -3050,6 +3130,7 @@ function init3D(){
       new T.MeshStandardMaterial({color:0xf5d76e,emissive:0xffc46b,emissiveIntensity:0.65,side:T.DoubleSide,roughness:0.6}));
     fl.position.set(2.6,1.82,4.5);scene.add(fl);
     /* v107: entrance door/frame owned by apartment-exit-v107.js */
+    scene=cityScene; /* city signs/sidewalk belong to CityScene */
     /* city signs: gold SECURITY / MALL boards */
     function sign(x,y,z,text){
       try{var cv=document.createElement("canvas");cv.width=512;cv.height=96;
@@ -3071,6 +3152,7 @@ function init3D(){
   })();
 
 
+  scene=apartmentScene;
   /* ---- v107 beautiful bright house: living room, bedroom, kitchen,
      bathroom/toilet, entrance, TV, vases, windows, rugs and tables.
      Fixtures stay on the perimeter so both characters remain visible
@@ -3216,6 +3298,7 @@ function init3D(){
     if(ApartmentV107)ApartmentV107.wallColliders().forEach(function(c){colliders.push(c);});
   })();
 
+  scene=cityScene; /* everything below is CityScene until wardrobe */
   function sign2(x,y,z,text,w){
     try{var cv=document.createElement("canvas");cv.width=640;cv.height=110;
       var c=cv.getContext("2d");c.fillStyle="#101014";c.fillRect(0,0,640,110);
@@ -3720,6 +3803,7 @@ function init3D(){
     cityColliders().forEach(function(c){colliders.push(c);});
     /* ---- wardrobe & equipment clearly visible in the house ---- */
     (function wardrobeEquipment(){
+      scene=apartmentScene; /* wardrobe/equipment/exit arrows: ApartmentScene */
       /* open wardrobe on west wall: frame, hanging uniforms, shelves */
       pbox(-6.55,1.35,1.8,0.55,2.7,3.4,0x4a3826,0.75,0.05);
       glowBox(-6.24,2.62,1.8,0.06,0.1,3.2,0xf5d76e,0.9);
@@ -3755,6 +3839,7 @@ function init3D(){
       }
       var exitLight=new T.PointLight(0x7dffb0,0.9,7,1.6);
       exitLight.position.set(APT107.exit.x,2.4,APT107.exit.interact.z);scene.add(exitLight);
+      scene=cityScene; /* rain/citizens/traffic: CityScene */
     })();
     /* rain points following the player */
     try{
@@ -3844,7 +3929,15 @@ function init3D(){
     try{loadGlbCharacters(scene);}catch(e){/* procedural fallback stays */}
   })();
 
-  S.colliders=colliders;S.scene=scene;S.camera=camera;S.pr=pr;S.frameMs=16;
+  /* colliders split by scene (apartment x<20; city/academy/prison x>=20)
+     so the inactive environment is never collision-checked. */
+  S.collidersByScene={apartment:[],city:[]};
+  colliders.forEach(function(c){
+    var cx=(c.minX+c.maxX)/2;
+    S.collidersByScene[cx<20?"apartment":"city"].push(c);
+  });
+  S.camera=camera;S.pr=pr;S.frameMs=16;
+  S.scene=null;activateScene(S.p.zone); /* sets S.scene + active colliders/lights */
   function debugMarker(parent,label,color){
     try{
       var ring=new T.Mesh(new T.RingGeometry(0.34,0.46,36),
@@ -3861,7 +3954,7 @@ function init3D(){
       sp.scale.set(1.25,0.27,1);sp.position.y=2.18;sp.renderOrder=999;parent.add(sp);
     }catch(e){}
   }
-  S.rebuildChar=function(){if(S.char)scene.remove(S.char.g);S.char=buildCharacter(T,mat);scene.add(S.char.g);
+  S.rebuildChar=function(){if(S.char&&S.char.g.parent)S.char.g.parent.remove(S.char.g);S.char=buildCharacter(T,mat);(S.scene||apartmentScene).add(S.char.g);
     debugMarker(S.char.g,"ایمان · Iman",0xc9a227);
     if(!S.navArrow){var ag=new T.Group();
       var cone=new T.Mesh(new T.ConeGeometry(0.16,0.48,14),
@@ -3870,8 +3963,8 @@ function init3D(){
       var shaft=new T.Mesh(new T.CylinderGeometry(0.055,0.055,0.42,10),
         new T.MeshBasicMaterial({color:0xc9a227,depthTest:false,transparent:true,opacity:0.97}));
       shaft.rotation.x=Math.PI/2;shaft.renderOrder=999;ag.add(shaft);
-      ag.position.y=2.62;S.navArrow=ag;scene.add(ag);}
-    if(!S.compChar){S.compChar=buildCompanion(T,mat);scene.add(S.compChar.g);
+      ag.position.y=2.62;S.navArrow=ag;(S.scene||apartmentScene).add(ag);}
+    if(!S.compChar){S.compChar=buildCompanion(T,mat);(S.scene||apartmentScene).add(S.compChar.g);
       debugMarker(S.compChar.g,"همراه · Partnerin",0x2e7d46);}};
   S.rebuildChar();
   function resize(){var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
@@ -5142,7 +5235,7 @@ function render3D(dt){
   ch.headG.rotation.y=damp(ch.headG.rotation.y,
     p.moving?A.turn*0.25:Math.sin(performance.now()/2600)*0.20,5);
   ch.headG.rotation.x=damp(ch.headG.rotation.x,0.035*(1-A.move)+A.move*(0.045+0.05*A.run)+breathe*0.008,8);
-  animateCompanion(dt);animateCityLife(dt);syncWanted3D(dt);
+  animateCompanion(dt);if(S.activeSceneId==="city"){animateCityLife(dt);syncWanted3D(dt);}
   if(S.navArrow){var ni3=navInfo();
     S.navArrow.position.set(p.x,3.35+Math.sin(performance.now()/320)*0.07,p.z);
     S.navArrow.rotation.y=ni3.angle;
@@ -5163,7 +5256,7 @@ function render3D(dt){
   S.camera.lookAt(lookX,lookY,lookZ);
   if(S.charLight)S.charLight.position.set(p.x+1.6,3.1,p.z+2.2);S.sun.position.set(p.x+18,26,p.z+12);S.sun.target.position.set(p.x,0,p.z);S.sun.target.updateMatrixWorld();
   var t0=performance.now();
-  S.renderer.render(S.scene,S.camera);
+  tickSceneState(S.sceneState,true);S.renderer.render(S.scene,S.camera); /* ONE renderer, active scene only */
   /* v107 watchdog: if either character projects outside/behind camera,
      snap camera to safe framing. */
   try{

@@ -1,4 +1,4 @@
-# Fachkraft Slide Academy v107 — Open World RP City + priority systems
+# Fachkraft Slide Academy v108 — Open World RP City + priority systems
 
 Priority systems first (before further 3D upgrades):
 - Radio teammate HUD: partner status, Elias dispatch / Julia police
@@ -867,3 +867,25 @@ Bright house rooms/walls, TV, vases, daylight window, entrance/exit door, rugs, 
 - Tests: `npm test` PASS incl. v107 apartment/exit/face; precache 168.
 - Honest limit: procedural face/geometry, not photoreal GLB; cloud and
   Samsung S23 Ultra phone confirmation still needed before publishing.
+
+## v108 — Separate ApartmentScene / CityScene (local, not published)
+
+- Two independent `THREE.Scene` instances: `ApartmentScene` (interior,
+  wardrobe/equipment, animated exit) and `CityScene` (streets, buildings,
+  citizens, traffic, academy interior, prison).
+- Exactly **one** `WebGLRenderer`; only the active scene is passed to
+  `renderer.render()`. City NPC/traffic/wanted/living-world updates run
+  only in CityScene; the apartment exit-door update runs only in
+  ApartmentScene. Colliders and lights are split per scene.
+- Transfer: apartment door → CityScene spawn in front of the house
+  (60, 4.6, sidewalk, not mid-road); home door → ApartmentScene.
+  Officer + partner groups move between scenes; player, companion,
+  outfit/avatar, mission (cityRp) and progress/rewards objects are the
+  same references before and after — XP/money/stage untouched.
+- Save migration from v107 snapshot (`ihk-unified-save-v108`, old
+  `ihk-unified-save-v107` read); existing v107 module storage keys kept.
+- Tests: `npm test` PASS incl. v108 scene-state transfer (inactive scene
+  renders/updates = 0, shared state identity preserved), exactly one
+  renderer / two scenes / one active render call; precache 168.
+- Not yet cloud/phone verified (Samsung S23 Ultra): enter/exit transfer,
+  both characters visible in each scene, no HUD overlap.
