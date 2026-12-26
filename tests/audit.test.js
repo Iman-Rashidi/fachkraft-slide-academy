@@ -1373,3 +1373,41 @@ console.log('v110 separate scenes / one renderer tests PASS');
  assert.ok(fb.includes('document.documentElement.lang==="de"'),'ID follows UI language');
  console.log('v124 cloud import button/language/ID overlay tests PASS');
 }
+
+\n// v131 AI traffic laws: speed caps, yellow dilemma, stop signs, emergency yielding.
+assert.strictEqual(t3.TRAFFIC_LAWS130.citySpeedKmh,50);
+assert.strictEqual(t3.TRAFFIC_LAWS130.schoolZoneKmh,30);
+assert.strictEqual(t3.TRAFFIC_LAWS130.pedestrianZoneKmh,7);
+const legalCity=t3.trafficLawDecision130({cruise:40,distractedT129:3},{});
+assert.strictEqual(legalCity.speedLimitKmh,50);
+assert.ok(legalCity.targetMps<=50/3.6+1e-9,'AI speed never exceeds 50 km/h');
+const legalSchool=t3.trafficLawDecision130({cruise:40},{schoolZone:true});
+assert.strictEqual(legalSchool.speedLimitKmh,30);
+assert.ok(legalSchool.targetMps<=30/3.6+1e-9,'school-zone speed cap');
+const legalPed=t3.trafficLawDecision130({cruise:40},{pedestrianZone:true});
+assert.strictEqual(legalPed.speedLimitKmh,7);
+assert.ok(t3.trafficStoppingDistance130(10,1)>t3.trafficStoppingDistance130(10,0.5),
+  'wet/low-grip stopping distance is longer');
+const emergencyCar={x:0,z:0,heading:Math.PI/2};
+const emergencyVan={x:-6,z:0,sirenOn130:true};
+assert.ok(t3.trafficEmergencyYield130(emergencyCar,[emergencyVan],1,0),
+  'AI detects emergency vehicle approaching from behind');
+const stopCar={x:0,z:0,speed:0,stopSignApproach130:null};
+const stopCtx={roadSigns:[{id:'STOP-1',type:'stop',x:3,z:0}]};
+let mustStop=true;
+for(let i=0;i<30&&mustStop;i++)
+  mustStop=t3.trafficStopSignDecision130(stopCar,stopCtx,1,0,0.05);
+assert.strictEqual(mustStop,false,'AI completes full stop-sign dwell');
+assert.strictEqual(stopCar.stopSignPassed130,'STOP-1');
+let distractedRed={x:36,z:3.25,route:[[94,3.25]],wpi:0,speed:5,cruise:5,
+  heading:Math.PI/2,distractedT129:2};
+for(let i=0;i<100;i++)
+  distractedRed=t3.trafficStep(distractedRed,0.05,{t:8,people:[]});
+assert.ok(distractedRed.x<42&&distractedRed.speed<0.2,
+  'distraction state cannot bypass a red light');
+let fastAI={x:30,z:32,route:[[90,32]],wpi:0,speed:0,cruise:40,heading:Math.PI/2};
+for(let i=0;i<200;i++)
+  fastAI=t3.trafficStep(fastAI,0.05,{t:1,people:[],speedLimitKmh:30});
+assert.ok(fastAI.speed<=30/3.6+0.05,'trafficStep enforces signed speed limit');
+assert.ok(t3.routeLaneAudit130(t3.TRAFFIC_ROUTES).ok,'AI routes stay in right-hand lanes');
+console.log('v131 AI traffic law compliance tests PASS');
