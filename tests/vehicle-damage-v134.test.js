@@ -1,0 +1,25 @@
+const assert=require("assert");
+const D=require("../vehicle-damage-v134.js");
+function car(){return {id:"car-test",health:100,damage:0,engineOn:true,occupiedBy:"player"};}
+let v=car();
+let c=D.collision(v,{speed:80,mass:3,objectType:"wall",fireRoll:0.1});
+assert(c.health<100);assert.strictEqual(c.severity,80);assert.strictEqual(v.onFire,true);
+let p=car(),person={id:"npc-1"};
+let hit=D.hitPedestrian(p,person,{speed:60,time:10});
+assert.strictEqual(hit.injury,"critical");assert(hit.dispatch.includes("ambulance"));
+let t=car();
+assert.strictEqual(D.bulletHit(t,{kind:"tire",tire:"front-left"}).ok,true);
+assert.strictEqual(D.drivingPenalty(t).maxSpeedMultiplier,0.65);
+D.bulletHit(t,{kind:"tire",tire:"rear-right"});
+assert.strictEqual(D.drivingPenalty(t).maxSpeedMultiplier,0.35);
+let b=car();
+assert(D.bulletHit(b,{kind:"body"}).health<100);
+let fire=car();D.startFire(fire,3);D.tickFire(fire,10);
+assert(fire.health<=10);
+assert.strictEqual(D.explode(fire).reason,"CRITICAL_STATE_REQUIRED");
+fire.health=8;
+let boom=D.explode(fire,{allowCriticalExplosion:true});
+assert.strictEqual(boom.ok,true);assert.strictEqual(fire.exploded,true);assert.strictEqual(fire.occupiedBy,null);
+assert.strictEqual(D.explode(fire,{allowCriticalExplosion:true}).reason,"ALREADY_EXPLODED");
+let safe=car();assert.strictEqual(D.punctureTire(safe,"spare").reason,"UNKNOWN_TIRE");
+console.log("Vehicle Damage & Collision v134 tests PASS");
