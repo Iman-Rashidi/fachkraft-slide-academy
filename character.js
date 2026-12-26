@@ -1,5 +1,5 @@
 "use strict";
-/* v84 character actions: the animated officer walks between house,
+/* v85 character actions: the animated officer walks between house,
    market, shooting range and driving course, shops with a bag
    animation and takes a shooting pose at the range. Original code
    and generated assets only; Persian/German labels throughout. */
@@ -36,7 +36,7 @@ function figureHtml(cls,labelFa,labelDe){
 function hubHtml(){
  const o=officer();
  return `<section class="char-hub" dir="rtl" aria-label="حرکت کاراکتر افسر">
- <h3>🚶 کاراکتر افسر v84 · <span dir="ltr">Offizier in Bewegung</span></h3>
+ <h3>🚶 کاراکتر افسر v85 · <span dir="ltr">Offizier in Bewegung</span></h3>
  <p>کاراکتر راه می‌رود، خرید می‌کند و تیراندازی می‌کند. مقصد را انتخاب کن؛
  افسر با لباس درجه فعلی‌ات (${esc(o.rankFa)} · <span dir="ltr">${esc(o.rank)}</span>) به آنجا می‌رود.</p>
  <p dir="ltr">Der Offizier geht, kauft ein und schießt. Ziel wählen; er läuft in seiner aktuellen Rang-Uniform dorthin.</p>
@@ -59,7 +59,7 @@ function openHub(){
  if(!el){el=document.createElement("div");el.id="charHub";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="حرکت کاراکتر افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>🚶 کاراکتر افسر v84 · <span dir="ltr">Offizier in Bewegung</span></b>
+ <div class="gf-col-top"><b>🚶 کاراکتر افسر v85 · <span dir="ltr">Offizier in Bewegung</span></b>
  <button class="gf-col-x" onclick="CharacterActions.closeHub()" aria-label="بستن">✕</button></div>
  ${hubHtml()}
  <div class="gf-col-actions"><button onclick="CharacterActions.closeHub()">بستن</button></div>

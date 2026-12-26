@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v84 — Three.js third-person prototype.
+/* IHK Security Life Sim v85 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -24,22 +24,56 @@ var INTERACTS=[
  {id:"homedoor",fa:"در خانه · برگرد به آپارتمان",de:"Haustür · Zurück zur Wohnung",x:60,z:5.8,r:1.8}
 ];
 var BOUNDS={apartment:{minX:-6.2,maxX:6.2,minZ:-4.6,maxZ:5.8},city:{minX:50,maxX:80,minZ:-5.4,maxZ:7.5}};
-/* Pure movement physics (unit-testable without a browser). */
+/* Pure movement physics (unit-testable without a browser).
+   v85 urgent visibility fix: a corrupt/NaN y, vy, dt, heading or camera
+   yaw must never leave the officer below the floor, invisible with only
+   a shadow, or stuck in Fallen. Every frame is sanitised, gravity is
+   clamped, airborne time is capped and the character auto-recovers to
+   the floor (y=0, grounded) whenever anything is impossible. */
+var SPAWN={apartment:{x:0,z:1.5,heading:Math.PI},city:{x:60,z:4.6,heading:Math.PI}};
+function finiteOr(v,fallback){v=parseFloat(v);return isFinite(v)?v:fallback;}
+function recoverPlayer(s,forceFloor){
+  if(!BOUNDS[s.zone])s.zone="apartment";
+  var b=BOUNDS[s.zone],sp=SPAWN[s.zone];
+  if(!isFinite(s.x)||!isFinite(s.z)){s.x=sp.x;s.z=sp.z;}
+  s.x=Math.max(b.minX,Math.min(b.maxX,s.x));
+  s.z=Math.max(b.minZ,Math.min(b.maxZ,s.z));
+  s.heading=finiteOr(s.heading,sp.heading);
+  s.camYaw=finiteOr(s.camYaw,Math.PI);
+  s.camPitch=Math.max(0.08,Math.min(1.15,finiteOr(s.camPitch,0.42)));
+  s.phase=finiteOr(s.phase,0);
+  s.y=finiteOr(s.y,0);s.vy=finiteOr(s.vy,0);
+  s.airT=finiteOr(s.airT,0);
+  if(forceFloor||s.y<0||s.y>2.2||s.vy<-14||s.airT>1.6){
+    s.y=0;s.vy=0;s.grounded=true;s.airT=0;
+    if(s.state==="fall"||s.state==="jump")s.state="idle";
+  }
+  if(s.grounded){s.y=0;s.vy=0;s.airT=0;}
+  return s;
+}
 function stepPhysics(s,input,dt){
-  var mag=Math.hypot(input.x||0,input.z||0);var sprint=input.run&&mag>0.92;var speed=input.crouch?1.6:(sprint?8.4:(input.run?6.2:3.2));s.sprint=sprint;
-  var mx=input.x||0,mz=input.z||0,len=Math.hypot(mx,mz);
+  input=input||{};
+  dt=finiteOr(dt,0.016);dt=Math.max(0,Math.min(0.05,dt));
+  recoverPlayer(s,false);
+  var ix=finiteOr(input.x,0),iz=finiteOr(input.z,0);
+  var mag=Math.hypot(ix,iz);var sprint=input.run&&mag>0.92;var speed=input.crouch?1.6:(sprint?8.4:(input.run?6.2:3.2));s.sprint=sprint;
+  var mx=ix,mz=iz,len=mag;
   if(len>1){mx/=len;mz/=len;len=1;}
   s.moving=len>0.08&&!s.sitting;
   if(s.moving){
     var sin=Math.sin(s.camYaw),cos=Math.cos(s.camYaw);
-    var wx=-mx*cos-mz*sin, wz=mx*sin-mz*cos; /* v84: joystick right = screen/camera right */
+    var wx=-mx*cos-mz*sin, wz=mx*sin-mz*cos; /* joystick right = screen/camera right */
     s.x+=wx*speed*len*dt; s.z+=wz*speed*len*dt;
     s.heading=Math.atan2(wx,wz); s.phase+=dt*speed*len*2.4;
   }
-  if(input.jump&&s.grounded&&!s.sitting){s.vy=4.6;s.grounded=false;}
-  if(!s.grounded){s.y+=s.vy*dt;s.vy-=11*dt;if(s.y<=0){s.y=0;s.vy=0;s.grounded=true;s.landT=0.28;}}if(s.landT>0)s.landT-=dt;
-  var b=BOUNDS[s.zone]||BOUNDS.apartment;
-  s.x=Math.max(b.minX,Math.min(b.maxX,s.x)); s.z=Math.max(b.minZ,Math.min(b.maxZ,s.z));
+  if(input.jump&&s.grounded&&!s.sitting){s.vy=4.6;s.grounded=false;s.airT=0;}
+  if(!s.grounded){
+    s.airT+=dt;
+    s.y+=s.vy*dt;s.vy=Math.max(-9,s.vy-11*dt);
+    if(s.y<=0||s.airT>1.6){s.y=0;s.vy=0;s.grounded=true;s.airT=0;s.landT=0.28;}
+  }
+  if(s.landT>0)s.landT-=dt;
+  recoverPlayer(s,false);
   return s;
 }
 /* Movement state machine: idle/walk/run/sprint/jump/fall/land/crouch/sit/stand/interact */
@@ -60,12 +94,12 @@ var RANGE_GUNS=[
 ];
 function rangeHitPoints(dist){return dist<8?30:(dist<20?20:(dist<38?10:0));}
 function rangeReward(score){return Math.min(1500,Math.max(0,Math.round(score||0))*5);}
-/* v84 exact aim: a tap/click shoots exactly at this point (no spread/drift) */
-/* v84 visibility guard: a corrupt/negative stored height must never
+/* v85 exact aim: a tap/click shoots exactly at this point (no spread/drift) */
+/* v85 visibility guard: a corrupt/negative stored height must never
    scale-flip the character invisible (only its shadow would remain). */
 function safeHeight(h){h=parseFloat(h);return isFinite(h)?Math.max(0.9,Math.min(1.12,h)):1;}
 function exactAim(x,y,w,H){return {x:Math.max(0,Math.min(w||0,x||0)),y:Math.max(0,Math.min(H||0,y||0))};}
-/* v84 cinematic: 24-second officer sequence (enter, equip, load, aim,
+/* v85 cinematic: 24-second officer sequence (enter, equip, load, aim,
    shoot, reload, shoot, salute) with a once-daily XP/money reward. */
 var CINEMA_DURATION=24;
 var CINEMA_PHASES=[
@@ -90,10 +124,81 @@ function nearestInteract(x,z){
   INTERACTS.forEach(function(it){var d=Math.hypot(it.x-x,it.z-z);if(d<it.r&&d<bd){bd=d;best=it;}});
   return best;
 }
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase};return;}
+
+/* v85 companion: the officer's partner is always beside him — apartment,
+   city, armory and range. Same face/hair/black uniform as the uploaded
+   reference photo, worn professionally (closed shirt, trousers, vest).
+   Pure follow/sit/dialogue logic, unit-testable without a browser. */
+var COMPANION_KEY="ihk-companion-v85";
+var COMPANION_NAME_FA="همراه افسر";var COMPANION_NAME_DE="Partnerin des Offiziers";
+var COMPANION_LINES={
+ home:[
+  {fa:"من کنارت هستم؛ اول برنامه امروز را با هم مرور کنیم.",de:"Ich bin bei dir; gehen wir den Tagesplan durch."},
+  {fa:"خانه مرتب است، حالا وقت مطالعه IHK است.",de:"Die Wohnung ist bereit, jetzt IHK lernen."},
+  {fa:"اگر خسته‌ای استراحت کن، من حواسم به همه‌چیز هست.",de:"Ruh dich aus, ich passe auf alles auf."}],
+ city:[
+  {fa:"در گشت شهر کنارت راه می‌روم؛ فاصله امن را نگه دار.",de:"Auf Streife bleibe ich neben dir; halte Abstand."},
+  {fa:"اول مشاهده و گزارش، بعد اقدام. مثل همیشه با هم.",de:"Erst beobachten und melden, dann handeln. Zusammen."},
+  {fa:"به خروجی‌های اضطراری و مردم اطراف دقت کن.",de:"Achte auf Notausgänge und die Menschen um uns."}],
+ range:[
+  {fa:"در میدان تیر کنارت هستم؛ فقط هدف، با آرامش و تمرکز.",de:"Am Schießstand bin ich neben dir; nur das Ziel, ruhig und konzentriert."},
+  {fa:"نشانه‌گیری دقیق، نفس آرام، شلیک تمیز. آفرین!",de:"Genau zielen, ruhig atmen, sauber schießen. Gut gemacht!"}],
+ sit:[
+  {fa:"کنارت نشستم؛ یک استراحت کوتاه و بعد ادامه می‌دهیم.",de:"Ich sitze neben dir; kurze Pause, dann weiter."},
+  {fa:"همین‌جا پیشت هستم، عجله نکن.",de:"Ich bin hier bei dir, keine Eile."}],
+ study:[
+  {fa:"§32 یعنی دفاع مشروع در برابر حمله فعلی و غیرقانونی؛ یادت بماند.",de:"§32 Notwehr: gegenwärtiger, rechtswidriger Angriff."},
+  {fa:"با هم تمرین می‌کنیم تا در امتحان مطمئن باشی.",de:"Wir üben zusammen, damit du in der Prüfung sicher bist."}],
+ general:[
+  {fa:"همیشه کنارت هستم، در خانه، شهر و تمرین.",de:"Ich bin immer neben dir: zu Hause, in der Stadt, im Training."},
+  {fa:"تو افسر منی؛ با هم این مسیر را تا قبولی می‌رویم.",de:"Du bist mein Offizier; wir schaffen den Weg bis zur Prüfung."},
+  {fa:"Super! ادامه بده، من اینجام.",de:"Super! Weiter so, ich bin da."}]};
+function companionLine(context,idx){
+  var list=COMPANION_LINES[context]||COMPANION_LINES.general;
+  var i=((idx||0)%list.length+list.length)%list.length;
+  return list[i];
+}
+function companionTarget(p){
+  /* always on the officer's right side, slightly behind his shoulder */
+  var fx=Math.sin(p.heading),fz=Math.cos(p.heading);
+  var rx=Math.cos(p.heading),rz=-Math.sin(p.heading);
+  var side=p.sitting?0.78:0.88,back=p.sitting?0.05:0.28;
+  return {x:p.x+rx*side-fx*back,z:p.z+rz*side-fz*back};
+}
+function companionStep(c,p,dt){
+  c=c||{};dt=Math.max(0,Math.min(0.05,dt||0.016));
+  var t=companionTarget(p);
+  var tb=BOUNDS[p.zone]||BOUNDS.apartment;
+  t.x=Math.max(tb.minX,Math.min(tb.maxX,t.x));
+  t.z=Math.max(tb.minZ,Math.min(tb.maxZ,t.z));
+  var dx=t.x-(c.x||0),dz=t.z-(c.z||0),dist=Math.hypot(dx,dz);
+  if(c.zone!==p.zone||!isFinite(c.x)||!isFinite(c.z)||dist>7){
+    c.x=t.x;c.z=t.z;c.zone=p.zone;c.heading=p.heading;c.moving=false;
+    c.sitting=!!p.sitting;c.pose=p.sitting?"sit":null;return c;
+  }
+  var wantSit=!!p.sitting;
+  if(dist>(wantSit?0.34:0.14)){
+    var speed=dist>2.4?6.6:(p.moving?(p.sprint?7.6:3.9):3.3);
+    var step=Math.min(dist,speed*dt);
+    c.x+=dx/dist*step;c.z+=dz/dist*step;
+    c.heading=Math.atan2(dx,dz);c.phase=(c.phase||0)+dt*speed*2.4;
+    c.moving=true;c.sitting=false;c.pose=null;
+  }else{
+    c.moving=false;
+    c.sitting=wantSit;c.pose=wantSit?"sit":null;
+    var dh=Math.atan2(Math.sin(p.heading-(c.heading||0)),Math.cos(p.heading-(c.heading||0)));
+    c.heading=(c.heading||0)+dh*Math.min(1,dt*6);
+  }
+  var b=BOUNDS[p.zone]||BOUNDS.apartment;
+  c.x=Math.max(b.minX,Math.min(b.maxX,c.x));
+  c.z=Math.max(b.minZ,Math.min(b.maxZ,c.z));
+  c.zone=p.zone;
+  return c;
+}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
-  /* v84: old blue/green childish colours and mohawk migrate to black tactical */
+  /* v85: old blue/green childish colours and mohawk migrate to black tactical */
   if(UNIFORMS.indexOf(av.uniform)<0)av.uniform=DEFAULT_AVATAR.uniform;
   if(VESTS.indexOf(av.vest)<0)av.vest=DEFAULT_AVATAR.vest;
   if(av.hair==="mohawk")av.hair="short";
@@ -105,7 +210,7 @@ function loadAvatar(){try{var a=JSON.parse(localStorage.getItem(AVATAR_KEY)||"{}
 function saveAvatar(av,slot){try{var a=JSON.parse(localStorage.getItem(AVATAR_KEY)||"{}");a.current=av;if(slot){a.slots=a.slots||{};a.slots[slot]=av;}localStorage.setItem(AVATAR_KEY,JSON.stringify(a));}catch(e){}}
 function loadSlot(slot){try{var a=JSON.parse(localStorage.getItem(AVATAR_KEY)||"{}");return a.slots&&a.slots[slot]?sanitizeAvatar(a.slots[slot]):null;}catch(e){return null;}}
 function restoreProgress(){
-  var d={x:0,y:0,z:1.5,vy:0,grounded:true,heading:Math.PI,camYaw:Math.PI,camPitch:0.42,phase:0,moving:false,sitting:false,pose:null,zone:"apartment",state:"idle",landT:0,interacting:false};
+  var d={x:0,y:0,z:1.5,vy:0,grounded:true,airT:0,heading:Math.PI,camYaw:Math.PI,camPitch:0.42,phase:0,moving:false,sitting:false,pose:null,zone:"apartment",state:"idle",landT:0,interacting:false};
   try{var p=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"null");
     if(p&&BOUNDS[p.zone]&&isFinite(p.x)&&isFinite(p.z)){
       var b=BOUNDS[p.zone];d.zone=p.zone;
@@ -114,11 +219,88 @@ function restoreProgress(){
       if(isFinite(p.camYaw))d.camYaw=p.camYaw;
       if(isFinite(p.camPitch))d.camPitch=Math.max(0.08,Math.min(1.15,p.camPitch));
     }}catch(e){}
-  return d;
+  return recoverPlayer(d,true); /* spawn standing on the floor, never Fallen */
 }
-function saveProgress(){if(!S)return;try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({x:S.p.x,z:S.p.z,zone:S.p.zone,heading:S.p.heading,camYaw:S.p.camYaw,camPitch:S.p.camPitch,state:S.p.state,at:Date.now()}));
+function saveProgress(){if(!S)return;saveCompanion();try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({x:S.p.x,z:S.p.z,zone:S.p.zone,heading:S.p.heading,camYaw:S.p.camYaw,camPitch:S.p.camPitch,state:S.p.state,at:Date.now()}));
   if(window.UnifiedSave)UnifiedSave.snapshot(false);}catch(e){}}
 function saveOnHide(){saveProgress();if(window.UnifiedSave)UnifiedSave.snapshot(true);}
+
+function restoreCompanion(p){
+  var t=companionTarget(p);
+  var d={x:t.x,z:t.z,zone:p.zone,heading:p.heading,phase:0,moving:false,
+    sitting:!!p.sitting,pose:p.sitting?"sit":null,line:0,talks:0,context:"home"};
+  try{var c=JSON.parse(localStorage.getItem(COMPANION_KEY)||"null");
+    if(c&&BOUNDS[c.zone]&&isFinite(c.x)&&isFinite(c.z)){
+      d.x=c.x;d.z=c.z;d.zone=c.zone;
+      if(isFinite(c.heading))d.heading=c.heading;
+      if(isFinite(c.phase))d.phase=c.phase;
+      d.line=Math.max(0,Math.round(c.line||0));
+      d.talks=Math.max(0,Math.round(c.talks||0));
+      if(COMPANION_LINES[c.context])d.context=c.context;
+    }}catch(e){}
+  return companionStep(d,p,0.016);
+}
+function saveCompanion(){
+  if(!S||!S.comp)return;
+  try{localStorage.setItem(COMPANION_KEY,JSON.stringify({
+    x:S.comp.x,z:S.comp.z,zone:S.comp.zone,heading:S.comp.heading,
+    phase:S.comp.phase,sitting:S.comp.sitting,pose:S.comp.pose,
+    line:S.comp.line,talks:S.comp.talks,context:S.comp.context,at:Date.now()}));}catch(e){}
+}
+function companionContext(){
+  if(!S)return "general";
+  if(S.range||S.cinema)return "range";
+  if(S.p.sitting)return S.p.pose==="sit"&&nearestInteract(S.p.x,S.p.z)&&nearestInteract(S.p.x,S.p.z).id==="desk"?"study":"sit";
+  return S.p.zone==="city"?"city":"home";
+}
+function companionSay(context,advance){
+  if(!S||!S.comp)return;
+  var ctx=context||companionContext();
+  if(advance||ctx!==S.comp.context)S.comp.line=(S.comp.line||0)+1;
+  S.comp.context=ctx;
+  var line=companionLine(ctx,S.comp.line);
+  var bubble=S.ov.querySelector(".t3d-companion-bubble");
+  if(bubble){
+    bubble.querySelector(".t3d-companion-text").innerHTML=
+      "<b>"+COMPANION_NAME_FA+" · <span dir=\"ltr\">"+COMPANION_NAME_DE+"</span></b>"+
+      "<span>"+line.fa+"</span><small dir=\"ltr\">"+line.de+"</small>";
+    bubble.classList.add("show");
+  }
+  S.compBubbleT=6.5;saveCompanion();
+}
+function companionTalk(){
+  if(!S||!S.comp)return;
+  S.comp.talks=(S.comp.talks||0)+1;
+  companionSay(companionContext(),true);
+  toast("همراهت کنارت است · Deine Partnerin ist neben dir");
+}
+function updateCompanion(dt){
+  if(!S||!S.comp)return;
+  companionStep(S.comp,S.p,dt);
+  if(S.compBubbleT>0){S.compBubbleT-=dt;
+    if(S.compBubbleT<=0){var b=S.ov.querySelector(".t3d-companion-bubble");
+      if(b)b.classList.remove("show");}}
+  S.compTalkT=(S.compTalkT||0)+dt;
+  if(S.compTalkT>16&&!S.uiOpen){S.compTalkT=0;companionSay(companionContext(),true);}
+  var st=S.ov.querySelector(".t3d-companion-state");
+  if(st)st.textContent=S.comp.sitting?"کنارت نشسته · Sitzt neben dir":
+    (S.comp.moving?"کنارت راه می‌رود · Geht neben dir":"کنارت ایستاده · Steht neben dir");
+}
+function companionImgSrc(){
+  return (typeof window!=="undefined"&&window.COMPANION_THUMB)||"assets/companion-thumb.webp";
+}
+function companionHtml(){
+  var talks=0,zone="apartment";
+  try{var c=JSON.parse(localStorage.getItem(COMPANION_KEY)||"null");
+    if(c){talks=c.talks||0;zone=c.zone||zone;}}catch(e){}
+  return '<div class="companion-card" dir="rtl" role="status" aria-label="همراه افسر">'+
+   '<img src="'+companionImgSrc()+'" alt="همراه افسر با یونیفرم مشکی امنیت">'+
+   '<div><b>'+COMPANION_NAME_FA+' · <span dir="ltr">'+COMPANION_NAME_DE+'</span></b>'+
+   '<p>همیشه کنار افسر: خانه، شهر، اتاق اسلحه و میدان تیر؛ راه می‌رود، می‌نشیند و صحبت می‌کند. یونیفرم مشکی حرفه‌ای با پرچم آلمان و ایران روی آستین.</p>'+
+   '<p><span dir="ltr">Immer neben dem Offizier: Wohnung, Stadt, Waffenkammer und Schießstand.</span></p>'+
+   '<small>'+(zone==="city"?"الان: خیابان شهر · Stadtstraße":"الان: آپارتمان · Wohnung")+
+   ' · گفت‌وگوها: '+talks+' · وضعیتش خودکار ذخیره می‌شود</small></div></div>';
+}
 function hudStats(){
   var xp=0,euro="500 €",energy=100;
   try{var rs=loadRangeSave();euro=Math.round(rs.money).toLocaleString("de-DE")+" €";energy=rs.energy;xp=loadRewards().xpTotal||0;}catch(e){}
@@ -131,7 +313,7 @@ var S=null; /* session state */
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
 function toast(msg){if(!S)return;S.toastEl.textContent=msg;S.toastEl.classList.add("show");clearTimeout(S.toastT);S.toastT=setTimeout(function(){S.toastEl.classList.remove("show");},3400);}
 
-/* ---------- v84 sounds: footsteps + door (WebAudio, original) ---------- */
+/* ---------- v85 sounds: footsteps + door (WebAudio, original) ---------- */
 function ensureAudio(){
   try{
     if(window.ArcadeAudio&&window.ArcadeAudio.muted)return null;
@@ -185,8 +367,13 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v84</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
-   '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span></div>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v85</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span>'+
+   '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
+   '<img src="'+companionImgSrc()+'" alt="همراه افسر"><span><b>'+COMPANION_NAME_FA+'</b>'+
+   '<small class="t3d-companion-state">کنارت ایستاده · Steht neben dir</small></span></button></div>'+
+   '<div class="t3d-companion-bubble" role="status"><img src="'+companionImgSrc()+'" alt="">'+
+   '<div class="t3d-companion-text"></div></div>'+
    '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
    '<button type="button" class="t3d-custom-btn">👤 ظاهر · Aussehen</button>'+
    '<button type="button" class="t3d-face-btn">🙂 دیدن چهره · Gesicht</button>'+
@@ -212,9 +399,11 @@ function open(){
   document.body.appendChild(ov);document.body.style.overflow="hidden";
   S={ov:ov,stage:ov.querySelector(".t3d-stage"),toastEl:ov.querySelector(".t3d-toast"),promptEl:ov.querySelector(".t3d-prompt"),
      zoneEl:ov.querySelector(".t3d-zone"),stateEl:ov.querySelector(".t3d-state"),panel:ov.querySelector(".t3d-panel"),avatar:av,
-     p:restoreProgress(),
+     p:restoreProgress(),comp:null,compChar:null,compAnim:{move:0},compBubbleT:0,compTalkT:0,
      input:{x:0,z:0,run:false,crouch:false,jump:false},keys:{},raf:0,last:0,mode:"loading",engine:null,tapTarget:null,faceView:false,uiOpen:false,rangeSave:loadRangeSave(),range:null,audioCtx:null,rewards:loadRewards(),anim:{move:0,run:0,prevHeading:0,turn:0}};
+  S.comp=restoreCompanion(S.p);
   ov.querySelector(".t3d-close").addEventListener("click",close);
+  ov.querySelector(".t3d-companion-chip").addEventListener("click",companionTalk);
   ov.querySelector(".t3d-custom-btn").addEventListener("click",function(){togglePanel();});
   ov.querySelector(".t3d-face-btn").addEventListener("click",function(){
     S.faceView=!S.faceView;S.tapTarget=null;this.classList.toggle("on",S.faceView);
@@ -225,6 +414,7 @@ function open(){
   window.addEventListener("pagehide",S.saveHide);
   document.addEventListener("visibilitychange",S.saveVis);
   toast("در حال بارگذاری دنیای سه‌بعدی… · 3D-Welt lädt…");
+  companionSay(companionContext(),false);
   loadThree(function(ok){
     if(!S)return;
     if(ok&&window.THREE){try{init3D();S.mode="3d";toast("با جوی‌استیک راه برو، دوربین را بکش · Gehe mit dem Joystick, wische für die Kamera");return;}catch(e){}}
@@ -239,7 +429,8 @@ function close(){
     if(S.range){cancelAnimationFrame(S.range.raf);S.range=null;S.ov.querySelector(".t3d-range").hidden=true;}
     S.ov.querySelector(".t3d-armory").hidden=true;S.uiOpen=false;
     try{localStorage.removeItem(PROGRESS_KEY);if(window.UnifiedSave)UnifiedSave.forget(PROGRESS_KEY);}catch(e){}
-    S.p=restoreProgress();S.tapTarget=null;S.faceView=false;
+    S.p=restoreProgress();S.comp=restoreCompanion(S.p);S.tapTarget=null;S.faceView=false;
+    companionSay("home",true);
     var fb=S.ov.querySelector(".t3d-face-btn");if(fb){fb.classList.remove("on");fb.textContent="🙂 دیدن چهره · Gesicht";}
     toast("از اول شروع شد · Neustart");return;
   }
@@ -316,16 +507,21 @@ function press(btn,btnEl){
   else if(btn==="sit"){if(S.p.sitting)standUp();else sitDown();}
   else if(btn==="act"){act();}
 }
-function standUp(){S.p.sitting=false;S.p.pose=null;if(S.engine){try{S.engine.stop();}catch(e){}S.engine=null;}toast("بلند شدی · Du stehst auf");}
+function standUp(){S.p.sitting=false;S.p.pose=null;if(S.engine){try{S.engine.stop();}catch(e){}S.engine=null;}toast("بلند شدی · Du stehst auf");companionSay(companionContext(),true);}
 function sitDown(){
   var it=nearestInteract(S.p.x,S.p.z);
   if(it&&it.seat){S.p.x=it.seat[0];S.p.z=it.seat[2];S.p.seatY=it.seat[1];S.p.pose=it.pose||"sit";}
   else{S.p.seatY=0.28;S.p.pose="sit";}
   S.p.sitting=true;toast(S.p.pose==="lie"?"دراز کشیدی، استراحت کن · Du liegst und ruhst dich aus":"نشستی · Du sitzt");
+  companionSay(it&&it.id==="desk"?"study":"sit",true);
 }
 function teleport(zone,x,z){
   S.p.zone=zone;S.p.x=x;S.p.z=z;S.p.sitting=false;S.p.pose=null;
+  recoverPlayer(S.p,true);
+  if(S.comp){var t=companionTarget(S.p);S.comp.x=t.x;S.comp.z=t.z;S.comp.zone=zone;
+    S.comp.heading=S.p.heading;S.comp.sitting=false;S.comp.pose=null;saveCompanion();}
   S.zoneEl.textContent=zone==="city"?"🏙️ خیابان شهر · Stadtstraße":"🏠 آپارتمان · Wohnung";
+  companionSay(zone==="city"?"city":"home",true);
 }
 function act(){
   S.p.interacting=true;setTimeout(function(){if(S)S.p.interacting=false;},650);
@@ -334,7 +530,7 @@ function act(){
   if(it.id==="door"){doorSound(true);teleport("city",60,4.6);var rw=claimWorldReward("patrol-start",5,100,"verhalten","شروع گشت شهر","Stadtstreife begonnen");toast("در خیابان شهر هستی · Du bist auf der Straße"+rw.msg);return;}
   if(it.id==="homedoor"){doorSound(false);teleport("apartment",0,4.4);var rw2=claimWorldReward("patrol-return",5,100,"verhalten","پایان گشت و برگشت خانه","Streife beendet");toast("برگشتی خانه · Zurück zu Hause"+rw2.msg);return;}
   if(it.id==="wardrobe"){doorSound(true);var rw3=claimWorldReward("wardrobe",0,50,"kunde","یونیفرم مرتب و آماده خدمت","Uniform einsatzbereit");if(rw3.euro)toast("یونیفرم مرتب شد"+rw3.msg);togglePanel(true);return;}
-  if(it.id==="armory"){doorSound(true);openArmory();return;}
+  if(it.id==="armory"){doorSound(true);companionSay("range",true);openArmory();return;}
   if(it.id==="bed"){sitDown();energyAdd(100);var rw4=claimWorldReward("sleep",0,100,"wiso","استراحت و خواب کافی","Ausreichend geschlafen");refreshHudStats();toast("خوابیدی، انرژی ۱۰۰٪ · Geschlafen, Energie 100%"+rw4.msg);return;}
   if(it.id==="desk"){sitDown();var rw5=claimWorldReward("desk-study",10,200,"recht","مطالعه IHK در خانه","IHK-Lernen zu Hause");toast("مطالعه IHK: §32 Notwehr = دفاع مشروع · Lernen: §32 Notwehr"+rw5.msg);return;}
   if(it.id==="fridge"){energyAdd(25);var rw6=claimWorldReward("fridge",0,50,"wiso","غذای سالم شیفت","Gesundes Schichtessen");refreshHudStats();toast("غذا و نوشیدنی خوردی، انرژی +۲۵ · Gegessen, Energie +25"+rw6.msg);return;}
@@ -392,7 +588,7 @@ function applyTapTarget(){
   var dx=S.tapTarget.x-S.p.x,dz=S.tapTarget.z-S.p.z,d=Math.hypot(dx,dz);
   if(d<0.28){S.tapTarget=null;S.input.x=0;S.input.z=0;return;}
   var wx=dx/d,wz=dz/d,sin=Math.sin(S.p.camYaw),cos=Math.cos(S.p.camYaw),mag=Math.min(0.85,d);
-  S.input.x=(-wx*cos+wz*sin)*mag;S.input.z=(-wx*sin-wz*cos)*mag; /* v84 inverse of corrected movement */
+  S.input.x=(-wx*cos+wz*sin)*mag;S.input.z=(-wx*sin-wz*cos)*mag; /* v85 inverse of corrected movement */
 }
 /* ---------- customization ---------- */
 function togglePanel(force){
@@ -409,6 +605,9 @@ function togglePanel(force){
    "<p>جلیقه · Weste</p><div class='t3d-row'>"+swatches(VESTS,"vest")+"</div>"+
    "<p>قد · Größe</p><div class='t3d-row'>"+[0.92,1,1.08].map(function(h){return '<button type="button" class="t3d-chip'+(av.height===h?" on":"")+'" data-key="height" data-val="'+h+'">'+h+"</button>";}).join("")+"</div>"+
    "<p>ذخیره ظاهر · Aussehen speichern</p><div class='t3d-row'>"+[1,2,3].map(function(n){return '<button type="button" class="t3d-chip" data-save="'+n+'">ذخیره '+n+" · Slot "+n+'</button><button type="button" class="t3d-chip" data-load="'+n+'">بارگذاری '+n+"</button>";}).join("")+"</div>"+
+   "<h3 style='margin-top:18px'>"+COMPANION_NAME_FA+" · "+COMPANION_NAME_DE+"</h3>"+
+   companionHtml()+
+   "<div class='t3d-row'><button type='button' class='t3d-chip t3d-companion-talk'>صحبت کن · Sprich mit ihr</button></div>"+
    "<button type='button' class='t3d-chip t3d-done'>تمام · Fertig</button>";
   p.querySelectorAll("[data-key]").forEach(function(b){b.addEventListener("click",function(){
     var k=b.dataset.key,v=b.dataset.val;
@@ -417,6 +616,8 @@ function togglePanel(force){
   });});
   p.querySelectorAll("[data-save]").forEach(function(b){b.addEventListener("click",function(){saveAvatar(S.avatar,b.dataset.save);toast("ظاهر ذخیره شد · Aussehen gespeichert");});});
   p.querySelectorAll("[data-load]").forEach(function(b){b.addEventListener("click",function(){var a=loadSlot(b.dataset.load);if(a){S.avatar=a;saveAvatar(a);applyAvatar();togglePanel(true);}else toast("این خانه خالی است · Slot leer");});});
+  var talkBtn=p.querySelector(".t3d-companion-talk");
+  if(talkBtn)talkBtn.addEventListener("click",companionTalk);
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;});
 }
 function applyAvatar(){if(S&&S.mode==="3d"&&S.rebuildChar)S.rebuildChar();}
@@ -434,8 +635,10 @@ function loop(ts){
   if(S.p.moving&&S.p.sitting)standUp();
   if(S.uiOpen){S.input.x=0;S.input.z=0;S.input.jump=false;}
   else applyTapTarget();
+  recoverPlayer(S.p,false); /* watchdog: floor/grounded recovery every frame */
   stepPhysics(S.p,S.input,dt);
-  /* v84 footsteps synced to gait: one step per half phase cycle */
+  updateCompanion(dt);
+  /* v85 footsteps synced to gait: one step per half phase cycle */
   if(S.p.moving&&S.p.grounded&&!S.p.sitting&&!S.uiOpen){
     var stepIdx=Math.floor(S.p.phase/Math.PI);
     if(S.stepIdx==null)S.stepIdx=stepIdx;
@@ -459,8 +662,8 @@ function init3D(){
   renderer.outputEncoding=T.sRGBEncoding;if(T.ACESFilmicToneMapping){renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;}
   S.stage.appendChild(renderer.domElement);S.renderer=renderer;
   var scene=new T.Scene();scene.background=new T.Color(0x1a2436);scene.fog=new T.Fog(0x1a2436,42,115);
-  var camera=new T.PerspectiveCamera(58,1,0.05,200);camera.position.set(0,2.6,7.5); /* v84: start outside the character */
-  scene.add(new T.HemisphereLight(0xffe9c4,0x2a2438,0.9)); /* v84: black uniform stays readable */
+  var camera=new T.PerspectiveCamera(58,1,0.05,200);camera.position.set(0,2.6,7.5); /* v85: start outside the character */
+  scene.add(new T.HemisphereLight(0xffe9c4,0x2a2438,0.9)); /* v85: black uniform stays readable */
   var sun=new T.DirectionalLight(0xfff2dd,1.15);sun.position.set(18,26,12);sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;
   scene.add(sun);S.sun=sun;
@@ -535,7 +738,7 @@ function init3D(){
   for(i=0;i<5;i++){cyl(52+i*6.5,1.7,7.6,0.09,3.4,0x333333);var lamp=new T.Mesh(new T.SphereGeometry(0.22,10,8),mat(0xffedb0));lamp.position.set(52+i*6.5,3.5,7.6);scene.add(lamp);
     cyl(54+i*6.5,0.7,-2.5,0.16,1.4,0x5a4632);var tree=new T.Mesh(new T.SphereGeometry(0.95,12,10),mat(0x2e7d46));tree.position.set(54+i*6.5,2.1,-2.5);tree.castShadow=true;scene.add(tree);}
 
-  /* ---- chic black-gold apartment detailing (v84) ---- */
+  /* ---- chic black-gold apartment detailing (v85) ---- */
   (function chic(){
     var gold=0xc9a227,black=0x141419,charcoal=0x23262e,cream=0xf2ead8;
     function emissiveBox(x,y,z,w,h,d,col,inten){
@@ -610,7 +813,8 @@ function init3D(){
   box(-0.2,1.58,0,0.9,0.16,0.4,0x2255cc,car);
   colliders.push({minX:61.7,maxX:66.3,minZ:1.6,maxZ:3.6});
   S.colliders=colliders;S.scene=scene;S.camera=camera;S.pr=pr;S.frameMs=16;
-  S.rebuildChar=function(){if(S.char)scene.remove(S.char.g);S.char=buildCharacter(T,mat);scene.add(S.char.g);};
+  S.rebuildChar=function(){if(S.char)scene.remove(S.char.g);S.char=buildCharacter(T,mat);scene.add(S.char.g);
+    if(!S.compChar){S.compChar=buildCompanion(T,mat);scene.add(S.compChar.g);}};
   S.rebuildChar();
   function resize(){var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
   S.resize=resize;resize();addEventListener("resize",resize);
@@ -622,7 +826,7 @@ function buildCharacter(T,mat){
     m.transparent=false;m.opacity=1;m.depthTest=true;m.depthWrite=true;m.side=T.DoubleSide;
     return m;}
   function sph(parent,x,y,z,rx,ry,rz,c,r){
-    var m=new T.Mesh(new T.SphereGeometry(1,18,14) /* v84 lighter spheres for detailed character */,M(c,r));m.position.set(x,y,z);m.scale.set(rx,ry,rz);
+    var m=new T.Mesh(new T.SphereGeometry(1,18,14) /* v85 lighter spheres for detailed character */,M(c,r));m.position.set(x,y,z);m.scale.set(rx,ry,rz);
     m.castShadow=true;parent.add(m);return m;
   }
   function cyl(parent,x,y,z,rt,rb,h,c,r,seg){
@@ -635,7 +839,7 @@ function buildCharacter(T,mat){
   function limbSeg(parent,x,y,z,len,r1,r2,c){
     var m=cyl(parent,x,y-len/2,z,r1,r2,len,c,0.82);sph(parent,x,y,z,r1,r1*0.9,r1,c,0.82);return m;
   }
-  /* v84 detail helpers: seams, cuffs, straps, stitching */
+  /* v85 detail helpers: seams, cuffs, straps, stitching */
   function ring(parent,x,y,z,r,tube,c){
     try{var m=new T.Mesh(new T.TorusGeometry(r,tube,8,28),M(c,0.85));
       m.position.set(x,y,z);m.rotation.x=Math.PI/2;m.castShadow=true;parent.add(m);return m;}catch(e){return null;}
@@ -644,7 +848,7 @@ function buildCharacter(T,mat){
   function stitch(parent,x,y,z,w,h,d){return box(parent,x,y,z,w,h,d,0x8a6d1f,0.9);}
   function strap(parent,x,y,z,w,h,d,c){var m=box(parent,x,y,z,w,h,d,c||0x05070a,0.95);return m;}
   function button(parent,x,y,z){return sph(parent,x,y,z,0.011,0.011,0.006,0xc9a227,0.35);}
-  /* v84 human-like skin: subtle pore/noise canvas texture, warm subsurface
+  /* v85 human-like skin: subtle pore/noise canvas texture, warm subsurface
      tint, lower roughness on nose/ears; procedural PWA limit, not a GLB. */
   var skinMat=null;
   try{
@@ -715,7 +919,7 @@ function buildCharacter(T,mat){
     var sh=box(torso,0.145*sd,0.545,0,0.13,0.045,0.30,av.vest,0.94);sh.rotation.z=sd*-0.10; /* shoulder strap */
     box(torso,0.145*sd,0.575,0.10,0.09,0.02,0.07,0x2b333d,0.6);    /* strap buckle */
     stitch(torso,0.145*sd,0.57,0,0.10,0.006,0.24);});
-  /* v84 MOLLE grid: horizontal + vertical webbing, front and back */
+  /* v85 MOLLE grid: horizontal + vertical webbing, front and back */
   [0.46,0.38,0.30,0.22].forEach(function(y){
     strap(torso,0,y,0.192,0.37,0.026,0.014);strap(torso,0,y,-0.192,0.37,0.026,0.014);});
   [-0.16,-0.08,0,0.08,0.16].forEach(function(x){
@@ -779,7 +983,7 @@ function buildCharacter(T,mat){
   sphSkin(headG,-0.128,0.16,0.004,0.008,0.024,0.016);
   sphSkin(headG,0.115,0.16,-0.002,0.020,0.042,0.030);
   sphSkin(headG,0.128,0.16,0.004,0.008,0.024,0.016);
-  /* v84 range headset: ear cups + head band + mic boom */
+  /* v85 range headset: ear cups + head band + mic boom */
   [-0.125,0.125].forEach(function(x){var cup=cyl(headG,x,0.165,0,0.052,0.052,0.035,0x0a0c0f,0.55,20);
     cup.rotation.z=Math.PI/2;sph(headG,x*1.04,0.165,0,0.012,0.032,0.032,0xc9a227,0.45);});
   try{var band=new T.Mesh(new T.TorusGeometry(0.128,0.016,10,28,Math.PI),M(0x0a0c0f,0.55));
@@ -810,7 +1014,7 @@ function buildCharacter(T,mat){
   });
   if(av.hair!=="bald"){
     var hair=sph(headG,0,0.235,-0.018,0.122,0.115,0.126,av.hairColor,0.92);
-    hair.scale.y*=av.hair==="buzz"?0.72:0.92; /* v84 fix: was =1, unit-sphere cone head */
+    hair.scale.y*=av.hair==="buzz"?0.72:0.92; /* v85 fix: was =1, unit-sphere cone head */
     sph(headG,0,0.20,-0.075,0.115,0.13,0.07,av.hairColor,0.92);     /* back hair */
     if(av.hair==="short"||av.hair==="mohawk"){
       sph(headG,-0.105,0.19,-0.01,0.035,0.085,0.09,av.hairColor,0.92); /* sides */
@@ -832,7 +1036,7 @@ function buildCharacter(T,mat){
     sph(procFace,0,-0.055,0.085,0.045,0.03,0.03,0x7d7d7d,0.97);
   }
 
-  /* v84 human hair/beard strands: layered clumps, irregular hairline,
+  /* v85 human hair/beard strands: layered clumps, irregular hairline,
      sideburns and grey-mixed beard strands (not a smooth cartoon cap). */
   if(av.hair!=="bald"){
     var hairShades=[av.hairColor,0x241a12,0x2e2118,0x17120e,0x3a2a1c];
@@ -900,7 +1104,7 @@ function buildCharacter(T,mat){
     limbSeg(pivot,0.015*side,0,0,0.30,0.068,0.055,av.uniform);      /* upper arm */
     var elbow=new T.Group();elbow.position.set(0.02*side,-0.30,0);elbow.rotation.x=-0.18;pivot.add(elbow);
     limbSeg(elbow,0,0,0,0.27,0.052,0.042,av.uniform);               /* forearm */
-    /* v84 arm anatomy + sleeve detail (after elbow: animator index safe) */
+    /* v85 arm anatomy + sleeve detail (after elbow: animator index safe) */
     sph(pivot,0.03*side,-0.045,0,0.075,0.085,0.075,av.uniform,0.88);/* deltoid cap */
     sph(pivot,0.015*side,-0.14,0.035,0.058,0.095,0.05,av.uniform,0.88); /* bicep */
     sph(pivot,0.015*side,-0.16,-0.04,0.055,0.10,0.045,av.uniform,0.9);  /* tricep */
@@ -914,7 +1118,7 @@ function buildCharacter(T,mat){
     sph(elbow,0,-0.10,0.025,0.05,0.085,0.045,av.uniform,0.88);      /* forearm flexors */
     sph(elbow,0,-0.13,-0.03,0.047,0.09,0.04,av.uniform,0.9);        /* forearm extensors */
     ring(elbow,0,-0.235,0,0.047,0.008,0x05070a);                    /* glove wrist strap */
-    /* v84 tactical glove: palm, knuckle pad, fingers, thumb */
+    /* v85 tactical glove: palm, knuckle pad, fingers, thumb */
     sph(elbow,0,-0.295,0.012,0.047,0.062,0.038,0x0a0c0f,0.72);
     box(elbow,0,-0.265,0.045,0.075,0.035,0.018,0x171d24,0.65);      /* knuckle guard */
     [-0.033,-0.011,0.011,0.033].forEach(function(fx,fi){
@@ -926,7 +1130,7 @@ function buildCharacter(T,mat){
     if(side<0){var watch=cyl(elbow,0,-0.215,0,0.054,0.054,0.032,0x14181f,0.4);
       box(elbow,0,-0.215,0.052,0.045,0.045,0.014,0x0b0f14,0.3);     /* watch face */
       box(elbow,0,-0.215,0.061,0.034,0.034,0.004,0x9fd8e8,0.2);}
-    /* German flag patch on the upper arm (v84, per reference image):
+    /* German flag patch on the upper arm (v85, per reference image):
        curved black-red-gold sleeve patch with gold border, wrapped on the
        outer upper arm so it follows arm swing; added last so the elbow
        child index used by the animator stays unchanged. */
@@ -936,7 +1140,7 @@ function buildCharacter(T,mat){
       fx.fillStyle="#0a0a0a";fx.fillRect(0,0,256,48);
       fx.fillStyle="#dd0000";fx.fillRect(0,48,256,48);
       fx.fillStyle="#ffcc00";fx.fillRect(0,96,256,48);
-      /* Iran flag patch below German patch (v84, per reference) */
+      /* Iran flag patch below German patch (v85, per reference) */
       var ic=document.createElement("canvas");ic.width=256;ic.height=144;
       var ix=ic.getContext("2d");
       ix.fillStyle="#239f40";ix.fillRect(0,0,256,48);
@@ -969,7 +1173,7 @@ function buildCharacter(T,mat){
     limbSeg(pivot,0,0,0,0.42,0.085,0.062,av.uniform);               /* thigh */
     var knee=new T.Group();knee.position.y=-0.42;pivot.add(knee);
     limbSeg(knee,0,0,0,0.40,0.058,0.042,av.uniform);                /* shin */
-    /* v84 leg anatomy + cargo trousers (after knee: animator index safe) */
+    /* v85 leg anatomy + cargo trousers (after knee: animator index safe) */
     sph(pivot,0,-0.16,0.045,0.078,0.16,0.06,av.uniform,0.88);       /* quadriceps */
     sph(pivot,0,-0.18,-0.05,0.075,0.15,0.055,av.uniform,0.9);       /* hamstrings */
     sph(pivot,-0.055*side,-0.14,0.01,0.045,0.13,0.06,av.uniform,0.9); /* adductors */
@@ -989,7 +1193,7 @@ function buildCharacter(T,mat){
     seam(knee,0,-0.05,0.085,0.10,0.008,0.006);
     [-0.02,-0.09].forEach(function(y){strap(knee,0,y,-0.01,0.125,0.024,0.11);});
     ring(knee,0,-0.335,0,0.052,0.009,0x05070a);                     /* bloused trouser cuff */
-    /* v84 tactical boot: sole, tread, heel, toe cap, shaft, tongue, laces */
+    /* v85 tactical boot: sole, tread, heel, toe cap, shaft, tongue, laces */
     box(knee,0,-0.472,0.055,0.115,0.032,0.30,0x0a0c0f,0.6);         /* outsole */
     for(var li=0;li<6;li++)box(knee,0,-0.49,-0.055+li*0.045,0.12,0.014,0.028,0x05070a,0.7); /* tread lugs */
     box(knee,0,-0.462,-0.065,0.11,0.055,0.07,0x111417,0.6);         /* heel block */
@@ -1010,7 +1214,7 @@ function buildCharacter(T,mat){
     return pivot;
   }
   var armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
-  /* v84 AK held in hands at the armory/range (low-poly, original) */
+  /* v85 AK held in hands at the armory/range (low-poly, original) */
   var ak=new T.Group();ak.name="ak-in-hands";ak.visible=false;
   box(ak,0,0,0,0.62,0.075,0.055,0x15181c,0.5);                     /* receiver */
   box(ak,-0.42,0.01,0,0.24,0.09,0.05,0x3a2a1a,0.8);               /* stock */
@@ -1024,7 +1228,7 @@ function buildCharacter(T,mat){
   ak.position.set(0.02,0.30,0.30);ak.rotation.set(0.06,-0.12,-0.10);
   torso.add(ak);
   g.scale.setScalar(safeHeight(av.height));
-  /* v84 visibility: no frustum culling on animated scaled parts, every
+  /* v85 visibility: no frustum culling on animated scaled parts, every
      mesh opaque + double-sided (except the feathered photo face shell),
      plus a soft gold rim light so the officer is always readable. */
   g.traverse(function(o){
@@ -1035,6 +1239,255 @@ function buildCharacter(T,mat){
   });
   try{var rim=new T.PointLight(0xffd9a0,0.55,4.5,1.6);rim.position.set(0,2.25,0.7);g.add(rim);}catch(e){}
   return {g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR,ak:ak,elbowL:armL.children[3],elbowR:armR.children[3],kneeL:legL.children[2],kneeR:legR.children[2]};
+}
+/* v85 companion character: same face/hair as the uploaded reference photo
+   (assets/companion-face.webp crop, or window.COMPANION_FACE standalone),
+   long dark-brown wavy hair, professional closed black security shirt,
+   vest, trousers and boots — inspired by the photo, not sexualised.
+   German + Iran flag patches on both upper arms, SECURITY patch, radio. */
+function buildCompanion(T,mat){
+  var g=new T.Group();g.name="companion-character";g.visible=true;
+  var skin=0xe0ac7e,hairC=0x3a2417,uni=0x0b0d10,vest=0x11151a,gold=0xc9a227;
+  function M(c,r){var m=mat(c,r==null?0.82:r);
+    try{m.emissive=new T.Color(c);m.emissiveIntensity=0.10;}catch(e){}
+    m.transparent=false;m.opacity=1;m.depthTest=true;m.depthWrite=true;m.side=T.DoubleSide;
+    return m;}
+  function sph(parent,x,y,z,rx,ry,rz,c,r){
+    var m=new T.Mesh(new T.SphereGeometry(1,18,14),M(c,r));
+    m.position.set(x,y,z);m.scale.set(rx,ry,rz);m.castShadow=true;parent.add(m);return m;}
+  function cyl(parent,x,y,z,rt,rb,h,c,r,seg){
+    var m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg||18),M(c,r));
+    m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+  function box(parent,x,y,z,w,h,d,c,r){
+    var m=new T.Mesh(new T.BoxGeometry(w,h,d),M(c,r));
+    m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+  function limb(parent,x,y,z,len,r1,r2,c){
+    cyl(parent,x,y-len/2,z,r1,r2,len,c,0.85);sph(parent,x,y,z,r1,r1*0.9,r1,c,0.85);}
+  function flagPatch(parent,side,y,cols){
+    try{
+      var cv=document.createElement("canvas");cv.width=256;cv.height=144;
+      var x=cv.getContext("2d");
+      cols.forEach(function(col,i){x.fillStyle=col;x.fillRect(0,i*48,256,48);});
+      x.fillStyle="rgba(0,0,0,0.14)";for(var fy=6;fy<144;fy+=10)x.fillRect(0,fy,256,2);
+      x.strokeStyle="#c9a227";x.lineWidth=10;x.strokeRect(5,5,246,134);
+      var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
+      var thetaC=side>0?Math.PI/2:-Math.PI/2,thetaLen=1.6;
+      var m=new T.Mesh(new T.CylinderGeometry(0.060,0.058,0.056,24,1,true,thetaC-thetaLen/2,thetaLen),
+        new T.MeshStandardMaterial({map:tex,roughness:0.85,metalness:0,
+          polygonOffset:true,polygonOffsetFactor:-2}));
+      m.position.set(0.012*side,y,0);m.castShadow=true;
+      m.name=cols[0]==="#0a0a0a"?"companion-german-flag":"companion-iran-flag";
+      parent.add(m);
+    }catch(e){}
+  }
+  var hips=new T.Group();hips.position.y=0.94;g.add(hips);
+  sph(hips,0,0,0,0.19,0.125,0.135,uni,0.88);
+  sph(hips,-0.09,-0.02,-0.08,0.09,0.095,0.07,uni,0.9);
+  sph(hips,0.09,-0.02,-0.08,0.09,0.095,0.07,uni,0.9);
+  var belt=cyl(hips,0,0.125,0,0.20,0.185,0.09,0x14171c,0.55,28);belt.scale.z=0.82;
+  box(hips,0,0.125,0.168,0.10,0.06,0.022,0x2b333d,0.4);
+  box(hips,0,0.125,0.18,0.07,0.038,0.012,gold,0.3);
+  [-1,1].forEach(function(sd){
+    box(hips,0.195*sd,0.05,0.03,0.07,0.14,0.095,0x171d24,0.92);
+    box(hips,0.195*sd,0.125,0.03,0.075,0.032,0.10,0x05070a,0.95);});
+  var torso=new T.Group();torso.position.y=0.155;hips.add(torso);
+  var chest=cyl(torso,0,0.27,0,0.215,0.165,0.54,uni,0.86,24);chest.scale.z=0.70;
+  sph(torso,0,0.50,0,0.23,0.105,0.15,uni,0.86);
+  sph(torso,-0.095,0.42,0.10,0.095,0.085,0.06,uni,0.9);
+  sph(torso,0.095,0.42,0.10,0.095,0.085,0.06,uni,0.9);
+  sph(torso,0,0.15,0.10,0.125,0.15,0.055,uni,0.9);
+  box(torso,0,0.30,0.155,0.012,0.42,0.008,0x2b333d,0.95);       /* closed shirt seam */
+  for(var bi=0;bi<6;bi++)sph(torso,0,0.13+bi*0.07,0.162,0.010,0.010,0.006,gold,0.35); /* buttons */
+  var vestF=box(torso,0,0.26,0.135,0.38,0.44,0.07,vest,0.94);vestF.rotation.x=0.04;
+  box(torso,0,0.26,-0.135,0.38,0.44,0.07,vest,0.94);
+  [0.44,0.36,0.28,0.20].forEach(function(y){
+    box(torso,0,y,0.175,0.34,0.024,0.014,0x05070a,0.95);
+    box(torso,0,y,-0.175,0.34,0.024,0.014,0x05070a,0.95);});    /* MOLLE */
+  [-0.12,0,0.12].forEach(function(x){
+    box(torso,x,0.12,0.185,0.10,0.15,0.05,0x171d24,0.94);
+    box(torso,x,0.19,0.19,0.10,0.032,0.055,0x05070a,0.95);});
+  box(torso,0,0.29,0.182,0.018,0.40,0.010,gold,0.35);           /* gold zip */
+  [-0.22,0.22].forEach(function(x){
+    var ep=box(torso,x,0.575,0,0.16,0.032,0.12,uni,0.86);ep.rotation.z=x<0?0.16:-0.16;
+    box(torso,x,0.60,0,0.095,0.012,0.05,gold,0.4);});           /* epaulettes */
+  try{
+    var pc=document.createElement("canvas");pc.width=256;pc.height=64;
+    var px=pc.getContext("2d");
+    px.fillStyle="#10151d";px.fillRect(0,0,256,64);
+    px.strokeStyle="#c9a227";px.lineWidth=5;px.strokeRect(4,4,248,56);
+    px.fillStyle="#f5d76e";px.font="bold 34px Arial";px.textAlign="center";
+    px.textBaseline="middle";px.fillText("SECURITY",128,34);
+    var ptex=new T.CanvasTexture(pc);ptex.encoding=T.sRGBEncoding;
+    var patch=new T.Mesh(new T.PlaneGeometry(0.22,0.055),
+      new T.MeshStandardMaterial({map:ptex,roughness:0.8}));
+    patch.position.set(0,0.475,0.172);torso.add(patch);
+  }catch(e){}
+  box(torso,0.14,0.42,0.175,0.095,0.032,0.014,0xd8d8d8,0.35);  /* name tag */
+  box(torso,-0.25,0.39,0.09,0.07,0.19,0.055,0x111417,0.55);     /* radio */
+  cyl(torso,-0.25,0.585,0.09,0.007,0.007,0.20,0x111417,0.5,8);
+  sph(torso,-0.25,0.50,0.122,0.016,0.016,0.011,0x2e7d46,0.4);
+  var neck=cyl(torso,0,0.635,0,0.055,0.07,0.14,skin,0.6);
+  var collar=cyl(torso,0,0.59,0,0.105,0.125,0.065,uni,0.86,20);collar.scale.z=0.85;
+  var headG=new T.Group();headG.position.y=0.675;torso.add(headG);
+  sph(headG,0,0.165,-0.004,0.105,0.135,0.112,skin,0.58);
+  sph(headG,0,0.055,0.014,0.086,0.08,0.092,skin,0.58);
+  sph(headG,0,0.008,0.068,0.042,0.03,0.038,skin,0.58);
+  sph(headG,-0.108,0.155,0,0.018,0.04,0.028,skin,0.6);
+  sph(headG,0.108,0.155,0,0.018,0.04,0.028,skin,0.6);
+  var procFace=new T.Group();headG.add(procFace);
+  sph(procFace,0,0.135,0.11,0.02,0.048,0.032,skin,0.55);
+  sph(procFace,0,0.048,0.10,0.038,0.013,0.016,0xa8504c,0.5);
+  sph(procFace,0,0.034,0.098,0.032,0.011,0.014,0xb96a5e,0.52);
+  [-0.045,0.045].forEach(function(x){
+    sph(procFace,x,0.20,0.102,0.028,0.019,0.015,0xf4f1ea,0.35);
+    sph(procFace,x,0.20,0.115,0.014,0.014,0.008,0x2a1a10,0.3);
+    sph(procFace,x,0.20,0.122,0.0065,0.0065,0.004,0x0a0a0a,0.25);
+    var brow=box(procFace,x,0.245,0.106,0.06,0.012,0.015,0x241610,0.9);
+    brow.rotation.z=x<0?-0.12:0.12;
+    var lash=box(procFace,x,0.222,0.108,0.058,0.007,0.01,0x14100c,0.85);
+    lash.rotation.z=x<0?0.08:-0.08;});
+  /* long dark-brown wavy hair: crown, back fall to mid-back, side locks */
+  sph(headG,0,0.235,-0.02,0.118,0.105,0.12,hairC,0.92);
+  sph(headG,0,0.29,0.03,0.09,0.035,0.065,hairC,0.92);
+  var backHair=box(headG,0,-0.10,-0.115,0.21,0.52,0.075,hairC,0.94);
+  backHair.rotation.x=0.06;
+  sph(headG,0,-0.35,-0.125,0.105,0.07,0.045,hairC,0.94);
+  [-1,1].forEach(function(sd){
+    sph(headG,0.105*sd,0.16,-0.01,0.04,0.11,0.085,hairC,0.92);
+    var lock=box(headG,0.115*sd,-0.08,0.015,0.055,0.42,0.07,hairC,0.94);
+    lock.rotation.z=sd*0.05;
+    sph(headG,0.12*sd,-0.29,0.02,0.035,0.06,0.04,hairC,0.94);
+    for(var wi=0;wi<6;wi++){
+      var strand=cyl(headG,(0.085+wi*0.012)*sd,0.02-wi*0.055,-0.055+wi*0.012,
+        0.006,0.009,0.20,wi%2?0x4a2c1a:0x2e1a10,0.95,5);
+      strand.rotation.z=sd*(0.10+wi*0.03);strand.rotation.x=0.08;}
+  });
+  /* same face photo on a curved shell; procedural fallback */
+  (function addCompanionFace(){
+    try{
+      var src=(typeof window!=="undefined"&&window.COMPANION_FACE)||"assets/companion-face.webp";
+      var fg=new T.SphereGeometry(1,48,36,0.12,Math.PI-0.24,Math.PI*0.20,Math.PI*0.80);
+      var cv=document.createElement("canvas");cv.width=520;cv.height=520;
+      var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
+      var fm=new T.MeshStandardMaterial({map:tex,transparent:true,roughness:0.6,metalness:0,
+        emissive:0x2a2a2a,emissiveMap:tex,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});
+      var shell=new T.Mesh(fg,fm);
+      shell.position.set(0,0.165,0.0015);shell.scale.set(0.1095,0.1395,0.1165);
+      shell.visible=false;shell.renderOrder=3;shell.name="companion-photo-face";
+      headG.add(shell);
+      var img=new Image();
+      img.onload=function(){
+        var c=cv.getContext("2d");c.clearRect(0,0,520,520);
+        try{c.filter="contrast(1.04) saturate(1.03) brightness(1.01)";}catch(e){}
+        c.drawImage(img,0,0,520,520);
+        try{c.filter="none";}catch(e){}
+        c.globalCompositeOperation="destination-in";
+        var gr=c.createRadialGradient(260,262,110,260,268,268);
+        gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(0.70,"rgba(0,0,0,1)");
+        gr.addColorStop(0.90,"rgba(0,0,0,0.55)");gr.addColorStop(1,"rgba(0,0,0,0)");
+        c.fillStyle=gr;c.save();c.translate(260,268);c.scale(0.90,1);c.translate(-260,-268);
+        c.fillRect(0,0,520,520);c.restore();
+        c.globalCompositeOperation="source-over";
+        tex.needsUpdate=true;shell.visible=true;procFace.visible=false;
+        if(S)S.companionFaceReady=true;
+      };
+      img.onerror=function(){shell.visible=false;procFace.visible=true;};
+      img.src=src;
+    }catch(e){procFace.visible=true;}
+  })();
+  function arm(side){
+    var pivot=new T.Group();pivot.position.set(0.25*side,0.52,0);torso.add(pivot);
+    sph(pivot,0,0,0,0.08,0.085,0.08,uni,0.86);
+    limb(pivot,0.012*side,0,0,0.28,0.06,0.05,uni);
+    var elbow=new T.Group();elbow.position.set(0.018*side,-0.28,0);
+    elbow.rotation.x=-0.16;pivot.add(elbow);
+    limb(elbow,0,0,0,0.25,0.047,0.038,uni);
+    sph(elbow,0,-0.275,0.01,0.043,0.058,0.035,0x0a0c0f,0.72);   /* glove */
+    box(elbow,0,-0.248,0.04,0.068,0.032,0.016,0x171d24,0.65);
+    [-0.03,-0.01,0.01,0.03].forEach(function(fx,fi){
+      var fl=[0.055,0.068,0.065,0.05][fi];
+      cyl(elbow,fx,-0.32-fl/2,0.016,0.0095,0.008,fl,0x0a0c0f,0.72,10);});
+    flagPatch(pivot,side,-0.095,["#0a0a0a","#dd0000","#ffcc00"]); /* Germany */
+    flagPatch(pivot,side,-0.165,["#239f40","#ffffff","#da0000"]); /* Iran */
+    return pivot;
+  }
+  function leg(side){
+    var pivot=new T.Group();pivot.position.set(0.098*side,-0.055,0);hips.add(pivot);
+    limb(pivot,0,0,0,0.40,0.078,0.058,uni);                      /* trousers */
+    var knee=new T.Group();knee.position.y=-0.40;pivot.add(knee);
+    limb(knee,0,0,0,0.38,0.054,0.04,uni);
+    box(pivot,0.078*side,-0.19,0.01,0.032,0.15,0.12,0x141a21,0.92); /* cargo pocket */
+    box(knee,0,-0.02,0.055,0.105,0.065,0.036,0x0a0c0f,0.7);     /* knee pad */
+    box(knee,0,-0.445,0.05,0.105,0.03,0.28,0x0a0c0f,0.6);       /* boot sole */
+    sph(knee,0,-0.425,0.15,0.053,0.038,0.068,0x15181c,0.5);     /* toe */
+    var shaft=cyl(knee,0,-0.355,0,0.058,0.053,0.16,0x111417,0.6,20);shaft.scale.z=1.18;
+    for(var li=0;li<4;li++)[-1,1].forEach(function(sd){
+      var lace=cyl(knee,0,-0.30-li*0.03,0.075,0.004,0.004,0.075,0x05070a,0.85,6);
+      lace.rotation.z=sd*0.72;});
+    return pivot;
+  }
+  var armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
+  g.scale.setScalar(0.95);
+  g.traverse(function(o){
+    if(o.name!=="companion-photo-face")o.visible=true;
+    if(o.isMesh){o.frustumCulled=false;o.castShadow=true;
+      if(o.material&&o.renderOrder!==3){o.material.transparent=false;o.material.opacity=1;
+        o.material.depthTest=true;o.material.depthWrite=true;o.material.side=T.DoubleSide;}}
+  });
+  try{var rim=new T.PointLight(0xffd9a0,0.45,4,1.6);rim.position.set(0,2.15,0.65);g.add(rim);}catch(e){}
+  return {g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR,
+    elbowL:armL.children[3],elbowR:armR.children[3],kneeL:legL.children[2],kneeR:legR.children[2]};
+}
+function animateCompanion(dt){
+  if(!S||!S.compChar||!S.comp)return;
+  var ch=S.compChar,c=S.comp,p=S.p;
+  if(!isFinite(c.x)||!isFinite(c.z)){var t=companionTarget(p);c.x=t.x;c.z=t.z;c.zone=p.zone;}
+  ch.g.visible=true;
+  ch.g.scale.setScalar(0.95);
+  var baseY=c.sitting?(p.seatY||0.55)-0.98*0.95+0.42:0;
+  ch.g.position.set(c.x,Math.max(0,finiteOr(baseY,0)),c.z);
+  ch.g.rotation.y=finiteOr(c.heading,p.heading);
+  ch.g.rotation.x=0;
+  var A=S.compAnim||(S.compAnim={move:0});
+  var damp=function(cur,target,rate){return cur+(target-cur)*(1-Math.exp(-dt*(rate||10)));};
+  A.move=damp(A.move,c.moving&&!c.sitting?1:0,7);
+  var ph=c.phase||0,gait=Math.sin(ph),gait2=Math.sin(ph+Math.PI);
+  var breathe=Math.sin(performance.now()/1700)+0.3*Math.sin(performance.now()/850+0.6);
+  breathe/=1.3;
+  var amp=0.40*A.move;
+  ch.hips.position.y=0.94+A.move*Math.abs(Math.cos(ph))*0.018+(1-A.move)*breathe*0.005;
+  ch.hips.rotation.z=damp(ch.hips.rotation.z,A.move*gait*0.06,10);
+  ch.hips.rotation.y=damp(ch.hips.rotation.y,A.move*gait*0.07,10);
+  ch.torso.rotation.y=damp(ch.torso.rotation.y,-A.move*gait*0.10+(1-A.move)*Math.sin(performance.now()/3600)*0.03,9);
+  ch.torso.scale.set(1+breathe*0.009,1+breathe*0.009,1+breathe*0.014);
+  var legLx,legRx,armLx,armRx,kneeLx,kneeRx,elbLx,elbRx,torsoX;
+  if(c.sitting){
+    legLx=legRx=-1.42;kneeLx=kneeRx=1.38;
+    armLx=armRx=-0.40+breathe*0.02;elbLx=elbRx=-0.55;torsoX=0.05+breathe*0.014;
+  }else{
+    legLx=gait*amp;legRx=gait2*amp;
+    kneeLx=Math.max(0,Math.sin(ph-0.7))*0.55*A.move;
+    kneeRx=Math.max(0,Math.sin(ph+Math.PI-0.7))*0.55*A.move;
+    armLx=gait2*0.32*A.move+breathe*0.016*(1-A.move);
+    armRx=gait*0.32*A.move-breathe*0.016*(1-A.move);
+    elbLx=-0.30-Math.max(0,gait2)*0.16*A.move;
+    elbRx=-0.30-Math.max(0,gait)*0.16*A.move;
+    torsoX=0.03*(1-A.move)+A.move*0.05;
+  }
+  ch.legL.rotation.x=damp(ch.legL.rotation.x,legLx,14);
+  ch.legR.rotation.x=damp(ch.legR.rotation.x,legRx,14);
+  ch.armL.rotation.x=damp(ch.armL.rotation.x,armLx,12);
+  ch.armR.rotation.x=damp(ch.armR.rotation.x,armRx,12);
+  if(ch.kneeL)ch.kneeL.rotation.x=damp(ch.kneeL.rotation.x,kneeLx,14);
+  if(ch.kneeR)ch.kneeR.rotation.x=damp(ch.kneeR.rotation.x,kneeRx,14);
+  if(ch.elbowL)ch.elbowL.rotation.x=damp(ch.elbowL.rotation.x,elbLx,12);
+  if(ch.elbowR)ch.elbowR.rotation.x=damp(ch.elbowR.rotation.x,elbRx,12);
+  ch.torso.rotation.x=damp(ch.torso.rotation.x,torsoX,9);
+  ch.armL.rotation.z=damp(ch.armL.rotation.z,0.10,8);
+  ch.armR.rotation.z=damp(ch.armR.rotation.z,-0.10,8);
+  ch.headG.rotation.y=damp(ch.headG.rotation.y,
+    c.moving?0:Math.sin(performance.now()/2800)*0.16,5);
+  ch.headG.rotation.z=damp(ch.headG.rotation.z,-ch.hips.rotation.z*0.7,8);
 }
 function render3D(dt){
   var p=S.p,T=window.THREE;
@@ -1047,14 +1500,17 @@ function render3D(dt){
     }});
   var ch=S.char,crouch=S.input.crouch&&!p.sitting;
   if(!ch||!ch.g){if(S.rebuildChar)S.rebuildChar();ch=S.char;if(!ch)return;}
-  ch.g.visible=true; /* v84: character must always be visible */
-  if(!isFinite(p.x)||!isFinite(p.z)){p.x=0;p.z=1.5;p.zone="apartment";}
+  recoverPlayer(p,false);
+  ch.g.visible=true; /* officer must always be visible, never shadow-only */
   ch.g.scale.setScalar(safeHeight(S.avatar.height));
-  var baseY=p.sitting?(p.seatY||0.55)-0.98*(S.avatar.height||1)+0.42:p.y;
-  ch.g.position.set(p.x,Math.max(p.sitting?baseY:0,p.y)+(crouch?-0.34:0),p.z);
+  var baseY=p.sitting?(p.seatY||0.55)-0.98*safeHeight(S.avatar.height)+0.42:p.y;
+  var renderY=Math.max(0,finiteOr(p.sitting?baseY:p.y,0))+(crouch?-0.34:0);
+  ch.g.position.set(p.x,Math.max(crouch?-0.34:0,renderY),p.z);
+  if(!isFinite(ch.g.position.x)||!isFinite(ch.g.position.y)||!isFinite(ch.g.position.z)){
+    recoverPlayer(p,true);ch.g.position.set(p.x,0,p.z);ch.g.visible=true;}
   ch.g.rotation.y=p.heading;
   ch.g.rotation.x=p.pose==="lie"&&p.sitting?-Math.PI/2.15:0;
-  /* Mature realistic animation (v84): blended walk/run/sprint gait with
+  /* Mature realistic animation (v85): blended walk/run/sprint gait with
      knee lift in swing-through, elbow drive, hip roll/yaw, counter-rotating
      torso, head stabilisation, landing dip, jump/fall pose, idle weight
      shift and breathing. All joints damped — no snapping, not childish. */
@@ -1130,6 +1586,7 @@ function render3D(dt){
   ch.headG.rotation.y=damp(ch.headG.rotation.y,
     p.moving?A.turn*0.25:Math.sin(performance.now()/2600)*0.20,5);
   ch.headG.rotation.x=damp(ch.headG.rotation.x,0.035*(1-A.move)+A.move*(0.045+0.05*A.run)+breathe*0.008,8);
+  animateCompanion(dt); /* partner always beside the officer, visible */
   /* third-person camera */
   var dist=p.zone==="city"?8.5:6.4;
   var cx=p.x-Math.sin(p.camYaw)*Math.cos(p.camPitch)*dist;
@@ -1139,7 +1596,7 @@ function render3D(dt){
   if(S.faceView){
     camTarget=new T.Vector3(p.x+Math.sin(p.heading)*1.25,1.62,p.z+Math.cos(p.heading)*1.25);
   }else{
-    /* v84 camera collision: keep the camera inside the apartment so a wall
+    /* v85 camera collision: keep the camera inside the apartment so a wall
        never clips/occludes the character; city keeps its open distance. */
     if(p.zone==="apartment"){
       cx=Math.max(-6.55,Math.min(6.55,cx));cz=Math.max(-4.65,Math.min(6.25,cz));
@@ -1147,11 +1604,12 @@ function render3D(dt){
     }
     camTarget=new T.Vector3(cx,cy,cz);
     var toCam=camTarget.clone().sub(new T.Vector3(p.x,1.45,p.z));
-    if(toCam.length()<1.6){toCam.setLength(1.6);camTarget=new T.Vector3(p.x,1.45,p.z).add(toCam);}
+    if(toCam.length()<2.6){toCam.setLength(2.6);camTarget=new T.Vector3(p.x,1.45,p.z).add(toCam);}
   }
   if(!S.camSnap){S.camera.position.copy(camTarget);S.camSnap=true;} /* no first-frame inside-body clip */
   else S.camera.position.lerp(camTarget,S.faceView?0.35:0.16);
-  S.camera.lookAt(p.x,S.faceView?1.52:1.45+(p.sitting?-0.4:0),p.z);
+  var lookY=S.faceView?1.52:1.38+Math.min(0.85,Math.max(0,p.y||0))+(p.sitting?-0.4:0);
+  S.camera.lookAt(p.x,lookY,p.z); /* jump/fall stays in frame, not shadow-only */
   S.sun.position.set(p.x+18,26,p.z+12);S.sun.target.position.set(p.x,0,p.z);S.sun.target.updateMatrixWorld();
   var t0=performance.now();
   S.renderer.render(S.scene,S.camera);
@@ -1179,7 +1637,7 @@ function render2D(){
   c.fillStyle=S.avatar.uniform;c.beginPath();c.arc(0,0,scale*0.34,0,7);c.fill();
   c.fillStyle=S.avatar.skin;c.beginPath();c.arc(0,scale*0.1,scale*0.2,0,7);c.fill();
   c.fillStyle=S.avatar.hairColor;c.beginPath();c.arc(0,-scale*0.05,scale*0.2,Math.PI,0);c.fill();
-  /* German flag sleeve patches (v84) on both upper arms, 2D fallback */
+  /* German flag sleeve patches (v85) on both upper arms, 2D fallback */
   [-1,1].forEach(function(sd){var px2=sd*scale*0.30,py2=-scale*0.10,pw=scale*0.13,ph=scale*0.045;
     c.fillStyle="#0a0a0a";c.fillRect(px2-pw/2,py2,pw,ph);
     c.fillStyle="#dd0000";c.fillRect(px2-pw/2,py2+ph,pw,ph);
@@ -1191,6 +1649,25 @@ function render2D(){
     c.fillStyle="#da0000";c.fillRect(px2-pw/2,iy2+ph*2,pw,ph);
     c.strokeRect(px2-pw/2,iy2,pw,ph*3);});
   c.restore();
+  if(S.comp){var cc=S.comp,cbob=cc.moving?Math.sin((cc.phase||0)*2)*3:0;
+    c.save();c.translate(ox+cc.x*scale,oy+cc.z*scale-cbob);c.rotate(cc.heading);
+    c.fillStyle="#3a2417";c.beginPath();c.arc(0,-scale*0.10,scale*0.30,0,7);c.fill(); /* long hair */
+    c.fillStyle="#0b0d10";c.beginPath();c.arc(0,0,scale*0.32,0,7);c.fill();          /* black uniform */
+    c.fillStyle="#e0ac7e";c.beginPath();c.arc(0,scale*0.09,scale*0.19,0,7);c.fill(); /* face */
+    c.fillStyle="#3a2417";c.beginPath();c.arc(0,-scale*0.06,scale*0.20,Math.PI,0);c.fill();
+    [-1,1].forEach(function(sd){var px2=sd*scale*0.28,py2=-scale*0.10,pw=scale*0.12,ph=scale*0.042;
+      c.fillStyle="#0a0a0a";c.fillRect(px2-pw/2,py2,pw,ph);
+      c.fillStyle="#dd0000";c.fillRect(px2-pw/2,py2+ph,pw,ph);
+      c.fillStyle="#ffcc00";c.fillRect(px2-pw/2,py2+ph*2,pw,ph);
+      c.strokeStyle="#c9a227";c.lineWidth=1;c.strokeRect(px2-pw/2,py2,pw,ph*3);
+      var iy2=py2+ph*3+2;
+      c.fillStyle="#239f40";c.fillRect(px2-pw/2,iy2,pw,ph);
+      c.fillStyle="#ffffff";c.fillRect(px2-pw/2,iy2+ph,pw,ph);
+      c.fillStyle="#da0000";c.fillRect(px2-pw/2,iy2+ph*2,pw,ph);
+      c.strokeRect(px2-pw/2,iy2,pw,ph*3);});
+    c.restore();
+    c.fillStyle="#f5d76e";c.font="bold 12px Tahoma,sans-serif";c.textAlign="center";
+    c.fillText(COMPANION_NAME_FA,ox+cc.x*scale,oy+cc.z*scale-scale*0.48);}
   if(S.tapTarget){c.strokeStyle="#f5d76e";c.lineWidth=3;c.beginPath();
     c.arc(ox+S.tapTarget.x*scale,oy+S.tapTarget.z*scale,14,0,7);c.stroke();}
   if(S.faceView){var fx=w/2,fy=h*0.42,fr=Math.min(w,h)*0.22;
@@ -1241,7 +1718,7 @@ function claimWorldReward(key,xp,euro,domain,fa,de){
   if(givenEuro)parts.push("+"+walletFmt(givenEuro));
   return {xp:givenXp,euro:givenEuro,msg:parts.length?(" · جایزه: "+parts.join(" · ")):""};
 }
-/* ---------- training armory + optional shooting range (v84) ----------
+/* ---------- training armory + optional shooting range (v85) ----------
    Integrated from the uploaded house/range prototype: armory cabinet in the
    apartment, buy/select/sell training guns, 60s moving-target canvas range
    with ADS zoom, reload, spare mags, recoil/flash/shells and sounds.
@@ -1307,6 +1784,7 @@ function openArmory(resultMsg){
    '<h3>🎯 اتاق اسلحه‌ی تمرینی · Trainings-Waffenkammer</h3>'+
    '<p>سرگرمی اختیاری داخل بازی؛ مجوز واقعی نیست و جای آموزش IHK را نمی‌گیرد. فقط هدف دایره‌ای، بدون آدم. پایان تمرین: پول بازی + ۵ XP روزی یک بار.<br>'+
    '<span dir="ltr">Optionaler Spielspaß; keine echte Erlaubnis, ersetzt kein IHK-Lernen. Nur runde Ziele, keine Menschen. Belohnung: Spielgeld + 5 XP einmal täglich.</span></p>'+
+   companionHtml()+
    (resultMsg?'<p class="t3d-range-result">'+resultMsg+'</p>':"")+
    '<p><b>موجودی: <span dir="ltr">'+walletFmt(walletBalance())+'</span> · انرژی '+energyNow()+'/۱۰۰ · بهترین امتیاز '+S.rangeSave.best+'</b></p>'+
    '<div class="t3d-gun-list">'+rows+'</div>'+
@@ -1384,7 +1862,7 @@ function rangeSound(kind,gunIdx){
   }
   function clickAt(at,freq,vol){noiseAt(at,freq,freq*0.55,0.045,vol,"bandpass",0.15);}
   if(kind==="shot"){
-    /* v84 realistic layered shot: supersonic crack + muzzle blast body +
+    /* v85 realistic layered shot: supersonic crack + muzzle blast body +
        chest thump + indoor reverb + action cycle + ejected shell tink.
        Pistol = sharp/short, AK = deeper/metallic, scoped = long boom. */
     var dur=k===2?0.55:(k===1?0.30:0.20);
@@ -1426,7 +1904,7 @@ function startRange(){
   S.range={time:60,ammo:g.cap,mags:3,score:0,hits:0,shots:0,q:newTarget(),fx:[],smoke:[],cool:0,flash:0,
     back:0,slide:0,rel:0,ads:false,hold:false,ax:0,ay:0,hx:0,hy:0,aimSet:false,w:0,H:0,last:0,pop:null,raf:0,
     tracer:null,swing:0,swingV:0,geom:null};
-  bindRange(box);refreshHudStats();
+  bindRange(box);refreshHudStats();companionSay("range",true);
   toast("نشانه را روی هدف بکش؛ لمس = شلیک دقیق همان نقطه · Zielen ziehen, Tippen schießt genau dorthin");
   S.range.raf=requestAnimationFrame(drawRange);
 }
@@ -1581,7 +2059,7 @@ function drawRangeGun(c,G,w,H){
   }
 }
 function drawRangeOfficer(c,G,w,H){
-  /* v84: officer at the range — black tactical uniform, headset, German+Iran
+  /* v85: officer at the range — black tactical uniform, headset, German+Iran
      sleeve patches, side profile facing the target (original canvas art) */
   var x=w*0.90,y=H*0.60,s=Math.min(w,H)/420;
   c.save();c.translate(x,y);c.scale(s,s);
@@ -1598,7 +2076,7 @@ function drawRangeOfficer(c,G,w,H){
   c.fillStyle="#0a0c0f";c.beginPath();c.arc(-8,-60,17,0,7);c.fill(); /* headset cup */
   c.strokeStyle="#0a0c0f";c.lineWidth=8;c.beginPath();c.arc(2,-62,34,Math.PI*1.05,Math.PI*1.9);c.stroke();
   c.fillStyle="#c9a227";c.beginPath();c.arc(-8,-60,5,0,7);c.fill();
-  /* v84 legs, cargo trousers, knee pad, laced boot, belt, backpack */
+  /* v85 legs, cargo trousers, knee pad, laced boot, belt, backpack */
   c.fillStyle="#0d1116";c.fillRect(-58,20,26,150);                 /* backpack */
   c.fillStyle="#171d24";c.fillRect(-58,80,26,52);
   c.strokeStyle="#c9a227";c.lineWidth=2;c.strokeRect(-58,80,26,52);
@@ -1626,6 +2104,56 @@ function drawRangeOfficer(c,G,w,H){
     c.strokeStyle="#c9a227";c.lineWidth=2;c.strokeRect(-14,f[3],28,21);});
   c.restore();
   c.restore();
+}
+
+function drawRangeCompanion(c,G,w,H){
+  /* v85: partner beside the officer at the range — long dark-brown hair,
+     professional closed black uniform/trousers, headset, German+Iran
+     sleeve patches; she watches the target and encourages, never a target. */
+  var x=w*0.765,y=H*0.615,s=Math.min(w,H)/470;
+  c.save();c.translate(x,y);c.scale(s,s);
+  c.fillStyle="#3a2417";c.fillRect(-34,-96,52,190);                 /* long hair back */
+  c.beginPath();c.arc(-8,94,27,0,7);c.fill();
+  c.fillStyle="#0b0d10";c.beginPath();                              /* torso/vest */
+  c.moveTo(-44,178);c.lineTo(-48,34);c.quadraticCurveTo(-48,-8,-14,-18);
+  c.lineTo(24,-14);c.quadraticCurveTo(46,0,42,54);c.lineTo(36,178);c.closePath();c.fill();
+  c.fillStyle="#171d24";c.fillRect(-38,30,72,96);
+  c.fillStyle="#05070a";[48,70,92].forEach(function(yy){c.fillRect(-38,yy,72,6);});
+  c.fillStyle="#c9a227";c.fillRect(-38,26,72,3);
+  c.fillStyle="#e0ac7e";c.beginPath();c.arc(6,-56,26,0,7);c.fill(); /* face */
+  c.fillStyle="#3a2417";c.beginPath();c.arc(0,-70,27,Math.PI*0.92,Math.PI*1.98);c.fill();
+  c.fillRect(-30,-78,16,120);                                       /* side lock */
+  c.fillStyle="#0a0c0f";c.beginPath();c.arc(-8,-58,16,0,7);c.fill();/* headset */
+  c.strokeStyle="#0a0c0f";c.lineWidth=7;c.beginPath();c.arc(2,-60,32,Math.PI*1.05,Math.PI*1.9);c.stroke();
+  c.fillStyle="#c9a227";c.beginPath();c.arc(-8,-58,4.5,0,7);c.fill();
+  c.fillStyle="#05070a";c.fillRect(-44,156,84,18);                  /* belt */
+  c.fillStyle="#c9a227";c.fillRect(-6,160,16,11);
+  c.fillStyle="#0b0d10";c.fillRect(-34,176,30,112);c.fillRect(4,176,30,112); /* trousers */
+  c.fillStyle="#05070a";c.fillRect(-32,266,27,30);c.fillRect(6,266,27,30);   /* knee pads */
+  c.fillStyle="#111417";c.fillRect(-34,296,30,42);c.fillRect(4,296,30,42);   /* boots */
+  c.fillStyle="#0a0c0f";c.fillRect(-36,336,52,15);c.fillRect(2,336,52,15);
+  c.save();c.translate(26,4);c.rotate(0.42);                        /* upper arm + patches */
+  c.fillStyle="#0b0d10";c.fillRect(-14,0,28,78);
+  [["#0a0a0a","#dd0000","#ffcc00",6],["#239f40","#ffffff","#da0000",30]].forEach(function(f){
+    c.fillStyle=f[0];c.fillRect(-12,f[3],24,6);c.fillStyle=f[1];c.fillRect(-12,f[3]+6,24,6);
+    c.fillStyle=f[2];c.fillRect(-12,f[3]+12,24,6);
+    c.strokeStyle="#c9a227";c.lineWidth=2;c.strokeRect(-12,f[3],24,18);});
+  c.restore();
+  c.fillStyle="#f5d76e";c.font="bold 17px Tahoma,sans-serif";c.textAlign="center";
+  c.fillText(COMPANION_NAME_FA,-4,-104);
+  c.restore();
+  /* same-face photo thumb + short encouragement, top corner */
+  if(!S.compImg){S.compImg=new Image();S.compImg.src=companionImgSrc();}
+  if(S.compImg.complete&&S.compImg.naturalWidth){
+    c.save();c.beginPath();c.arc(w-42,54,30,0,7);c.clip();
+    c.drawImage(S.compImg,w-72,24,60,60);c.restore();
+    c.strokeStyle="#c9a227";c.lineWidth=3;c.beginPath();c.arc(w-42,54,30,0,7);c.stroke();
+  }
+  var line=companionLine("range",S.comp?S.comp.line:0);
+  c.fillStyle="rgba(8,12,18,.78)";c.fillRect(Math.max(8,w-330),88,Math.min(322,w-16),34);
+  c.strokeStyle="rgba(201,162,39,.8)";c.strokeRect(Math.max(8,w-330),88,Math.min(322,w-16),34);
+  c.fillStyle="#fff";c.font="bold 12.5px Tahoma,sans-serif";c.textAlign="right";
+  c.fillText(line.fa,w-18,109);
 }
 function drawRange(ts){
   if(!S||!S.range)return;
@@ -1670,6 +2198,7 @@ function drawRange(ts){
     c.strokeStyle="rgba(255,220,130,.85)";c.lineWidth=2;
     c.beginPath();c.moveTo(G.tracer.x1,G.tracer.y1);c.lineTo(G.tracer.x2,G.tracer.y2);c.stroke();}
   if(!G.ads){
+    drawRangeCompanion(c,G,w,H);
     drawRangeOfficer(c,G,w,H);
     drawRangeGun(c,G,w,H);
     c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(sx,sy,9,0,7);
@@ -1710,7 +2239,7 @@ function drawRange(ts){
   if(G.time<=0){endRange();return;}
   G.raf=requestAnimationFrame(drawRange);
 }
-/* ---------- v84 cinematic: 24s officer enters, equips, shoots ---------- */
+/* ---------- v85 cinematic: 24s officer enters, equips, shoots ---------- */
 var CINEMA_CUES=[
  {t:0.15,kind:"door"},{t:0.6,kind:"step"},{t:1.15,kind:"step"},{t:1.7,kind:"step"},{t:2.25,kind:"step"},
  {t:3.8,kind:"equip"},{t:4.7,kind:"equip"},{t:5.5,kind:"equip"},
@@ -1781,6 +2310,42 @@ function drawCinema(ts){
   C.holes.forEach(function(h){c.fillStyle="#0a0a0a";c.beginPath();c.arc(tx+h[0],ty+h[1],3.4,0,7);c.fill();});
   c.fillStyle="#f5d76e";c.font="bold 15px Tahoma,sans-serif";c.textAlign="center";
   c.fillText("میدان تیر · Schießstand · LANE 03",w/2,H*0.13);
+  /* companion: enters beside the officer, equips headset, stays at his
+     side through aiming/reload and salutes with him at the end */
+  (function drawCinemaCompanion(){
+    var ep=Math.min(1,t/3),cx2=w*(0.10+0.24*ep)-Math.min(w,H)*0.16,cy2=H*0.66;
+    var cs=Math.min(w,H)/470,walk2=t<3?Math.sin(t*7+0.6)*22:0;
+    c.save();c.translate(cx2,cy2);c.scale(cs,cs);
+    c.strokeStyle="#0b0d10";c.lineCap="round";c.lineWidth=27;
+    c.beginPath();c.moveTo(-10,56);c.lineTo(-14+walk2,178);c.stroke();
+    c.beginPath();c.moveTo(12,56);c.lineTo(16-walk2,178);c.stroke();
+    c.fillStyle="#0a0c0f";c.fillRect(-32+walk2,174,48,14);c.fillRect(0-walk2,174,48,14);
+    c.fillStyle="#3a2417";c.fillRect(-36,-104,46,176);c.beginPath();c.arc(-13,72,24,0,7);c.fill();
+    c.fillStyle="#0b0d10";c.beginPath();
+    c.moveTo(-42,66);c.lineTo(-46,-34);c.quadraticCurveTo(-46,-66,-12,-74);
+    c.lineTo(26,-70);c.quadraticCurveTo(48,-58,44,-6);c.lineTo(38,66);c.closePath();c.fill();
+    if(t>=4.7){c.fillStyle="#171d24";c.fillRect(-36,-30,74,84);
+      c.fillStyle="#05070a";[-8,14,36].forEach(function(yy){c.fillRect(-36,yy,74,6);});
+      c.fillStyle="#c9a227";c.fillRect(-36,-34,74,3);
+      [["#0a0a0a","#dd0000","#ffcc00"],["#239f40","#ffffff","#da0000"]].forEach(function(f,fi){
+        c.fillStyle=f[0];c.fillRect(26,-60+fi*24,23,5);c.fillStyle=f[1];c.fillRect(26,-55+fi*24,23,5);
+        c.fillStyle=f[2];c.fillRect(26,-50+fi*24,23,5);});}
+    c.fillStyle="#e0ac7e";c.beginPath();c.arc(5,-104,28,0,7);c.fill();
+    c.fillStyle="#3a2417";c.beginPath();c.arc(-1,-118,28,Math.PI*0.92,Math.PI*1.98);c.fill();
+    c.fillRect(-30,-112,14,104);
+    if(t>=3.8){c.fillStyle="#0a0c0f";c.beginPath();c.arc(-6,-106,17,0,7);c.fill();
+      c.strokeStyle="#0a0c0f";c.lineWidth=7;c.beginPath();c.arc(3,-108,33,Math.PI*1.05,Math.PI*1.9);c.stroke();
+      c.fillStyle="#c9a227";c.beginPath();c.arc(-6,-106,4.5,0,7);c.fill();}
+    var salute2=t>=22.4;
+    var hand2=salute2?{x:40,y:-128}:{x:46,y:36+walk2*0.4};
+    c.strokeStyle="#0b0d10";c.lineWidth=24;
+    c.beginPath();c.moveTo(30,-48);c.lineTo((30+hand2.x)/2+7,(-48+hand2.y)/2+26);c.stroke();
+    c.lineWidth=20;c.beginPath();c.moveTo((30+hand2.x)/2+7,(-48+hand2.y)/2+26);c.lineTo(hand2.x,hand2.y);c.stroke();
+    c.fillStyle="#0a0c0f";c.beginPath();c.arc(hand2.x,hand2.y,14,0,7);c.fill();
+    c.fillStyle="#f5d76e";c.font="bold 16px Tahoma,sans-serif";c.textAlign="center";
+    c.fillText(COMPANION_NAME_FA,0,-146);
+    c.restore();
+  })();
   /* officer: enters, equips, loads, aims, shoots, reloads, salutes */
   var enterP=Math.min(1,t/3),ox=w*(0.10+0.24*enterP),oy=H*0.66;
   var walking=t<3,legSwing=walking?Math.sin(t*7)*26:0;
@@ -1892,8 +2457,8 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v84 · کاراکتر قابل‌کنترل · آپارتمان و شهر · جوی‌استیک · 3D-Welt · Third-Person</button>';
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v85 · افسر و همراه همیشه کنار هم · آپارتمان، شهر و میدان تیر · 3D-Welt · Third-Person</button>'+companionHtml();
 }
-window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory};
+window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;
 })();

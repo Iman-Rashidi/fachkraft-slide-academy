@@ -1,5 +1,5 @@
 "use strict";
-/* Technik & Sicherheitskonzept v84 — Kamera, Schranke, ÜMA/EMA/Alarm, Schlösser/Türen,
+/* Technik & Sicherheitskonzept v85 — Kamera, Schranke, ÜMA/EMA/Alarm, Schlösser/Türen,
    Zaun/Perimeter, Zutrittskontrolle, Personal/Einsatzmittel, Konzept-Analyse (TOP).
    Speaking character line + Persian help + important exam note + ready sentence under dialogue.
    Free German writing scored by meaning (semantic.js), exact model wording not required. */
@@ -120,7 +120,7 @@ const TECH_QUIZ=[
 {q:"Tailgating an der Zutrittskontrolle verhindern durch…",fa:"جلوگیری از ورود نفر دوم؟",o:["Offene Tür","Drehkreuz und Aufmerksamkeit des Personals","Besucherliste allein"],a:1,why:"Drehkreuz lässt nur eine Person pro Berechtigung durch."},
 {q:"Wächterkontrollsystem beweist…",fa:"سیستم کنترل گشت چه را ثابت می‌کند؟",o:["Dass Kontrollpunkte tatsächlich angelaufen wurden","Die Körpergröße","Den Lohn"],a:0,why:"Dokumentation der Streifengänge für Kunde und Konzept."}];
 
-/* v84 simple Persian under German Technik sentence, parts, weaknesses, checks, Konzept and quiz. */
+/* v85 simple Persian under German Technik sentence, parts, weaknesses, checks, Konzept and quiz. */
 const TECH_FA={
 kamera:{sentence:"دوربین برای ترساندن و حفظ مدرک است؛ جای نیروی امنیت را نمی‌گیرد.",parts:["تصویر از شبکه به مرکز کنترل می‌رود","چرخش، خم‌شدن و زوم","تصویر در تاریکی هم دیده می‌شود","ضبط یا آلارم را شروع می‌کند","محدوده بدون تصویر دوربین","حفظ مدرک برای پلیس","بررسی تصویر و خبرکردن نیروها"],weak:["نقطه کور و لنز پوشیده","نور بد یا نور روبه‌رو","بدون سرویس و هارد پر","دوربین خیلی بالا و چهره نامشخص"],check:["تصویر واضح و تاریخ و ساعت درست است؟","ضبط کار می‌کند و حافظه آزاد است؟","لنز تمیز و زاویه ثابت است؟","تابلوی حریم داده وجود دارد؟"],konzept:"دوربین در ورودی و خروجی و محل‌های باارزش، بدون نقطه کور، وصل به مرکز کنترل، سرویس منظم و مهلت حذف طبق حریم داده."},
 schranke:{sentence:"راهبند ورود خودرو را تنظیم می‌کند؛ مسیر آتش‌نشانی همیشه باز است و بازکردن اضطراری معلوم است.",parts:["باز و بسته‌کردن مسیر ورود","توقف فیزیکی خودرو","بررسی خودکار پلاک","بازکردن برای خودرو مجاز","هنگام قطع برق یا آتش‌نشانی","همیشه باز نگه‌داشتن مسیر"],weak:["پیاده از زیر راهبند رد می‌شود","خودروی دوم چسبیده وارد می‌شود","قطع برق بدون بازکردن اضطراری","صف خودرو خیابان را می‌بندد"],check:["راهبند کامل باز و بسته می‌شود؟","بازکردن اضطراری و دستی معلوم است؟","لیست پلاک و تگ به‌روز است؟","مسیر پیاده جدا و روشن است؟"],konzept:"راهبند با پلاک‌خوان و تگ، ورودی جدا برای پیاده، بولارد ضد عبور، بازکردن اضطراری و مسیر آزاد آتش‌نشانی."},

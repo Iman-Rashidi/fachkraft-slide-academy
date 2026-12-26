@@ -1,4 +1,4 @@
-/* Exact Security Catalog v84 */
+/* Exact Security Catalog v85 */
 .cat-presets,.cat-tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
 .cat-presets button,.cat-tabs button{flex:0 0 auto;background:#151515;color:#f3ecd8;border:1px solid #8a6d1f;border-radius:999px;padding:11px 14px;font-weight:900;min-height:48px}
 .cat-presets button.on,.cat-tabs button.on{background:#ffd54a;color:#111;border-color:#ffd54a}

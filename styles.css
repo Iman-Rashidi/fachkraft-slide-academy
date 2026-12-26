@@ -70,7 +70,7 @@ label{font-weight:700;line-height:1.7}.model{background:#14532d;border-radius:12
 button.wide{width:100%;margin:10px 0}.rub{display:flex;gap:10px;align-items:flex-start;background:#1d1d1d;border:1px solid #555;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
 .rub input{width:24px;height:24px;flex:0 0 auto}.rub span{flex:1}.rub small{display:block}
 
-/* v84 realistic people: faces, clothing, emotion; no stick figures */
+/* v85 realistic people: faces, clothing, emotion; no stick figures */
 .photo-wrap.real-people img{aspect-ratio:16/10;object-position:center 32%;animation:realPeopleZoom 16s ease-in-out infinite alternate}
 @keyframes realPeopleZoom{from{transform:scale(1)}to{transform:scale(1.07) translateY(-1.5%)}}
 .people-bar{position:absolute;left:8px;right:8px;bottom:38px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(42,33,5,.82));border:1px solid #d4af37;border-radius:12px;padding:7px 10px;color:#fff;font-size:12px;line-height:1.45;backdrop-filter:blur(3px)}
@@ -84,5 +84,5 @@ button.wide{width:100%;margin:10px 0}.rub{display:flex;gap:10px;align-items:flex
 .voice-status.error{border-color:#ef4444;color:#fecaca}
 .card.voice-test{border-color:#d4af37}
 
-/* v84 visible Game/Mission home actions */
+/* v85 visible Game/Mission home actions */
 .home-game-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.home-game-actions .act{width:100%;min-height:58px;font-size:17px;line-height:1.5;box-shadow:0 0 0 2px rgba(212,175,55,.35),0 8px 24px rgba(0,0,0,.35)}.home-mission-main{background:#fff3c4!important}

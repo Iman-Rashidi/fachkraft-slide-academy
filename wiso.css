@@ -1,4 +1,4 @@
-/* WiSo Dual Exam Learning v84 */
+/* WiSo Dual Exam Learning v85 */
 .wiso-hero{position:relative;border:1px solid #d4af37;border-radius:22px;overflow:hidden;background:#000;min-height:340px;margin:10px 0}
 .wiso-hero.small{min-height:300px}.wiso-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62);animation:missionZoom 16s ease-in-out infinite alternate}
 .wiso-hero>div{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.84);border:1px solid #d4af37;border-radius:18px;padding:15px;color:#fff;line-height:1.75}

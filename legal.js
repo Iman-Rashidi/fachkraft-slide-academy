@@ -1,5 +1,5 @@
 "use strict";
-/* Legal Academy v84 — StGB, Rechtfertigungsgründe, BGB and StPO are separate departments.
+/* Legal Academy v85 — StGB, Rechtfertigungsgründe, BGB and StPO are separate departments.
    Persian under German, realistic photos, closed + open IHK tasks, semantic scoring. */
 const LKEY="legal-academy-v32";
 let lstate=JSON.parse(localStorage.getItem(LKEY)||"{}");
