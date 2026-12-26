@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v94 — third-person 3D prototype UI (phone-first) */
+/* IHK Security Life Sim v95 — third-person 3D prototype UI (phone-first) */
 .t3d-overlay{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none;font-family:inherit}
 .t3d-stage{position:absolute;inset:0}
 .t3d-stage canvas{display:block;width:100%;height:100%}
@@ -31,7 +31,7 @@
 .t3d-done{margin-top:16px;width:100%;background:#c9a227;color:#14100c}
 @media (max-width:480px){.t3d-joy{width:118px;height:118px}.t3d-btns{grid-template-columns:repeat(2,66px)}.t3d-btns button{width:66px;height:66px}.t3d-btns .t3d-act{width:142px}.t3d-hud{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.t3d-prompt,.t3d-toast{transition:none}}
-/* v94 training armory + optional range + face view */
+/* v95 training armory + optional range + face view */
 .t3d-face-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);inset-inline-end:10px;background:rgba(8,12,18,.75);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:4}
 .t3d-face-btn.on{background:#c9a227;color:#14100c}
 .t3d-armory{position:absolute;inset:0;z-index:8;background:rgba(5,8,12,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -58,7 +58,7 @@
 .t3d-range-btns .t3d-fire{width:88px;height:88px;justify-self:center;border-radius:50%;color:#fff;border:5px solid #2a2e33;background:radial-gradient(circle at 35% 30%,#e2564a,#7d120c);box-shadow:0 5px 0 rgba(0,0,0,.4)}
 .t3d-range-quit{background:rgba(8,12,18,.8);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:11px;font-weight:800}
 
-/* v94 cinematic film + exact-aim range polish */
+/* v95 cinematic film + exact-aim range polish */
 .t3d-cinema{position:absolute;inset:0;z-index:10;background:#070b10;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
 .t3d-cinema[hidden]{display:none!important}
 .t3d-cinema canvas{flex:1;min-height:0;width:100%;border-radius:16px;border:1px solid rgba(201,162,39,.65);background:#0b0f14}
@@ -69,7 +69,7 @@
 .t3d-cinema-skip{background:rgba(8,12,18,.85);color:#f5d76e;border:1px solid rgba(201,162,39,.8);border-radius:999px;padding:12px;font-weight:900;font-size:14px}
 .t3d-armory-card .t3d-cinema-go{width:100%;margin-top:8px;padding:13px;background:linear-gradient(180deg,#f5d76e,#c9a227);color:#14100c}
 
-/* v94 companion: HUD chip, dialogue bubble, profile card */
+/* v95 companion: HUD chip, dialogue bubble, profile card */
 .t3d-companion-chip{display:flex;align-items:center;gap:8px;margin-top:6px;background:rgba(8,12,18,.72);color:#fff;border:1px solid rgba(201,162,39,.85);border-radius:999px;padding:4px 12px 4px 4px;font:inherit;text-align:start;cursor:pointer;pointer-events:auto}
 .t3d-companion-chip img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center 18%;border:2px solid #c9a227}
 .t3d-companion-chip b{color:#f5d76e;font-size:13px;display:block;line-height:1.2}
@@ -87,23 +87,23 @@
 .companion-card small{opacity:.9;font-size:12px}
 @media (max-width:480px){.t3d-companion-bubble{bottom:calc(env(safe-area-inset-bottom,0px) + 152px);max-width:82vw}.companion-card img{width:70px;height:70px}}
 
-/* v94 couple card in 3D/HUD/armory */
+/* v95 couple card in 3D/HUD/armory */
 .couple-card{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#141820,#080c12);color:#fff;border:1px solid #c9a227;border-radius:18px;padding:12px;margin:10px 0;text-align:start}
 .couple-card .couple-poster{width:150px;max-width:42vw;aspect-ratio:1080/642;object-fit:cover;object-position:center 18%;border-radius:14px;border:2px solid #c9a227;flex:0 0 auto}
 .couple-card b{color:#f5d76e}.couple-card p{margin:4px 0;font-size:13px;line-height:1.55}.couple-card small{opacity:.92;font-size:12px}
 .t3d-companion-chip img{object-fit:cover;object-position:center 18%}
 @media(max-width:560px){.couple-card .couple-poster{width:112px}.couple-card p{font-size:12px}}
-/* v94 fallback couple portraits: always visible if WebGL framing fails */
+/* v95 fallback couple portraits: always visible if WebGL framing fails */
 .t3d-fallback-couple{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 176px);transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;background:rgba(8,12,18,.78);border:2px solid #c9a227;border-radius:18px;padding:6px 10px}
 .t3d-fallback-couple[hidden]{display:none}
 .t3d-fallback-couple img{width:min(46vw,190px);height:auto;border-radius:12px;display:block}
 .t3d-fallback-couple span{color:#f5d76e;font-weight:800;font-size:13px}
-/* v94 minimap + destination nav */
+/* v95 minimap + destination nav */
 .t3d-minimap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:118px;height:118px;z-index:6;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
 .t3d-dest-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 132px);left:50%;transform:translateX(-50%);z-index:7;background:rgba(8,12,18,.85);color:#f5d76e;border:2px solid #c9a227;border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;cursor:pointer}
 .t3d-nav-label{position:absolute;top:calc(env(safe-area-inset-top,0px) + 172px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(8,12,18,.82);color:#fff;border:1px solid #c9a227;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none;max-width:94vw}
 @media (max-width:480px){.t3d-minimap{width:104px;height:104px}.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 118px)}.t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 156px)}}
-/* v94 romantic hug/kiss, tasteful */
+/* v95 romantic hug/kiss, tasteful */
 .t3d-love-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 206px);left:50%;transform:translateX(-50%);z-index:7;background:linear-gradient(180deg,#8a2432,#5c1622);color:#fff;border:2px solid #f5d76e;border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .t3d-hearts{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;opacity:0}
 .t3d-hearts.show{opacity:1}
@@ -116,7 +116,7 @@
 .t3d-citizens-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 286px);left:50%;transform:translateX(-50%);z-index:7;background:linear-gradient(180deg,#14532d,#0b3d20);color:#fff;border:2px solid #f5d76e;border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 @media (max-width:480px){.t3d-citizens-btn{top:calc(env(safe-area-inset-top,0px) + 270px);font-size:13px}}
 
-/* v94 bright scene + compact HUD + small portrait fallback */
+/* v95 bright scene + compact HUD + small portrait fallback */
 .t3d-overlay{background:linear-gradient(#8fb8dd,#d9e8f5)}
 .t3d-hud{max-width:44vw;padding:6px 9px;font-size:11px;border-radius:12px}
 .t3d-hud b{font-size:11.5px}.t3d-companion-chip{margin-top:4px;padding:2px 8px 2px 2px}
@@ -137,7 +137,7 @@
 .t3d-companion-bubble img{width:36px;height:36px}.t3d-companion-text{font-size:12px}
 @media(max-width:480px){.t3d-hud{max-width:42vw}.t3d-minimap{width:88px;height:88px}.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 98px)}.t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 132px)}.t3d-citizens-btn{font-size:11.5px}}
 
-/* v94 cloud-test fixes */
+/* v95 cloud-test fixes */
 .t3d-overlay{direction:ltr;background:linear-gradient(#bfe3ff,#eef7ff)}
 .t3d-hud{left:8px;right:auto;max-width:38vw}
 .t3d-close{right:8px;left:auto}.t3d-custom-btn{right:8px;left:auto}.t3d-face-btn{right:8px;left:auto}
@@ -152,3 +152,7 @@
 .t3d-joy{left:14px;right:auto}.t3d-btns{right:10px;left:auto}
 .t3d-companion-bubble{left:8px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 220px)}
 @media(max-width:480px){.t3d-hud{max-width:36vw;font-size:10px}.t3d-minimap{width:76px;height:76px}.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 84px)}.t3d-nav-label{top:calc(env(safe-area-inset-top,0px) + 116px)}}
+
+/* v95 bright fallback */
+.t3d-stage{background:linear-gradient(#bfe3ff,#eef7ff)}
+.t3d-canvas2d{position:absolute;inset:0;width:100%;height:100%;background:#c9a87c}
