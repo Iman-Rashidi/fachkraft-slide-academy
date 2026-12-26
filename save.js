@@ -1,15 +1,15 @@
-/* Unified save v98 — one current version, one automatic backup snapshot.
+/* Unified save v99 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v98";
+var VERSION="v99";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v98";
-var OLD_SNAP_KEY="ihk-unified-save-v96"; /* v98: migrate v94/v92 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v99";
+var OLD_SNAP_KEY="ihk-unified-save-v98"; /* v99: migrate v94/v92 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -19,7 +19,7 @@ var KEYS=[
  "ihk-3d-progress-v75",                 /* 3D position/zone/camera (legacy key kept) */
  "ihk-3d-rewards-v79",                  /* 3D world rewards (legacy key kept) */
  "ihk-3d-range-v79",                    /* range guns/best/local money (legacy key kept) */
- "ihk-companion-v98","ihk-citizen-missions-v98","ihk-incident-reports-v98","ihk-crime-observation-v98", /* companion, citizen missions, reports, crime observation */
+ "ihk-companion-v99","ihk-citizen-missions-v99","ihk-incident-reports-v99","ihk-crime-observation-v99", /* companion, citizen missions, reports, crime observation */
  "ihk-companion-v96","ihk-citizen-missions-v96","ihk-incident-reports-v96","ihk-crime-observation-v96", /* v94 migration backups */
  "ihk-life-sim-v73",                    /* life-sim stage/onboarding (legacy key kept) */
  "ihk-virtual-life-v1","ihk-house-v1","ihk-missions-v1","ihk-lifelines-v1",
@@ -99,7 +99,7 @@ function status(){
  var app=ls?parse(ls.getItem("fachkraft-slide-academy-v1")):null;
  var pos=ls?parse(ls.getItem("ihk-3d-progress-v75")):null;
  var life=ls?parse(ls.getItem("ihk-life-sim-v73")):null;
- var comp=ls?parse(ls.getItem("ihk-companion-v98")||ls.getItem("ihk-companion-v97")):null;
+ var comp=ls?parse(ls.getItem("ihk-companion-v99")||ls.getItem("ihk-companion-v98")):null;
  var xp=0;
  if(course&&course.modules)Object.keys(course.modules).forEach(function(k){xp+=Math.max(0,Math.round(course.modules[k]||0));});
  return{
@@ -135,7 +135,7 @@ function importBackup(text){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v98.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v99.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();
