@@ -1783,7 +1783,8 @@ function buildCharacter(T,mat){
   box(ak,-0.05,0.065,0,0.09,0.035,0.03,0x0a0c0f,0.5);             /* rear sight */
   ak.position.set(0.02,0.30,0.30);ak.rotation.set(0.06,-0.12,-0.10);
   torso.add(ak);
-  g.scale.setScalar(safeHeight(av.height));
+  /* v94: modest global scale increase for clearer on-screen character readability. */
+  g.scale.setScalar(safeHeight(av.height)*1.08);
   /* v91 visibility: no frustum culling on animated scaled parts, every
      mesh opaque + double-sided (except the feathered photo face shell),
      plus a soft gold rim light so the officer is always readable. */
@@ -1919,6 +1920,13 @@ function buildCompanion(T,mat){
         0.006,0.009,0.24,wi%2?0x241d18:0x0d0c0b,0.95,5);
       strand.rotation.z=-0.10;strand.rotation.x=0.05;}
   });
+  /* v94 feminine silhouette: longer layered hair falling to mid-back. */
+  var longHairA=cyl(headG,-0.085,-0.245,-0.105,0.060,0.034,0.82,0x11100f,0.94,12);
+  longHairA.rotation.z=0.035;longHairA.rotation.x=-0.08;longHairA.name="companion-long-hair-left";
+  var longHairB=cyl(headG,0.085,-0.245,-0.105,0.060,0.034,0.82,0x171412,0.94,12);
+  longHairB.rotation.z=-0.035;longHairB.rotation.x=-0.08;longHairB.name="companion-long-hair-right";
+  var longHairBack=cyl(headG,0,-0.255,-0.205,0.105,0.065,0.88,0x0d0c0b,0.96,16);
+  longHairBack.rotation.x=-0.06;longHairBack.name="companion-long-hair-back";
   /* same face photo on a curved shell; procedural fallback */
   (function addCompanionFace(){
     try{
@@ -1984,7 +1992,23 @@ function buildCompanion(T,mat){
     return pivot;
   }
   var armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
-  g.scale.setScalar(0.95);
+  /* v94 feminine professional uniform: tailored waist, slightly wider hip line,
+     and a practical knee-length uniform skirt over the existing leg rig. */
+  hips.scale.x=1.07;
+  torso.scale.x=0.92;
+  var skirtMat=M(0x171d27,0.88);
+  var skirt=new T.Mesh(new T.CylinderGeometry(0.175,0.285,0.40,28,1,false),skirtMat);
+  skirt.position.set(0,-0.135,0);skirt.castShadow=true;skirt.receiveShadow=true;
+  skirt.name="companion-feminine-uniform-skirt";hips.add(skirt);
+  var skirtWaist=new T.Mesh(new T.CylinderGeometry(0.178,0.178,0.045,28),M(0x0b0d12,0.82));
+  skirtWaist.position.set(0,0.075,0);skirtWaist.name="companion-skirt-waistband";hips.add(skirtWaist);
+  /* discreet stitched vertical panels make the skirt read as tailored fabric. */
+  [-0.12,-0.06,0,0.06,0.12].forEach(function(x){
+    var seamLine=box(hips,x,-0.14,0.174,0.006,0.30,0.006,0x394252,0.95);
+    seamLine.name="companion-skirt-stitch";
+  });
+  /* v94: scale companion to match the enlarged player character. */
+  g.scale.setScalar(1.08);
   g.traverse(function(o){
     if(o.name!=="companion-photo-face")o.visible=true;
     if(o.isMesh){o.frustumCulled=false;o.castShadow=true;
