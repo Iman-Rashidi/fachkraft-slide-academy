@@ -1,0 +1,6 @@
+const assert=require("node:assert/strict");const F=require("../faith-community-buildings-v143.js");
+const campus=F.createCampus();assert.equal(campus.sites.length,2);assert.ok(campus.sites.find(s=>s.type==="mosque").exterior.includes("main-dome"));assert.ok(campus.sites.find(s=>s.type==="church").rooms.includes("altar-sanctuary"));
+assert.equal(F.canEnter({role:"visitor"},"main-prayer-hall"),true);assert.equal(F.canEnter({role:"visitor"},"altar-sanctuary"),false);assert.equal(F.canEnter({role:"clergy"},"altar-sanctuary"),true);
+const cal=F.createCommunityCalendar();assert.equal(F.scheduleCommunityEvent(cal,{id:"p1",siteType:"mosque",type:"friday-gathering",startAt:"Friday 13:00"}).ok,true);assert.equal(F.scheduleCommunityEvent(cal,{id:"c1",siteType:"church",type:"wedding",startAt:"Saturday 14:00"}).ok,true);assert.equal(F.attendEvent(cal,"p1","npc-1").ok,true);assert.equal(F.completeEvent(cal,"p1").ok,true);
+const log=F.createVisitorLog();assert.equal(F.recordVisit(log,"kirche","npc-2","community event").ok,true);assert.equal(F.recordVisit(log,"unknown","npc-2","x").ok,false);
+console.log("v143 mosque and church campus tests PASS");
