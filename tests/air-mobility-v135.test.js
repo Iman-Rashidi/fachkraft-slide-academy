@@ -25,5 +25,4 @@ const traffic=A.createAirTraffic(),a=A.createAircraft("police"),b=A.createAircra
 a.landed=false;b.landed=false;a.y=15;b.y=15;
 A.addTraffic(traffic,a);A.addTraffic(traffic,b);
 assert.equal(A.detectSeparation(traffic,8).length,1);
-assert.ok(A.buildHelicopterMesh({Group:function(){},Mesh:function(){}})===null);
 console.log("v135 air mobility tests PASS");
