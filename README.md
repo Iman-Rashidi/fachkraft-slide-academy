@@ -1,3 +1,6 @@
+## v75 — Three.js Third-Person Prototype (Phase 1)
+Playable security officer in apartment + city street: virtual joystick, camera swipe, RUN/JUMP/CROUCH/SIT/ACT, movement state machine (idle/walk/run/sprint/jump/fall/land/crouch/sit/stand/interact), AABB collision, character customization (hair/beard/skin/uniform/vest/height, 3 save slots), apartment interactions (bed/desk/wardrobe/fridge/sofa/door), patrol car with engine sound, adaptive quality (pixel-ratio + shadow scaling), progress + avatar saved in localStorage. Three.js r128 loads lazily from CDN (cdnjs, jsDelivr fallback); offline/no-WebGL runs a playable 2D fallback with identical controls. Persian/German bilingual HUD. Not PUBG/Unity quality — procedural low-poly prototype inside the PWA.
+
 # Iman Rashidi · Fachkraft Slide Academy (IDK Academy)
 
 Simple Persian-German slide teaching for **Fachkraft für Schutz und Sicherheit**, IWCF model only:
