@@ -1,5 +1,5 @@
 "use strict";
-/* v92 character actions: the animated officer walks between house,
+/* v115 character actions: the animated officer walks between house,
    market, shooting range and driving course, shops with a bag
    animation and takes a shooting pose at the range. Original code
    and generated assets only; Persian/German labels throughout. */
@@ -15,6 +15,12 @@ const PLACES={
  shooting:{fa:"اتاق اسلحه و تیراندازی خانه",de:"Waffenkammer & Schießraum im Haus",icon:"🎯",img:"assets/shooting-range.webp",
   walkFa:"مرد و زن با هم به اتاق اسلحه داخل خانه می‌روند…",walkDe:"Offizier und Partnerin gehen zusammen in die Waffenkammer im Haus…",
   arriveFa:"با هم رسیدید اتاق اسلحه خانه! اسلحه خریده‌شده را انتخاب کن و وارد اتاق تیراندازی شو",arriveDe:"Zusammen in der Waffenkammer! Gekaufte Waffe wählen und in den Schießraum gehen"},
+ hbf:{fa:"ایستگاه مرکزی Hbf",de:"Hauptbahnhof Hbf",icon:"🚉",img:"assets/ticket-control.webp",
+  walkFa:"مرد و زن با هم به ایستگاه مرکزی Hbf می‌روند…",walkDe:"Offizier und Partnerin gehen zusammen zum Hauptbahnhof Hbf…",
+  arriveFa:"رسیدید Hbf! سکوهای ۱ تا ۴، تابلوی حرکت و قطار سکوی ۲",arriveDe:"Am Hbf angekommen! Gleis 1–4, Abfahrtstafel und Zug an Gleis 2"},
+ polizei:{fa:"پاسگاه پلیس",de:"Polizeiwache",icon:"🚔",img:"assets/arrest-127.webp",
+  walkFa:"مرد و زن با هم به پاسگاه پلیس می‌روند…",walkDe:"Offizier und Partnerin gehen zusammen zur Polizeiwache…",
+  arriveFa:"رسیدید پاسگاه پلیس! بازداشتگاه، پرونده و آکادمی StGB",arriveDe:"An der Polizeiwache! Gewahrsam, Fallakte und StGB-Akademie"},
  driving:{fa:"پیست رانندگی",de:"Fahrstrecke",icon:"🚗",img:"assets/market-car-patrol.webp",
   walkFa:"کاراکتر به سمت گاراژ و پیست رانندگی راه می‌رود…",walkDe:"Der Offizier geht zur Garage und Fahrstrecke…",
   arriveFa:"رسیدی پیست! با ماشین خریده‌شده رانندگی کن",arriveDe:"An der Fahrstrecke! Mit dem gekauften Auto fahren"}};
@@ -36,7 +42,7 @@ function figureHtml(cls,labelFa,labelDe){
 function hubHtml(){
  const o=officer();
  return `<section class="char-hub" dir="rtl" aria-label="حرکت کاراکتر افسر">
- <h3>🚶 کاراکتر افسر v92 · <span dir="ltr">Offizier in Bewegung</span></h3>
+ <h3>🚶 کاراکتر افسر v127 · <span dir="ltr">Offizier in Bewegung</span></h3>
  <p>مرد و زن همیشه با هم راه می‌روند، خرید می‌کنند، رانندگی و تمرین می‌کنند. مقصد را انتخاب کن؛
  هر دو با یونیفرم مشکی حرفه‌ای (${esc(o.rankFa)} · <span dir="ltr">${esc(o.rank)}</span>) به آنجا می‌روند.</p>
  <p dir="ltr">Offizier und Partnerin gehen, kaufen, fahren und trainieren immer zusammen. Ziel wählen.</p>
@@ -60,7 +66,7 @@ function openHub(){
  if(!el){el=document.createElement("div");el.id="charHub";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="حرکت کاراکتر افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>🚶 کاراکتر افسر v92 · <span dir="ltr">Offizier in Bewegung</span></b>
+ <div class="gf-col-top"><b>🚶 کاراکتر افسر v127 · <span dir="ltr">Offizier in Bewegung</span></b>
  <button class="gf-col-x" onclick="CharacterActions.closeHub()" aria-label="بستن">✕</button></div>
  ${hubHtml()}
  <div class="gf-col-actions"><button onclick="CharacterActions.closeHub()">بستن</button></div>
@@ -74,6 +80,7 @@ function arrive(id){
  if(id==="house"&&window.openHouse){closeHub();openHouse();}
  else if(id==="market"&&window.GameWallet){closeHub();GameWallet.open();shoppingScene();}
  else if(id==="shooting"&&window.GameHouse){closeHub();GameHouse.open();GameHouse.act("armory");}
+ else if((id==="hbf"||id==="polizei")&&window.openThree3D){closeHub();openThree3D();} /* v119 Hbf/police in 3D city */
  else if(id==="driving"&&window.MiniGames){closeHub();MiniGames.home();}
  showArrival(p);
  return id;

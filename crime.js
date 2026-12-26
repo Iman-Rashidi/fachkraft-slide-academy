@@ -131,8 +131,8 @@ function cityMapHtml(active){
  ["🏥 بیمارستان","Krankenhaus",24,34],["🌳 پارک","Park",82,62],["🏭 انبار","Lager",18,72],["🎶 کلاب","Club",58,82],
  ["🎓 آکادمی Fachkraft","Fachkraft-Akademie",42,52],["🚔 پلیس","Polizei",88,14],
  ["🚉 ایستگاه مرکزی Hbf","Hauptbahnhof Hbf",92,38],["⚖️ دادگاه","Gericht",80,24]]; /* v119 Hbf pin on city map */
- return '<section class="crime-map" aria-label="نقشه کامل شهر در بالا"><b>🗺️ نقشه کامل شهر · <span dir="ltr">Vollständige Stadtkarte</span></b>'+
- '<svg viewBox="0 0 100 100" role="img" aria-label="Stadtkarte mit Haus, Supermarkt, Bank, Krankenhaus, Park, Lager, Club, Akademie, Polizei, Hauptbahnhof Hbf und Gericht">'+
+ return '<section class="crime-map" aria-label="نقشه کامل شهر طلا در بالا"><b>🗺️ نقشه کامل شهر طلا · <span dir="ltr">Vollständige Goldstadt-Karte</span></b>'+
+ '<svg viewBox="0 0 100 100" role="img" aria-label="Goldstadt-Karte mit Haus, Supermarkt, Bank, Krankenhaus, Park, Lager, Club, Akademie, Polizei, Hauptbahnhof Hbf und Gericht">'+
  '<rect width="100" height="100" fill="#17251c"/><path d="M0 48 H100 M48 0 V100 M0 82 H100 M78 0 V100 M0 18 H100" stroke="#3d4652" stroke-width="7"/>'+
  '<path d="M0 48 H100 M48 0 V100" stroke="#ffd75e" stroke-width=".7" stroke-dasharray="3 3"/>'+
  '<path d="M14 16 L'+active.map[0]+' '+active.map[1]+' L88 14" fill="none" stroke="#35d07f" stroke-width="1.4" stroke-dasharray="2.5 2"/>'+
@@ -174,12 +174,12 @@ function render(){
   '<small>امتیاز مرحله‌ها: '+S.score+'/80 · تلاش‌ها: '+S.attempts+' · جواب غلط XP کم نمی‌کند؛ توضیح را بخوان و دوباره تلاش کن.</small></section>';
  document.getElementById("crimeObservation").innerHTML=
  '<div class="crime-back"><div class="crime-box" dir="rtl" role="dialog" aria-label="مشاهده جرم و اجرای مرحله‌به‌مرحله">'+
- '<div class="crime-top"><b>👀 مشاهده جرم و اجرای امنیت v125<br><small dir="ltr">Tat beobachten & Schritt für Schritt handeln</small></b>'+
+ '<div class="crime-top"><b>👀 مشاهده جرم و اجرای امنیت v127<br><small dir="ltr">Tat beobachten & Schritt für Schritt handeln</small></b>'+
  '<button onclick="CrimeObservation.close()">✕ بستن · Zu</button></div>'+
  cityMapHtml(c)+sceneHtml(c,Math.min(S.step,7))+
  '<div class="crime-steps">'+STEPS.map(function(x,i){return '<span class="'+(i<S.step||S.finished?"done":i===S.step?"on":"")+'">'+x.icon+' '+esc(x.fa)+'</span>';}).join("")+'</div>'+
  body+
- '<h3>🎮 انتخاب جرم در شهر · <span dir="ltr">Straftat in der Stadt wählen</span></h3><div class="crime-cards">'+cards+'</div>'+
+ '<h3>🎮 انتخاب جرم در شهر طلا · <span dir="ltr">Straftat in Goldstadt wählen</span></h3><div class="crime-cards">'+cards+'</div>'+
  '<small>قانون طلایی: اول مشاهده و امنیت مردم، بعد هشدار و آرام‌سازی؛ بازداشت و دستبند فقط با شرایط قانونی و متناسب. در سرقت مسلحانه مقاومت نکن.</small>'+
  '</div></div>';
 }
