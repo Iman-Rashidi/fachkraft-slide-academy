@@ -1,8 +1,8 @@
 "use strict";
-/* Dozenten-Akademie v36 — personal bilingual IHK master teacher.
+/* Dozenten-Akademie v37 — personal bilingual IHK master teacher.
    Five modules, 20 lessons, traps, adaptive spaced repetition, answer trainer. */
 (function(){
-const KEY="dozenten-akademie-v36";
+const KEY="dozenten-akademie-v37";
 let ds; try{ds=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){ds={};}
 ds.scores=ds.scores||{};ds.due=ds.due||{};ds.errors=ds.errors||[];ds.trainer=ds.trainer||{};ds.exams=ds.exams||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ds));}catch(e){}};
@@ -120,7 +120,7 @@ function resultBox(r,short,pro,modelFa){return `<div class="doz-result"><b>نم�
 function openDozenten(){openGame();dozentenHome();}
 function dozentenHome(){const due=dueLessons(),weak=weakLessons().slice(0,4);
  wrap(head("Dein persönlicher IHK-Meisterlehrer")+`
- <section class="doz-hero"><img src="assets/customer-needs.webp" alt="Dozent"><div><span>DOZENTEN-AKADEMIE v36</span><b>Ein guter Dozent erklärt nicht nur die richtige Antwort.</b>${fa("استاد خوب فقط جواب درست را نمی‌گوید؛ کاری می‌کند بفهمی چرا درست است.")}<small>تدریس از صفر · فارسی + آلمانی ساده · تصویر واقعی · تست فهم · پاسخ‌نویسی</small></div></section>
+ <section class="doz-hero"><img src="assets/customer-needs.webp" alt="Dozent"><div><span>DOZENTEN-AKADEMIE v37</span><b>Ein guter Dozent erklärt nicht nur die richtige Antwort.</b>${fa("استاد خوب فقط جواب درست را نمی‌گوید؛ کاری می‌کند بفهمی چرا درست است.")}<small>تدریس از صفر · فارسی + آلمانی ساده · تصویر واقعی · تست فهم · پاسخ‌نویسی</small></div></section>
  <div class="doz-stats"><div><b>${readiness()}%</b><span>آمادگی کلی</span></div><div><b>${Object.keys(ds.scores).length}/20</b><span>درس تمرین‌شده</span></div><div><b>${due.length}</b><span>مرور سررسیدشده</span></div><div><b>${ds.errors.length}</b><span>خطای ثبت‌شده</span></div></div>
  <p class="gsub">🎯 قدم بعدی استاد: ${due.length?`اول ${due.length} مرور سررسیدشده را انجام بده.`:`درس ضعیف «${esc(weak[0].tf)}» را تمرین کن.`}</p>
  <button class="gbtn" onclick="dozRepeat()">🔁 Wiederholungstraining · مرور هوشمند و رفع ضعف</button>
