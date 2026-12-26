@@ -50,5 +50,5 @@ Security team v17: Sara Lindner (Deeskalation), Thomas Müller (Recht), Murat Yi
 Strafanzeige legal panel v18: every one of the 15 game cases has a collapsible/expanded legal panel with crime name, case elements, exact paragraphs, Strafantrag vs. Offizialdelikt, suspect rights (silence, lawyer, interpreter, exculpatory evidence), how to reject the accusation, interactive lawyer/deny choices, and guard limits. Cache v18.
 
 
-## v19 Security Academy
+## v20 Security Academy
 Optimized cinematic 3D mode (CSS 3D + lightweight canvas): Academy vocabulary, Law Simulator, realistic missions, timed written exam, instructor voice, performance and adaptive weak-topic training.
