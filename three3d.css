@@ -539,3 +539,48 @@
   bottom:calc(env(safe-area-inset-bottom,0px) + 188px)}
  .t3d-prison{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
 }
+
+/* ===== v117 cloud fixes: enter button, mirrored text, wardrobe, prison, HUD ===== */
+.t3d-enter-btn{position:absolute;left:50%;transform:translateX(-50%);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 196px);z-index:22;
+ background:linear-gradient(180deg,#1d7a43,#0b3d20);color:#fff;
+ border:2px solid #2eff6a;border-radius:999px;padding:11px 22px;
+ font-weight:900;font-size:15px;cursor:pointer;pointer-events:auto;
+ box-shadow:0 6px 20px rgba(0,0,0,.5);min-width:170px;min-height:48px}
+.t3d-enter-btn[hidden]{display:none!important}
+.t3d-enter-btn:active{transform:translateX(-50%) scale(.97)}
+/* prompt sits above enter button, radio below it: no stack overlap */
+.t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 252px);z-index:21;
+ direction:rtl;unicode-bidi:plaintext}
+.t3d-toast{direction:rtl;unicode-bidi:plaintext}
+.t3d-radio-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 148px)}
+/* driving/prison: enter button never competes */
+.t3d-overlay.t3d-driving .t3d-enter-btn,
+.t3d-overlay.t3d-in-prison .t3d-enter-btn{display:none!important}
+/* prison sheet top-centre under minimap: joystick + bars + characters clear */
+.t3d-prison{top:calc(env(safe-area-inset-top,0px) + 92px);bottom:auto;
+ width:min(340px,84vw);z-index:23;padding:8px 12px 10px}
+.t3d-prison p{margin:2px 0}
+/* wardrobe: preview sticky + figures bigger, panel below top HUD */
+.t3d-panel{top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto;
+ max-height:calc(100dvh - 70px)}
+.t3d-ward-preview{position:sticky;top:44px;z-index:2}
+.t3d-ward-figure{width:66px;height:132px}
+.t3d-ward-preview img{width:72px;height:72px}
+/* HUD edges only, centre clear on cloud desktop + phone */
+.t3d-hud{max-width:min(24vw,150px)}
+.t3d-quickbar button{max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3d-love-btn,.t3d-punch-btn,.t3d-weapon-btn{max-width:28vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){
+ .t3d-enter-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 188px);
+  min-width:150px;padding:10px 16px;font-size:14px}
+ .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 242px)}
+ .t3d-prison{top:calc(env(safe-area-inset-top,0px) + 84px);width:min(320px,86vw)}
+ .t3d-ward-figure{width:54px;height:116px}
+ .t3d-panel{top:calc(env(safe-area-inset-top,0px) + 48px)}
+}
+@media (max-height:500px){
+ .t3d-enter-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 158px)}
+ .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 208px)}
+ .t3d-prison{top:calc(env(safe-area-inset-top,0px) + 70px)}
+}

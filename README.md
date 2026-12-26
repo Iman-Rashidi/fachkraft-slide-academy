@@ -978,3 +978,16 @@ Bright house rooms/walls, TV, vases, daylight window, entrance/exit door, rugs, 
 - Characters natural head (scale 1.38, headScale 1.18).
 - Both walk inside prison behind bars (bounds z<=3.35, bars at z=3.8),
   joystick above panel. Save migration v109 -> v112.
+
+## v117 cloud fixes (local, not published)
+- Buildings: full footprint body + roof inset + sign on roof inside the plot (2D/cloud), German-first LTR sign text.
+- Cars: larger body/wheels; POLIZEI/TAXI text counter-rotated upright, never mirrored or upside-down.
+- Mirrored text: `bidiSafe117` isolates §-references (§127 never renders as 127§); canvas signs use `direction="ltr"`.
+- Enter button: dedicated clickable 🚪 ورود · Eintreten / خروج · Ausgang button follows the nearest interact, hidden while driving/in prison.
+- Characters: 2D figures always upright (heading shown by a foot arrow), larger and readable; interiors zoom so prison/apartment/academy fill the frame.
+- Wardrobe: sticky preview with larger two-figure preview; panel below top HUD.
+- Prison: sheet moved top-centre under the minimap so joystick, bars and both characters stay clear.
+- HUD: prompt above enter button above radio; edges only, centre clear.
+- Unified save v117 migrates v116/v115/v114 snapshots; XP/money/stage untouched.
+- Standalone `ihk-wohnung-3d.html` rebuilt v117 (contains personal face photo — share carefully).
+- Not published; cloud + Samsung S23 Ultra visual check still required.
