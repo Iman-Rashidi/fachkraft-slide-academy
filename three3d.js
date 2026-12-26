@@ -2761,7 +2761,7 @@ function buildCharacter(T,mat){
   box(cuffs,0,0.055,0,0.035,0.035,0.025,0x8a97a3,0.35);
   cuffs.position.set(-0.255,0.02,0.04);cuffs.rotation.y=0.35;hips.add(cuffs);
   applyChibi103(T,mat,{g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR},false);
-  g.scale.setScalar(safeHeight(av.height)*SECURITY103.scale); /* v105 big officer, same scale as partner */
+  g.scale.setScalar(safeHeight(av.height)*SECURITY103.scale*1.08); /* v106: +8% player readability */
   /* v105 visibility: no frustum culling on animated scaled parts, every
      mesh opaque + double-sided (except the feathered photo face shell),
      plus a soft gold rim light so the officer is always readable. */
@@ -2988,7 +2988,19 @@ function buildCompanion(T,mat){
   box(cuffs,0,0.05,0,0.032,0.032,0.022,0x8a97a3,0.35);
   cuffs.position.set(-0.24,0.03,0.04);cuffs.rotation.y=0.35;hips.add(cuffs);
   applyChibi103(T,mat,{g:g,hips:hips,torso:torso,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR},true);
-  g.scale.setScalar(SECURITY103.scale); /* v105 partner exactly officer scale */
+  /* v106: fitted, practical feminine uniform silhouette. Skirt remains attached
+     to hips so it follows the existing walk/idle rig without changing leg pivots. */
+  var skirtMat=M(SECURITY103.darkBlue,0.88);
+  var uniformSkirt=new T.Mesh(new T.CylinderGeometry(0.205,0.285,0.39,32,1,false),skirtMat);
+  uniformSkirt.position.set(0,-0.13,0.005);uniformSkirt.castShadow=true;uniformSkirt.receiveShadow=true;
+  uniformSkirt.name="v106-companion-uniform-skirt";hips.add(uniformSkirt);
+  var skirtBand=new T.Mesh(new T.CylinderGeometry(0.207,0.207,0.045,32),M(SECURITY103.darkBlue,0.78));
+  skirtBand.position.set(0,0.085,0.005);skirtBand.name="v106-companion-skirt-waistband";hips.add(skirtBand);
+  [-0.13,-0.065,0,0.065,0.13].forEach(function(x){
+    var stitchLine=box(hips,x,-0.13,0.205,0.005,0.30,0.005,0x52647a,0.92);
+    stitchLine.name="v106-companion-skirt-stitch";
+  });
+  g.scale.setScalar(SECURITY103.scale*1.08); /* v106: match enlarged player */
   g.traverse(function(o){
     if(o.name!=="companion-photo-face"&&o.name!=="partner-training-weapon")o.visible=true;
     if(o.isMesh){o.frustumCulled=false;o.castShadow=true;
