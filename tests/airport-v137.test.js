@@ -1,0 +1,16 @@
+"use strict";
+const assert=require("node:assert/strict");
+const Airport=require("../goldstadt-airport-v137.js");
+const report=Airport.validateLayout();
+assert.equal(report.ok,true,report.errors.join(","));
+assert.equal(Airport.AIRPORT.runway.id,"runway-09-27");
+assert.ok(Airport.AIRPORT.runway.length>=100);
+assert.equal(Airport.AIRPORT.helipads.length,3);
+assert.ok(Airport.AIRPORT.buildings.some(x=>x.kind==="terminal"));
+assert.ok(Airport.AIRPORT.buildings.some(x=>x.kind==="tower"));
+assert.ok(Airport.AIRPORT.buildings.some(x=>x.kind==="hangar"));
+const rooms=Airport.createInteriorRegistry();
+["checkin","security","gates","arrivals","staff","restrooms"].forEach(id=>assert.ok(rooms.some(x=>x.id===id)));
+assert.equal(rooms.length,8);
+assert.notEqual(rooms,Airport.AIRPORT.terminalRooms);
+console.log("v137 airport layout tests PASS");
