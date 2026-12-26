@@ -205,3 +205,25 @@ Four mini-games (`games.js`): Term Match, Legal Swipe (JA/NEIN/DEPENDS with
 explanation, no binary oversimplification), Case Cloze, Sequence; daily 7-minute
 mission, local XP with anti-repeat, in-game career ranks (not official), streak
 with freeze, thumb-zone actions. Mirrors schema_gamification.sql. Cache v48.
+
+## Update v51 — IHK HOKM (Das Sicherheitskartenspiel)
+**IHK HOKM** (`hokm.js`/`hokm.css`): real Iranian Hokm on an emerald felt
+table — you (bottom fan, thumb zone) + AI teammate Murat (top) vs AI
+opponents Sara/Lena (sides, card backs only). Hand size 5 / **7 default
+fast** / 13 classic; Hakem sees 3/4/5 cards and chooses trump
+(♠ StGB, ♥ BGB/Hausrecht, ♦ StPO, ♣ GewO/BewachV); follow suit if
+possible; question appears **after** playing the card (tap raises it,
+Persian question modal); correct = full power +10 XP, hint +5, wrong =
+0 XP, no penalty, effective power 1 and non-trump for that trick only
+(suit unchanged), Persian explanation after the trick. Knowledge XP and
+trick score separate; trick +2, round +15; first team to 3/4/7 tricks.
+Free educational mode (individual) included. Low cards 2–10 quick
+MCQ/cloze, J/Q/K/A deep specials (§127, §242, Notwehr, Hausrecht).
+No timer pressure, reduced-motion respected. Offline bots varied
+(Lena .50 / Sara .68 / Murat .85); multiplayer with real friends later
+via Supabase — server package `supabase-v2-2/schema_ihk_hokm_v3.sql` +
+`seed_ihk_hokm_v3_28.sql` (28 fast cards 8–A, private solutions,
+NEEDS_REVIEW, full paragraph URLs) + `engine_ihk_hokm_v3.sql`
+(private hands all 4, server hint/evaluation/XP locks, idempotency)
++ `IHKHokmTable.tsx`. Dev only, designed/tested locally, not executed
+in production. Cache/versioned files v51; v50 sections preserved.
