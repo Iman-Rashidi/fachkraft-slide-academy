@@ -1,4 +1,22 @@
-# Fachkraft Slide Academy v113 — Nintendo-inspired stylized characters
+# Fachkraft Slide Academy v114 — cloud v112 fixes (local, not published)
+
+v114 fixes the cloud (2D fallback) findings on top of v113 characters:
+2D buildings culled offscreen with fa·de sign pills on the facade,
+sidewalks, awnings and street trees (no loose road labels); 2D cars
+front-follows-travel heading (was mirrored on north–south roads),
+mirrors/door seams/plate and POLIZEI/TAXI/ambulance-cross/fire-ladder
+kinds, offscreen culling; wardrobe preview header (officer + partner,
+equipped icons/names, sticky close) with scroll position preserved on
+equip; companion dialog auto-closes after 5 s, has a ✕ button and never
+covers an open panel; prison is non-modal so both walk behind the bars,
+2D cell/bed/toilet labels as pills, bars drawn over the characters;
+balances single-source (GameWallet > wallet-shop > range, standalone
+syncs wallet-shop) on HUD/prison/armory/tablet; scrollable sheets opt
+back into touch-action:pan-y (overlay joystick lock no longer blocks
+wardrobe/tablet scrolling). Migration from v113, XP/money/stage
+untouched. Cloud + Samsung S23 Ultra visual check still required.
+
+## v113 (previous)
 
 v113 characters (characters-v113.js, standard in
 CHARACTER_VISUAL_QUALITY_STANDARD.md): original Nintendo-inspired

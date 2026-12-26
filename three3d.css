@@ -424,3 +424,34 @@
 /* v112 equipment inventory */
 .t3d-eq-item[disabled]{opacity:.45}
 .t3d-eq-preset.on,.t3d-eq-item.on{background:#c9a227;color:#14100c}
+
+/* ===== v114 cloud fixes: scroll, wardrobe preview, dialog ===== */
+/* overlay is touch-action:none for the joystick; scrollable sheets must
+   opt back in or the wardrobe/tablet cannot scroll on phone/cloud */
+.t3d-panel,.t3d-armory-card,.t3d-tablet,.t3d-prison{
+ touch-action:pan-y;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.t3d-ward-head{display:flex;align-items:center;justify-content:space-between;
+ gap:10px;position:sticky;top:-16px;background:rgba(10,14,20,.98);
+ padding:10px 0 6px;z-index:2}
+.t3d-ward-head h3{margin:0}
+.t3d-ward-close{flex:0 0 auto;min-width:44px;min-height:44px}
+.t3d-ward-preview{display:flex;gap:12px;align-items:center;
+ background:linear-gradient(135deg,rgba(36,61,102,.9),rgba(10,14,20,.9));
+ border:1px solid #c9a227;border-radius:16px;padding:10px 12px;margin:6px 0}
+.t3d-ward-preview img{width:64px;height:64px;border-radius:50%;
+ object-fit:cover;object-position:center 18%;border:2px solid #c9a227;flex:0 0 auto}
+.t3d-ward-preview small{display:block;opacity:.92;line-height:1.5}
+.t3d-ward-icons{font-size:20px;letter-spacing:3px;margin:3px 0}
+.t3d-eq-empty{opacity:.35}
+.t3d-companion-bubble{pointer-events:none}
+.t3d-companion-bubble.show{pointer-events:auto}
+.t3d-bubble-close{position:absolute;top:4px;inset-inline-end:6px;
+ background:transparent;border:0;color:#f5d76e;font-weight:900;
+ font-size:14px;cursor:pointer;padding:6px;min-width:32px;min-height:32px}
+@media (max-width:480px){
+ /* dialog stays readable on phone, compact + auto-closing, not hidden */
+ .t3d-companion-bubble{display:flex;max-width:min(62vw,250px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 248px);font-size:11px}
+ .t3d-ward-preview img{width:52px;height:52px}
+}

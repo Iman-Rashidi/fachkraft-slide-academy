@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v113 — Three.js third-person prototype.
+/* IHK Security Life Sim v114 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -1322,7 +1322,7 @@ function companionSay(context,advance){
       "<span>"+line.fa+"</span><small dir=\"ltr\">"+line.de+"</small>";
     bubble.classList.add("show");
   }
-  S.compBubbleT=6.5;saveCompanion();
+  S.compBubbleT=5;saveCompanion(); /* v114 dialog auto-closes after 5s */
 }
 function companionTalk(){
   if(!S||!S.comp)return;
@@ -1335,8 +1335,8 @@ function updateCompanion(dt){
   if(!S||!S.comp)return;
   companionStep(S.comp,S.p,dt);
   if(S.compBubbleT>0){S.compBubbleT-=dt;
-    if(S.compBubbleT<=0){var b=S.ov.querySelector(".t3d-companion-bubble");
-      if(b)b.classList.remove("show");}}
+    if(S.compBubbleT<=0||S.uiOpen){var b=S.ov.querySelector(".t3d-companion-bubble");
+      if(b)b.classList.remove("show");if(S.uiOpen)S.compBubbleT=0;}} /* v114 auto-close, never covers panel/wardrobe */
   S.compTalkT=(S.compTalkT||0)+dt;
   if(S.compTalkT>16&&!S.uiOpen){S.compTalkT=0;companionSay(companionContext(),true);}
   var st=S.ov.querySelector(".t3d-companion-state");
@@ -1385,14 +1385,32 @@ function courseXpAward111(amount,domain){
       localStorage.setItem("ihk-course-xp-v1",JSON.stringify(c));}
     return add;}catch(e){return 0;}
 }
-function hudStats(){
-  var xp=courseXpTotal111(),euro="500 €",energy=100;
-  try{var rs=loadRangeSave();euro=Math.round(rs.money).toLocaleString("de-DE")+" €";energy=rs.energy;}catch(e){}
+/* v114 balances: ONE source on every surface (HUD, prison, armory,
+   tablet, standalone). Priority GameWallet > ihk-wallet-shop-v1 >
+   range save; standalone earn/spend syncs wallet-shop so no surface
+   can contradict another (cloud v112 balance mismatch). */
+function readBalance114(){
+  try{if(window.GameWallet)return Math.round(GameWallet.balance());}catch(e){}
   try{var w=JSON.parse(localStorage.getItem("ihk-wallet-shop-v1")||"null");
-    if(w&&typeof w.balance==="number"){euro=Math.round(w.balance).toLocaleString("de-DE")+" €";
-      if(typeof w.energy==="number")energy=w.energy;}}catch(e){}
-  try{if(window.GameWallet){euro=GameWallet.fmt(GameWallet.balance());energy=GameWallet.energy().energy;}}catch(e){}
-  return {xp:xp,euro:euro,energy:energy};
+    if(w&&typeof w.balance==="number")return Math.round(w.balance);}catch(e){}
+  try{return Math.round(loadRangeSave().money);}catch(e){return 500;}
+}
+function readEnergy114(){
+  try{if(window.GameWallet)return GameWallet.energy().energy;}catch(e){}
+  try{var w=JSON.parse(localStorage.getItem("ihk-wallet-shop-v1")||"null");
+    if(w&&typeof w.energy==="number")return Math.max(0,Math.min(100,Math.round(w.energy)));}catch(e){}
+  try{return loadRangeSave().energy;}catch(e){return 100;}
+}
+function syncWallet114(){
+  /* standalone fallback: mirror range money/energy into wallet-shop */
+  try{if(window.GameWallet||!S||!S.rangeSave)return;
+    var w=JSON.parse(localStorage.getItem("ihk-wallet-shop-v1")||"null")||{version:1,owned:[],equipped:{}};
+    w.balance=Math.round(S.rangeSave.money);w.energy=Math.round(S.rangeSave.energy);
+    localStorage.setItem("ihk-wallet-shop-v1",JSON.stringify(w));}catch(e){}
+}
+function hudStats(){
+  return {xp:courseXpTotal111(),
+    euro:readBalance114().toLocaleString("de-DE")+" €",energy:readEnergy114()};
 }
 
 var COUPLE_FALLBACK_IMG=window.__COUPLE_FB="data:image/webp;base64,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";
@@ -1665,11 +1683,11 @@ function updatePrisonPanel(){
   var mm=Math.floor(left/60),ss=("0"+(left%60)).slice(-2);
   elx.textContent="زمان آزادی: "+mm+":"+ss+" · Entlassung in "+mm+":"+ss;
   var bal=S.ov.querySelector(".t3d-prison-balance");
-  if(bal)bal.textContent="موجودی پول بازی: "+walletFmt(walletBalance())+" · Spielgeld: "+walletFmt(walletBalance());
+  if(bal)bal.textContent="💶 موجودی: "+walletFmt(walletBalance())+" · جریمه آزادی: "+walletFmt(WANTED_FINE)+" · Spielgeld / Strafe: "+walletFmt(walletBalance())+" / "+walletFmt(WANTED_FINE); /* v114 same balance + fine, one currency */
 }
 function enterPrison(){
   if(!S)return;
-  stopSiren();stopCarSiren();S.driving=false;S.stolenCar=null;S.engineOn=false;S.uiOpen=true;refreshCarUi();S.input.x=0;S.input.z=0;S.tapTarget=null;
+  stopSiren();stopCarSiren();S.driving=false;S.stolenCar=null;S.engineOn=false;S.uiOpen=false;refreshCarUi();S.input.x=0;S.input.z=0;S.tapTarget=null; /* v114 prison panel is non-modal: joystick walk behind bars works */
   if(S.engine){try{S.engine.stop();}catch(e){}S.engine=null;}
   teleport("prison",120,1.2);
   showPrisonPanel();updateWantedBanner();saveWanted();
@@ -2391,7 +2409,18 @@ function openWardrobeEquipment(){
      "<div class='t3d-row'>"+btns+
      (st.equipped[slot.id]?"<button type='button' class='t3d-chip' data-eq-off='"+slot.id+"'>✕ بردار · Ablegen</button>":"")+
      "</div>";}).join("");
-  p.innerHTML="<h3>👔 کمد لباس و تجهیزات ماژولار · Kleiderschrank & Ausrüstung v113</h3>"+
+  var equippedIcons=api.SLOTS.map(function(slot){var id=st.equipped[slot.id];
+    return id?("<span title='"+slot.fa+"'>"+api.byId(id).icon+"</span>"):"<span class='t3d-eq-empty'>·</span>";}).join("");
+  var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
+    .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
+  var scrollKeep=p.scrollTop||0; /* v114 re-render must not jump to top */
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v114</h3>"+
+   "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
+   "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
+   "<img src='"+companionImgSrc()+"' alt=''>"+
+   "<div><b>👮 افسر + همراه · Offizier + Partnerin</b>"+
+   "<div class='t3d-ward-icons'>"+equippedIcons+"</div>"+
+   "<small>"+equippedNames+"</small></div></div>"+
    "<p><small>XP دوره: "+xp+"/1000 · هر اسلات یک آیتم؛ آیتم قفل با XP باز می‌شود. تجهیزات روی افسر و همراه در بازی دیده می‌شود و خودکار ذخیره می‌شود.</small></p>"+
    "<p><b>ست‌های آماده · Presets</b></p><div class='t3d-row'>"+presetBtns+"</div>"+
    "<p><b>ست شخصی · Eigene Sets</b></p><div class='t3d-row'>"+customBtns+"</div>"+
@@ -2420,6 +2449,9 @@ function openWardrobeEquipment(){
   p.querySelector(".t3d-ward-custom").addEventListener("click",function(){togglePanel(true);});
   p.querySelector(".t3d-ward-exit").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;exitToCity();});
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
+  var wc=p.querySelector(".t3d-ward-close");
+  if(wc)wc.addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
+  p.scrollTop=scrollKeep; /* v114 keep scroll position after equip */
 }
 
 function open(){
@@ -2427,12 +2459,12 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v113</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v114</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
    '<small class="t3d-companion-state">کنارت ایستاده · Steht neben dir</small></span></button></div>'+
-   '<div class="t3d-companion-bubble" role="status"><img src="'+companionImgSrc()+'" alt="">'+
+   '<div class="t3d-companion-bubble" role="status"><img src="'+companionImgSrc()+'" alt=""><button type="button" class="t3d-bubble-close" aria-label="بستن گفت‌وگو · Dialog schließen">✕</button>'+
    '<div class="t3d-companion-text"></div></div>'+
    '<div class="t3d-quickbar" role="group" aria-label="دسترسی سریع">'+'<button type="button" class="t3d-tablet-btn">📱 تبلت مأموریت<small>Tablet</small></button>'+'<button type="button" class="t3d-exit-city-btn">🚪 خروج به شهر<small>Ausgang zur Stadt</small></button>'+'<button type="button" class="t3d-wardrobe-btn">👔 کمد و تجهیزات<small>Kleiderschrank</small></button></div>'+'<div class="t3d-radio-hud" role="status"><span class="t3d-radio-main"></span><span class="t3d-radio-sub"></span>'+'<span class="t3d-radio-actions"><button type="button" data-radio="position">📍 موقعیت</button>'+'<button type="button" data-radio="backup">🆘 پشتیبانی</button>'+'<button type="button" data-radio="report">✅ گزارش</button></span></div>'+   '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
    '<button type="button" class="t3d-custom-btn">👤 ظاهر · Aussehen</button>'+
@@ -2504,6 +2536,8 @@ function open(){
   ov.querySelector(".t3d-tablet-btn").addEventListener("click",function(){ensureAudio();openTablet("home");});
   ov.querySelector(".t3d-exit-city-btn").addEventListener("click",exitToCity);
   ov.querySelector(".t3d-wardrobe-btn").addEventListener("click",function(){ensureAudio();openWardrobeEquipment();});
+  var bubClose=ov.querySelector(".t3d-bubble-close");
+  if(bubClose)bubClose.addEventListener("click",function(){var b=ov.querySelector(".t3d-companion-bubble");if(b)b.classList.remove("show");if(S)S.compBubbleT=0;});
   ov.querySelectorAll("[data-radio]").forEach(function(b){
     b.addEventListener("click",function(){ensureAudio();radioAction(b.dataset.radio);});});
   ov.querySelector(".t3d-citizens-btn").addEventListener("click",openCitizenTraining);
@@ -5739,7 +5773,9 @@ function render2D(){
   function rect(x,z,rw,rd,col){c.fillStyle=col;c.fillRect(ox+(x-rw/2)*scale,oy+(z-rd/2)*scale,rw*scale,rd*scale);}
   /* v112 top-down car that reads as a car: rounded body, glass cabin,
      4 wheels, headlights/taillights, stripe/badge for police. */
-  function drawCar2D(x,z,heading,color,police){
+  function drawCar2D(x,z,heading,color,police,kind){ /* v114 kind: police/taxi/ambulance/fire/car */
+    var sx=ox+x*scale,sy=oy+z*scale;
+    if(sx<-90||sx>w+90||sy<-90||sy>h+90)return; /* v114 offscreen cull */
     c.save();c.translate(ox+x*scale,oy+z*scale);c.rotate(heading);
     var L=scale*2.05,Wd=scale*0.98;
     c.fillStyle="rgba(0,0,0,.28)";c.beginPath();
@@ -5770,6 +5806,29 @@ function render2D(){
       c.arc(L/2-scale*0.05,dy*scale,scale*0.085,0,7);c.fill();});
     c.fillStyle="#cc1122"; /* taillights */
     [-0.32,0.32].forEach(function(dy){c.fillRect(-L/2,dy*scale-scale*0.07,scale*0.07,scale*0.14);});
+    /* v114 mirrors, door seams, plate — reads as a car, not a rectangle */
+    c.fillStyle="#14181d";
+    [-1,1].forEach(function(sd){c.beginPath();
+      c.ellipse(L*0.24,sd*(Wd/2+scale*0.07),scale*0.10,scale*0.06,0,0,7);c.fill();});
+    c.strokeStyle="rgba(0,0,0,.45)";c.lineWidth=1.5;
+    [-0.05,0.22].forEach(function(dx){c.beginPath();
+      c.moveTo(dx*scale,-Wd*0.40);c.lineTo(dx*scale,Wd*0.40);c.stroke();});
+    c.fillStyle="#f4f6f8";c.fillRect(L/2-scale*0.16,-scale*0.16,scale*0.13,scale*0.32); /* plate */
+    c.fillStyle="#14100c";c.font="bold "+Math.max(8,scale*0.20)+"px sans-serif";
+    c.textAlign="center";c.textBaseline="middle";
+    if(police||kind==="police")c.fillText("POLIZEI",-L*0.28,0);
+    else if(kind==="taxi"){c.fillStyle="#14100c";
+      c.fillRect(-scale*0.22,-scale*0.16,scale*0.44,scale*0.32);
+      c.fillStyle="#f2c14e";c.fillText("TAXI",0,0);}
+    else if(kind==="ambulance"){c.fillStyle="#d42a2a";
+      c.fillRect(-L*0.36,-scale*0.07,scale*0.42,scale*0.14);
+      c.fillRect(-L*0.36+scale*0.14,-scale*0.21,scale*0.14,scale*0.42);}
+    else if(kind==="fire"){c.strokeStyle="#d8dde3";c.lineWidth=3;
+      c.beginPath();c.moveTo(-L*0.42,-scale*0.14);c.lineTo(L*0.30,-scale*0.14);
+      c.moveTo(-L*0.42,scale*0.14);c.lineTo(L*0.30,scale*0.14);c.stroke();
+      for(var rung=0;rung<5;rung++){c.beginPath();
+        c.moveTo(-L*0.36+rung*scale*0.30,-scale*0.14);
+        c.lineTo(-L*0.36+rung*scale*0.30,scale*0.14);c.stroke();}}
     c.restore();
   }
   /* v112 small full figure (head/torso/legs/arms), not a huge circle */
@@ -5802,7 +5861,23 @@ function render2D(){
     if(label){c.fillStyle="#14100c";c.font="bold 12px Tahoma,sans-serif";c.textAlign="center";
       c.fillText(label,ox+x*scale,oy+z*scale-scale*0.62);}
   }
-  if(p.zone==="academy"){rect(106,0.6,14,12,"#1d2a3a");rect(101.5,-3.4,3.6,3,"#0e3b2e");rect(106,-3.4,3.6,3,"#274156");rect(110.5,-3.4,3.6,3,"#3a2c14");rect(106,1.9,3.2,0.4,"#c9a227");rect(106,6.4,2.4,0.5,"#c9a227");}
+  if(p.zone==="prison"){ /* v114 cell first; characters + bars drawn after */
+    rect(120,0.6,8.4,12,"#8a929c");rect(120,0.6,6.8,9.6,"#c8cfd6");
+    rect(118.3,-3.7,2.3,1.05,"#2c4a6b"); /* bed */
+    c.fillStyle="#f2ead8";c.fillRect(ox+117.35*scale,oy-4.05*scale,0.55*scale,0.7*scale);
+    c.fillStyle="#ffffff";c.beginPath();
+    c.arc(ox+122.9*scale,oy-4.1*scale,scale*0.34,0,7);c.fill(); /* toilet */
+    rect(121.4,-4.55,0.85,0.55,"#dfe6ec"); /* sink */
+    c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";
+    [["🛏️ تخت · Bett",118.3,-2.9],["🚽 توالت · WC",122.9,-3.3],
+     ["⛓️ زندان پلیس · Gefängnis — پشت میله‌ها",120,-5.35]].forEach(function(L){
+      var tw2=c.measureText(L[0]).width+16;
+      c.fillStyle="rgba(10,14,20,.9)";c.beginPath();
+      if(c.roundRect)c.roundRect(ox+L[1]*scale-tw2/2,oy+L[2]*scale-10,tw2,20,10);
+      else c.rect(ox+L[1]*scale-tw2/2,oy+L[2]*scale-10,tw2,20);c.fill();
+      c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
+      c.fillText(L[0],ox+L[1]*scale,oy+L[2]*scale);});}
+  else if(p.zone==="academy"){rect(106,0.6,14,12,"#1d2a3a");rect(101.5,-3.4,3.6,3,"#0e3b2e");rect(106,-3.4,3.6,3,"#274156");rect(110.5,-3.4,3.6,3,"#3a2c14");rect(106,1.9,3.2,0.4,"#c9a227");rect(106,6.4,2.4,0.5,"#c9a227");}
   else if(p.zone==="apartment"){rect(0,0.6,14,12,"#c9a87c");rect(0,0.6,6,4,"#8a2f3b");rect(-4.6,-3.4,2.2,3.4,"#33455e");rect(4.4,-3.9,2.4,1.1,"#4a3826");
     rect(-6.1,1.8,1.5,3.6,"#4a3826"); /* wardrobe + equipment, west wall */
     [0.75,1.27,1.79,2.31].forEach(function(z){rect(-6.1,z,1.1,0.42,"#2f4d7d");});
@@ -5826,7 +5901,14 @@ function render2D(){
     CITY_BUILDINGS.forEach(function(b){
       var bx=ox+(b.x-b.w/2)*scale,bz=oy+(b.z-b.d/2)*scale,
           bw=b.w*scale,bd=b.d*scale,lift=Math.min(scale*1.5,b.h*scale*0.42);
-      if(b.open){rect(b.x,b.z,b.w,b.d,b.id==="park"?"#6fae7e":"#cfc4ae");}
+      if(bx+bw<-40||bx>w+40||bz+bd<-40||bz>h+60)return; /* v114 cull offscreen */
+      /* sidewalk in front of every building */
+      c.fillStyle="#c9c2b2";c.fillRect(bx-6,bz+bd,bw+12,Math.max(6,scale*0.35));
+      if(b.open){rect(b.x,b.z,b.w,b.d,b.id==="park"?"#6fae7e":"#cfc4ae");
+        c.strokeStyle="rgba(0,0,0,.35)";c.lineWidth=2;c.strokeRect(bx,bz,bw,bd);
+        if(b.id==="park")for(var tr=0;tr<5;tr++){var tx=bx+bw*(0.14+tr*0.18),ty=bz+bd*0.42;
+          c.fillStyle="#5a4632";c.fillRect(tx-2,ty,4,scale*0.4);
+          c.fillStyle="#3e7d46";c.beginPath();c.arc(tx,ty-scale*0.18,scale*0.34,0,7);c.fill();}}
       else{
         c.fillStyle="rgba(0,0,0,.22)";c.fillRect(bx+6,bz+bd-lift+6,bw,lift); /* shadow */
         c.fillStyle="#6b7280"; /* side wall */
@@ -5834,7 +5916,7 @@ function render2D(){
         c.lineTo(bx+bw+lift*0.45,bz-lift*0.7);c.lineTo(bx+bw,bz);c.closePath();c.fill();
         c.fillStyle=FAC2[b.id]||"#b8c2cc"; /* front facade */
         c.fillRect(bx,bz+bd-lift,bw,lift);
-        c.strokeStyle="rgba(0,0,0,.45)";c.lineWidth=2;c.strokeRect(bx,bz+bd-lift,bw,lift);
+        c.strokeStyle="rgba(0,0,0,.5)";c.lineWidth=2;c.strokeRect(bx,bz+bd-lift,bw,lift);
         c.fillStyle="#2e333b"; /* roof */
         c.beginPath();c.moveTo(bx,bz+bd-lift);c.lineTo(bx+lift*0.45,bz+bd-lift*1.7);
         c.lineTo(bx+bw+lift*0.45,bz+bd-lift*1.7);c.lineTo(bx+bw,bz+bd-lift);c.closePath();c.fill();
@@ -5842,29 +5924,50 @@ function render2D(){
         for(var r2=0;r2<rows;r2++)for(var c2=0;c2<cols;c2++){
           var wx=bx+8+c2*(bw-16)/Math.max(1,cols-1)-scale*0.22,
               wy=bz+bd-lift+8+r2*(lift-16)/Math.max(1,rows);
+          if(wy+scale*0.52>bz+bd-scale*0.55)continue; /* keep door row clear */
           c.fillStyle="#232830";c.fillRect(wx-2,wy-2,scale*0.44+4,scale*0.52+4);
           c.fillStyle="#9fd8f2";c.fillRect(wx,wy,scale*0.44,scale*0.52);}
-        c.fillStyle="#2a4a63"; /* door */
-        c.fillRect(bx+bw/2-scale*0.32,bz+bd-scale*0.95,scale*0.64,scale*0.95);
-        c.strokeStyle="#c9a227";c.strokeRect(bx+bw/2-scale*0.32,bz+bd-scale*0.95,scale*0.64,scale*0.95);
+        /* awning + framed glass door on the facade base */
+        c.fillStyle="#c9a227";c.fillRect(bx+bw/2-scale*0.62,bz+bd-scale*1.08,scale*1.24,scale*0.16);
+        c.fillStyle="#2a4a63";
+        c.fillRect(bx+bw/2-scale*0.32,bz+bd-scale*0.92,scale*0.64,scale*0.92);
+        c.strokeStyle="#c9a227";c.lineWidth=2;
+        c.strokeRect(bx+bw/2-scale*0.32,bz+bd-scale*0.92,scale*0.64,scale*0.92);
+        /* street trees flanking the entrance */
+        [-1,1].forEach(function(sd){var tx2=bx+bw/2+sd*(bw/2-8),ty2=bz+bd+scale*0.30;
+          c.fillStyle="#5a4632";c.fillRect(tx2-2,ty2-scale*0.35,4,scale*0.35);
+          c.fillStyle="#3e7d46";c.beginPath();c.arc(tx2,ty2-scale*0.55,scale*0.30,0,7);c.fill();});
       }
-      c.fillStyle="#14100c";c.font="bold 12px sans-serif";c.textAlign="center";
-      c.fillText(b.fa,ox+b.x*scale,oy+(b.z+b.d/2)*scale+15);});
+      /* v114 sign pill ON the building (fa · de), never loose on the road */
+      var signY=b.open?bz+bd*0.72:bz+bd-lift+13;
+      c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";
+      var label=b.fa+" · "+b.de,tw=Math.min(bw+30,c.measureText(label).width+16);
+      c.fillStyle="rgba(10,14,20,.88)";
+      c.beginPath();if(c.roundRect)c.roundRect(ox+b.x*scale-tw/2,signY-10,tw,20,10);
+      else c.rect(ox+b.x*scale-tw/2,signY-10,tw,20);c.fill();
+      c.strokeStyle="#c9a227";c.lineWidth=1.5;c.stroke();
+      c.fillStyle="#f5d76e";
+      c.fillText(label,ox+b.x*scale,signY,tw-8);});
     /* prison annex marker in 2D city */
     c.fillStyle="#3a3f47";c.fillRect(ox+36.2*scale,oy-21.6*scale,2.8*scale,1.6*scale);
     c.strokeStyle="#fff";c.lineWidth=2;
     for(var pb=0;pb<6;pb++){c.beginPath();
       c.moveTo(ox+(36.5+pb*0.45)*scale,oy-21.6*scale);
       c.lineTo(ox+(36.5+pb*0.45)*scale,oy-20.0*scale);c.stroke();}
-    c.fillStyle="#14100c";c.font="bold 12px sans-serif";c.textAlign="center";
-    c.fillText("⛓️ زندان پلیس · Gefängnis",ox+37.6*scale,oy-19.6*scale);
+    c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";
+    var pLab="⛓️ زندان پلیس · Gefängnis",pTw=c.measureText(pLab).width+16;
+    c.fillStyle="rgba(10,14,20,.9)";c.beginPath();
+    if(c.roundRect)c.roundRect(ox+37.6*scale-pTw/2,oy-19.9*scale-10,pTw,20,10);
+    else c.rect(ox+37.6*scale-pTw/2,oy-19.9*scale-10,pTw,20);c.fill();
+    c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
+    c.fillText(pLab,ox+37.6*scale,oy-19.9*scale); /* v114 prison label pill */
     if(S.cityLife){S.cityLife.citizens.forEach(function(ci){
         drawPerson2D(ci.x,ci.z,ci.heading||0,"#7a2e35","#e0ac7e","#241a12",false,null);});
       S.cityLife.cars.forEach(function(car){
-        drawCar2D(car.x,car.z,(car.heading||0)-Math.PI/2,
+        drawCar2D(car.x,car.z,Math.PI/2-(car.heading||0), /* v114 heading: front follows travel */
           car.type==="taxi"?"#f2c14e":(car.type==="police"?"#2f4d7d":
           car.type==="fire"?"#b03030":car.type==="ambulance"?"#ffffff":"#2a5a9e"),
-          car.type==="police");});}
+          car.type==="police",car.type);});}
     var env2=cityEnv();
     if(env2.rain){c.strokeStyle="rgba(140,190,255,.75)";c.lineWidth=2;
       for(var ri2=0;ri2<70;ri2++){var rx=(ri2*97)%w,ry=(ri2*61+performance.now()/6)%h;
@@ -5878,32 +5981,27 @@ function render2D(){
   if(p.zone==="city"){ /* v107 parked/stolen blue police cars in 2D too */
     PARKED_POLICE.forEach(function(pc,i){
       if(S.driving&&S.stolenCar===i)return;
-      drawCar2D(pc.x,pc.z,pc.heading-Math.PI/2,"#2f4d7d",true);});
-    if(S.driving)drawCar2D(S.carX,S.carZ,S.carHeading-Math.PI/2,
-      S.stolenCar!=null?"#2f4d7d":"#1d3a5f",S.stolenCar!=null);
+      drawCar2D(pc.x,pc.z,Math.PI/2-pc.heading,"#2f4d7d",true,"police");});
+    if(S.driving)drawCar2D(S.carX,S.carZ,Math.PI/2-S.carHeading,
+      S.stolenCar!=null?"#2f4d7d":"#1d3a5f",S.stolenCar!=null,
+      S.stolenCar!=null?"police":"car");
   }
   if(S.policeSim&&p.zone==="city"){
     S.policeSim.cars.forEach(function(car){
-      drawCar2D(car.x,car.z,car.heading-Math.PI/2,car.armored?"#243d66":"#2f4d7d",true);});
+      drawCar2D(car.x,car.z,Math.PI/2-car.heading,car.armored?"#243d66":"#2f4d7d",true,"police");});
     S.policeSim.officers.forEach(function(o){
       drawPerson2D(o.x,o.z,o.heading||0,"#1246c8","#e0ac7e","#1246c8",false,"POLIZEI");});
     if(S.policeSim.heli.active){c.font="34px sans-serif";c.textAlign="center";
       c.fillText("🚁",ox+S.policeSim.heli.x*scale,oy+S.policeSim.heli.z*scale-50);}
   }
-  if(p.zone==="prison"){
-    c.fillStyle="#8a929c";c.fillRect(ox+116.2*scale,oy-5*scale,7.6*scale,11.4*scale);
-    c.fillStyle="#c8cfd6";c.fillRect(ox+116.6*scale,oy-4.6*scale,6.8*scale,8.2*scale);
-    c.fillStyle="#2a4a73";c.fillRect(ox+117.2*scale,oy-3.9*scale,2.3*scale,1.0*scale); /* bed */
-    c.fillStyle="#ffffff";c.beginPath();
-    c.arc(ox+122.9*scale,oy-4.1*scale,scale*0.34,0,7);c.fill(); /* toilet */
+  if(p.zone==="prison"){ /* v114 bars OVER characters (behind bars) */
     c.strokeStyle="#232830";c.lineWidth=6;
     for(var bx2=116.8;bx2<=123.2;bx2+=0.55){c.beginPath();
       c.moveTo(ox+bx2*scale,oy+3.8*scale);c.lineTo(ox+bx2*scale,oy+6.4*scale);c.stroke();}
     c.lineWidth=8;c.beginPath();
     c.moveTo(ox+116.5*scale,oy+3.8*scale);c.lineTo(ox+123.5*scale,oy+3.8*scale);c.stroke();
-    c.fillStyle="#14100c";c.font="bold 20px sans-serif";c.textAlign="center";
-    c.fillText("⛓️ زندان پلیس · Gefängnis — پشت میله‌ها",w/2,74);
-  }
+    c.beginPath();c.moveTo(ox+116.5*scale,oy+6.4*scale);
+    c.lineTo(ox+123.5*scale,oy+6.4*scale);c.stroke();}
   if(S.tapTarget){c.strokeStyle="#f5d76e";c.lineWidth=3;c.beginPath();
     c.arc(ox+S.tapTarget.x*scale,oy+S.tapTarget.z*scale,14,0,7);c.stroke();}
   if(S.faceView){var fx=w/2,fy=h*0.42,fr=Math.min(w,h)*0.22;
@@ -5970,24 +6068,25 @@ function loadRangeSave(){
   return d;
 }
 function saveRangeSave(){try{localStorage.setItem(RANGE_KEY,JSON.stringify(S.rangeSave));}catch(e){}}
-function walletBalance(){try{if(window.GameWallet)return GameWallet.balance();}catch(e){}return S.rangeSave.money;}
+function walletBalance(){return readBalance114();} /* v114 single source */
 function walletFmt(n){try{if(window.GameWallet)return GameWallet.fmt(n);}catch(e){}return Math.round(n).toLocaleString("de-DE")+" €";}
 function walletSpend(amount,fa,de){
   try{if(window.GameWallet)return GameWallet.spend(amount,fa,de);}catch(e){}
-  if(S.rangeSave.money<amount)return false;S.rangeSave.money-=amount;saveRangeSave();return true;
+  var bal=readBalance114();if(bal<amount)return false;
+  S.rangeSave.money=bal-amount;saveRangeSave();syncWallet114();refreshHudStats();return true;
 }
 function walletEarn(amount,fa,de){
-  try{if(window.GameWallet)return GameWallet.earn(amount,fa,de,true);}catch(e){}
-  S.rangeSave.money+=amount;saveRangeSave();return amount;
+  try{if(window.GameWallet){var g=GameWallet.earn(amount,fa,de,true);refreshHudStats();return g;}}catch(e){}
+  S.rangeSave.money=readBalance114()+amount;saveRangeSave();syncWallet114();refreshHudStats();return amount;
 }
-function energyNow(){try{if(window.GameWallet)return GameWallet.energy().energy;}catch(e){}return S.rangeSave.energy;}
+function energyNow(){return readEnergy114();} /* v114 single source */
 function energyUse(amount){
   try{if(window.GameWallet)return GameWallet.useEnergy(amount);}catch(e){}
-  var used=Math.min(S.rangeSave.energy,amount);S.rangeSave.energy-=used;saveRangeSave();return used;
+  var used=Math.min(readEnergy114(),amount);S.rangeSave.energy=readEnergy114()-used;saveRangeSave();syncWallet114();refreshHudStats();return used;
 }
 function energyAdd(amount){
   try{if(window.GameWallet)return GameWallet.addEnergy(amount,"استراحت و غذا","Ruhe und Essen",true);}catch(e){}
-  var before=S.rangeSave.energy;S.rangeSave.energy=Math.min(100,S.rangeSave.energy+amount);saveRangeSave();
+  var before=readEnergy114();S.rangeSave.energy=Math.min(100,before+amount);saveRangeSave();syncWallet114();refreshHudStats();
   return S.rangeSave.energy-before;
 }
 function ownsGun(i){
