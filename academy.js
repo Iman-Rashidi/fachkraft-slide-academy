@@ -1,5 +1,5 @@
 "use strict";
-/* Security Academy v86 — optimized cinematic 3D (CSS 3D + lightweight canvas), no external assets */
+/* Security Academy v88 — optimized cinematic 3D (CSS 3D + lightweight canvas), no external assets */
 const AKEY="security-academy-v20";
 let astate=JSON.parse(localStorage.getItem(AKEY)||"{}");
 astate.answers=astate.answers||{}; astate.vocab=astate.vocab||{}; astate.exams=astate.exams||[];
@@ -36,7 +36,7 @@ const AQUIZ=[
 {topic:"Vocabulary",q:"„Beweissicherung“ bedeutet…",o:["Spuren/Video sichern","Bericht löschen","Zeugen weg schicken"],a:0,why:"Beweise unverändert für Polizei sichern."},
 {topic:"Management",q:"TOP-Prävention P bedeutet…",o:["Personenbezogen: Schulung/PSA","Polizei ersetzen","Papier vernichten"],a:0,why:"Technisch, Organisatorisch, Personenbezogen."}];
 
-/* v86 simple Persian under German Academy vocabulary, law, quiz, mission and Kriminalanalyse. */
+/* v88 simple Persian under German Academy vocabulary, law, quiz, mission and Kriminalanalyse. */
 const AVOCAB_FA=["کارت شناسایی و مجوز ورود را بررسی می‌کنم.","صاحب حق محل می‌تواند ممنوعیت ورود بدهد.","صدای آرام و فاصله، تنش را کم می‌کند.","حفاظت از خود و خبرکردن کمک، جزو دفع خطر است.","راه‌های نجات باز به پیشگیری از حادثه کمک می‌کند.","داده شخصی فقط برای هدف مشخص استفاده شود.","برنامه شیفت، بی‌سیم و گشت‌ها برنامه‌ریزی می‌شوند.","فیلم و آثار را برای پلیس حفظ کن.","اقدام باید مناسب و لازم باشد.","فاصله ۱٫۵ تا ۲ متر نگه می‌دارم."];
 const ALAW_FA=["حفاظت از جان و مال دیگران؛ قابلیت اعتماد و آموزش/صلاحیت طبق نوع کار لازم است. اختیار پلیسی نداری.","کارت خدمت، دستورالعمل خدمت، ثبت‌ها و وظایف شرکت امنیتی.","نگه‌دارنده مال، دفاع از تصرف، دفاع مشروع، اضطرار و خود‌یاری فقط در مرزهای تنگ قانونی.","دفاع مشروع در برابر حمله فعلی غیرقانونی؛ اضطرار توجیه‌کننده با سنجش منافع.","سرقت، تصاحب مال سپرده‌شده، کلاهبرداری، ورود غیرمجاز، تخریب و اجبار با پاراگراف‌هایشان.","فقط هنگام جرم تازه و هویت نامعلوم یا خطر فرار؛ فوراً پلیس.","مبنای قانونی، هدف مشخص، داده کم؛ فیلم فقط با تابلو و مهلت حذف.","راه نجات باز، کمک اولیه و ۱۱۲، گزارش حادثه در بیش از سه روز، پیشگیری TOP."];
 const AQUIZ_FA=[
@@ -70,7 +70,7 @@ function openAcademy(){const weak=aWeak()[0];document.getElementById("gameWrap")
 <button onclick="academyExam(false)"><b>04 EXAM CENTER</b><span>Case Studies · Mock IHK</span></button>
 <button onclick="academyInstructor()"><b>05 AI INSTRUCTOR</b><span>Deutsch sprechen · فارسی توضیح</span></button>
 <button onclick="academyPerformance()"><b>06 PERFORMANCE</b><span>Weak Topics · Readiness</span></button></div>
-<button class="gbtn" onclick="missionHome()">⭐ MISSION 01 · STREIFENDIENST · نوشتن آزاد و تصحیح هوشمند</button><button class="gbtn" onclick="krimHome()">🔎 KRIMINALANALYSE ACADEMY · ۳ مأموریت تحلیل جرم</button><button class="gbtn" onclick="bizHome()">💼 MASTER BUSINESS v86 · Konzept-TOP · توجیه و مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button><button class="gbtn" onclick="catalogHome()">📖 EXAKTER KATALOG · چند نیرو؟ چند دوربین؟ تجهیزات و قیمت برای مشتری</button><button class="gbtn" onclick="technikHome()">🛠 TECHNIK & KONZEPT · Kamera · Schranke · ÜMA/EMA · Schlösser · Zaun · Zutritt · Personal</button><button class="gbtn" onclick="legalHome()">⚖ LEGAL ACADEMY · StGB ≠ BGB ≠ StPO · Rechtfertigung · ۴۰ درس و ۱۲ پرونده</button><button class="gbtn" onclick="wisoHome()">📚 WiSo DUAL · ۲۱ موضوع · سؤال بسته + پاسخ باز آلمانی · آزمون ۶۰ دقیقه‌ای</button><button class="gbtn" onclick="dozentenHome()">🎓 DOZENTEN-AKADEMIE · استاد خصوصی · ۵ ماژول و ۲۰ درس · دام امتحان · مرور هوشمند · پاسخ‌نویس</button><button class="gbtn" onclick="musterHome()">📝 MUSTERFRAGEN DER VORJAHRE / نمونه سؤالات سال‌های قبل · ✅ هر ۵۱ تکلیف · فهرست کامل + جست‌وجو + آزمون زمان‌دار</button><button class="gbtn" onclick="vocabHome()">🔤 WICHTIGE WÖRTER & SÄTZE / کلمات و جملات مهم · ۱۳۶ کلمه و جمله · فلش‌کارت SRS · تمرین نوشتن</button><button class="gbtn" onclick="academyExam(true)">🎯 تمرین تطبیقی موضوع ضعیف</button> <button class="gghost" onclick="renderGameHome()">برگشت به نقشه داستان</button>`;
+<button class="gbtn" onclick="missionHome()">⭐ MISSION 01 · STREIFENDIENST · نوشتن آزاد و تصحیح هوشمند</button><button class="gbtn" onclick="krimHome()">🔎 KRIMINALANALYSE ACADEMY · ۳ مأموریت تحلیل جرم</button><button class="gbtn" onclick="bizHome()">💼 MASTER BUSINESS v88 · Konzept-TOP · توجیه و مذاکره · ۲۰ پرونده · آزمون ۹۰ دقیقه‌ای</button><button class="gbtn" onclick="catalogHome()">📖 EXAKTER KATALOG · چند نیرو؟ چند دوربین؟ تجهیزات و قیمت برای مشتری</button><button class="gbtn" onclick="technikHome()">🛠 TECHNIK & KONZEPT · Kamera · Schranke · ÜMA/EMA · Schlösser · Zaun · Zutritt · Personal</button><button class="gbtn" onclick="legalHome()">⚖ LEGAL ACADEMY · StGB ≠ BGB ≠ StPO · Rechtfertigung · ۴۰ درس و ۱۲ پرونده</button><button class="gbtn" onclick="wisoHome()">📚 WiSo DUAL · ۲۱ موضوع · سؤال بسته + پاسخ باز آلمانی · آزمون ۶۰ دقیقه‌ای</button><button class="gbtn" onclick="dozentenHome()">🎓 DOZENTEN-AKADEMIE · استاد خصوصی · ۵ ماژول و ۲۰ درس · دام امتحان · مرور هوشمند · پاسخ‌نویس</button><button class="gbtn" onclick="musterHome()">📝 MUSTERFRAGEN DER VORJAHRE / نمونه سؤالات سال‌های قبل · ✅ هر ۵۱ تکلیف · فهرست کامل + جست‌وجو + آزمون زمان‌دار</button><button class="gbtn" onclick="vocabHome()">🔤 WICHTIGE WÖRTER & SÄTZE / کلمات و جملات مهم · ۱۳۶ کلمه و جمله · فلش‌کارت SRS · تمرین نوشتن</button><button class="gbtn" onclick="academyExam(true)">🎯 تمرین تطبیقی موضوع ضعیف</button> <button class="gghost" onclick="renderGameHome()">برگشت به نقشه داستان</button>`;
 academyCanvas();document.getElementById("gameOverlay").scrollTop=0;}
 function academyVocab(){document.getElementById("gameWrap").innerHTML=aHead("Vocabulary")+AVOCAB.map((v,i)=>`<div class="academy-card"><b dir="ltr">${v[0]}</b><span>${v[1]} · ${v[3]}</span><p dir="ltr">${v[2]}</p>${faUnder(AVOCAB_FA[i])}<button class="gghost" onclick="speakText('${v[0]}. ${v[2]}')">🔊 Deutsch</button><button class="gbtn" onclick="astate.vocab[${i}]=true;asave();academyVocab()">${astate.vocab[i]?"✓ بلدم":"یاد گرفتم"}</button></div>`).join("");}
 function academyLaw(){document.getElementById("gameWrap").innerHTML=aHead("Law Simulator")+ALAW.map((l,i)=>`<div class="academy-card"><b dir="ltr">${l[0]}</b><span>${l[1]}</span><p dir="ltr">${l[2]}</p>${faUnder(ALAW_FA[i])}<button class="gghost" onclick="speakText('${l[0]}')">🔊</button></div>`).join("")+`<p class="gsub">آموزش ساده‌شده است؛ متن رسمی قانون ملاک نهایی است.</p>`;}
@@ -87,7 +87,7 @@ function academyPerformance(){const rows=aWeak().map(([t,s])=>`<div class="skill
 function speakText(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 window.openAcademy=openAcademy;window.academyVocab=academyVocab;window.academyLaw=academyLaw;window.academyScenarios=academyScenarios;window.academyExam=academyExam;window.answerAQuiz=answerAQuiz;window.nextAQuiz=nextAQuiz;window.academyInstructor=academyInstructor;window.academyPerformance=academyPerformance;window.speakText=speakText;window.astate=astate;window.asave=asave;
 
-/* Mission 01 Streifendienst v86 — core scenario, free German writing, intelligent correction */
+/* Mission 01 Streifendienst v88 — core scenario, free German writing, intelligent correction */
 astate.mission=astate.mission||{xp:0,best:0,attempts:0,medals:{}};
 const MRANKS=[[0,"Sicherheitsanwärter"],[80,"Sicherheitsmitarbeiter"],[160,"Senior Sicherheitsmitarbeiter"],[260,"Einsatzleiter"],[380,"Sicherheitsinspektor"],[520,"Chief Security Officer"]];
 const MDIFF=["1 واژگان و قانون","2 انتخاب پاسخ","3 مکالمه","4 نوشتن آزاد آلمانی","5 چند مشکل هم‌زمان","6 آزمون زمان‌دار IHK"];
@@ -140,7 +140,7 @@ ${warnings.length?`<div class="mission-alert"><b>تصحیح مربی:</b><br>${w
 function openMission(){openGame();missionHome();}
 window.openMission=openMission;window.missionHome=missionHome;window.startMission=startMission;window.evaluateMission=evaluateMission;
 
-/* Kriminalanalyse Academy v86 — animated speaking characters, exam notes under dialogue, 100-point scoring */
+/* Kriminalanalyse Academy v88 — animated speaking characters, exam notes under dialogue, 100-point scoring */
 astate.krim=astate.krim||{best:{},attempts:0};
 const KRIM=[
 {id:"laden",img:"assets/theft.webp",title:"MISSION 01 · LADENDIEBSTAHL",place:"Einkaufszentrum Düsseldorf · 18:35 Uhr",fa:"سرقت فروشگاهی: مشاهده را از حدس جدا کن، مدرک را حفظ کن و بدون تفتیش اقدام کن.",

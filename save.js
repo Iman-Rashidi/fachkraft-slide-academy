@@ -1,12 +1,12 @@
-/* Unified save v86 — one current version, one automatic backup snapshot.
+/* Unified save v88 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v86";
-var SNAP_KEY="ihk-unified-save-v86";
-var OLD_SNAP_KEY="ihk-unified-save-v85"; /* v86: migrate the v85 snapshot, never orphan progress */
+var VERSION="v88";
+var SNAP_KEY="ihk-unified-save-v88";
+var OLD_SNAP_KEY="ihk-unified-save-v87"; /* v88: migrate the v85 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -16,8 +16,8 @@ var KEYS=[
  "ihk-3d-progress-v75",                 /* 3D position/zone/camera (legacy key kept) */
  "ihk-3d-rewards-v79",                  /* 3D world rewards (legacy key kept) */
  "ihk-3d-range-v79",                    /* range guns/best/local money (legacy key kept) */
- "ihk-companion-v86",                   /* companion position/zone/dialogue/talks */
- "ihk-companion-v85",                   /* v85 companion migration backup */
+ "ihk-companion-v88",                   /* companion position/zone/dialogue/talks */
+ "ihk-companion-v87",                   /* v88 companion migration backup */
  "ihk-life-sim-v73",                    /* life-sim stage/onboarding (legacy key kept) */
  "ihk-virtual-life-v1","ihk-house-v1","ihk-missions-v1","ihk-lifelines-v1",
  "ihk-domain-mastery-v1","ihk-game-feedback-v1","ihk-game-collections-v1",
@@ -81,7 +81,7 @@ function status(){
  var app=ls?parse(ls.getItem("fachkraft-slide-academy-v1")):null;
  var pos=ls?parse(ls.getItem("ihk-3d-progress-v75")):null;
  var life=ls?parse(ls.getItem("ihk-life-sim-v73")):null;
- var comp=ls?parse(ls.getItem("ihk-companion-v86")||ls.getItem("ihk-companion-v85")):null;
+ var comp=ls?parse(ls.getItem("ihk-companion-v88")||ls.getItem("ihk-companion-v87")):null;
  var xp=0;
  if(course&&course.modules)Object.keys(course.modules).forEach(function(k){xp+=Math.max(0,Math.round(course.modules[k]||0));});
  return{

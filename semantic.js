@@ -1,5 +1,5 @@
 "use strict";
-/* Semantic writing scorer v86: meaning, synonyms and paraphrases count.
+/* Semantic writing scorer v88: meaning, synonyms and paraphrases count.
    It deliberately does not require the model sentence or exact wording. */
 (function(global){
 const norm=s=>String(s||"").toLowerCase().replace(/ß/g,"ss").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
