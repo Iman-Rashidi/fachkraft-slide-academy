@@ -35,6 +35,7 @@ for(const f of fs.readdirSync(root).filter(f=>f.endsWith('.js')))execFileSync(pr
 // v102 wanted RP pure model: stars, police escalation, escape, arrest, prison, fine
 delete global.window;
 const t3=require('../three3d.js');
+require('./city-mobility-v119.test.js');
 assert.strictEqual(t3.WANTED_FINE,50);assert.strictEqual(t3.WANTED_PRISON_SECONDS,120);
 assert.strictEqual(t3.wantedLevel(1).police,2);assert.strictEqual(t3.wantedLevel(2).police,4);
 assert.strictEqual(t3.wantedLevel(3).armored,1);assert.strictEqual(t3.wantedLevel(3).autoWeapons,true);
