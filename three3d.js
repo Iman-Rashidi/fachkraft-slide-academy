@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v112 — Three.js third-person prototype.
+/* IHK Security Life Sim v113 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -24,6 +24,14 @@ var ApartmentExitV107=(typeof window!=="undefined"&&window.ApartmentExitV107)||
  (typeof require!=="undefined"?require("./apartment-exit-v107.js"):null);
 var CharacterFaceV107=(typeof window!=="undefined"&&window.CharacterFaceV107)||
  (typeof require!=="undefined"?require("./character-face-v107.js"):null);
+/* v113 Nintendo-inspired stylized reference characters (characters-v113.js):
+   officer male/female + citizen male/female + deterministic NPC variety,
+   expressive faces, visible equipment, pure pose clips. Original art
+   direction; no copied assets. Falls back to v107 procedural builders. */
+var CharactersV113=(typeof window!=="undefined"&&window.CharactersV113)||
+ (typeof require!=="undefined"?require("./characters-v113.js"):null);
+function hexNum113(v,d){if(typeof v==="number")return v;
+ var n=parseInt(String(v||"").replace("#",""),16);return isFinite(n)?n:d;}
 var APT107=ApartmentV107?{exit:ApartmentV107.EXIT,bounds:ApartmentV107.BOUNDS,
  fixtures:ApartmentV107.FIXTURES,validate:ApartmentV107.validate}:
  {exit:{x:0,z:6.6,interact:{x:0,z:5.9,r:1.7},thresholdZ:6.35,doorHalf:0.65},
@@ -1247,7 +1255,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null)};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -2383,7 +2391,7 @@ function openWardrobeEquipment(){
      "<div class='t3d-row'>"+btns+
      (st.equipped[slot.id]?"<button type='button' class='t3d-chip' data-eq-off='"+slot.id+"'>✕ بردار · Ablegen</button>":"")+
      "</div>";}).join("");
-  p.innerHTML="<h3>👔 کمد لباس و تجهیزات ماژولار · Kleiderschrank & Ausrüstung v112</h3>"+
+  p.innerHTML="<h3>👔 کمد لباس و تجهیزات ماژولار · Kleiderschrank & Ausrüstung v113</h3>"+
    "<p><small>XP دوره: "+xp+"/1000 · هر اسلات یک آیتم؛ آیتم قفل با XP باز می‌شود. تجهیزات روی افسر و همراه در بازی دیده می‌شود و خودکار ذخیره می‌شود.</small></p>"+
    "<p><b>ست‌های آماده · Presets</b></p><div class='t3d-row'>"+presetBtns+"</div>"+
    "<p><b>ست شخصی · Eigene Sets</b></p><div class='t3d-row'>"+customBtns+"</div>"+
@@ -2419,7 +2427,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v112</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v113</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -3637,6 +3645,36 @@ function init3D(){
     var W={officers:[],cars:[],heli:null,rotor:null,spot:null,prisonDoor:null};
     S.wanted3d=W;
     function policeOfficer(i){
+      if(CharactersV113){ /* v113 stylized police, royal blue + big cap */
+        var skins113=[0xf2c9a4,0xe0ac7e,0xc98e64,0xa06a42];
+        var po=CharactersV113.buildCharacter113(T,mat,"police",{
+          skin:skins113[i%skins113.length],
+          profile:{gender:i%3===2?"female":"male",
+            hairStyle:i%3===2?"ponytail":"short",skirt:false},
+          expression:"serious"});
+        var pg=po.g;pg.visible=false;pg.scale.setScalar(1.06);
+        scene.add(pg);
+        var pauto=new T.Group();pauto.position.set(0.12,1.12,0.36);
+        pauto.rotation.x=0.12;pg.add(pauto);
+        box(0,0,0,0.09,0.14,0.78,0x14171c,pauto);
+        var pbarrel=cyl(0,0.02,0.55,0.025,0.42,0x22262e,pauto);
+        pbarrel.rotation.x=Math.PI/2;
+        box(0,-0.16,0.08,0.07,0.24,0.10,0x22262e,pauto);
+        pauto.visible=false;
+        var plabel=null;
+        try{var pcv=document.createElement("canvas");pcv.width=512;pcv.height=96;
+          var pcc=pcv.getContext("2d");pcc.fillStyle="rgba(10,25,60,.92)";
+          pcc.fillRect(0,0,512,96);pcc.strokeStyle="#f5d76e";pcc.lineWidth=6;
+          pcc.strokeRect(4,4,504,88);pcc.fillStyle="#fff";
+          pcc.font="bold 52px Arial";pcc.textAlign="center";
+          pcc.textBaseline="middle";pcc.fillText("POLIZEI · پلیس",256,50);
+          var ptx=new T.CanvasTexture(pcv);ptx.encoding=T.sRGBEncoding;
+          plabel=new T.Sprite(new T.SpriteMaterial({map:ptx,depthTest:false,
+            transparent:true}));
+          plabel.scale.set(1.05,0.20,1);plabel.position.y=2.45;
+          plabel.renderOrder=998;pg.add(plabel);}catch(e){}
+        return {g:pg,armL:po.armL,armR:po.armR,legL:po.legL,legR:po.legR,
+          auto:pauto,char113:po};}
       var g=new T.Group();g.visible=false;scene.add(g);
       var skins=[0xf2c9a4,0xe0ac7e,0xc98e64,0xa06a42];
       var BLUE=0x1246c8,GOLD=0xf2b705;
@@ -4131,24 +4169,33 @@ function init3D(){
       roster.forEach(function(idn,i){
         var route=NPC_ROUTES[i%NPC_ROUTES.length];
         var wp=route[i%route.length];
-        var g=new T.Group();g.position.set(wp[0],0,wp[1]);scene.add(g);
-        var col=clothes[i%clothes.length],female=i%2===0;
-        var torso=new T.Mesh(new T.CylinderGeometry(0.20,0.24,0.78,14),pbr(col,0.88,0));
-        torso.position.y=1.08;torso.castShadow=true;g.add(torso);
-        if(female){var skirt=new T.Mesh(new T.CylinderGeometry(0.22,0.36,0.42,18,1,true),pbr(col,0.9,0));
-          skirt.position.y=0.72;skirt.castShadow=true;g.add(skirt);}
-        var head=new T.Mesh(new T.SphereGeometry(0.21,16,12),pbr(skins[i%skins.length],0.65,0));
-        head.position.y=1.74;head.castShadow=true;g.add(head);
-        var hair=new T.Mesh(new T.SphereGeometry(0.225,16,12),pbr(i%4?0x241a12:0x6b5a4a,0.92,0));
-        hair.position.set(0,1.83,-0.03);hair.scale.y=female?1.25:0.72;g.add(hair);
-        if(female){var lh=new T.Mesh(new T.SphereGeometry(0.2,14,10),pbr(0x241610,0.94,0));
-          lh.position.set(0,1.35,-0.16);lh.scale.set(0.95,1.9,0.45);g.add(lh);} /* long hair */
-        function limb(x,y,len,c2){
-          var piv=new T.Group();piv.position.set(x,y,0);g.add(piv);
-          var m=new T.Mesh(new T.CylinderGeometry(0.065,0.055,len,10),pbr(c2,0.88,0));
-          m.position.y=-len/2;m.castShadow=true;piv.add(m);return piv;}
-        var armL=limb(-0.30,1.40,0.62,col),armR=limb(0.30,1.40,0.62,col);
-        var legL=limb(-0.13,0.70,0.70,0x2a2f36),legR=limb(0.13,0.70,0.70,0x2a2f36);
+        var female=["lena","mia","sara","emma","nora","anna","lisa","julia",
+          "hanna","sofia","marie"].indexOf(idn.id)>=0;
+        var g,armL,armR,legL,legR,char113=null;
+        if(CharactersV113){ /* v113 stylized citizen, deterministic variety */
+          var variant113=CharactersV113.citizenVariant(idn.id,
+            female?"female":"male");
+          char113=CharactersV113.buildCharacter113(T,mat,
+            female?"citizen-female":"citizen-male",{variant:variant113,
+            expression:i%3===0?"happy":"neutral"});
+          g=char113.g;g.scale.setScalar(0.86*variant113.height);
+          armL=char113.armL;armR=char113.armR;
+          legL=char113.legL;legR=char113.legR;
+        }else{ /* v107 primitive fallback */
+          g=new T.Group();
+          var col=clothes[i%clothes.length];
+          var torso=new T.Mesh(new T.CylinderGeometry(0.20,0.24,0.78,14),pbr(col,0.88,0));
+          torso.position.y=1.08;torso.castShadow=true;g.add(torso);
+          var head=new T.Mesh(new T.SphereGeometry(0.21,16,12),pbr(skins[i%skins.length],0.65,0));
+          head.position.y=1.74;head.castShadow=true;g.add(head);
+          function limb(x,y,len,c2){
+            var piv=new T.Group();piv.position.set(x,y,0);g.add(piv);
+            var m=new T.Mesh(new T.CylinderGeometry(0.065,0.055,len,10),pbr(c2,0.88,0));
+            m.position.y=-len/2;m.castShadow=true;piv.add(m);return piv;}
+          armL=limb(-0.30,1.40,0.62,col);armR=limb(0.30,1.40,0.62,col);
+          legL=limb(-0.13,0.70,0.70,0x2a2f36);legR=limb(0.13,0.70,0.70,0x2a2f36);
+        }
+        g.position.set(wp[0],0,wp[1]);scene.add(g);
         var label=null;
         try{var cv=document.createElement("canvas");cv.width=256;cv.height=56;
           var cc=cv.getContext("2d");cc.fillStyle="rgba(8,12,18,.78)";
@@ -4161,7 +4208,8 @@ function init3D(){
         L.citizens.push({g:g,x:wp[0],z:wp[1],identity:idn,state:"walking",
           route:route,wpi:(i+1)%route.length,seed:i,speed:1.05+(i%3)*0.22,phase:i*1.3,
           heading:0,pauseT:0,armL:armL,armR:armR,legL:legL,legR:legR,label:label,
-          stunT:0,walk:true,dir:1,baseYaw:0,routineKey:"",lodTick:i%6});
+          stunT:0,walk:true,dir:1,baseYaw:0,routineKey:"",lodTick:i%6,
+          char113:char113});
       });
       var carTypes=[
         {type:"car",color:0xb03030},{type:"car",color:0x2a5a9e},
@@ -4318,7 +4366,11 @@ function init3D(){
       ag.position.y=2.62;S.navArrow=ag;(S.scene||apartmentScene).add(ag);}
     if(S.compChar&&S.compChar.g.parent)S.compChar.g.parent.remove(S.compChar.g);
     S.compChar=buildCompanion(T,mat);renderEquipment112(S.compChar,true);(S.scene||apartmentScene).add(S.compChar.g);
-    debugMarker(S.compChar.g,"همراه · Partnerin",0x2e7d46);};
+    debugMarker(S.compChar.g,"همراه · Partnerin",0x2e7d46);
+    if(CharactersV113){ /* v113 animation managers (registry + blending) */
+      S.animMgr=CharactersV113.createAnimationManager(S.char);
+      S.compAnimMgr=CharactersV113.createAnimationManager(null); /* blended manually */
+      S.animMgr.setBase("idle");S.compAnimMgr.setBase("talk");}};
   S.rebuildChar();
   function resize(){var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
   S.resize=resize;resize();addEventListener("resize",resize);
@@ -4421,7 +4473,16 @@ function applyChibi103(T,mat,ch,isPartner){
     sph(knee,0,-0.50,0.075,0.10,0.028,0.18,0x1f3557,0.65).name="v107-shoe-sole";});
 }
 function buildCharacter(T,mat){
-  var av=S.avatar,g=new T.Group();g.name="officer-character";g.visible=true;
+  var av=S.avatar;
+  if(CharactersV113){ /* v113 stylized reference officer (male) */
+    var ch113=CharactersV113.buildCharacter113(T,mat,"officer-male",{
+      skin:hexNum113(av.skin,0xc98e64),hair:hexNum113(av.hairColor,0x241a12),
+      uniform:hexNum113(av.uniform,SECURITY103.blue),beard:av.beard!==false,
+      expression:"serious"});
+    ch113.g.name="officer-character";
+    ch113.g.scale.setScalar(safeHeight(av.height)*SECURITY103.scale);
+    return ch113;}
+  var g=new T.Group();g.name="officer-character";g.visible=true;
   function M(c,r){var m=mat(c,r==null?0.8:r);
     try{m.emissive=new T.Color(c);m.emissiveIntensity=0.10;}catch(e){} /* never pure-black invisible */
     m.transparent=false;m.opacity=1;m.depthTest=true;m.depthWrite=true;m.side=T.DoubleSide;
@@ -4868,6 +4929,12 @@ function buildCharacter(T,mat){
    vest, trousers and boots — inspired by the photo, not sexualised.
    German + Iran flag patches on both upper arms, SECURITY patch, radio. */
 function buildCompanion(T,mat){
+  if(CharactersV113){ /* v113 stylized reference officer (female) */
+    var cp113=CharactersV113.buildCharacter113(T,mat,"officer-female",
+      {expression:"happy"});
+    cp113.g.name="companion-character";
+    cp113.g.scale.setScalar(SECURITY103.scale);
+    return cp113;}
   var g=new T.Group();g.name="companion-character";g.visible=true;
   var skin=0xe0ac7e,hairC=0x11100f,uni=SECURITY103.blue,vest=SECURITY103.darkBlue,gold=SECURITY103.gold; /* v107 blue uniform like officer */
   function M(c,r){var m=mat(c,r==null?0.82:r);
@@ -5155,6 +5222,18 @@ function animateCompanion(dt){
   ch.headG.rotation.y=damp(ch.headG.rotation.y,
     c.moving?0:Math.sin(performance.now()/2800)*0.16,5);
   ch.headG.rotation.z=damp(ch.headG.rotation.z,-ch.hips.rotation.z*0.7,8);
+  if(CharactersV113&&ch.face){ /* v113 talk via manager + speech face */
+    var talking113=!c.moving&&!c.sitting&&S.loveT<=0&&S.punchT<=0;
+    if(talking113&&S.compAnimMgr){
+      if(S.compAnimMgr.current()!=="talk")
+        S.compAnimMgr.play("talk",{fade:0.3});
+      var talkState=S.compAnimMgr.update(dt);
+      CharactersV113.applyPose(ch,talkState.pose,0.35);}
+    var blinkC=CharactersV113.blinkAt(performance.now()/1000+1.3);
+    var speech113=CharactersV113.speechWeights(
+      performance.now()/1000,talking113);
+    CharactersV113.retargetFace(ch,Object.assign(speech113,
+      {eyeOpenL:1-blinkC*0.92,eyeOpenR:1-blinkC*0.92}));}
 }
 
 
@@ -5429,6 +5508,14 @@ function animateCityLife(dt){
       var sw=Math.sin(ci.phase||0)*(ci.moving?0.55:0.10);
       if(ci.armL)ci.armL.rotation.x=sw;if(ci.armR)ci.armR.rotation.x=-sw;
       if(ci.legL)ci.legL.rotation.x=-sw*0.85;if(ci.legR)ci.legR.rotation.x=sw*0.85;
+      if(ci.char113&&CharactersV113){ /* v113 talk pose + blinking */
+        if(ci.pauseState==="talking"&&!ci.moving)
+          CharactersV113.applyPose(ci.char113,
+            CharactersV113.poseAt("talk",L.t+ci.seed),0.55);
+        var blink=CharactersV113.blinkAt(L.t+ci.seed*0.7);
+        (ci.char113.face.eyes||[]).forEach(function(eye){
+          eye.scale.y=eye.userData.baseY*(1-blink*0.88);});
+      }
     }
   });
   /* building visit for contracts when standing at a door */
@@ -5595,6 +5682,13 @@ function render3D(dt){
   ch.headG.rotation.y=damp(ch.headG.rotation.y,
     p.moving?A.turn*0.25:Math.sin(performance.now()/2600)*0.20,5);
   ch.headG.rotation.x=damp(ch.headG.rotation.x,0.035*(1-A.move)+A.move*(0.045+0.05*A.run)+breathe*0.008,8);
+  if(CharactersV113&&ch.face){ /* v113 punch via animation manager */
+    if(S.punchT>0&&S.animMgr){
+      if(S.animMgr.current()!=="punch")S.animMgr.play("punch",{fade:0.05});
+      S.animMgr.update(dt);}
+    var blink113=CharactersV113.blinkAt(performance.now()/1000);
+    CharactersV113.retargetFace(ch,{eyeOpenL:1-blink113*0.92,
+      eyeOpenR:1-blink113*0.92});}
   animateCompanion(dt);if(S.activeSceneId==="city"){animateCityLife(dt);syncWanted3D(dt);}
   if(S.navArrow){var ni3=navInfo();
     S.navArrow.position.set(p.x,3.35+Math.sin(performance.now()/320)*0.07,p.z);

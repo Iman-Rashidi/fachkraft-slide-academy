@@ -1,4 +1,21 @@
-# Fachkraft Slide Academy v112 — Open World RP City + priority systems
+# Fachkraft Slide Academy v113 — Nintendo-inspired stylized characters
+
+v113 characters (characters-v113.js, standard in
+CHARACTER_VISUAL_QUALITY_STANDARD.md): original Nintendo-inspired
+Stylized 3D art direction (no copied assets). Four reference characters
+— male officer (pompadour, beard, full kit), female officer (long hair,
+skirt uniform, full kit), male citizen, female citizen — plus police
+variants and deterministic citizen variety (skin/hair/outfit/accessory/
+height/build, seeded by id, no duplicated NPCs). Expressive faces (big
+eyes, lashes, blush, smile), visible equipment (cap, radio, bodycam,
+vest, badge, duty belt, flashlight, handcuffs, first-aid, holster),
+pose clips idle/walk/run/talk/wave/punch/kick/guard/handcuff/sit,
+expressions + blinking; player punch, partner talk, citizen talk wired.
+Same animator skeleton/attach points; v107 builders remain fallback;
+optional GLB drop-in unchanged. Migration from v112, XP/money/stage
+untouched. Cloud + Samsung S23 Ultra visual check still required.
+
+## v112 (previous)
 
 v112 modular equipment (equipment-v112.js): registry of 29 items in 12
 slots with attach points (head/chest/back/belt/thigh/hands/knees/feet/
