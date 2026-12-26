@@ -1,5 +1,5 @@
 "use strict";
-/* IHK HOKM – Das Sicherheitskartenspiel v53
+/* IHK HOKM – Das Sicherheitskartenspiel v54
    Real Iranian Hokm, offline MVP: you + AI teammate vs 2 AI opponents.
    Multiplayer with real friends later via Supabase (server private hands);
    offline questions are cached in the bundle, online answers stay private.
@@ -137,12 +137,13 @@ const esc=s=>String(s==null?"":s).replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;"
 const wrap=()=>document.getElementById("gameWrap");
 const PLAYERS=[{name:"تو",fa:"شما",bot:false,skill:1},{name:"Sara 🤖",fa:"رقیب ۱ · متوسط",bot:true,skill:.68},
  {name:"Murat 🤖",fa:"هم‌تیمی تو · قوی",bot:true,skill:.85},{name:"Lena 🤖",fa:"رقیب ۲ · مبتدی",bot:true,skill:.5}];
-let G=null;
+let G=null;let gameSeq=0;
 const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const delay=ms=>new Promise(r=>setTimeout(r,reduced()?0:ms));
-function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v53 · Das Sicherheitskartenspiel</h2>
+function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v54 · Das Sicherheitskartenspiel</h2>
 <p dir="rtl">حکم ایرانی واقعی: تو + هم‌تیمی هوش مصنوعی در برابر دو رقیب هوش مصنوعی (آفلاین). بازی با دوستان واقعی بعداً با Supabase می‌آید؛ دست‌های دیگران پنهان است. بدون تایمر و بدون جریمه.</p>
 <p dir="rtl">⭐ XP دانشی تو: <b>${T.xp}</b> · دورها: ${T.rounds} · برد تیم تو: ${T.wins}</p></div>`;}
+function compactHead(){return `<div class="hk-wrap"><div class="hk-topstrip" dir="rtl"><b>🂡 IHK HOKM v54</b><span>⭐ XP ${T.xp}</span><span>${G.mode==="free"?"آزاد":"تیمی ۲×۲"} · ${G.handSize} کارت</span></div>`;}
 function home(){G=null;wrap().innerHTML=head()+`
 <div class="hk-legend" dir="rtl">${SUITS.map(s=>`<span class="${s.red?"":""}"><b dir="ltr">${s.sym} ${esc(s.name)}</b><br>${esc(s.fa)}</span>`).join("")}</div>
 <div class="hk-msg" dir="rtl"><b>قانون ساده:</b> حاکم چند کارت اول را می‌بیند و حکم را انتخاب می‌کند. اگر از خال شروع‌شده کارت داری باید همان خال را بازی کنی. بعد از انداختن کارت، سؤالش می‌آید: درست = قدرت کامل +۱۰ XP (با راهنما +۵)، اشتباه = ۰ XP و قدرت مؤثر کارت ۱ و غیرحکم فقط برای همان دست؛ خال کارت عوض نمی‌شود. امتیاز دانش جدا از امتیاز دست است؛ هر دست +۲ و برد دور +۱۵.</div>
@@ -162,37 +163,33 @@ window.hokmStart=function(mode,handSize){if(window.ArcadeAudio){ArcadeAudio.unlo
  const hakem=G? (G.hakem+1)%4 : 0;
  const d=deal(handSize);
  G={mode,handSize,hands:d.hands,hakem,trump:null,leader:hakem,turn:hakem,trick:[],tricksWon:[0,0,0,0],
-  knowledge:[0,0,0,0],trickScore:[0,0,0,0],phase:"trump",pending:null,hintUsed:false,msg:"",lastExplain:"",roundDone:false,trickNo:1};
+  knowledge:[0,0,0,0],trickScore:[0,0,0,0],phase:"trump",pending:null,hintUsed:false,msg:"",lastExplain:"",roundDone:false,trickNo:1,id:++gameSeq,botRunning:false,botTimer:null,autoTimer:null,resolvedTrick:0};
  if(PLAYERS[hakem].bot){const seen=G.hands[hakem].slice(0,hakemSees(handSize));
   const counts={};seen.forEach(c=>counts[c.suit]=(counts[c.suit]||0)+1);
   G.trump=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];G.phase="play";
   G.msg=`حاکم ${PLAYERS[hakem].name} است و حکم را انتخاب کرد: ${suitLabel(G.trump)}`;
-  render();setTimeout(botLoop,650);}
+  render();scheduleBots();}
  else{G.msg=`تو حاکمی! ${hakemSees(handSize)} کارت اولت را ببین و خال حکم را انتخاب کن.`;render();}
 };
 function suitLabel(id){const s=SUITS.find(x=>x.id===id);return s.sym+" "+s.name+" · "+s.fa;}
 window.hokmTrump=function(suit){if(!G||G.phase!=="trump")return;G.trump=suit;G.phase="play";
- G.msg="حکم انتخاب شد: "+suitLabel(suit)+" — تو شروع می‌کنی؛ یک کارت بزن.";render();};
+ G.leader=G.hakem;G.turn=G.hakem;G.msg="حکم انتخاب شد: "+suitLabel(suit)+" — حاکم شروع می‌کند؛ یک کارت بزن.";render();};
 function teamOf(p){return p%2;}
 function scoreBoard(){
+ const trump=G.trump?`<span class="hk-chip trump-chip">حکم <b dir="ltr">${esc(suitLabel(G.trump))}</b></span>`:`<span class="hk-chip">حکم <b>—</b></span>`;
  if(G.mode==="hokm"){const tw=[G.tricksWon[0]+G.tricksWon[2],G.tricksWon[1]+G.tricksWon[3]];
   const tk=[G.knowledge[0]+G.knowledge[2],G.knowledge[1]+G.knowledge[3]];
-  const ts=[G.trickScore[0]+G.trickScore[2],G.trickScore[1]+G.trickScore[3]];
-  return `<div class="hk-score" dir="rtl">
-   <span>تیم تو + Murat<b>${tw[0]} دست</b>دانش ${tk[0]} XP · امتیاز دست ${ts[0]}</span>
-   <span>حکم<b dir="ltr">${G.trump?suitLabel(G.trump):"—"}</b>دست ${G.trickNo} · هدف ${targetTricks(G.handSize)}</span>
-   <span>تیم Sara + Lena<b>${tw[1]} دست</b>دانش ${tk[1]} XP · امتیاز دست ${ts[1]}</span></div>`;}
- return `<div class="hk-score" dir="rtl">${PLAYERS.map((p,i)=>`<span>${esc(p.name)}<b>${G.tricksWon[i]} دست</b>دانش ${G.knowledge[i]} XP · امتیاز ${G.trickScore[i]}</span>`).join("")}</div>
- <p dir="rtl">حکم: <b dir="ltr">${G.trump?suitLabel(G.trump):"—"}</b> · دست ${G.trickNo}/${G.handSize}</p>`;}
+  return `<div class="hk-score" dir="rtl"><span class="hk-chip mine">تیم تو <b>${tw[0]}/${targetTricks(G.handSize)} دست</b><small>دانش ${tk[0]} XP</small></span>${trump}<span class="hk-chip">Sara+Lena <b>${tw[1]} دست</b><small>دانش ${tk[1]} XP</small></span></div>`;}
+ return `<div class="hk-score free" dir="rtl">${PLAYERS.map((p,i)=>`<span class="hk-chip">${esc(p.name)} <b>${G.tricksWon[i]} دست</b><small>${G.knowledge[i]} XP</small></span>`).join("")}${trump}</div>`;}
 function backs(n){return `<div class="hk-backs">${Array.from({length:Math.min(n,7)},()=>'<span class="hk-back"></span>').join("")}</div>`;}
 function table(){
  const avatar=p=>`<span class="hk-avatar a${p}" aria-hidden="true">${["🧑","👩","🧔","👱‍♀️"][p]}</span>`;
  const seat=(p,cls)=>`<div class="hk-seat ${cls}">${avatar(p)}<span class="who ${G.turn===p&&G.phase==="play"?"turn":""}">${esc(PLAYERS[p].name)} · ${G.hands[p].length} 🂠${G.hakem===p?" · حاکم":""}</span>${p!==0?backs(G.hands[p].length):""}</div>`;
  const played=G.trick.map(pl=>`<div class="hk-played p${pl.player} ${pl.card.red?"":""}" style="${pl.card.red?"color:#b51f2d":""}">
    <b>${pl.card.rank} ${pl.card.sym}</b><small dir="ltr">${esc(pl.card.term)}</small>
-   <span class="pow ${pl.correct?"ok":"bad"}">${pl.correct?"قدرت "+pl.card.value:"قدرت ۱"}</span></div>`).join("");
+   <span class="pow ${pl.correct?"ok":"bad"}">${pl.correct===null?"منتظر پاسخ":pl.correct?"قدرت "+pl.card.value:"قدرت ۱"}</span></div>`).join("");
  const tw=[G.tricksWon[0]+G.tricksWon[2],G.tricksWon[1]+G.tricksWon[3]];
- return `<div class="hk-table"><span class="hk-badge team" dir="ltr">🏆 Team A<br><b>${tw[0]}</b> / ${targetTricks(G.handSize)} Hands · Team B ${tw[1]}</span>
+ return `<div class="hk-table ${G.phase==="question"?"qmode":""}"><span class="hk-badge team" dir="ltr">🏆 Team A<br><b>${tw[0]}</b> / ${targetTricks(G.handSize)} Hands · Team B ${tw[1]}</span>
  <span class="hk-badge trump" dir="ltr">Hokm: ${G.trump?esc(suitLabel(G.trump)):"—"}</span>
  <span class="hk-deck" aria-hidden="true"><i>IHK</i></span>
  ${seat(2,"top")}${seat(1,"right")}${seat(3,"left")}${seat(0,"bottom")}
@@ -201,20 +198,21 @@ function handHtml(){
  const led=G.trick.length?G.trick[0].card.suit:null;
  const legal=G.phase==="play"&&G.turn===0?legalCards(G.hands[0],led).map(c=>c.id):[];
  const show=G.phase==="trump"?G.hands[0].slice(0,hakemSees(G.handSize)):G.hands[0];
- return `<p dir="rtl"><b>${G.phase==="trump"?hakemSees(G.handSize)+" کارت اول تو:":"دست تو ("+G.hands[0].length+" کارت) — کارت روشن یعنی قابل بازی:"}</b></p>
+ const rule=G.phase==="play"&&G.turn===0?(led?(G.hands[0].some(c=>c.suit===led)?`خال شروع <b dir="ltr">${esc(suitLabel(led))}</b> است؛ فقط همان خال مجاز است. حکم فقط وقتی می‌بُرد که از خال شروع نداشته باشی.`:`از خال شروع <b dir="ltr">${esc(suitLabel(led))}</b> نداری؛ می‌توانی با حکم <b dir="ltr">${esc(suitLabel(G.trump))}</b> ببُری یا کارت دیگری رد بدهی.`):`تو شروع می‌کنی؛ هر کارتی مجاز است. خال کارت تو «خال شروع» می‌شود.`):"";
+ return `${rule?`<p class="hk-rule" dir="rtl">${rule}</p>`:""}<p class="hk-handlabel" dir="rtl"><b>${G.phase==="trump"?hakemSees(G.handSize)+" کارت اول تو:":"دست تو ("+G.hands[0].length+" کارت) — کارت روشن مجاز، کارت خاموش ممنوع:"}</b></p>
  <div class="hk-hand" dir="ltr">${show.map(c=>`<button class="hk-card ${c.red?"red":""} ${legal.includes(c.id)?"legal":(G.phase==="play"&&G.turn===0?"illegal":"")} ${G.pending&&G.pending.id===c.id?"sel":""}"
-  onclick="hokmPlay('${c.id}')" aria-label="${c.rank} ${esc(c.term)}"><b>${c.rank}</b> <span class="suit">${c.sym}</span>
+  ${G.phase==="play"&&G.turn===0&&!legal.includes(c.id)?"disabled":""} onclick="hokmPlay('${c.id}')" aria-label="${c.rank} ${esc(c.term)}${G.phase==="play"&&G.turn===0&&!legal.includes(c.id)?" — ممنوع: باید از خال شروع بازی کنی":""}"><b>${c.rank}</b> <span class="suit">${c.sym}</span>
   <small>${esc(c.term)}</small><small>${c.deep?"⭐ ویژه":""}</small></button>`).join("")}</div>`;}
 const GLOSS={Diebstahl:"سرقت",Absicht:"قصد",Eigentum:"مالکیت",Strafrecht:"حقوق کیفری",Notwehr:"دفاع مشروع",Angriff:"حمله",Hausrecht:"حق صاحب مکان",Festnahme:"بازداشت",Flucht:"فرار",Identität:"هویت",Durchsuchung:"بازرسی",Polizei:"پلیس",Sicherheit:"امنیت",Mitarbeiter:"کارمند/نگهبان",Besucher:"بازدیدکننده",Gast:"مهمان",Vertrag:"قرارداد",Besitz:"تصرف",Schaden:"خسارت",Gefahr:"خطر",Abstand:"فاصله",Frage:"سؤال",Antwort:"پاسخ",Hinweis:"راهنما",Wachbuch:"دفتر نگهبانی",Notausgang:"خروجی اضطراری",Uniform:"یونیفرم",Aufgabe:"وظیفه"};
 const SUIT_IMG={spades:"assets/theft.webp",hearts:"assets/customer-greeting.webp",diamonds:"assets/arrest-127.webp",clubs:"assets/reception-forced.webp"};
 function wortschatz(c){const text=c.term+" "+c.qDe+" "+c.correct;const found=Object.keys(GLOSS).filter(w=>text.includes(w)).slice(0,4);
  const rows=found.length?found.map(w=>[w,GLOSS[w]]):[[c.term,"اصطلاح این کارت"],["Frage","سؤال"],["Antwort","پاسخ"]];
- return `<aside class="hk-note" dir="ltr"><h3>📓 Wortschatz</h3>${rows.map(r=>`<p><b>${esc(r[0])}</b> – <span dir="rtl">${esc(r[1])}</span></p>`).join("")}</aside>`;}
+ return `<details class="hk-note" dir="ltr"><summary>📓 Wortschatz · واژه‌ها</summary>${rows.map(r=>`<p><b>${esc(r[0])}</b> – <span dir="rtl">${esc(r[1])}</span></p>`).join("")}</details>`;}
 function questionHtml(){
  if(!G.pending)return"";
  const c=G.pending;const opts=optionsFor(c);
  const cloze=c.type==="cloze";
- return `<div class="hk-q" dir="rtl"><div class="hk-scenario">
+ return `<div class="hk-q" id="hkQuestion" dir="rtl"><div class="hk-scenario">
  <div class="hk-scenario-head" dir="ltr"><b class="${c.red?"red":""}">${c.sym} ${c.rank}</b><span>${esc(c.term)} ${c.deep?"· ⭐ Spezial":cloze?"· Lücke":"· Schnellfrage"}</span></div>
  <img class="hk-scenario-img" src="${SUIT_IMG[c.suit]}" alt="" loading="lazy">
  <p class="de">${cloze?esc(c.qDe)+" ______":esc(c.qDe)}</p><p class="fa">${esc(c.qFa)}</p></div>
@@ -223,28 +221,28 @@ function questionHtml(){
  <div class="hk-opts">${opts.map((o,i)=>`<button class="hk-opt ${o.color}" onclick="hokmAnswer(${i})"><span dir="ltr">${esc(o.text)}</span><small dir="rtl">${esc(o.fa)}</small></button>`).join("")}</div>
  <p class="fa">بدون تایمر؛ اشتباه جریمه ندارد، فقط قدرت این کارت در همین دست ۱ می‌شود.</p></div>`;}
 function render(){
- let h=head()+scoreBoard()+table();
+ let h=compactHead()+scoreBoard()+table();
  if(G.msg)h+=`<div class="hk-msg" dir="rtl">${esc(G.msg)}</div>`;
- if(G.lastExplain)h+=`<div class="hk-msg" dir="rtl">📖 ${G.lastExplain}</div>`;
  if(G.phase==="trump"&&!PLAYERS[G.hakem].bot){
   const seen=G.hands[0].slice(0,hakemSees(G.handSize));
   h+=handHtml()+`<div class="hk-suits">${SUITS.map(s=>`<button class="hk-suit ${s.red?"red":""}" onclick="hokmTrump('${s.id}')">
    ${s.sym} ${esc(s.name)}<small>${esc(s.fa)} · در ${hakemSees(G.handSize)} کارت اول: ${seen.filter(c=>c.suit===s.id).length}</small></button>`).join("")}</div>`;
- }else if(G.phase==="play"||G.phase==="question"){
-  h+=questionHtml()+handHtml();
- }else if(G.phase==="trickDone"){
+ }else if(G.phase==="question"){
+  h+=questionHtml(); /* hand hidden: question + answers stay in the phone viewport */
+ }else if(G.phase==="play"||G.phase==="trickDone"){
   h+=handHtml();
  }else if(G.phase==="roundDone"){
   h+=`<div class="hk-actions"><button class="hk-btn gold" onclick="hokmStart('${G.mode}',${G.handSize})">دور بعدی (حاکم بعدی)</button>
   <button class="hk-btn ghost" onclick="hokmHome()">منوی حکم</button></div>`;
  }
+ if(G.lastExplain&&(G.phase==="trickDone"||G.phase==="roundDone"))h+=`<details class="hk-msg hk-explain" dir="rtl" open><summary>📖 توضیح کارت تو</summary>${G.lastExplain}</details>`;
  const weiter=G.phase==="trickDone"?`<button class="hk-btn weiter" onclick="hokmNextTrick()">Weiter →<small>دست بعدی</small></button>`
   :G.phase==="roundDone"?`<button class="hk-btn weiter" onclick="hokmStart('${G.mode}',${G.handSize})">Weiter →<small>دور بعدی</small></button>`
-  :`<button class="hk-btn weiter" disabled>Weiter →<small>${G.phase==="question"?"اول پاسخ بده":"کارت بزن"}</small></button>`;
+  :`<button class="hk-btn weiter" disabled>Weiter →<small>${G.phase==="question"?"اول پاسخ بده":(G.turn===0?"کارت بزن":"ربات‌ها بازی می‌کنند…")}</small></button>`;
  h+=`<div class="hk-bottombar"><button class="hk-btn tipp" ${G.phase==="question"&&!G.hintUsed?"":'disabled'} onclick="hokmHint()">💡 Tipp<small>راهنمایی${G.phase==="question"?" (XP ۵)":""}</small></button>
  <button class="hk-btn ghost hk-menu" onclick="hokmHome()">🂡 منو</button>${weiter}</div></div>`;
  wrap().innerHTML=h;
- const o=document.getElementById("gameOverlay");if(o&&G.phase==="question")o.scrollTop=o.scrollHeight;
+ if(G.phase==="question"){const q=document.getElementById("hkQuestion");if(q&&q.scrollIntoView)q.scrollIntoView({block:"start",behavior:reduced()?"auto":"smooth"});}
 }
 window.hokmPlay=function(id){
  if(!G||G.phase!=="play"||G.turn!==0)return;
@@ -265,8 +263,8 @@ window.hokmAnswer=function(i){
  const xp=ok?(G.hintUsed?5:10):0;G.knowledge[0]+=xp;T.xp+=xp;saveT();
  G.lastExplain=(ok?"✅ درست! +"+xp+" XP. ":"❌ اشتباه، جریمه نیست؛ قدرت کارت ۱ شد. ")+
   "<b dir='ltr'>"+esc(card.correct)+"</b><br>"+esc(card.explainFa);
- G.pending=null;G.phase="play";G.turn=(G.turn+1)%4;G.msg=ok?"آفرین؛ کارت با قدرت کامل روی میز است.":"توضیح را خواندی؛ بازی ادامه دارد.";
- render();setTimeout(botLoop,650);
+ G.pending=null;G.phase="play";G.turn=(G.turn+1)%4;G.msg=(ok?"✅ درست! +"+xp+" XP؛ کارت با قدرت کامل است. ":"❌ اشتباه، جریمه نیست؛ قدرت کارت ۱ شد. ")+(G.trick.length<4?"حالا بازیکن بعدی خودکار بازی می‌کند…":"دست کامل شد.");
+ render();scheduleBots();
 };
 function botChoose(p){
  const led=G.trick.length?G.trick[0].card.suit:null;
@@ -280,9 +278,18 @@ function botChoose(p){
    Math.max(...G.trick.map(x=>effectivePower(x,G.trump,led))));
  return winning.length?winning[0]:legal[0];
 }
+function scheduleBots(){
+ if(!G||G.phase!=="play")return;
+ if(G.trick.length===4){finishTrick();return;}
+ if(!PLAYERS[G.turn].bot||G.botRunning||G.botTimer)return;
+ const id=G.id;
+ G.botTimer=setTimeout(()=>{if(G&&G.id===id){G.botTimer=null;botLoop();}},reduced()?60:650);
+}
 async function botLoop(){
- while(G&&G.phase==="play"&&PLAYERS[G.turn].bot&&G.trick.length<4){
-  await delay(750);if(!G||G.phase!=="play")return;
+ if(!G||G.botRunning)return;const id=G.id;G.botRunning=true;
+ try{
+ while(G&&G.id===id&&G.phase==="play"&&PLAYERS[G.turn].bot&&G.trick.length<4){
+  await delay(750);if(!G||G.id!==id||G.phase!=="play")return;
   const p=G.turn;const card=botChoose(p);
   G.hands[p]=G.hands[p].filter(c=>c.id!==card.id);
   const skill=PLAYERS[p].skill-(card.deep?.18:0);
@@ -291,17 +298,22 @@ async function botLoop(){
   G.knowledge[p]+=correct?(hint?5:10):0;
   G.msg=PLAYERS[p].name+" کارت "+card.rank+" "+card.sym+" ("+card.term+") را انداخت و "+
    (correct?"درست جواب داد.":"اشتباه جواب داد؛ قدرتش ۱ شد.");
-  G.turn=(G.turn+1)%4;render();
+  G.turn=(G.turn+1)%4;
+  G.msg+=G.trick.length<4?(PLAYERS[G.turn].bot?" نوبت بعدی: "+PLAYERS[G.turn].name+"…":" نوبت توست؛ کارت روشن را بزن."):" دست کامل شد.";
+  render();
  }
- if(G&&G.trick.length===4)finishTrick();
+ if(G&&G.id===id&&G.trick.length===4)finishTrick();
+ }finally{if(G&&G.id===id)G.botRunning=false;}
 }
 function finishTrick(){
+ if(!G||G.trick.length!==4||G.resolvedTrick===G.trickNo)return;
+ G.resolvedTrick=G.trickNo;
  const w=trickWinner(G.trick,G.trump);
  G.tricksWon[w]++;G.trickScore[w]+=2;G.leader=w;G.turn=w;G.phase="trickDone";
  const mine=G.trick.find(p=>p.player===0);
  G.lastExplain=(mine.correct?"✅ کارت تو درست بود. ":"❌ کارت تو اشتباه بود؛ قدرت ۱. ")+
   "<b dir='ltr'>"+esc(mine.card.correct)+"</b><br>"+esc(mine.card.explainFa);
- G.msg="دست را "+PLAYERS[w].name+" برد (+۲ امتیاز دست). توضیح کارتت پایین است؛ بعد دست بعدی.";
+ G.msg="دست را "+PLAYERS[w].name+" برد (+۲). برنده دست بعدی را شروع می‌کند؛ خودکار ادامه می‌دهیم…";
  const target=targetTricks(G.handSize);
  const teamTricks=[G.tricksWon[0]+G.tricksWon[2],G.tricksWon[1]+G.tricksWon[3]];
  if(G.mode==="hokm"&&(teamTricks[0]>=target||teamTricks[1]>=target))return finishRound(teamTricks[0]>=target?0:1);
@@ -309,11 +321,14 @@ function finishTrick(){
   if(G.mode==="free"){const best=Math.max(...G.tricksWon);return finishRound(G.tricksWon.indexOf(best));}
   return finishRound(teamTricks[0]>teamTricks[1]?0:1);}
  render();
+ const id=G.id,tn=G.trickNo;
+ G.autoTimer=setTimeout(()=>{if(G&&G.id===id&&G.phase==="trickDone"&&G.trickNo===tn)hokmNextTrick();},reduced()?900:2600);
 }
 window.hokmNextTrick=function(){if(!G||G.phase!=="trickDone")return;
+ if(G.autoTimer){clearTimeout(G.autoTimer);G.autoTimer=null;}
  G.trick=[];G.trickNo++;G.turn=G.leader;G.phase="play";G.lastExplain="";
- G.msg="دست "+G.trickNo+"؛ شروع با "+PLAYERS[G.leader].name+" است.";render();
- if(PLAYERS[G.turn].bot)setTimeout(botLoop,650);};
+ G.msg="دست "+G.trickNo+"؛ برنده دست قبل، "+PLAYERS[G.leader].name+"، شروع می‌کند."+(PLAYERS[G.turn].bot?" ربات خودکار بازی می‌کند…":" کارت بزن.");
+ render();scheduleBots();};
 function finishRound(winner){
  G.phase="roundDone";T.rounds++;
  if(G.mode==="hokm"){const members=winner===0?[0,2]:[1,3];members.forEach(p=>G.trickScore[p]+=15);

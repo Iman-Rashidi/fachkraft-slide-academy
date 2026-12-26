@@ -266,3 +266,18 @@ hint/XP, bot turn, idempotency) + `IHKNardBoard.tsx` (RPC only). Dev
 only, tested locally (Node logic + 300 simulated games, DOM render,
 PostgreSQL 16 full RPC game to a win), not executed in production.
 Cache/versioned files v53; Hokm v52 and all sections preserved.
+
+## Update v54 — HOKM bot-turn + phone layout fix
+After the user answers, partner/opponents now play automatically in turn
+(single guarded bot loop, game-token + idempotent trick resolution, no
+double-play or stuck state); the trick winner leads the next trick and the
+next trick auto-starts after a short explanation pause (Weiter still works).
+Hakem leads the first trick. Follow-suit is enforced for everyone: legal
+user cards are highlighted, illegal cards are disabled, and a Persian rule
+banner explains that trump only cuts when the player has no lead suit;
+highest trump wins, otherwise highest lead suit; wrong answer = effective
+rank 1, non-trump. Phone layout compacted from the user's screenshot:
+one-line score/trump strip, shorter table with partner and trump badge fully
+visible, question/answers in the viewport (hand hidden during the question,
+Wortschatz collapsed), sticky bottom controls clear of content.
+Cache/versioned files v54.
