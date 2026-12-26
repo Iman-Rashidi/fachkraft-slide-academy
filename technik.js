@@ -198,8 +198,9 @@ const rows=[
 ["TOP + Begründung/Kosten",grp(["TOP","technisch organisatorisch personell","Kosten","wirtschaftlich","deshalb","weil"],10,2),10]];
 const writePts=rows.reduce((a,r)=>a+r[1],0),total=coverPts+writePts;
 tech.best=Math.max(tech.best,total);tsave();
+if(window.fbAllScore)fbAllScore("technik",total,"تحلیل Technik/Konzept ارزیابی شد.",{game:"Technik Konzept",de:"Technik- und Konzeptanalyse",fa:"تحلیل فنی و مفهوم امنیتی"});
 const missing=TECH_RISKS.filter(r=>!covered.has(r[0]));
-document.getElementById("gameWrap").innerHTML=techHead()+
+document.getElementById("gameWrap").innerHTML=techHead()+(window.fbAllHtml?fbAllHtml("technik"):"")+
 `<div class="academy-card"><b>نمره تحلیل Konzept: ${total}/100 ${total>=85?"🏅 Gold":total>=50?"✓ قبول تمرینی":"ادامه تمرین"}</b>
 <p>پوشش خطرها با اقدامات انتخابی: ${covered.size}/${TECH_RISKS.length} = ${coverPts}/30 ${missing.length?"· پوشش‌نداده: <b dir='ltr'>"+missing.map(m=>m[0]).join(", ")+"</b>":"· همه خطرها پوشش داده شد ✓"}</p>
 ${rows.map(r=>`<div class="skillrow"><span dir="ltr">${r[0]}</span><div class="skillbar"><div style="width:${r[1]/r[2]*100}%;background:#ffd54a"></div></div><b>${r[1]}/${r[2]}</b></div>`).join("")}
@@ -213,7 +214,8 @@ function renderTechQuiz(){if(techQuizI>=TECH_QUIZ.length){document.getElementByI
 const q=TECH_QUIZ[techQuizI];
 document.getElementById("gameWrap").innerHTML=techHead()+`<p class="gsub">سؤال ${techQuizI+1}/${TECH_QUIZ.length} · امتیاز ${techQuizScore}</p><div class="academy-card"><b dir="ltr">${q.q}</b><p>${q.fa}</p>${q.o.map((o,i)=>`<button class="option-btn" onclick="answerTechQuiz(${i})"><span dir="ltr">${o}</span>${faUnder(TECH_QUIZ_FA[techQuizI].o[i])}</button>`).join("")}</div>`;}
 function answerTechQuiz(i){const q=TECH_QUIZ[techQuizI],ok=i===q.a;if(ok)techQuizScore++;
-document.getElementById("gameWrap").innerHTML=techHead()+`<div class="academy-card"><b>${ok?"✅ درست":"❌ غلط"}</b><p dir="ltr">${q.q}</p>${faUnder(q.fa)}<p dir="ltr">${q.why}</p>${faUnder(TECH_QUIZ_FA[techQuizI].why)}<button class="gbtn" onclick="techQuizI++;renderTechQuiz()">بعدی ▶</button></div>`;}
+ if(window.fbAll)fbAll("technik",ok,TECH_QUIZ_FA[techQuizI].why,{game:"Technik Quiz",de:q.q,fa:q.fa,correctDe:q.o?q.o[q.a]:(q.opts?q.opts[q.a]:""),explainFa:TECH_QUIZ_FA[techQuizI].why});
+document.getElementById("gameWrap").innerHTML=techHead()+(window.fbAllHtml?fbAllHtml("technik"):"")+`<div class="academy-card"><b>${ok?"✅ درست":"❌ غلط"}</b><p dir="ltr">${q.q}</p>${faUnder(q.fa)}<p dir="ltr">${q.why}</p>${faUnder(TECH_QUIZ_FA[techQuizI].why)}<button class="gbtn" onclick="techQuizI++;renderTechQuiz()">بعدی ▶</button></div>`;}
 window.openTechnik=openTechnik;window.technikHome=technikHome;window.startTechnik=startTechnik;
 window.technikAnalyse=technikAnalyse;window.techMeasure=techMeasure;window.evaluateTechnik=evaluateTechnik;
 window.technikQuizStart=technikQuizStart;window.answerTechQuiz=answerTechQuiz;

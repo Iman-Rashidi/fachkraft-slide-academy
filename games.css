@@ -48,3 +48,40 @@
 .gf-col-item p{margin:4px 0}.gf-col-item small{color:#666;font-weight:800}
 .gf-col-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .gf-col small{color:#cfe8d6}
+/* v60 feedback toast for every app section (star/crown/minus) */
+#fbAllToast{position:fixed;inset-inline:0;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;display:grid;place-items:center;pointer-events:none;padding:0 14px}
+.fb-toast{text-align:center;border-radius:20px;padding:12px 22px;line-height:1.5;box-shadow:0 18px 44px rgba(0,0,0,.5);animation:gfPop .45s ease both;max-width:min(440px,100%)}
+.fb-toast.ok{background:linear-gradient(145deg,#eaffea,#b9f0c2);color:#075e27;border:3px solid #1e9e4a}
+.fb-toast.bad{background:linear-gradient(145deg,#fff1f1,#ffd3d3);color:#8f1220;border:3px solid #d64550}
+.fb-toast-icon{display:block;font-size:2.6rem;line-height:1.1;animation:gfFly 1.6s ease both}
+.fb-toast>span[dir=ltr]{display:block;font-size:1.7rem;font-weight:1000;letter-spacing:.04em}
+.fb-toast b{display:block;font-size:1.15rem}.fb-toast small{font-weight:1000}
+.fb-toast.still,.fb-toast.still .fb-toast-icon{animation:none!important}
+@media(prefers-reduced-motion:reduce){.fb-toast,.fb-toast-icon{animation:none!important}}
+/* v60 profile avatar progression */
+.avatar-home{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.avatar-home-tx{flex:1;min-width:min(260px,100%)}
+.avatar-svg{border-radius:24px;box-shadow:0 14px 34px rgba(0,0,0,.45);flex:none}
+.avatar-center{display:grid;place-items:center;margin:8px 0}
+.avatar-col h3{color:#ffd75e;margin:16px 0 8px}
+.avatar-opts{display:flex;flex-wrap:wrap;gap:8px}
+.avatar-opt{min-height:48px;border-radius:14px;border:2px solid #d4af37;background:#151515;color:#fff;font-weight:900;cursor:pointer;padding:9px 13px}
+.avatar-opt.on{background:#ffd75e;color:#161616}
+.avatar-opt:disabled{opacity:.45;cursor:not-allowed}
+.avatar-skin{width:52px;height:52px;border-radius:50%;border:3px solid #555;cursor:pointer}
+.avatar-skin.on{border-color:#ffd75e;box-shadow:0 0 0 3px rgba(255,215,94,.4)}
+.mission-row{background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.5);border-radius:14px;padding:9px 12px;margin:7px 0;line-height:1.7}
+.mission-row.done{border-color:#1e9e4a;background:rgba(30,158,74,.16)}
+.mission-row p{margin:2px 0}
+/* v60 design proposals: module colours, lifelines, Offene Akten, bot bubble */
+.module-legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.module-chip{color:#fff;border-radius:999px;padding:6px 11px;font-weight:900;font-size:.86rem}
+.lifeline-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;background:#101418;color:#ffd75e;border:1px solid #c9a227;border-radius:14px;padding:8px 10px;margin:8px 0;font-weight:900}
+.lifeline-bar button{min-height:46px;border-radius:12px;border:2px solid #d4af37;background:#1d3a5f;color:#fff;font-weight:1000;cursor:pointer;padding:8px 12px}
+.gf-akte{position:relative;background:linear-gradient(160deg,#fff1f1,#ffd9d9)!important;border-inline-start:10px solid #a41623!important;overflow:hidden}
+.gf-akte::before{content:"📁 OFFENE AKTE";position:absolute;top:0;inset-inline-start:0;background:#a41623;color:#fff;font-size:.68rem;font-weight:1000;padding:2px 9px;border-end-end-radius:9px;letter-spacing:.05em}
+.gf-stamp{position:absolute;inset-inline-end:10px;top:26px;transform:rotate(-12deg);border:4px solid #0d7a38;color:#0d7a38;border-radius:8px;padding:3px 12px;font-weight:1000;font-size:1.25rem;letter-spacing:.08em;background:rgba(255,255,255,.75);animation:gfPop .35s ease both;z-index:2}
+.hk-botbubble{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:linear-gradient(145deg,#fff8ea,#ffe9b8);color:#161616;border:2px solid #c9a227;border-radius:18px;padding:10px 12px;margin:8px 0;cursor:pointer;min-height:56px}
+.hk-botbubble .hk-bubble-ava{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#14264c;color:#ffd75e;font-weight:1000;font-size:1.1rem}
+.hk-botbubble .hk-golden{flex:1;line-height:1.55}
+.hk-botbubble .hk-golden b{color:#8a6d1a}

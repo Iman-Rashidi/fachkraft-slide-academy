@@ -153,13 +153,15 @@ function dozLesson(id){const l=findLesson(id),m=l.mod;
  <button class="gbtn" onclick="dozSubmitLesson('${l.id}')">تصحیح استاد</button><div id="dozOpenOut"></div></div>
  <button class="gghost" onclick="dozModule('${m.id}')">برگشت به ماژول ${m.id}</button>`);}
 function dozClosed(id,choice){const l=findLesson(id),ok=choice===l.closed[2];
+ if(window.fbAll)fbAll("dozenten",ok,l.closed[4],{game:"Dozenten-Akademie",de:l.closed[0],fa:l.tf,correctDe:l.closed[1][l.closed[2]],explainFa:l.closed[4]});
  if(!ok){ds.errors.push({id,type:"closed",at:Date.now()});ds.errors=ds.errors.slice(-60);save();}
- document.getElementById("dozClosedOut").innerHTML=`<div class="doz-result"><b>${ok?"✅ درست":"❌ غلط؛ اشتباه را همین‌جا اصلاح می‌کنیم"}</b>${de(l.closed[3],l.closed[4])}</div>`;}
+ document.getElementById("dozClosedOut").innerHTML=(window.fbAllHtml?fbAllHtml("dozenten"):"")+`<div class="doz-result"><b>${ok?"✅ درست":"❌ غلط؛ اشتباه را همین‌جا اصلاح می‌کنیم"}</b>${de(l.closed[3],l.closed[4])}</div>`;}
 function dozSubmitLesson(id){const l=findLesson(id),text=document.getElementById("dozOpen").value;
  if(text.trim().split(/\s+/).filter(Boolean).length<5){document.getElementById("dozOpenOut").innerHTML=`<p class="doz-miss">اول خودت حداقل یک جمله آلمانی بنویس؛ بعد مدل را می‌بینی.</p>`;return;}
  const r=scoreText(text,l.open[2]);ds.scores[id]=Math.max(ds.scores[id]||0,r.total);const days=schedule(id,r.total);
+ if(window.fbAllScore)fbAllScore("dozenten",r.total,l.open[5]||"",{game:"Dozenten پاسخ باز",de:l.open[0],fa:l.open[1]||"",correctDe:l.open[3],explainFa:l.open[5]||""});
  if(r.total<70)ds.errors.push({id,type:"open",score:r.total,missed:r.missed,at:Date.now()});ds.errors=ds.errors.slice(-60);save();
- document.getElementById("dozOpenOut").innerHTML=resultBox(r,l.open[3],l.open[4],l.open[5])+
+ document.getElementById("dozOpenOut").innerHTML=(window.fbAllHtml?fbAllHtml("dozenten"):"")+resultBox(r,l.open[3],l.open[4],l.open[5])+
  `<p class="gsub">🔁 مرور بعدی: ${days===0?"همین امروز دوباره":days+" روز دیگر"} · بهترین نمره این درس: ${ds.scores[id]}</p>
  <button class="gbtn" onclick="dozRepeat()">درس ضعیف بعدی</button>`;}
 function dozTraps(){wrap(head("Prüfungsentscheidende Punkte")+MODULES.map(m=>`<div class="doz-card"><h3>${m.id} · <span dir="ltr">${esc(m.de)}</span></h3>${fa(m.fa)}<ul>${m.traps.map(t=>`<li dir="ltr">${esc(t)}</li>`).join("")}</ul><button class="gghost" onclick="dozModule('${m.id}')">تمرین این ماژول</button></div>`).join("")+
@@ -181,9 +183,10 @@ function dozTrainer(mid){const m=MODULES.find(x=>x.id===(mid||"A")),t=TRAINER[m.
 function dozSubmitTrainer(mid){const t=TRAINER[mid],text=document.getElementById("dozTrainerText").value;
  if(text.trim().split(/\s+/).filter(Boolean).length<5){document.getElementById("dozTrainerOut").innerHTML=`<p class="doz-miss">اول پاسخ خودت را به آلمانی بنویس.</p>`;return;}
  const r=scoreText(text,t.c);ds.trainer[mid]=Math.max(ds.trainer[mid]||0,r.total);
+ if(window.fbAllScore)fbAllScore("dozenten",r.total,t.fa,{game:"Dozenten Antwort-Trainer",de:t.q||t.de||"Prüfungsantwort",correctDe:t.pro,explainFa:t.fa});
  if(r.total<70)ds.errors.push({id:mid+"-Trainer",type:"open",score:r.total,missed:r.missed,at:Date.now()});save();
- document.getElementById("dozTrainerOut").innerHTML=`<div class="doz-card"><h3>۱) پاسخ تو</h3><p dir="ltr">${esc(text)}</p></div>`+resultBox(r,t.short,t.pro,t.fa);}
-function dozExam(mid){const m=MODULES.find(x=>x.id===mid),t=TRAINER[mid];
+ document.getElementById("dozTrainerOut").innerHTML=(window.fbAllHtml?fbAllHtml("dozenten"):"")+`<div class="doz-card"><h3>۱) پاسخ تو</h3><p dir="ltr">${esc(text)}</p></div>`+resultBox(r,t.short,t.pro,t.fa);}
+function dozExam(mid){if(window.fbExamLock)fbExamLock(true);const m=MODULES.find(x=>x.id===mid),t=TRAINER[mid];
  wrap(head("Modulprüfung "+mid)+`<p class="gsub">۴ سؤال بسته از چهار درس + ۱ پاسخ باز. در آزمون واقعی اول خودت جواب بده.</p>
  ${m.lessons.map((l,i)=>`<div class="doz-card"><b>${i+1}. <span dir="ltr">${esc(l.closed[0])}</span></b>${l.closed[1].map((o,j)=>`<label class="doz-check"><input type="radio" name="dx${i}" value="${j}"> <span dir="ltr">${esc(o)}</span></label>`).join("")}</div>`).join("")}
  <div class="doz-card"><b>5. <span dir="ltr">${esc(t.q)}</span></b><textarea id="dozExamText" rows="7" dir="ltr"></textarea></div>
@@ -192,7 +195,8 @@ function dozFinishExam(mid){const m=MODULES.find(x=>x.id===mid),t=TRAINER[mid];l
  m.lessons.forEach((l,i)=>{const v=document.querySelector(`input[name="dx${i}"]:checked`);if(v&&+v.value===l.closed[2])closed+=10;});
  const text=document.getElementById("dozExamText").value,r=scoreText(text,t.c),total=Math.round(closed+r.total*.6);
  ds.exams[mid]=Math.max(ds.exams[mid]||0,total);save();
- document.getElementById("dozExamOut").innerHTML=`<div class="doz-result"><b>Modulprüfung ${mid}: ${total}/100</b><p>بسته ${closed}/40 · باز ${r.total}/100</p>${m.lessons.map(l=>de(l.closed[3],l.closed[4])).join("")}</div>`+resultBox(r,t.short,t.pro,t.fa);}
+ if(window.fbAllScore)fbAllScore("dozenten",total,"آزمون ماژول تحویل داده شد.",{game:"Dozenten Modulprüfung "+mid,de:"Modulprüfung "+mid,correctDe:t.pro,explainFa:t.fa},"آزمون ماژول تمام شد!");
+ document.getElementById("dozExamOut").innerHTML=(window.fbAllHtml?fbAllHtml("dozenten"):"")+`<div class="doz-result"><b>Modulprüfung ${mid}: ${total}/100</b><p>بسته ${closed}/40 · باز ${r.total}/100</p>${m.lessons.map(l=>de(l.closed[3],l.closed[4])).join("")}</div>`+resultBox(r,t.short,t.pro,t.fa);}
 function dozSpeak(t){speak(t,"de-DE");}
 function dozSpeakFa(t){speak(t,"fa-IR");}
 window.openDozenten=openDozenten;window.dozentenHome=dozentenHome;window.dozModule=dozModule;window.dozLesson=dozLesson;

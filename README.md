@@ -347,3 +347,63 @@ cards/checkers/questions with German+Persian, correct answer and explanation;
 review screen from every scoreboard and end report, practice-wrong mode
 (reveal answer, mark learned moves it to درست‌ها), clear per collection with
 confirmation, deduplicated, max 200 each. Cache v59.
+
+## v60 — Feedback, profile avatar and missions in ALL app sections
+The v59 feedback law (RICHTIG ✅ درست / FALSCH ❌ غلط banner + Persian,
+correct = star ⭐, milestone/high score = crown 👑, wrong = minus −,
+generated applause + rotating German TTS praise Super! Toll! Fantastisch!
+Krass! Weiter so!, gentle crowd "Oh!", ✅ درست‌ها / ❌ غلط‌ها collections)
+now applies beyond the games to every learning section via the new
+feedback-all.js (loaded right after arcade-audio.js): the five module
+lessons/quizzes and written rubric practice, Musterfragen writing,
+vocabulary flashcards (SRS grade) and writing, Dozenten-Akademie
+(closed/open/trainer/module exam), Legal Academy (closed/open/scenarios/
+exam), WiSo (vocab check, closed, open, recall, exam), Konzept/Business
+(calculation guess, Konzept evaluation, Master negotiation/cases,
+Netto/Brutto), Umgang/story decisions, writing and flashcards,
+Kriminalanalyse and Mission 01, Technik quiz and Konzept analysis, and
+the Security Academy quiz. Written/open scores: >=85% crown, >=60% star,
+below minus. Timed exams (Musterfragen, WiSo, Legal, Dozenten, Master
+Konzept) give feedback only AFTER submit/finish, never during the exam.
+A floating RICHTIG/FALSCH toast with star/crown/minus shows in every
+section; scoreboard with crowns/stars/minuses and both collections is in
+the home screen, module slides and every gameHead section header.
+Profile avatar progression (CSS/SVG officer, no emoji/stick figure):
+prominent profile card on home with avatar, rank title DE/FA, insignia,
+medals, uniform per level and next-unlock progress bar. Levels
+Praktikant → Sicherheitsmitarbeiter → Erfahrener Sicherheitsmitarbeiter →
+Einsatzkoordinator → Prüfungsbereit (learning ranks only, not official
+titles), points from correct answers + crowns + mission XP; each level
+unlocks a new uniform colour, rank stripes, hairstyle (short/side/fade/
+slick/official cap) and face options (beard/glasses), chosen in the
+profile overlay, persisted in localStorage; level-up celebration with
+crown, applause and "Fantastisch!". Medals for crowns/stars/correct totals.
+Security missions daily/weekly (Europe/Berlin reset): daily complete a
+lesson (5 correct), win Hokm, win Nard (or 3 correct), practice 3 errors,
+5 vocab; weekly 25 correct, 5 crowns, 20 vocab, 5 errors learned, 3
+Hokm/Nard wins. Each mission gives XP bonus points and unlocks a medal /
+uniform piece (Dienstausweis, Schulterklappe, Funkgerät, Wachbuch,
+Taschenlampe, Einsatzjacke, Einsatzmütze …); progress with Persian/German
+labels and progress bars in the profile, summary on the home card,
+completion celebration with applause. Cache v60.
+Design proposals integrated: bot quick speech bubble (one-line golden
+point, tap for the full bot question/answer), combo system (single ding +
+quick banner; 3/5 correct streak = big applause + "Fantastisch!"), shift
+story missions (Schichtbeginn → Kontrollgang → Vorfall → Bericht →
+Schichtende) with rank/uniform unlocks, lifelines Einsatzleiter 50:50 and
+Gesetzbuch-Blick in Hokm and module quizzes, adaptive Iranian music
+ducking to 20% during German TTS/question, wrong collection as red-folder
+"Offene Akten" with ERLEDIGT stamp, and locked module colours across the
+app (StGB navy ♠, BGB/StPO crimson ♦, Verhalten emerald ♥, WiSo/GewO
+amber ♣, Konzept/Kunde royal purple ★; home legend, module cards, Hokm
+suits, feedback banners, domain dashboard).
+Corrections: wrong answers never deduct XP and are not a punishment
+(minus is only a marker); speed is not part of the knowledge score;
+lifelines are EARNED by practice/missions/combo/error practice, never
+bought with stars; an Offene Akte is resolved only after 3 correct
+reviews on separate days (progress shown, then ERLEDIGT stamp and move to
+✅ درست‌ها); Hokm's four suits are content categories only, while the
+profile dashboard tracks mastery of the five official IHK domains
+independently (Verhalten, Recht, Konzept, WiSo, Kundengespräch);
+Prüfungsbereit is an internal learning rank only, not an official title
+or qualification.

@@ -12,10 +12,10 @@
    Knowledge score and trick score are separate. No timer pressure. */
 (function(){
 const SUITS=[
- {id:"spades",sym:"♠",name:"StGB",fa:"قانون کیفری",red:false,source:"https://www.gesetze-im-internet.de/stgb/",color:"#263238",icon:"⚖️",moduleFa:"ماژول حقوق کیفری"},
- {id:"hearts",sym:"♥",name:"BGB / Hausrecht",fa:"حقوق مدنی و حق صاحب مکان",red:true,source:"https://www.gesetze-im-internet.de/bgb/",color:"#b51f2d",icon:"🏠",moduleFa:"ماژول حقوق مدنی و حق صاحب مکان"},
- {id:"diamonds",sym:"♦",name:"StPO",fa:"آیین دادرسی کیفری",red:true,source:"https://www.gesetze-im-internet.de/stpo/",color:"#175a9c",icon:"🚔",moduleFa:"ماژول آیین دادرسی کیفری"},
- {id:"clubs",sym:"♣",name:"GewO / BewachV",fa:"مقررات امنیتی",red:false,source:"https://www.gesetze-im-internet.de/gewo/__34a.html",color:"#0d7a38",icon:"🛡️",moduleFa:"ماژول مقررات نگهبانی"}];
+ {id:"spades",sym:"♠",name:"StGB",fa:"قانون کیفری",red:false,source:"https://www.gesetze-im-internet.de/stgb/",color:"#14264c",icon:"⚖️",moduleFa:"ماژول حقوق کیفری"},
+ {id:"hearts",sym:"♥",name:"BGB / Hausrecht",fa:"حقوق مدنی و حق صاحب مکان",red:true,source:"https://www.gesetze-im-internet.de/bgb/",color:"#a41623",icon:"🏠",moduleFa:"ماژول حقوق مدنی و حق صاحب مکان"},
+ {id:"diamonds",sym:"♦",name:"StPO",fa:"آیین دادرسی کیفری",red:true,source:"https://www.gesetze-im-internet.de/stpo/",color:"#a41623",icon:"🚔",moduleFa:"ماژول آیین دادرسی کیفری"},
+ {id:"clubs",sym:"♣",name:"GewO / BewachV",fa:"مقررات امنیتی",red:false,source:"https://www.gesetze-im-internet.de/gewo/__34a.html",color:"#b7791f",icon:"🛡️",moduleFa:"ماژول مقررات نگهبانی"}];
 const RANKS=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
 /* [term, question DE, question FA, correct DE, explanation FA] per rank 2..A.
    Low cards (2-10): quick MCQ / cloze. J/Q/K/A: deep special scenarios. */
@@ -185,9 +185,19 @@ function turnBanner(){
   :`👉 نوبت توست و تو شروع می‌کنی؛ هر کارتی بزنی، خالش «خال شروع» می‌شود.`;}
  else txt=`⏳ نوبت ${PLAYERS[G.turn].name} است؛ کارت و سؤالش را تماشا کن و یاد بگیر.`;
  return `<div class="hk-turnbanner" dir="rtl">${txt}</div>`;}
+window.hokmBotExpand=function(){if(G){G.botExpanded=true;render();}};
 function botQuestionHtml(){
  if(!G||!G.botQuestion)return"";
  const b=G.botQuestion,c=b.card,su=suitOf(c.suit);
+ if(!G.botExpanded){
+  const golden=(c.explainFa||"").split(/[.!؟]/)[0];
+  return `<button class="hk-botbubble" dir="rtl" onclick="hokmBotExpand()" aria-label="سؤال کامل ربات را نشان بده">
+   <span class="hk-bubble-ava">${esc(PLAYERS[b.player].name[0])}</span>
+   <span class="hk-golden"><b>${PLAYERS[b.player].name}</b> ${b.correct?"✅ RICHTIG":"❌ FALSCH"} ·
+   <b dir="ltr">${esc(c.term)}</b> — ${esc(golden)}.
+   <br><small>👆 بزن تا سؤال کامل و جوابش بیاید · نکته طلایی همین یک خط است</small></span>
+   <span>${c.rank} ${c.sym}</span></button>`;
+ }
  return `<div class="hk-botq" dir="rtl" style="--suit:${su.color}">
  <div class="hk-botq-head"><b>${PLAYERS[b.player].name} کارت ${c.rank} ${c.sym} را انداخت</b>
  <span class="hk-module" style="background:${su.color}">${su.icon} ${su.sym} ${esc(su.name)} · ${esc(su.moduleFa)}</span></div>
@@ -204,10 +214,10 @@ function botQuestionHtml(){
 
 const reduced=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const delay=ms=>new Promise(r=>setTimeout(r,reduced()?0:ms));
-function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v59 · Das Sicherheitskartenspiel</h2>
+function head(){return `<div class="hk-wrap"><div class="hk-head"><h2>🂡 IHK HOKM v60 · Das Sicherheitskartenspiel</h2>
 <p dir="rtl">حکم ایرانی واقعی: تو + هم‌تیمی هوش مصنوعی در برابر دو رقیب هوش مصنوعی (آفلاین). بازی با دوستان واقعی بعداً با Supabase می‌آید؛ دست‌های دیگران پنهان است. بدون تایمر و بدون جریمه.</p>
 <p dir="rtl">⭐ XP دانشی تو: <b>${T.xp}</b> · دورها: ${T.rounds} · برد تیم تو: ${T.wins}</p></div>`;}
-function compactHead(){return `<div class="hk-wrap"><div class="hk-topstrip" dir="rtl"><b>🂡 IHK HOKM v59</b><span>⭐ XP ${T.xp}</span><span>${G.mode==="free"?"آزاد":"تیمی ۲×۲"} · ${G.handSize} کارت</span><button class="hk-helpmini" onclick="hokmHelp()">❓ آموزش</button></div>`;}
+function compactHead(){return `<div class="hk-wrap"><div class="hk-topstrip" dir="rtl"><b>🂡 IHK HOKM v60</b><span>⭐ XP ${T.xp}</span><span>${G.mode==="free"?"آزاد":"تیمی ۲×۲"} · ${G.handSize} کارت</span><button class="hk-helpmini" onclick="hokmHelp()">❓ آموزش</button></div>`;}
 function home(){G=null;wrap().innerHTML=head()+tutorialHtml()+`<button class="hk-btn gold hk-helpbtn" onclick="hokmHelp()">❓ آموزش قدم‌به‌قدم بازی حکم</button>`+`
 <div class="hk-legend" dir="rtl">${SUITS.map(s=>`<span class="${s.red?"":""}"><b dir="ltr">${s.sym} ${esc(s.name)}</b><br>${esc(s.fa)}</span>`).join("")}</div>
 <div class="hk-msg" dir="rtl"><b>قانون ساده:</b> حاکم چند کارت اول را می‌بیند و حکم را انتخاب می‌کند. اگر از خال شروع‌شده کارت داری باید همان خال را بازی کنی. بعد از انداختن کارت، سؤالش می‌آید: درست = قدرت کامل +۱۰ XP (با راهنما +۵)، اشتباه = ۰ XP و قدرت مؤثر کارت ۱ و غیرحکم فقط برای همان دست؛ خال کارت عوض نمی‌شود. امتیاز دانش جدا از امتیاز دست است؛ هر دست +۲ و برد دور +۱۵.</div>
@@ -294,8 +304,23 @@ function questionHtml(){
  <p class="de">${cloze?esc(c.qDe)+" ______":esc(c.qDe)}</p><p class="fa">${esc(c.qFa)}</p></div>
  ${wortschatz(c)}
  ${G.hintUsed?`<p class="fa hk-hint">💡 Tipp: به «${esc(c.term)}» فکر کن؛ توضیح فارسی بعد از دست می‌آید. XP این کارت +۵ می‌شود.</p>`:""}
- <div class="hk-opts">${opts.map((o,i)=>`<button class="hk-opt ${o.color}" onclick="hokmAnswer(${i})"><span dir="ltr">${esc(o.text)}</span><small dir="rtl">${esc(o.fa)}</small></button>`).join("")}</div>
- <p class="fa">بدون تایمر؛ اشتباه جریمه ندارد، فقط قدرت این کارت در همین دست ۱ می‌شود.</p></div>`;}
+ ${window.Lifelines?Lifelines.barHtml("hokmLifeline"):""}
+ ${G.lawHint?`<p class="fa hk-hint">📖 Gesetzbuch-Blick · نکته طلایی: ${esc((c.explainFa||"").split(/[.!؟]/)[0])}. <span dir="ltr">${esc(suitOf(c.suit).name)}</span></p>`:""}
+ <div class="hk-opts">${opts.map((o,i)=>G.lifelineHidden&&G.lifelineHidden.includes(i)
+   ?`<button class="hk-opt" disabled><span dir="ltr">— حذف شد · 50:50 —</span></button>`
+   :`<button class="hk-opt ${o.color}" onclick="hokmAnswer(${i})"><span dir="ltr">${esc(o.text)}</span><small dir="rtl">${esc(o.fa)}</small></button>`).join("")}</div>
+ <p class="fa">بدون تایمر و سرعت نمره دانش نیست؛ اشتباه XP کم نمی‌کند و جریمه ندارد، فقط قدرت این کارت در همین دست ۱ می‌شود.</p></div>`;}
+window.hokmLifelineFifty=function(){
+ if(!G||G.phase!=="question"||!G.pending)return;
+ if(G.lifelineHidden&&G.lifelineHidden.length)return;
+ if(window.Lifelines&&!Lifelines.spend("fifty"))return;
+ const opts=optionsFor(G.pending);
+ const wrong=opts.map((o,i)=>o.ok?-1:i).filter(i=>i>=0);
+ G.lifelineHidden=[wrong[0]];render();};
+window.hokmLifelineLaw=function(){
+ if(!G||G.phase!=="question"||G.lawHint)return;
+ if(window.Lifelines&&!Lifelines.spend("law"))return;
+ G.lawHint=true;render();};
 
 function reportHtml(){
  const tw=[G.tricksWon[0]+G.tricksWon[2],G.tricksWon[1]+G.tricksWon[3]];
@@ -403,13 +428,15 @@ window.hokmPlay=function(id){
  if(!legalCards(G.hands[0],led).some(c=>c.id===id)){
   G.msg="باید از خال شروع‌شده بازی کنی: "+suitLabel(led)+" — کارت روشن را بزن.";render();return;}
  G.hands[0]=G.hands[0].filter(c=>c.id!==id);
- G.pending=card;G.hintUsed=false;G.answerFeedback=null;G.feedbackFx=null;G.phase="question";
+ G.pending=card;G.hintUsed=false;G.lifelineHidden=[];G.lawHint=false;G.answerFeedback=null;G.feedbackFx=null;G.phase="question";
+ if(window.ArcadeAudio&&ArcadeAudio.duckMusic)ArcadeAudio.duckMusic(true);
  G.trick.push({player:0,card,correct:null});
  G.msg="کارت را انداختی؛ حالا سؤالش را جواب بده تا قدرتش مشخص شود.";render();
 };
 window.hokmHint=function(){G.hintUsed=true;render();};
 window.hokmAnswer=function(i){
  if(!G||G.phase!=="question"||!G.pending)return;
+ if(window.ArcadeAudio&&ArcadeAudio.duckMusic)ArcadeAudio.duckMusic(false);
  const card=G.pending;const chosen=optionsFor(card)[i];const ok=chosen.ok;
  G.stats[card.suit][ok?"correct":"wrong"]++;
  if(!ok)G.errors.push({card,chosen});
@@ -461,7 +488,7 @@ async function botLoop(){
   const xp=correct?(hint?5:10):0;
   G.trick.push({player:p,card,correct,hint});
   G.knowledge[p]+=xp;
-  G.botQuestion={player:p,card,chosen,correct,hint,xp};
+  G.botQuestion={player:p,card,chosen,correct,hint,xp};G.botExpanded=false;
   G.msg=PLAYERS[p].name+" کارت "+card.rank+" "+card.sym+" ("+card.term+" · "+card.termFa+") را انداخت. سؤالش را بخوان و یاد بگیر.";
   render();
   await new Promise(resolve=>{G.botWaitResolve=resolve;
@@ -491,6 +518,7 @@ function finishTrick(){
   "<b dir='ltr'>"+esc(mine.card.correct)+"</b><br>"+esc(mine.card.explainFa);
  const userWon=G.mode==="hokm"?teamOf(w)===0:w===0;
  if(userWon){G.crowns++;G.feedbackFx={type:"crown",n:G.crowns};
+  if(window.GameFeedback)GameFeedback.record("hokm",true,"دست حکم را بردی 👑",{silent:true,milestone:true,label:"برد دست حکم"});
   if(window.ArcadeAudio){if(ArcadeAudio.applauseCheer)ArcadeAudio.applauseCheer();
    G.lastPraise=ArcadeAudio.praise?ArcadeAudio.praise():"Super!";}}
  else{G.minuses++;G.feedbackFx={type:"minus",n:G.minuses,label:"😮 Oh! −۱ منفی باخت دست"};
@@ -523,6 +551,8 @@ function finishRound(winner){
    " امتیاز دانش جدا ثبت شده است.";}
  else{G.trickScore[winner]+=15;if(winner===0)T.wins++;
   G.msg="🏆 برنده آزاد: "+PLAYERS[winner].name+" (+۱۵). دانش و دست جدا شمرده شدند.";}
+ if((G.mode==="hokm"&&winner===0)||(G.mode!=="hokm"&&winner===0)){
+  if(window.GameFeedback)GameFeedback.record("hokm",true,"دور حکم را بردی 🏆",{silent:true,milestone:true,label:"برد دور حکم"});}
  saveT();render();
 }
 window.openHokm=function(){if(typeof openGame==="function")openGame();home();};

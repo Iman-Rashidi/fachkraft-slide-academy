@@ -53,6 +53,7 @@ function render(){
 function renderModules(){
   $("#app").innerHTML=`<h1>${t("آموزش اسلایدی فاخ‌کرفت","Fachkraft Slide Academy")}</h1>
   <p class="sub">${t("فقط آموزش: اسلاید، توضیح فارسی/آلمانی، صدا و سؤال. همه ۵ ماژول، فصل‌ها و امتحان‌های نهایی باز است؛ بدون قفل.","Nur Lernen: Folien, Erklärung Persisch/Deutsch, Stimme und Fragen. Alle 5 Module, Kapitel und Finalprüfungen sind offen; keine Sperre.")}</p>
+  ${window.ProfileAvatar?ProfileAvatar.homeHtml():""}${window.fbAllHtml?fbAllHtml():""}${window.ModuleColors?ModuleColors.html():""}
   <div class="card game-card"><b>${t("🎮 بخش جدا · بازی داستانی فاخ‌کرفت","🎮 Umgang mit Menschen · Deeskalation-Spiel")}</b>
   <p>${t("همه ۱۵ مرحله برای کنترل و تست باز است؛ بدون قفل. ۱۵ مرحله امتحانی: Umgang mit Menschen و پرونده‌های مارکوس، کوین، تیمو، لنا، دکتر آرنولد، سوفیا، لوکاس، ویکتور، هانا و دنیس. نوار تنش را زیر ۲۰٪ بیاور؛ Herr Weber هر انتخاب را تحلیل می‌کند و در پایان نوشتن آلمانی با نمره و پاسخ مدل TOP می‌گیری.","Alle 15 Level sind für Kontrolle/Test freigeschaltet; keine Sperre. 15 Prüfungslevel: Umgang mit Menschen plus Marcus, Kevin, Timo, Lena, Dr. Arnold, Sophia, Lukas, Viktor, Hannah und Dennis. Spannung unter 20 % bringen; Herr Weber analysiert jede Entscheidung, danach deutsches Schreiben mit Punkten und TOP-Modellantwort.")}</p>
   <div class="home-game-actions"><button class="act home-game-main" onclick="openGame()">${t("🎮 GAME · ورود به بازی و همه سناریوها","🎮 GAME · Spiel und alle Szenarien öffnen")}</button>
@@ -67,9 +68,9 @@ function renderModules(){
   <button class="act home-mission-main" onclick="openAtomic()">${t("🧠 ATOMIC SKILLS v50 · مهارت اتمی · تضاد · تصمیم سریع · ۵ سؤال اضافه","🧠 ATOMIC SKILLS v50 · Kontrast · Rapid Decision · Zusatzfragen")}</button>
   <button class="act home-mission-main" onclick="openTraps()">${t("🪤 IHKTrapAnalyzer v50 · دام‌های امتحان · لمس عبارت · شرایط قانونی","🪤 IHKTrapAnalyzer v50 · Spans tippen · Rechtsbedingungen")}</button>
   <button class="act home-mission-main" onclick="openGames()">${t("🎲 IHKPuzzleArcade v50 · تطبیق · تصمیم حقوقی · جای خالی · ترتیب · XP","🎲 IHKPuzzleArcade v50 · Match · Legal Swipe · Cloze · Sequence · XP")}</button>
-  <button class="act home-mission-main" onclick="openArcadeChoice()">${t("🎲 IHK ARCADE v59 · حکم یا نرد؟ · HOKM 🂡 / NARD 🎲 · صدا و موسیقی ایرانی","🎲 IHK ARCADE v59 · HOKM oder NARD? · Karten- oder Brettspiel")}</button>
-  <button class="act home-mission-main" onclick="openHokm()">${t("🂡 IHK HOKM v59 · حکم ایرانی · سریع ۷ / کلاسیک ۱۳ · تو+هم‌تیمی در برابر دو رقیب","🂡 IHK HOKM v59 · Das Sicherheitskartenspiel · Fast 7 / Klassik 13")}</button>
-  <button class="act home-mission-main" onclick="openNard()">${t("🎲 IHK NARD v59 · تخته‌نرد امنیتی · ۱۲ خانه · ۷ مهره سفید در برابر ۷ مهره سیاه · کاسه تاس","🎲 IHK NARD v59 · Das Einsatz-Brettspiel · 12 Punkte · 7 gegen 7")}</button>
+  <button class="act home-mission-main" onclick="openArcadeChoice()">${t("🎲 IHK ARCADE v60 · حکم یا نرد؟ · HOKM 🂡 / NARD 🎲 · صدا و موسیقی ایرانی","🎲 IHK ARCADE v60 · HOKM oder NARD? · Karten- oder Brettspiel")}</button>
+  <button class="act home-mission-main" onclick="openHokm()">${t("🂡 IHK HOKM v60 · حکم ایرانی · سریع ۷ / کلاسیک ۱۳ · تو+هم‌تیمی در برابر دو رقیب","🂡 IHK HOKM v60 · Das Sicherheitskartenspiel · Fast 7 / Klassik 13")}</button>
+  <button class="act home-mission-main" onclick="openNard()">${t("🎲 IHK NARD v60 · تخته‌نرد امنیتی · ۱۲ خانه · ۷ مهره سفید در برابر ۷ مهره سیاه · کاسه تاس","🎲 IHK NARD v60 · Das Einsatz-Brettspiel · 12 Punkte · 7 gegen 7")}</button>
   <button class="act home-mission-main" onclick="openMusterfragen()">${t("📝 MUSTERFRAGEN DER VORJAHRE / نمونه سؤالات سال‌های قبل · ✅ هر ۵۱ تکلیف · فهرست کامل + جست‌وجو + آزمون زمان‌دار","📝 MUSTERFRAGEN · Past papers · Timed exam")}</button>
   <button class="act home-mission-main" onclick="openVocab()">${t("🔤 WICHTIGE WÖRTER & SÄTZE / کلمات و جملات مهم · ۱۳۶ کلمه · فلش‌کارت SRS · تمرین نوشتن","🔤 WICHTIGE WÖRTER & SÄTZE · 136 Begriffe · SRS · Schreibtraining")}</button>
   <button class="act home-mission-main" onclick="openIHKForm()">${t("🧾 IHK-FORMULAR / فرم دقیق IHK · Kopfleiste · 2 Fälle · خط پاسخ · چاپ/PDF","🧾 IHK-FORMULAR · Kopfleiste · 2 Fälle · Antwortzeilen · Druck/PDF")}</button>
@@ -86,7 +87,8 @@ function renderModules(){
 `+
   MODULES.map((m,i)=>{
     const done=state.done.includes(m.id), started=(state.max[m.id]||0)>0;
-    return `<button class="mod" onclick="openMenu(${i})"><span class="ic">${i+1}</span>
+    const mc=window.ModuleColors?ModuleColors.forModule(m.id):null;
+    return `<button class="mod" onclick="openMenu(${i})" ${mc?`style="border-inline-start:10px solid ${mc.color}"`:""}><span class="ic" ${mc?`style="background:${mc.color};color:#fff"`:""}>${mc?mc.sym:i+1}</span>
     <span class="tx"><b>${i+1}. ${esc(t(m.titleFa,m.titleDe))}</b><small>${esc(fa()?m.titleDe:m.titleFa)} · ${esc(t(m.metaFa,m.metaDe))}</small></span>
     <span class="badge ${done?"done":""}">${done?t("تمام شد ✓","Completed ✓"):started?t("باز · ادامه","Open · Continue"):t("باز · شروع","Open · Start")}</span></button>`;
   }).join("");
@@ -108,7 +110,7 @@ function renderMenu(){
   <button class="ghost" onclick="view={name:'modules'};render()">${t("ذخیره و بستن","Save & Close")}</button></div>`;
   $("#app").innerHTML=h;
 }
-window.goSlide=idx=>{if(typeof synth!=="undefined"&&synth&&(synth.speaking||synth.pending))stopVoice();const m=MODULES[view.mi];state.pos[m.id]=idx;state.max[m.id]=Math.max(state.max[m.id]||0,idx);save();answered=null;view={name:"slide",mi:view.mi,idx};render();};
+window.goSlide=idx=>{if(typeof synth!=="undefined"&&synth&&(synth.speaking||synth.pending))stopVoice();const m=MODULES[view.mi];state.pos[m.id]=idx;state.max[m.id]=Math.max(state.max[m.id]||0,idx);save();answered=null;if(typeof lifelineHidden!=="undefined"){lifelineHidden=[];lawHint=false;}view={name:"slide",mi:view.mi,idx};render();};
 
 /* v27: every slide visual is a realistic photo/portrait with visible faces,
    clothing and emotion. No cartoon/stick figures anywhere. */
@@ -358,7 +360,7 @@ function examTaskHTML(task,key,isFinal){
   <div class="card rubric"><h3>${t("نمره‌بندی خودت؛ صادقانه تیک بزن","Selbstbewertung; ehrlich ankreuzen")}</h3>`;
   task.rubric.forEach((r,i)=>{const on=!!(state.rubric[key]||[])[i];
    h+=`<label class="rub"><input type="checkbox" ${on?"checked":""} onchange="toggleRubric('${key}',${i},this.checked)"><span><span class="de" dir="ltr">${esc(r.de)}</span>${faUnder(r.fa)}</span><b>${r.points}</b></label>`;});
-  h+=`<div class="score">${score}/${total}</div><p style="text-align:center">${score>=total/2?"✓ "+t("حداقل نصف نمره؛ می‌توانی جلو بروی","Mindestens die Hälfte; weiter möglich"):"✗ "+t("کمتر از نصف؛ جواب نمونه را بخوان و دوباره بنویس","Weniger als die Hälfte; Muster lesen und neu schreiben")}</p></div>`;
+  h+=`<div class="score">${score}/${total}</div><button class="act wide" onclick="fbRubricDone('${key}')">${t("ثبت نتیجه و تشویق ⭐👑","Ergebnis eintragen ⭐👑")}</button>${window.fbAllHtml?fbAllHtml("modules"):""}<p style="text-align:center">${score>=total/2?"✓ "+t("حداقل نصف نمره؛ می‌توانی جلو بروی","Mindestens die Hälfte; weiter möglich"):"✗ "+t("کمتر از نصف؛ جواب نمونه را بخوان و دوباره بنویس","Weniger als die Hälfte; Muster lesen und neu schreiben")}</p></div>`;
  }
  return h;
 }
@@ -371,11 +373,27 @@ function miniTaskFromSlide(sl){
  sl.q.expFa,sl.trickFa||"جواب کوتاه بدون دلیل و پاراگراف نمره کامل نمی‌گیرد.",sl.trickDe||"Kurze Antwort ohne Begründung und Paragraph gibt keine volle Punktzahl.");
 }
 
+let lifelineHidden=[],lawHint=false;
+window.moduleLifelineFifty=()=>{
+  const m=MODULES[view.mi],sl=buildSlides(m)[view.idx];
+  if(!sl.q||lifelineHidden.length||answered!==null)return;
+  if(window.Lifelines&&!Lifelines.spend("fifty"))return;
+  const wrong=sl.q.options.map((o,i)=>i===sl.q.answer?-1:i).filter(i=>i>=0);
+  lifelineHidden=wrong.slice(0,Math.ceil(wrong.length/2));render();
+};
+window.moduleLifelineLaw=()=>{
+  if(lawHint||answered!==null)return;
+  if(window.Lifelines&&!Lifelines.spend("law"))return;
+  lawHint=true;render();
+};
 function questionHTML(q,isFinal){
   let h=`<div class="card"><p class="de" dir="ltr"><b>${esc(q.qDe)}</b></p>${faUnder(q.qFa)}</div>`;
+  if(answered===null&&window.Lifelines)h+=Lifelines.barHtml("moduleLifeline");
+  if(lawHint&&answered===null)h+=`<div class="card"><b>📖 Gesetzbuch-Blick · نکته طلایی:</b><p>${esc((q.expFa||"").split(/[.!؟]/)[0])}.</p></div>`;
   q.options.forEach((o,i)=>{
     let cls="opt";
     if(answered!==null){if(i===q.answer)cls+=" good";else if(i===answered)cls+=" bad";}
+    if(answered===null&&lifelineHidden.includes(i)){h+=`<button class="opt" disabled><span dir="ltr">${"ABCDE"[i]}) — حذف شد · 50:50 —</span></button>`;return;}
     h+=`<button class="${cls}" ${answered!==null?"disabled":""} onclick="answerQ(${i},${isFinal?1:0})"><span dir="ltr">${"ABCDE"[i]}) ${esc(o.de)}</span>${faUnder(o.fa)}</button>`;
   });
   if(answered!==null){
@@ -389,6 +407,14 @@ window.answerQ=(i,isFinal)=>{
   const m=MODULES[view.mi],slides=buildSlides(m),sl=slides[view.idx];
   answered=i;
   if(isFinal)finalAnswers[sl.qi]=i===sl.q.answer;
+  if(window.fbAll&&sl.q)fbAll("modules",i===sl.q.answer,sl.q.expFa,{game:"ماژول‌ها · "+m.titleFa,de:sl.q.qDe,fa:sl.q.qFa,correctDe:sl.q.options[sl.q.answer].de,correctFa:sl.q.options[sl.q.answer].fa,explainFa:sl.q.expFa});
+  render();
+};
+window.fbRubricDone=key=>{
+  const m=MODULES[view.mi],slides=buildSlides(m),sl=slides[view.idx];
+  const task=sl.task||(sl.q?miniTaskFromSlide(sl):null);if(!task)return;
+  const score=taskScore(task,key),total=taskTotal(task);
+  if(window.fbAllScore)fbAllScore("modules",total?score/total*100:0,task.expFa,{game:"تمرین کتبی ماژول · "+m.titleFa,de:task.titleDe,fa:task.titleFa,correctDe:task.parts.map(x=>x.modelDe).join(" "),explainFa:task.expFa});
   render();
 };
 window.nextSlide=()=>{
@@ -401,7 +427,7 @@ window.prevSlide=()=>{if(view.idx>0)goSlide(view.idx-1);};
 function renderSlide(){
   const m=MODULES[view.mi],slides=buildSlides(m),sl=slides[view.idx];
   const pct=Math.round((view.idx+1)/slides.length*100);
-  let h=`<div class="meta"><span>${esc(t(m.titleFa,m.titleDe))}</span><span>${view.idx+1}/${slides.length}</span></div>
+  let h=`<div class="meta"><span>${esc(t(m.titleFa,m.titleDe))}</span><span>${view.idx+1}/${slides.length}</span></div>${window.fbAllHtml?fbAllHtml("modules"):""}
   <div class="bar"><i style="width:${pct}%"></i></div>`;
   let canNext=true;
   if(sl.type==="welcome"||sl.type==="intro"||sl.type==="conclusion"||sl.type==="thanks"){

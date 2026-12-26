@@ -580,7 +580,8 @@ function checkWriting(){
  if(gstate.writing[l.id]==null||score>gstate.writing[l.id]){gstate.writing[l.id]=score;gsave();}
  G.writeScore=score; gstate.skills.recht=Math.min(100,Math.max(gstate.skills.recht||10,Math.round(score/20*100))); gsave();
  const chip=(k,ok)=>`<span class="wchip ${ok?"ok":"miss"}">${ok?"✓":"✗"} ${gesc(k[0].split("|")[0])} · ${gesc(k[1])}</span>`;
- document.getElementById("writeResult").innerHTML=`
+ if(window.fbAllScore)fbAllScore("umgang",score/20*100,l.analysisFa,{game:"نوشتن Umgang · "+l.titleFa,de:l.examDe,fa:l.examFa,correctDe:l.examDe,explainFa:l.analysisFa});
+ document.getElementById("writeResult").innerHTML=`${window.fbAllHtml?fbAllHtml("umgang"):""}
  <div class="gscore">نمره نوشتن: ${score}/20</div>
  <p class="gsub" style="text-align:center">${score>=16?"عالی؛ در سطح امتحان فاخ‌کرفت.":score>=10?"خوب است؛ مفهوم‌های جاافتاده را با جمله خودت اضافه کن.":"دوباره با مدل مقایسه کن و مفهوم‌ها را با جمله خودت بنویس."}<br>جمله‌ها: ${sentences} · مفهوم درست با جمله خودت: ${found.length}/${w.keys.length}</p>
  <div class="wbox"><b>مفهوم‌های امتحانی (مترادف و بازنویسی هم قبول است)</b><div class="wchips">${found.map(k=>chip(k,true)).join("")}${missing.map(k=>chip(k,false)).join("")}</div></div>
@@ -708,7 +709,7 @@ function openGame(){
 }
 function closeGame(){const o=document.getElementById("gameOverlay");if(o)o.remove();document.body.style.overflow="";}
 function gameHead(title){
- return `<div class="game-head"><h2>${gesc(title)}</h2><button class="game-close" onclick="closeGame()">✕ بستن</button></div>`;
+ return `<div class="game-head"><h2>${gesc(title)}</h2><button class="game-close" onclick="closeGame()">✕ بستن</button></div>`+(window.fbAllHtml?fbAllHtml():"");
 }
 function renderGameHome(){
  const done=Object.keys(gstate.best).length;
@@ -780,6 +781,7 @@ function choose(i){
  if(c.delta<0)gstate.skills.deesk=Math.min(100,(gstate.skills.deesk||10)+(c.delta<=-15?4:2));
  if(/§|StGB|StPO|BGB|SGB|Hausrecht|Notwehr|Festnahme|Datenschutz|DGUV|TOP/.test(c.de)&&c.delta<0)gstate.skills.recht=Math.min(100,(gstate.skills.recht||10)+4);
  gsave();
+ if(window.fbAll)fbAll("umgang",c.delta<0,(c.fa||""),{game:"Umgang · "+l.titleFa,de:l.rounds[G.round].npcDe,fa:l.rounds[G.round].npcFa,correctDe:c.de,correctFa:c.fa||"",explainFa:c.fa||""},c.delta<=-15);
  renderRound(c);
 }
 function nextRound(){
@@ -893,7 +895,10 @@ function renderCard(){
 }
 function flipCard(){cardFlip=!cardFlip;renderCard();}
 function moveCard(d){cardIdx=(cardIdx+d+GCARDS.length)%GCARDS.length;cardFlip=false;renderCard();}
-function markCard(ok){gstate.cards[cardIdx]=ok;gsave();moveCard(1);}
+function markCard(ok){gstate.cards[cardIdx]=ok;gsave();
+ const cd=(typeof CARDS!=="undefined"&&CARDS[cardIdx])||{};
+ if(window.fbAll)fbAll("umgang",!!ok,cd.fa||"",{game:"فلش‌کارت Umgang",de:cd.de||cd.term||("Karte "+(cardIdx+1)),fa:cd.fa||"",correctDe:cd.de||"",explainFa:cd.fa||""});
+ moveCard(1);}
 
 window.openGame=openGame;window.closeGame=closeGame;window.startLevel=startLevel;
 window.choose=choose;window.nextRound=nextRound;window.renderGameHome=renderGameHome;window.speakGame=speakGame;window.checkWriting=checkWriting;window.consultTeam=consultTeam;window.openCards=openCards;window.flipCard=flipCard;window.moveCard=moveCard;window.markCard=markCard;window.legalChoice=legalChoice;

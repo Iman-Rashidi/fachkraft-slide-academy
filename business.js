@@ -219,7 +219,8 @@ document.getElementById("bizCalcOut").innerHTML=bizCalcTable(c,bizCompute(c));}
 function bizCheckGuess(){const c=bizCalcVals(bizIdx),r=bizCompute(c),
 h=parseFloat(document.getElementById("bizGuessH").value),b=parseFloat(document.getElementById("bizGuessB").value);
 const okH=Math.abs(h-r.ph)<0.5,okB=Math.abs(b-r.brutto)<=Math.max(5,r.brutto*.01);
-document.getElementById("bizGuessOut").innerHTML=
+if(window.fbAll)fbAll("business",okH&&okB,"حساب Personalstunden و Brutto را بررسی کن.",{game:"Business محاسبه",de:"Personalstunden und Brutto berechnen",fa:"محاسبه ساعت نیرو و مبلغ ناخالص",correctDe:r.ph+" Stunden, Brutto "+eur(r.brutto)});
+document.getElementById("bizGuessOut").innerHTML=(window.fbAllHtml?fbAllHtml("business"):"")+
 `${okH?"✅":"❌"} Personalstunden: ${c.staff} × ${c.hours} × ${c.days} = <b>${r.ph}</b> &nbsp; ${okB?"✅":"❌"} Brutto: <b>${eur(r.brutto)}</b> (Netto ${eur(r.netto)} + 19 % MwSt. ${eur(r.mwst)})`;}
 function bizDoc(type){bizSaveText();const s=BIZ[bizIdx],c=bizCalcVals(bizIdx),r=bizCompute(c);
 const isR=type==="rechnung",nr=(isR?"RE":"AN")+"-2026-"+(1000+bizIdx*7+ (isR?3:1));
@@ -252,8 +253,9 @@ const rows=[
 ["Empfehlung & Verkauf",grp(["empfehle","weil","verhältnismäßig","qualität","rechtssicherheit","dokumentation","alternative","nutzen"],15,3),15]];
 let score=Math.min(100,rows.reduce((a,r)=>a+r[1],0));
 biz.attempts++;biz.best[s.id]=Math.max(biz.best[s.id]||0,score);bsave();
+ if(window.fbAllScore)fbAllScore("business",score,"مفهوم امنیتی Business ارزیابی شد.",{game:"Business Konzept",de:s.title,correctDe:s.model,explainFa:(typeof BIZ_FA!=="undefined"&&BIZ_FA[s.id])?BIZ_FA[s.id].model:""});
 const medal=score>=85?"🥇 Gold – Konzept selbstständig erstellt und verteidigt":score>=70?"🥈 Silber":"🥉 Bronze – weiter üben";
-document.getElementById("gameWrap").innerHTML=bizHead()+
+document.getElementById("gameWrap").innerHTML=bizHead()+(window.fbAllHtml?fbAllHtml("business"):"")+
 `<div class="academy-card"><b dir="ltr">${s.title}: ${score}/100</b><p>${medal} · بهترین نمره ${biz.best[s.id]}/100 · تلاش ${biz.attempts}</p>
 ${rows.map(r=>`<div class="skillrow"><span dir="ltr">${r[0]}</span><div class="skillbar"><div style="width:${r[1]/r[2]*100}%;background:#ffd54a"></div></div><b>${r[1]}/${r[2]}</b></div>`).join("")}
 <p>پوشش خطر با اقدامات انتخابی: ${covered.size}/${s.risks.length}</p>
@@ -383,7 +385,8 @@ const rows=masterScore(t,[["Fachlich / فنی",["risiko","maßnahme","top","tech
 ["Kundennutzen / فایده",["nutzen","dokumentation","schutz","reaktion","vertrauen","qualität"],20,3],
 ["Kommunikation / ارتباط",["verstehe","gerne","erkläre","gemeinsam","empfehle","weil"],10,2]]);
 const score=Math.min(100,rows.reduce((a,r)=>a+r[1],0));biz.masterNeg[i]=Math.max(biz.masterNeg[i]||0,score);bsave();
-document.getElementById("masterEval").innerHTML=`<p><b>${score}/100</b> · ${masterMedal(score)}</p>${masterRows(rows)}
+ if(window.fbAllScore)fbAllScore("business",score,"پاسخ مذاکره با مشتری ارزیابی شد.",{game:"Master Kundengespräch",de:n[0],fa:n[1]});
+document.getElementById("masterEval").innerHTML=(window.fbAllHtml?fbAllHtml("business"):"")+`<p><b>${score}/100</b> · ${masterMedal(score)}</p>${masterRows(rows)}
 <div class="krim-note"><b>⭐ پاسخ مدل:</b><p dir="ltr">${n[2]}</p>${faUnder(n[3])}</div><p>معنی و جمله‌بندی خودت نمره می‌گیرد؛ کپی عین مدل لازم نیست.</p>`;}
 function masterCases(){clearInterval(masterExamTimer);document.getElementById("gameWrap").innerHTML=masterHead()+
 `<div class="academy-card"><b>🗂 ۲۰ پرونده پیش‌رونده Master Konzept</b><p>هر پرونده: briefing مشتری، جمع‌آوری اطلاعات، خطر، هدف، TOP، توجیه، حساب، Angebot، مذاکره و پاسخ کتبی. همه باز و بدون قفل.</p></div>
@@ -421,10 +424,11 @@ const model=`Nach der Informationssammlung analysiere ich das Risiko ${c[6]} nac
 return{score,rows,model};}
 function masterCaseEval(i){const t=document.getElementById("masterText").value,r=masterEvalHTML(t,MASTER_CASES[i]);
 biz.masterCases[i]=Math.max(biz.masterCases[i]||0,r.score);biz.masterBest=Math.max(biz.masterBest,r.score);bsave();
-document.getElementById("masterEval").innerHTML=`<p><b>${r.score}/100</b> · ${masterMedal(r.score)}</p>${masterRows(r.rows)}
+ if(window.fbAllScore)fbAllScore("business",r.score,"پرونده Master Konzept ارزیابی شد.",{game:"Master Konzept Fall",de:MASTER_CASES[i].title||"Konzeptfall",correctDe:r.model});
+document.getElementById("masterEval").innerHTML=(window.fbAllHtml?fbAllHtml("business"):"")+`<p><b>${r.score}/100</b> · ${masterMedal(r.score)}</p>${masterRows(r.rows)}
 <div class="krim-note"><b>⭐ مدل کوتاه امتحانی:</b><p dir="ltr">${r.model}</p>${faUnder("بعد از جمع‌آوری اطلاعات، خطر را با احتمال و شدت تحلیل می‌کنم، هدف حفاظت را می‌نویسم، ترکیب TOP را با دلیل و فایده پیشنهاد می‌دهم، هزینه را قدم‌به‌قدم حساب می‌کنم و در پایان توصیه متناسب و اقتصادی می‌دهم.")}</div>
 <p>نمره فنی و زبانی جدا نشان داده شد؛ معنی و جمله‌بندی خودت قبول است.</p>`;}
-function masterExam(i){masterCaseIdx=(typeof i==="number"?i:1);const c=MASTER_CASES[masterCaseIdx];masterExamLeft=5400;clearInterval(masterExamTimer);
+function masterExam(i){if(window.fbExamLock)fbExamLock(true);masterCaseIdx=(typeof i==="number"?i:1);const c=MASTER_CASES[masterCaseIdx];masterExamLeft=5400;clearInterval(masterExamTimer);
 document.getElementById("gameWrap").innerHTML=masterHead()+
 `<div class="academy-card"><b>⏱ IHK Konzept-Prüfung · 90 Minuten</b><p id="masterTimer" dir="ltr">90:00</p>
 <p dir="ltr"><b>Fall: ${c[0]}</b> — ${c[4]}</p>${faUnder(c[5])}
@@ -443,7 +447,8 @@ masterExamTimer=setInterval(tick,1000);document.getElementById("gameOverlay").sc
 function masterExamSubmit(){clearInterval(masterExamTimer);const ta=document.getElementById("masterText");if(!ta)return;
 const r=masterEvalHTML(ta.value,MASTER_CASES[masterCaseIdx]);biz.masterBest=Math.max(biz.masterBest,r.score);
 biz.masterCases[masterCaseIdx]=Math.max(biz.masterCases[masterCaseIdx]||0,r.score);bsave();
-document.getElementById("masterEval").innerHTML=`<p><b>Ergebnis: ${r.score}/100</b> · ${masterMedal(r.score)}</p>${masterRows(r.rows)}
+ if(window.fbAllScore)fbAllScore("business",r.score,"آزمون Konzept تحویل داده شد؛ حالا نتیجه و تشویق.",{game:"Master Konzept Prüfung",de:"Konzeptprüfung",correctDe:r.model},"آزمون Konzept تمام شد!");
+document.getElementById("masterEval").innerHTML=(window.fbAllHtml?fbAllHtml("business"):"")+`<p><b>Ergebnis: ${r.score}/100</b> · ${masterMedal(r.score)}</p>${masterRows(r.rows)}
 <div class="krim-note"><b>⭐ مدل کامل Konzept:</b><p dir="ltr">${r.model}</p>${faUnder("مدل کامل: اطلاعات، تحلیل خطر، هدف، اقدام‌های TOP با دلیل و فایده، حساب هزینه و توصیه نهایی متناسب و اقتصادی.")}</div>
 <button class="gbtn" onclick="masterCases()">پرونده بعدی</button> <button class="gghost" onclick="masterHome()">Master</button>`;}
 window.masterHome=masterHome;window.masterJustify=masterJustify;window.masterCalc=masterCalc;window.masterCalcOut=masterCalcOut;
@@ -638,7 +643,8 @@ el.innerHTML=`<table class="biz-table"><tr><th>Schritt / مرحله</th><th>Form
 <tr><td dir="ltr">Rückrechnung / برگشت</td><td dir="ltr">${eur(brutto)} ÷ ${f.toLocaleString("de-DE",{minimumFractionDigits:2})}</td><td dir="ltr">${eur(f?brutto/f:0)} Netto</td></tr></table>
 <p dir="ltr"><b>Ansage:</b> „Der Nettobetrag beträgt ${eur(netto)}. Zuzüglich ${rate.toLocaleString("de-DE")} % Umsatzsteuer in Höhe von ${eur(ust)} ergibt sich ein Bruttobetrag von ${eur(brutto)}.“</p>${faUnder("اعلام قیمت: خالص، بعد مالیات، بعد ناخالص را با عدد دقیق بگو.")}`;}
 function vatCheck(i){const x=VAT_EX[i],v=vatNum("vatEx"+i),ok=Math.abs(v-x.a)<=0.02;
+ if(window.fbAll)fbAll("business",ok,x.whyFa,{game:"Netto/Brutto",de:x.q||x.why,fa:x.whyFa,correctDe:eur(x.a)+" "+x.unit,explainFa:x.whyFa});
 if(ok){biz.vatDone[i]=true;biz.vatBest=Math.max(biz.vatBest,Object.keys(biz.vatDone).length);bsave();}
-document.getElementById("vatExOut"+i).innerHTML=`${ok?"✅ درست":"❌ هنوز درست نیست"} · <b dir="ltr">${eur(x.a)} ${x.unit}</b><br><span dir="ltr">${x.why}</span>${faUnder(x.whyFa)}`;}
+document.getElementById("vatExOut"+i).innerHTML=(window.fbAllHtml?fbAllHtml("business"):"")+`${ok?"✅ درست":"❌ هنوز درست نیست"} · <b dir="ltr">${eur(x.a)} ${x.unit}</b><br><span dir="ltr">${x.why}</span>${faUnder(x.whyFa)}`;}
 window.vatHome=vatHome;window.vatOut=vatOut;window.vatFromNetto=vatFromNetto;window.vatFromBrutto=vatFromBrutto;window.vatCheck=vatCheck;
 

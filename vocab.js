@@ -113,6 +113,8 @@ function renderVocabCard(){
 }
 function vocabFlip(){cardFlip=!cardFlip;renderVocabCard();}
 function vocabGrade(id,grade){
+ const _x=byId(id);
+ if(window.fbAll)fbAll("vocab",grade>0,_x.fa,{game:"فلش‌کارت واژگان",de:_x.term,fa:_x.fa,correctDe:_x.sentenceDe,correctFa:_x.sentenceFa,explainFa:_x.defFa},grade===3);
  const s=vs.srs[id]||{box:0,seen:0,ok:0};s.seen=(s.seen||0)+1;
  if(grade===0){s.box=0;s.due=Date.now()+10*60000;}
  else if(grade===1){s.box=Math.max(1,s.box||0);s.due=Date.now()+DAY;}
@@ -154,10 +156,11 @@ function vocabScore(text,x){
 }
 function vocabSubmit(id){
  const x=byId(id),text=document.getElementById("wkText").value,r=vocabScore(text,x);
+ if(window.fbAllScore)fbAllScore("vocab",r.total,x.defFa,{game:"نوشتن واژگان",de:x.term,fa:x.fa,correctDe:x.sentenceDe,correctFa:x.sentenceFa,explainFa:x.defFa});
  vs.best[id]=Math.max(vs.best[id]||0,r.total);
  if(r.total>=70){const s=vs.srs[id]||{box:0};s.box=Math.min(5,Math.max(s.box||0,2));s.due=Date.now()+INTERVALS[s.box]*DAY;vs.srs[id]=s;}
  save();
- document.getElementById("wkResult").innerHTML=`<div class="mf-result">
+ document.getElementById("wkResult").innerHTML=(window.fbAllHtml?fbAllHtml("vocab"):"")+`<div class="mf-result">
  <b>نمره معنایی: ${r.total} / 100</b><p>${r.words} کلمه · اصطلاح: ${r.termScore>=.45?"✅ آمده":"❌ نیامده یا مترادفش روشن نیست"} · معنی تعریف و جمله مدل: ${Math.round(r.meaning)}/65</p>
  ${r.missed.length?`<p class="mf-miss">مفهوم‌های کم‌رنگ: <b dir="ltr">${esc(r.missed.join(", "))}</b></p>`:"<p>✅ مفهوم‌های اصلی جمله را گفتی.</p>"}
  <h4>تعریف ساده</h4>${de(x.defDe,x.defFa)}

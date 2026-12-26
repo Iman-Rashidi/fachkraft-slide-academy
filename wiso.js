@@ -264,11 +264,14 @@ function renderWisoTopic(){const t=WTOPICS[wTopic],p=wProg(t.id);let body="";
  const ta=document.getElementById("wOpenText");if(ta)ta.oninput=()=>{document.getElementById("wWordCount").textContent=(ta.value.trim()?ta.value.trim().split(/\s+/).length:0)+" Wörter";};
  document.getElementById("gameOverlay").scrollTop=0;}
 function wCheckOptions(t){const others=WTOPICS.filter(x=>x.id!==t.id).slice(wTopic%7,wTopic%7+3).map(x=>x.vocab[0][1]);const opts=[t.vocab[0][1],...others];return opts.sort((a,b)=>(a.length+b.length)%3-1);}
-function wCheck(i){const t=WTOPICS[wTopic],opts=wCheckOptions(t);wCheckSel=i;renderWisoTopic();const fb=document.getElementById("wCheckFb");if(fb)fb.innerHTML=opts[i]===t.vocab[0][1]?`<p class="wiso-good">✅ درست: <b dir="ltr">${esc(t.vocab[0][0])}</b> یعنی ${esc(t.vocab[0][1])}.</p>`:`<p class="wiso-wrong">❌ نه؛ <b dir="ltr">${esc(t.vocab[0][0])}</b> یعنی ${esc(t.vocab[0][1])}. دوباره در جمله مثال ببین.</p>`;}
+function wCheck(i){const t=WTOPICS[wTopic],opts=wCheckOptions(t);wCheckSel=i;
+ if(window.fbAll)fbAll("wiso",opts[i]===t.vocab[0][1],t.vocab[0][0]+" یعنی "+t.vocab[0][1],{game:"WiSo واژگان",de:t.vocab[0][0],fa:t.vocab[0][1],correctDe:t.vocab[0][0],correctFa:t.vocab[0][1]});
+ renderWisoTopic();const fb=document.getElementById("wCheckFb");if(fb)fb.innerHTML=(window.fbAllHtml?fbAllHtml("wiso"):"")+(opts[i]===t.vocab[0][1]?`<p class="wiso-good">✅ درست: <b dir="ltr">${esc(t.vocab[0][0])}</b> یعنی ${esc(t.vocab[0][1])}.</p>`:`<p class="wiso-wrong">❌ نه؛ <b dir="ltr">${esc(t.vocab[0][0])}</b> یعنی ${esc(t.vocab[0][1])}. دوباره در جمله مثال ببین.</p>`);}
 function wToggleClosed(i){wClosedSel.has(i)?wClosedSel.delete(i):wClosedSel.add(i);renderWisoTopic();}
 function wSubmitClosed(){const t=WTOPICS[wTopic],c=t.closed,sel=[...wClosedSel].sort(),ok=JSON.stringify(sel)===JSON.stringify([...c[3]].sort());
+ if(window.fbAll)fbAll("wiso",ok,c[5],{game:"WiSo سؤال بسته",de:c[0]||t.titleDe||"WiSo-Frage",fa:c[5],correctDe:c[4],explainFa:c[5]});
  const p=wstate.topics[t.id]=wProg(t.id);p.closedOk=ok;p.closedAttempts=(p.closedAttempts||0)+1;p.last=Date.now();p.due=Date.now()+(ok?7:1)*864e5;wsave();
- const fb=document.getElementById("wClosedFb");fb.innerHTML=`<div class="wiso-feedback"><b>${ok?"✅ درست":"❌ هنوز درست نیست"}</b><p dir="ltr">${esc(c[4])}</p><p>${esc(c[5])}</p>${c[2].map((o,i)=>`<p dir="ltr">${c[3].includes(i)?"✅":"✗"} ${esc(o)}${c[3].includes(i)?" — richtige Antwort":" — passt hier nicht"}${faUnder((wFa(t).o[i]||"")+(c[3].includes(i)?" — پاسخ درست است.":" — اینجا پاسخ درست نیست."))}</p>`).join("")}<p>واژگان مهم:</p>${t.vocab.map(v=>`<p dir="ltr"><b>${esc(v[0])}</b>${faUnder(v[1])}</p>`).join("")}<button class="gbtn" onclick="wGo(6)">حالا پاسخ باز بنویس ▶</button></div>`;}
+ const fb=document.getElementById("wClosedFb");fb.innerHTML=(window.fbAllHtml?fbAllHtml("wiso"):"")+`<div class="wiso-feedback"><b>${ok?"✅ درست":"❌ هنوز درست نیست"}</b><p dir="ltr">${esc(c[4])}</p><p>${esc(c[5])}</p>${c[2].map((o,i)=>`<p dir="ltr">${c[3].includes(i)?"✅":"✗"} ${esc(o)}${c[3].includes(i)?" — richtige Antwort":" — passt hier nicht"}${faUnder((wFa(t).o[i]||"")+(c[3].includes(i)?" — پاسخ درست است.":" — اینجا پاسخ درست نیست."))}</p>`).join("")}<p>واژگان مهم:</p>${t.vocab.map(v=>`<p dir="ltr"><b>${esc(v[0])}</b>${faUnder(v[1])}</p>`).join("")}<button class="gbtn" onclick="wGo(6)">حالا پاسخ باز بنویس ▶</button></div>`;}
 function wHint(){wAssisted=true;const t=WTOPICS[wTopic];document.getElementById("wHintBox").innerHTML=`<p>کمک واژگان:</p>${t.vocab.map(v=>`<p dir="ltr"><b>${esc(v[0])}</b>${faUnder(v[1])}</p>`).join("")}`;}
 function wScoreOpen(t,text){const concepts=t.open[1];const strengths=concepts.map(c=>window.SemanticScore?SemanticScore.anyMatch(text,c):0);
  const conceptRatio=strengths.reduce((a,b)=>a+b,0)/concepts.length;
@@ -283,6 +286,7 @@ function wScoreOpen(t,text){const concepts=t.open[1];const strengths=concepts.ma
 function wSubmitOpen(){const t=WTOPICS[wTopic],text=document.getElementById("wOpenText").value.trim();
  if(text.split(/\s+/).filter(Boolean).length<5){alert("Bitte schreiben Sie zuerst mindestens einen vollständigen Satz auf Deutsch.");return;}
  const r=wScoreOpen(t,text);r.text=text;r.assisted=wAssisted;wLastOpen=r;
+ if(window.fbAllScore)fbAllScore("wiso",r.total,"پاسخ باز WiSo ارزیابی شد."+(r.missed.length?" جاافتاده: "+r.missed.join("، "):""),{game:"WiSo پاسخ باز",de:t.titleDe||"WiSo offene Antwort",correctDe:t.modelDe||""});
  const p=wstate.topics[t.id]=wProg(t.id);p.openScore=Math.max(p.openScore||0,r.total);p.lastOpen=r.total;p.missed=r.missed;p.assisted=wAssisted;p.last=Date.now();p.due=Date.now()+(r.total>=85?14:r.total>=60?7:1)*864e5;wsave();
  wStep=7;renderWisoTopic();}
 function wCorrectionHTML(t,r){return `<div class="academy-card"><b>STEP 7 · CORRECTION · نمره پاسخ باز: ${r.total}/100</b>
@@ -294,7 +298,8 @@ function wCorrectionHTML(t,r){return `<div class="academy-card"><b>STEP 7 · COR
  <button class="gghost" onclick="speakText('${esc(t.open[2])}')">🔊 پاسخ مدل آلمانی</button>
  <div class="biz-nav"><button class="gghost" onclick="wGo(6)">دوباره بنویس</button><button class="gbtn" onclick="wGo(8)">تکرار فاصله‌دار ▶</button></div></div>`;}
 function wRecallCheck(){const t=WTOPICS[wTopic],v=document.getElementById("wRecall").value,ok=window.SemanticScore&&SemanticScore.match(v,t.vocab[0][0].replace(/^(der|die|das)\s+/,""))>.7;
- document.getElementById("wRecallFb").innerHTML=ok?`<p class="wiso-good">✅ درست: <b dir="ltr">${esc(t.vocab[0][0])}</b></p>`:`<p class="wiso-wrong">❌ پاسخ: <b dir="ltr">${esc(t.vocab[0][0])}</b> یعنی ${esc(t.vocab[0][1])}. فردا دوباره تکرار کن.</p>`;}
+ if(window.fbAll)fbAll("wiso",!!ok,t.vocab[0][0]+" یعنی "+t.vocab[0][1],{game:"WiSo یادآوری",de:t.vocab[0][1],fa:t.vocab[0][1],correctDe:t.vocab[0][0],correctFa:t.vocab[0][1]});
+ document.getElementById("wRecallFb").innerHTML=(window.fbAllHtml?fbAllHtml("wiso"):"")+(ok?`<p class="wiso-good">✅ درست: <b dir="ltr">${esc(t.vocab[0][0])}</b></p>`:`<p class="wiso-wrong">❌ پاسخ: <b dir="ltr">${esc(t.vocab[0][0])}</b> یعنی ${esc(t.vocab[0][1])}. فردا دوباره تکرار کن.</p>`);}
 function wShuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function wisoExamSetup(){clearInterval(wExamTimer);document.getElementById("gameWrap").innerHTML=wHead("Prüfungssimulation")+
  `<section class="wiso-hero small"><img src="assets/wiso-law.webp" alt="WiSo Prüfung"><div><span>60 MINUTEN · NUR DEUTSCH</span><h2>آزمون WiSo: بسته + باز</h2><p>در آزمون ترجمه فارسی و راهنما نیست. پاسخ مدل فقط بعد از تحویل دیده می‌شود. ترکیب تمرینی را انتخاب کن؛ نسبت رسمی حدس زده نمی‌شود.</p></div></section>
@@ -305,7 +310,7 @@ function wisoExamSetup(){clearInterval(wExamTimer);document.getElementById("game
  <p>زمان همه حالت‌ها ۶۰ دقیقه است. دانش فنی و نگارش آلمانی جدا نمره می‌گیرند.</p>
  <button class="gghost" onclick="wisoHome()">برگشت به آموزش</button></div>`;
  document.getElementById("gameOverlay").scrollTop=0;}
-function wStartExam(nClosed,nOpen){const closed=wShuffle(WTOPICS).slice(0,nClosed).map(t=>({type:"closed",topic:t}));
+function wStartExam(nClosed,nOpen){if(window.fbExamLock)fbExamLock(true);const closed=wShuffle(WTOPICS).slice(0,nClosed).map(t=>({type:"closed",topic:t}));
  const open=wShuffle(WTOPICS).slice(0,nOpen).map(t=>({type:"open",topic:t}));
  wExam={qs:[...closed,...open],i:0,sec:3600,closed:{},open:{},started:Date.now()};
  clearInterval(wExamTimer);wExamTimer=setInterval(()=>{if(!wExam)return clearInterval(wExamTimer);wExam.sec--;const e=document.getElementById("wExamTime");if(e)e.textContent=wFmtTime(wExam.sec);if(wExam.sec<=0)wFinishExam();},1000);
@@ -326,7 +331,7 @@ function renderWExam(){const q=wExam.qs[wExam.i],t=q.topic;let body="";
  document.getElementById("gameOverlay").scrollTop=0;}
 function wExamToggle(i){const sel=new Set(wExam.closed[wExam.i]||[]);sel.has(i)?sel.delete(i):sel.add(i);wExam.closed[wExam.i]=[...sel];renderWExam();}
 function wExamGo(i){wSaveExamText();wExam.i=i;renderWExam();}
-function wExamAbort(){if(confirm("Prüfung wirklich abbrechen?")){clearInterval(wExamTimer);wExam=null;wisoHome();}}
+function wExamAbort(){if(confirm("Prüfung wirklich abbrechen?")){clearInterval(wExamTimer);wExam=null;if(window.fbExamLock)fbExamLock(false);wisoHome();}}
 function wFinishExam(){if(!wExam)return;wSaveExamText();clearInterval(wExamTimer);
  let closedOk=0,closedN=0,openScores=[],details=[];
  wExam.qs.forEach((q,i)=>{const t=q.topic;
@@ -340,7 +345,8 @@ function wFinishExam(){if(!wExam)return;wSaveExamText();clearInterval(wExamTimer
  const writing=openScores.length?Math.round(openScores.reduce((a,r)=>a+(r.terminology+r.structure+r.clarity)/40*100,0)/openScores.length):0;
  const total=Math.round(technical*.75+writing*.25);
  wstate.exams.push({date:new Date().toISOString(),total,technical,writing,closedOk,closedN,openAvg:Math.round(openAvg)});wsave();
- document.getElementById("gameWrap").innerHTML=wHead("Prüfungsergebnis")+
+ if(window.fbAllScore)fbAllScore("wiso",total,"آزمون WiSo تحویل داده شد؛ حالا نتیجه و تشویق.",{game:"WiSo Prüfung",de:"WiSo Prüfungssimulation"},"آزمون WiSo تمام شد!");
+ document.getElementById("gameWrap").innerHTML=wHead("Prüfungsergebnis")+(window.fbAllHtml?fbAllHtml("wiso"):"")+
  `<div class="academy-card"><b>WiSo Prüfung: ${total}/100</b><div class="wiso-score"><span>دانش فنی<b>${technical}/100</b></span><span>نگارش آلمانی<b>${writing}/100</b></span><span>بسته<b>${closedOk}/${closedN}</b></span><span>باز میانگین<b>${Math.round(openAvg)}/100</b></span></div>
  <p>${total>=85?"🥇 Gold: آماده سؤال جدید و توضیح مستدل آلمانی هستی.":total>=60?"🥈 Silver: مستقل پاسخ می‌دهی؛ موضوع‌های ضعیف را تکرار کن.":"🥉 Bronze: اول آموزش و تکرار فاصله‌دار، بعد آزمون دوباره."}</p>
  <div class="biz-nav"><button class="gbtn" onclick="wisoHome()">موضوع‌های ضعیف و تکرار</button><button class="gghost" onclick="wisoExamSetup()">آزمون جدید</button></div></div>`+

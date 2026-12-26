@@ -140,14 +140,34 @@ function crowdOh(){
 }
 /* German voice praise via device TTS; shared mute/volume respected.
    No recording: the phone voice says e.g. "Krass! Super!" or "Oh!". */
+function ding(){
+ const c=unlock();if(!c||prefs.muted)return;const t0=c.currentTime+.02;
+ [1318.5,1975.5].forEach((fq,i)=>{const o=c.createOscillator(),g=c.createGain();
+  o.type="sine";o.frequency.value=fq;
+  g.gain.setValueAtTime(.12/(i+1),t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.55);
+  o.connect(g);g.connect(master);o.start(t0);o.stop(t0+.6);});
+}
+/* Adaptive music ducking: Iranian music drops to 20% under German TTS/question. */
+let duckTimer=null;
+function duckMusic(on){
+ const c=ensure();if(!c||!musicGain)return;
+ const target=on?.032:.16; /* 20% of .16 */
+ try{musicGain.gain.cancelScheduledValues(c.currentTime);
+  musicGain.gain.linearRampToValueAtTime(target,c.currentTime+.25);}catch(e){musicGain.gain.value=target;}
+ clearTimeout(duckTimer);
+ if(on)duckTimer=setTimeout(()=>duckMusic(false),4000);
+}
 function speakPraise(text){
  if(prefs.muted||!("speechSynthesis" in window))return;
+ duckMusic(true);
  try{
   const u=new SpeechSynthesisUtterance(text);
   u.lang="de-DE";u.rate=.95;u.pitch=1.15;u.volume=Math.max(0,Math.min(1,prefs.volume));
   const v=speechSynthesis.getVoices().find(x=>(x.lang||"").toLowerCase().startsWith("de"));
   if(v)u.voice=v;
+  u.onend=()=>duckMusic(false);u.onerror=()=>duckMusic(false);
   speechSynthesis.speak(u);
+  setTimeout(()=>duckMusic(false),2200);
  }catch(e){}
 }
 /* Rotating German praise voice: each star/crown says the next phrase. */
@@ -193,7 +213,7 @@ function gfColAdd(scope,ok,item){
 let gfColTab="wrong",gfPractice=null;
 function gfColHtml(){
  const list=gfCol[gfColTab];
- const itemHtml=e=>`<div class="gf-col-item">
+ const itemHtml=e=>`<div class="gf-col-item ${gfColTab==="wrong"?"gf-akte":""}">${e.erledigt?'<span class="gf-stamp">ERLEDIGT ✓</span>':""}
   <small>${gfEsc(e.game)}${e.term?" · "+gfEsc(e.term):""}</small>
   <p dir="ltr"><b>${gfEsc(e.de)}</b></p>${e.fa?`<p>${gfEsc(e.fa)}</p>`:""}
   ${e.correctDe?`<p>✅ جواب درست: <span dir="ltr">${gfEsc(e.correctDe)}</span></p>`:""}
@@ -202,12 +222,12 @@ function gfColHtml(){
  let body;
  if(gfPractice){
   const e=gfCol.wrong[gfPractice.i];
-  body=e?`<div class="gf-col-item"><small>🎯 تمرین غلط ${gfPractice.i+1} از ${gfCol.wrong.length} · ${gfEsc(e.game)}</small>
+  body=e?`<div class="gf-col-item"><small>🎯 تمرین غلط ${gfPractice.i+1} از ${gfCol.wrong.length} · ${gfEsc(e.game)} · تسلط ${e.reviews||0}/۳ مرور درست جدا</small>
    <p dir="ltr"><b>${gfEsc(e.de)}</b></p>${e.fa?`<p>${gfEsc(e.fa)}</p>`:""}
    ${gfPractice.show?`${e.correctDe?`<p>✅ <span dir="ltr">${gfEsc(e.correctDe)}</span></p>`:""}
     ${e.correctFa?`<p>${gfEsc(e.correctFa)}</p>`:""}${e.explainFa?`<p>📖 ${gfEsc(e.explainFa)}</p>`:""}
     <div class="gf-col-actions">
-     <button onclick="GameFeedback.practiceMark(true)">✅ یاد گرفتم</button>
+     <button onclick="GameFeedback.practiceMark(true)">✅ این بار درست یاد گرفتم (${e.reviews||0}/۳)</button>
      <button onclick="GameFeedback.practiceMark(false)">➡ هنوز نه، بعدی</button></div>`
    :`<div class="gf-col-actions"><button onclick="GameFeedback.practiceShow()">👀 جواب را نشان بده</button></div>`}
    </div>`
@@ -218,11 +238,11 @@ function gfColHtml(){
  }
  return `<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="مجموعه درست‌ها و غلط‌ها">
  <div class="gf-col" dir="rtl">
-  <div class="gf-col-top"><b>🗂 مجموعه‌های من</b>
+  <div class="gf-col-top"><b>${gfColTab==="wrong"?"📁 Offene Akten · پرونده‌های باز":"🗂 مجموعه‌های من"}</b>
    <button class="gf-col-x" onclick="GameFeedback.closeCollections()" aria-label="بستن">✕</button></div>
   <div class="gf-col-tabs">
    <button class="${gfColTab==="correct"?"on":""}" onclick="GameFeedback.openCollections('correct')">✅ درست‌ها (${gfCol.correct.length})</button>
-   <button class="${gfColTab==="wrong"?"on":""}" onclick="GameFeedback.openCollections('wrong')">❌ غلط‌ها (${gfCol.wrong.length})</button>
+   <button class="${gfColTab==="wrong"?"on":""}" onclick="GameFeedback.openCollections('wrong')">📁 Offene Akten · غلط‌ها (${gfCol.wrong.length})</button>
   </div>
   ${gfColTab==="wrong"&&gfCol.wrong.length&&!gfPractice?`<button class="gf-col-practice" onclick="GameFeedback.practiceWrong()">🎯 تمرین غلط‌ها (${gfCol.wrong.length})</button>`:""}
   <div class="gf-col-list">${body}</div>
@@ -250,7 +270,25 @@ function gfPracticeShow(){if(gfPractice)gfPractice.show=true;gfColRender();}
 function gfPracticeMark(learned){
  if(!gfPractice)return;
  if(learned){const e=gfCol.wrong[gfPractice.i];
-  if(e){gfCol.wrong.splice(gfPractice.i,1);gfCol.correct.unshift(e);gfColSave();}
+  if(e&&!e.erledigt){
+   /* Mastery needs 3 correct reviews on separate days before ERLEDIGT. */
+   let today;try{today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin"}).format(new Date());}
+   catch(err){today=new Date().toISOString().slice(0,10);}
+   if(e.lastReviewDay!==today){e.reviews=(e.reviews||0)+1;e.lastReviewDay=today;}
+   gfColSave();
+   if(e.reviews>=3){e.erledigt=true;gfColSave();gfColRender();
+    setTimeout(()=>{const j=gfCol.wrong.indexOf(e);
+     if(j>=0){gfCol.wrong.splice(j,1);delete e.erledigt;delete e.reviews;delete e.lastReviewDay;
+      gfCol.correct.unshift(e);gfColSave();}
+     if(gfPractice&&gfPractice.i>=gfCol.wrong.length)gfPractice=null;
+     const el=document.getElementById("gfCollections");
+     if(el&&el.innerHTML)gfColRender();},900);
+   }else{
+    gfPractice.i++;gfPractice.show=false;
+    if(gfPractice.i>=gfCol.wrong.length)gfPractice=null;
+    gfColRender();
+   }
+   return;}
  }else gfPractice.i++;
  gfPractice.show=false;
  if(gfPractice.i>=gfCol.wrong.length)gfPractice=null;
@@ -280,7 +318,8 @@ function gfBanner(scope){
  const icon=a.reward==="crown"?"👑":a.reward==="star"?"⭐":"−";
  const rewardFa=a.reward==="crown"?"+۱ تاج 👑 · "+(a.praise||"Super!")
   :a.reward==="star"?"+۱ ستاره ⭐ · "+(a.praise||"Super!"):"−۱ منفی · Oh! جریمه نیست";
- return `<div class="gf-banner ${a.ok?"ok":"bad"}" role="status" dir="rtl">
+ const scopeColor={legal:"#14264c",modules:"#0d7a38",wiso:"#b7791f",business:"#5b2a86",muster:"#5b2a86",dozenten:"#0d7a38",vocab:"#b7791f",technik:"#5b2a86",academy:"#14264c",umgang:"#0d7a38"}[scope]||"#c9a227";
+ return `<div class="gf-banner ${a.ok?"ok":"bad"}" role="status" dir="rtl" style="border-top:8px solid ${scopeColor}">
  <span class="gf-reward" aria-hidden="true">${icon}</span>
  <span dir="ltr">${a.ok?"RICHTIG ✅":"FALSCH ❌"}</span><b>${a.ok?"درست!":"غلط؛ اشکالی ندارد"}</b>
  ${a.label?`<p><b>${gfEsc(a.label)}</b></p>`:""}
@@ -303,7 +342,7 @@ window.GameFeedback={record:gfRecord,banner:gfBanner,score:gfScore,clear:gfClear
  clearCollections:gfClearCollections,practiceWrong:gfPracticeWrong,
  practiceShow:gfPracticeShow,practiceMark:gfPracticeMark,
  collections:()=>JSON.parse(JSON.stringify(gfCol))};
-window.ArcadeAudio={unlock,diceRattle,shuffle,startMusic,stopMusic,winJingle,applauseCheer,crowdOh,speakPraise,praise,PRAISES,
+window.ArcadeAudio={unlock,diceRattle,shuffle,startMusic,stopMusic,winJingle,applauseCheer,crowdOh,speakPraise,praise,PRAISES,ding,duckMusic,
  setMuted,setMusic,setVolume,
  get muted(){return prefs.muted;},get music(){return prefs.music;},
  get volume(){return prefs.volume;}};

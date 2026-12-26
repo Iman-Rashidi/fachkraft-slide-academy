@@ -142,8 +142,9 @@ function legalClosedOptions(x){
  const pos=(x.id.length+x.term.length)%4;const out=[...wrong];out.splice(pos,0,right);return out;
 }
 function legalAnswerClosed(id,choice){const x=LLESSONS.find(v=>v.id===id),opts=legalClosedOptions(x),ok=opts[choice].text===x.simple;
+ if(window.fbAll)fbAll("legal",ok,x.simpleFa,{game:"Legal Academy",de:x.term+" "+x.para,fa:x.fa,correctDe:x.simple,correctFa:x.simpleFa,explainFa:x.simpleFa});
  document.querySelectorAll(".legal-opt").forEach((b,i)=>{b.disabled=true;b.classList.toggle("legal-right",opts[i].text===x.simple);b.classList.toggle("legal-wrong",i===choice&&!ok);});
- document.getElementById("legalClosedFb").innerHTML=`<div class="legal-feedback ${ok?"ok":"bad"}"><b>${ok?"✅ درست":"❌ غلط"}</b><p dir="ltr">${lEsc(x.simple)}</p>${lFa(x.simpleFa)}<p>گزینه‌های دیگر غلط‌اند: سوءظن اثبات نیست، نگهبان پلیس نیست و شماره پاراگراف بدون شرایط کافی نیست.</p></div>`;
+ document.getElementById("legalClosedFb").innerHTML=(window.fbAllHtml?fbAllHtml("legal"):"")+`<div class="legal-feedback ${ok?"ok":"bad"}"><b>${ok?"✅ درست":"❌ غلط"}</b><p dir="ltr">${lEsc(x.simple)}</p>${lFa(x.simpleFa)}<p>گزینه‌های دیگر غلط‌اند: سوءظن اثبات نیست، نگهبان پلیس نیست و شماره پاراگراف بدون شرایط کافی نیست.</p></div>`;
  const s=lstate.lessons[id]||{};s.closedOk=ok;s.attempts=(s.attempts||0)+1;if(!ok)lstate.errors.push({date:new Date().toISOString(),lesson:id,type:"closed"});lstate.lessons[id]=s;lsave();
 }
 function legalScore(text,concepts){
@@ -159,10 +160,11 @@ function legalScore(text,concepts){
  return{total:Math.min(100,technical+terminology+structure+clarity),technical,terminology,structure,clarity,missed,hit,words};
 }
 function legalSubmitOpen(id){const x=LLESSONS.find(v=>v.id===id),text=document.getElementById("legalOpen").value,r=legalScore(text,x.concepts);
+ if(window.fbAllScore)fbAllScore("legal",r.total,"پاسخ حقوقی باز ارزیابی شد."+(r.missed.length?" جاافتاده: "+r.missed.join("، "):""),{game:"Legal پاسخ باز",de:x.term+" "+x.para,fa:x.fa,correctDe:x.model||x.simple,explainFa:x.simpleFa});
  const s=lstate.lessons[id]||{};s.best=Math.max(s.best||0,r.total);s.last=r.total;s.attempts=(s.attempts||0)+1;s.due=Date.now()+(r.total>=85?7:r.total>=60?3:1)*864e5;
  if(r.missed.length)lstate.errors.push({date:new Date().toISOString(),lesson:id,type:"open",missed:r.missed});
  lstate.lessons[id]=s;lsave();
- document.getElementById("legalOpenFb").innerHTML=`<div class="legal-feedback ${r.total>=60?"ok":"bad"}"><b>نمره ${r.total}/100 · ${r.total>=85?"🥇 Gold":r.total>=60?"🥈 Silver":"🥉 Bronze / تکرار"}</b>
+ document.getElementById("legalOpenFb").innerHTML=(window.fbAllHtml?fbAllHtml("legal"):"")+`<div class="legal-feedback ${r.total>=60?"ok":"bad"}"><b>نمره ${r.total}/100 · ${r.total>=85?"🥇 Gold":r.total>=60?"🥈 Silver":"🥉 Bronze / تکرار"}</b>
  <p>دانش حقوقی ${r.technical}/60 · اصطلاحات ${r.terminology}/15 · ساختار جمله ${r.structure}/15 · وضوح ${r.clarity}/10</p>
  ${r.hit.length?`<p>مفهوم‌های درست: <span dir="ltr">${r.hit.map(lEsc).join(" · ")}</span></p>`:""}
  ${r.missed.length?`<p>جا افتاده: <span dir="ltr">${r.missed.map(lEsc).join(" · ")}</span></p>${lFa("این مفهوم‌ها را با جمله خودت اضافه کن؛ مترادف و جمله‌بندی متفاوت قبول است.")}`:""}
@@ -192,16 +194,18 @@ function legalScenario(i){lScenIdx=i;const s=LSCEN[i];
  document.getElementById("gameOverlay").scrollTop=0;}
 function lSpeakScen(i){lSpeak(LSCEN[i][0]+". "+LSCEN[i][3]);}
 function legalScenClosed(i,choice){const s=LSCEN[i],ok=s[6][choice]===s[5];
+ if(window.fbAll)fbAll("legal",ok,"قانون درست را با شرایط و واقعیت پرونده توضیح بده، نه فقط شماره.",{game:"Legal سناریو",de:s[0]||s[5],correctDe:s[5]});
  document.querySelectorAll(".legal-opt").forEach((b,j)=>{b.disabled=true;b.classList.toggle("legal-right",s[6][j]===s[5]);b.classList.toggle("legal-wrong",j===choice&&!ok);});
- document.getElementById("legalScenFb").innerHTML=`<div class="legal-feedback ${ok?"ok":"bad"}"><b>${ok?"✅ درست":"❌ غلط"}</b><p dir="ltr">${lEsc(s[5])}</p>${lFa("قانون درست را با شرایط و واقعیت پرونده توضیح بده، نه فقط شماره.")}</div>`;
+ document.getElementById("legalScenFb").innerHTML=(window.fbAllHtml?fbAllHtml("legal"):"")+`<div class="legal-feedback ${ok?"ok":"bad"}"><b>${ok?"✅ درست":"❌ غلط"}</b><p dir="ltr">${lEsc(s[5])}</p>${lFa("قانون درست را با شرایط و واقعیت پرونده توضیح بده، نه فقط شماره.")}</div>`;
  const st=lstate.scenarios[i]||{};st.closedOk=ok;lstate.scenarios[i]=st;lsave();}
 function legalScenSubmit(i){const s=LSCEN[i],text=document.getElementById("legalScenText").value,r=legalScore(text,s[7]);
+ if(window.fbAllScore)fbAllScore("legal",r.total,"پاسخ سناریوی حقوقی ارزیابی شد.",{game:"Legal سناریو پاسخ باز",de:s[0]||"Rechtsszenario",correctDe:s[8]});
  const st=lstate.scenarios[i]||{};st.best=Math.max(st.best||0,r.total);st.last=r.total;if(r.missed.length)lstate.errors.push({date:new Date().toISOString(),scenario:i,type:"scenario",missed:r.missed});lstate.scenarios[i]=st;lsave();
- document.getElementById("legalScenOpenFb").innerHTML=`<div class="legal-feedback ${r.total>=60?"ok":"bad"}"><b>نمره ${r.total}/100</b><p>حقوقی ${r.technical}/60 · اصطلاح ${r.terminology}/15 · ساختار ${r.structure}/15 · وضوح ${r.clarity}/10</p>
+ document.getElementById("legalScenOpenFb").innerHTML=(window.fbAllHtml?fbAllHtml("legal"):"")+`<div class="legal-feedback ${r.total>=60?"ok":"bad"}"><b>نمره ${r.total}/100</b><p>حقوقی ${r.technical}/60 · اصطلاح ${r.terminology}/15 · ساختار ${r.structure}/15 · وضوح ${r.clarity}/10</p>
  ${r.missed.length?`<p>جا افتاده: <span dir="ltr">${r.missed.map(lEsc).join(" · ")}</span></p>`:""}
  <b dir="ltr">Musterantwort</b>${lFa("پاسخ مدل؛ جمله خودت با معنی درست قبول است.")}<p dir="ltr" class="legal-model">${lEsc(s[8])}</p></div>`;}
 let lExam=null,lExamTimer=null;
-function legalExam(){clearInterval(lExamTimer);
+function legalExam(){if(window.fbExamLock)fbExamLock(true);clearInterval(lExamTimer);
  const closed=[0,6,12,18,24,30,35,38].map(i=>LLESSONS[i%LLESSONS.length]);
  const open=[LLESSONS[0],LLESSONS[21]];
  lExam={closed,open,sec:1800,answers:{}};
@@ -219,6 +223,7 @@ function legalFinishExam(){if(!lExam)return;clearInterval(lExamTimer);
  const openDetails=lExam.open.map((x,i)=>{const text=document.getElementById("legalExamOpen"+i)?.value||"";return{x,text,r:legalScore(text,x.concepts)};});
  const total=Math.round(closedScore+openDetails.reduce((a,d)=>a+d.r.total*.2,0));
  lstate.exams.push({date:new Date().toISOString(),score:total});lsave();
+ if(window.fbAllScore)fbAllScore("legal",total,"آزمون حقوقی تحویل داده شد؛ حالا نتیجه و تشویق.",{game:"Legal Prüfung",de:"Rechtsprüfung"},"آزمون حقوقی تمام شد!");
  document.getElementById("gameWrap").innerHTML=lHead("Prüfungsergebnis")+
  `<div class="academy-card"><b>نمره آزمون حقوقی: ${total}/100 · ${total>=85?"🥇 Gold":total>=60?"🥈 Silver":"🥉 Bronze / تکرار لازم"}</b>
  <p>بسته ${closedScore}/60 · باز ${openDetails.map(d=>d.r.total).join(" + ")} از ۱۰۰ برای هر پاسخ</p></div>`+
