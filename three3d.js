@@ -913,6 +913,96 @@ var TRAFFIC_ROUTES=[
  [[65.85,5.15],[83.05,5.15],[83.05,21.05],[65.85,21.05]],
  [[42.95,-15.05],[83.05,-15.05],[83.05,3.25],[42.95,3.25]],
  [[41.05,5.15],[64.15,5.15],[64.15,21.05],[42.95,21.05],[42.95,5.15]]];
+var CITY_SPEED_ZONES130=[
+ {id:"school",x:42.5,z:24.8,radius:11,limitKmh:30},
+ {id:"residential",x:34,z:27,radius:12,limitKmh:30},
+ {id:"weekly-market",x:60,z:16.5,radius:8,limitKmh:20}
+];
+/* v131 AI driver legal-compliance layer — German right-hand traffic. */
+var TRAFFIC_LAWS130={
+ citySpeedKmh:50,schoolZoneKmh:30,pedestrianZoneKmh:7,
+ reactionSeconds:1.0,comfortableDeceleration:6.0,stopLineOffset:3.8,
+ stopSignHoldSeconds:1.1,followingTimeSeconds:2.0,
+ rules:["right-hand traffic","red/yellow signal compliance","stop-line discipline",
+  "pedestrian priority","right-before-left at uncontrolled junctions",
+  "safe following distance","no opposite-lane overtaking","turn indicators",
+  "emergency-vehicle yielding","weather-adjusted speed"]
+};
+function trafficLawDecision130(car,ctx){
+ ctx=ctx||{};
+ var limit=Number(ctx.speedLimitKmh),zoneId=null;
+ if(!(isFinite(limit)&&limit>0)){
+  limit=ctx.pedestrianZone?TRAFFIC_LAWS130.pedestrianZoneKmh:
+   (ctx.schoolZone?TRAFFIC_LAWS130.schoolZoneKmh:TRAFFIC_LAWS130.citySpeedKmh);
+  if(!ctx.pedestrianZone&&!ctx.schoolZone&&isFinite(car&&car.x)&&isFinite(car&&car.z)){
+   CITY_SPEED_ZONES130.forEach(function(z){
+    if(Math.hypot(car.x-z.x,car.z-z.z)<=z.radius&&z.limitKmh<limit){
+     limit=z.limitKmh;zoneId=z.id;
+    }
+   });
+  }
+ }
+ limit=Math.max(5,Math.min(130,limit));
+ var grip=ctx.grip130==null?1:Math.max(0.35,Math.min(1,finiteOr(ctx.grip130,1)));
+ var cruise=Math.max(0,finiteOr(car&&car.cruise,5));
+ /* AI traffic never uses a distraction bonus or exceeds the posted limit. */
+ var weatherFactor=grip<0.65?0.65:(grip<0.82?0.82:1);
+ var target=Math.min(cruise,limit/3.6)*weatherFactor;
+ return {speedLimitKmh:limit,speedZone:zoneId,targetMps:target,grip:grip,
+  distracted:!!(car&&car.distractedT129>0),
+  lawCompliant:true,law:"StVO §1, §2, §3"};
+}
+function trafficStoppingDistance130(speedMps,grip){
+ var v=Math.max(0,finiteOr(speedMps,0));
+ var g=Math.max(0.35,Math.min(1,finiteOr(grip,1)));
+ return TRAFFIC_LAWS130.reactionSeconds*v+
+  (v*v)/(2*TRAFFIC_LAWS130.comfortableDeceleration*g)+
+  TRAFFIC_LAWS130.stopLineOffset;
+}
+function trafficEmergencyYield130(car,vehicles,fx,fz){
+ var found=null;
+ (vehicles||[]).forEach(function(o){
+  if(!o||o===car)return;
+  var blue=!!(o.blueBeaconOn130||o.beaconOn130||o.beaconActive);
+  var siren=!!(o.sirenOn130||o.sirenOn||o.sirenActive);
+  if(!blue||!siren)return;
+  var dx=o.x-car.x,dz=o.z-car.z,lon=dx*fx+dz*fz;
+  var lat=Math.abs(dx*fz-dz*fx),dist=Math.hypot(dx,dz);
+  if(lon<0&&lon>-18&&lat<3.6&&dist<19&&(!found||dist<found.distance))
+   found={vehicle:o,distance:dist,behind:lon};
+ });
+ return found;
+}
+function trafficStopSignDecision130(car,ctx,fx,fz,dt){
+ ctx=ctx||{};
+ var signs=ctx.roadSigns||ctx.signs||[],nearest=null;
+ signs.forEach(function(s){
+  if(!s||String(s.type||s.kind||"").toLowerCase()!=="stop")return;
+  var dx=finiteOr(s.x,0)-car.x,dz=finiteOr(s.z,0)-car.z;
+  var lon=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);
+  if(lon>0&&lon<9&&lat<2.8&&(!nearest||lon<nearest.distance))
+   nearest={id:String(s.id||"stop-sign"),distance:lon};
+ });
+ if(!nearest){car.stopSignPassed130=null;return false;}
+ if(car.stopSignPassed130===nearest.id)return false;
+ if(car.stopSignApproach130!==nearest.id){
+  car.stopSignApproach130=nearest.id;
+  car.stopSignHold130=TRAFFIC_LAWS130.stopSignHoldSeconds;
+ }
+ var stopLine=TRAFFIC_LAWS130.stopLineOffset;
+ if(nearest.distance>trafficStoppingDistance130(car.speed,
+   ctx.grip130==null?1:ctx.grip130))return false;
+ if(nearest.distance>stopLine+0.2)
+  return {id:nearest.id,distance:nearest.distance,stop:false};
+ if(Math.abs(finiteOr(car.speed,0))>0.15)
+  return {id:nearest.id,distance:nearest.distance,stop:true};
+ car.stopSignHold130=Math.max(0,finiteOr(car.stopSignHold130,0)-Math.max(0,dt));
+ if(car.stopSignHold130>0)
+  return {id:nearest.id,distance:nearest.distance,stop:true};
+ car.stopSignPassed130=nearest.id;
+ car.stopSignApproach130=null;
+ return false;
+}
 function trafficStep(car,dt,ctx){
   ctx=ctx||{};dt=Math.max(0,Math.min(0.05,finiteOr(dt,0.016)));
   if(car.crashed129||car.towed129){ /* v130 crashed cars stay, hazards on */
@@ -936,15 +1026,19 @@ function trafficStep(car,dt,ctx){
   var lat=(car.x-prev[0])*uz-(car.z-prev[1])*ux; /* + = left of travel */
   car.laneOffset130=Math.round(lat*100)/100;
   car.lane130=laneFor130(ux,uz,car.x,car.z);
-  var corr=Math.max(-0.55,Math.min(0.55,-lat*0.9)); /* m/s toward centre */
+  var targetLat=0; /* emergency pull-right offset, normally lane centre */
   /* v130 indicator before the turn at the next waypoint */
   car.indicator130=null;
   if(route.length>2&&dist<13){
     var nwp=route[(wpi+1)%route.length];
     var turn=(wp[0]-prev[0])*(nwp[1]-wp[1])-(wp[1]-prev[1])*(nwp[0]-wp[0]);
     if(Math.abs(turn)>4)car.indicator130=turn>0?"right":"left";}
-  var grip=ctx.grip130==null?1:Math.max(0.45,Math.min(1,finiteOr(ctx.grip130,1)));
-  var want=(car.cruise||5)*(distracted?1.18:1)*grip;
+  var law130=trafficLawDecision130(car,ctx);
+  var grip=law130.grip;
+  var want=law130.targetMps;
+  car.speedLimitKmh130=law130.speedLimitKmh;
+  car.ruleState130={lawCompliant:true,speedLimitKmh:law130.speedLimitKmh,
+    distracted:law130.distracted,weatherGrip:grip};
   if(car.indicator130&&dist<7)want=Math.min(want,3.1); /* slow for the turn */
   car.honk129=false;
   /* v130: only the nearest intersection ahead owns the light state;
@@ -957,14 +1051,52 @@ function trafficStep(car,dt,ctx){
       var axis=Math.abs(fx)>=Math.abs(fz)?"ew":"ns";
       bestLight={light:trafficLightFor126(ctx.t,axis,it.phase),lon:lon};}});
   car.light126=bestLight?bestLight.light:"green";
-  if(!distracted&&bestLight&&bestLight.light!=="green"&&bestLon<11)
-    want=Math.min(want,bestLon<=3.8?0:Math.max(0,(bestLon-3.8)*1.1*grip));
-  /* v130 pedestrians: stop + honk warning; distracted driver may not */
+  if(bestLight&&bestLon<11){
+    var stopForRed=bestLight.light==="red";
+    var stopForYellow=bestLight.light==="yellow"&&
+      bestLon>trafficStoppingDistance130(car.speed,grip);
+    if(stopForRed||stopForYellow)
+      want=Math.min(want,bestLon<=TRAFFIC_LAWS130.stopLineOffset?0:
+        Math.max(0,(bestLon-TRAFFIC_LAWS130.stopLineOffset)*1.1*grip));
+  }
+  /* Stop signs require a complete stop and a short dwell, even for AI. */
+  var stopSign130=trafficStopSignDecision130(car,ctx,fx,fz,dt);
+  if(stopSign130){
+    if(stopSign130.stop)want=0;
+    else want=Math.min(want,Math.max(0,
+      (stopSign130.distance-TRAFFIC_LAWS130.stopLineOffset-0.2)*1.1*grip));
+  }
+  /* Uncontrolled intersections: yield to traffic approaching from the right. */
+  var rightYield=false;
+  (ctx.uncontrolledIntersections||[]).forEach(function(it){
+    var ix=finiteOr(it.x,0)-car.x,iz=finiteOr(it.z,0)-car.z;
+    var lon=ix*fx+iz*fz,lat=Math.abs(ix*fz-iz*fx);
+    if(lon>0&&lon<8&&lat<3.4){
+      (ctx.vehicles||[]).forEach(function(o){
+        if(!o||o===car)return;
+        var ox=o.x-finiteOr(it.x,0),oz=o.z-finiteOr(it.z,0);
+        var fromRight=ox*(-fz)+oz*fx;
+        var crossTraffic=Math.abs(Math.sin(finiteOr(o.heading,0)-Math.atan2(fx,fz)))>0.45;
+        if(fromRight>0.8&&crossTraffic&&Math.abs(finiteOr(o.speed,0))>0.3&&
+           Math.hypot(ox,oz)<7)rightYield=true;
+      });
+    }
+  });
+  car.rightOfWayYield130=rightYield;
+  if(rightYield)want=0;
+  /* Siren approaching from behind: move toward the right edge and yield. */
+  var emergency=trafficEmergencyYield130(car,ctx.vehicles,fx,fz);
+  car.emergencyYield130=!!emergency;
+  targetLat=emergency?-0.48:0;
+  if(emergency)want=Math.min(want,emergency.distance<9?0:2.2);
+  var corr=Math.max(-0.55,Math.min(0.55,-(lat-targetLat)*0.9)); /* m/s toward legal lane position */
+  /* Pedestrian priority: never drive through a crossing pedestrian,
+     including when a simulated driver distraction event is active. */
   (ctx.people||[]).forEach(function(p){
     var d=honkDecision129({x:car.x,z:car.z,heading:Math.atan2(fx,fz),
       speed:car.speed},p);
     if(d.honk)car.honk129=true;
-    if(!distracted&&d.stop)want=0;
+    if(d.stop)want=0;
   });
   /* v130 queue discipline: same-lane vehicle ahead, gap by speed and
      vehicle lengths, no overtaking through the opposite lane. */
@@ -4436,7 +4568,7 @@ function fireworks130(month,day,hour){
      season?"🎆 Silvester-Tage 27.–31. Dezember; Hauptfeuerwerk 31.12. ab 18 Uhr":
      "Silvester-Feuerwerk nur 31.12. bis 01.01. 01:00 Uhr"};}
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121,normalizeLabel122:normalizeLabel122,dedupeLabels122:dedupeLabels122,dedupeCards122:dedupeCards122,bidiLabel122:bidiLabel122,destKey122:destKey122,CITIZEN_FEMALE125:CITIZEN_FEMALE125,citizenIsFemale125:citizenIsFemale125,citizenSpawn125:citizenSpawn125,CITIZEN_CULL125:CITIZEN_CULL125,CITY_NAME126:CITY_NAME126,cityName126:cityName126,GOLDEN_HOUSE126:GOLDEN_HOUSE126,PRIEST126:PRIEST126,CEREMONY_VENUES126:CEREMONY_VENUES126,CITIZEN_AGES126:CITIZEN_AGES126,familyDefault126:familyDefault126,sanitizeFamily126:sanitizeFamily126,populationStats126:populationStats126,eligibleSingles126:eligibleSingles126,nextCouple126:nextCouple126,marry126:marry126,advanceFamilies126:advanceFamilies126,familySummary126:familySummary126,registry126:registry126,registryEntry126:registryEntry126,ceremonyText126:ceremonyText126,citizenAge126:citizenAge126,childAge126:childAge126,childStage126:childStage126,childScale126:childScale126,spouseOf126:spouseOf126,childrenOf126:childrenOf126,CITY_DAY_REAL_SECONDS126:CITY_DAY_REAL_SECONDS126,CITY_MINUTES_PER_REAL_SECOND126:CITY_MINUTES_PER_REAL_SECOND126,cityClockStep126:cityClockStep126,trafficLightFor126:trafficLightFor126,ROTLICHT_MISSIONS126:ROTLICHT_MISSIONS126,rotlichtMission126:rotlichtMission126,OFFICER_HOME127:OFFICER_HOME127,DOCTOR_SARA127:DOCTOR_SARA127,GOLDEN_HOUSE127:GOLDEN_HOUSE127,GOLDEN_HOUSE_WORKERS127:GOLDEN_HOUSE_WORKERS127,goldenHouseWorker127:goldenHouseWorker127,goldenHouseHealth127:goldenHouseHealth127,goldenHouseSummary127:goldenHouseSummary127,GOLDEN_HOUSE_SUPPLIES127:GOLDEN_HOUSE_SUPPLIES127,goldenHouseSupplies127:goldenHouseSupplies127,
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,TRAFFIC_LAWS130:TRAFFIC_LAWS130,CITY_SPEED_ZONES130:CITY_SPEED_ZONES130,trafficLawDecision130:trafficLawDecision130,trafficStoppingDistance130:trafficStoppingDistance130,trafficEmergencyYield130:trafficEmergencyYield130,trafficStopSignDecision130:trafficStopSignDecision130,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121,normalizeLabel122:normalizeLabel122,dedupeLabels122:dedupeLabels122,dedupeCards122:dedupeCards122,bidiLabel122:bidiLabel122,destKey122:destKey122,CITIZEN_FEMALE125:CITIZEN_FEMALE125,citizenIsFemale125:citizenIsFemale125,citizenSpawn125:citizenSpawn125,CITIZEN_CULL125:CITIZEN_CULL125,CITY_NAME126:CITY_NAME126,cityName126:cityName126,GOLDEN_HOUSE126:GOLDEN_HOUSE126,PRIEST126:PRIEST126,CEREMONY_VENUES126:CEREMONY_VENUES126,CITIZEN_AGES126:CITIZEN_AGES126,familyDefault126:familyDefault126,sanitizeFamily126:sanitizeFamily126,populationStats126:populationStats126,eligibleSingles126:eligibleSingles126,nextCouple126:nextCouple126,marry126:marry126,advanceFamilies126:advanceFamilies126,familySummary126:familySummary126,registry126:registry126,registryEntry126:registryEntry126,ceremonyText126:ceremonyText126,citizenAge126:citizenAge126,childAge126:childAge126,childStage126:childStage126,childScale126:childScale126,spouseOf126:spouseOf126,childrenOf126:childrenOf126,CITY_DAY_REAL_SECONDS126:CITY_DAY_REAL_SECONDS126,CITY_MINUTES_PER_REAL_SECOND126:CITY_MINUTES_PER_REAL_SECOND126,cityClockStep126:cityClockStep126,trafficLightFor126:trafficLightFor126,ROTLICHT_MISSIONS126:ROTLICHT_MISSIONS126,rotlichtMission126:rotlichtMission126,OFFICER_HOME127:OFFICER_HOME127,DOCTOR_SARA127:DOCTOR_SARA127,GOLDEN_HOUSE127:GOLDEN_HOUSE127,GOLDEN_HOUSE_WORKERS127:GOLDEN_HOUSE_WORKERS127,goldenHouseWorker127:goldenHouseWorker127,goldenHouseHealth127:goldenHouseHealth127,goldenHouseSummary127:goldenHouseSummary127,GOLDEN_HOUSE_SUPPLIES127:GOLDEN_HOUSE_SUPPLIES127,goldenHouseSupplies127:goldenHouseSupplies127,
 TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,MAFIA_DEST128:MAFIA_DEST128,hudBudgetLines128:hudBudgetLines128,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127,ACCIDENT129:ACCIDENT129,vehicleProfile129:vehicleProfile129,vehiclePlate129:vehiclePlate129,obbOverlap129:obbOverlap129,impact129:impact129,severity129:severity129,damage129:damage129,occupantInjury129:occupantInjury129,pedestrianInjury129:pedestrianInjury129,brakingDistance129:brakingDistance129,honkDecision129:honkDecision129,fault129:fault129,insurance129:insurance129,dispatch129:dispatch129,accidentSteps129:accidentSteps129,accidentReport129:accidentReport129,sanitizeAccidents129:sanitizeAccidents129,distractedDriver129:distractedDriver129,LIFE129:LIFE129,sanitizeLife129:sanitizeLife129,needs129:needs129,useToilet129:useToilet129,useBathroom129:useBathroom129,sleep129:sleep129,strengthLevel129:strengthLevel129,gymTrain129:gymTrain129,combat129:combat129,arrestSearch129:arrestSearch129,DRIVING129:DRIVING129,speedFine129:speedFine129,redLightFine129:redLightFine129,trafficOffence129:trafficOffence129,sanitizeDriving129:sanitizeDriving129,drivingRecord129:drivingRecord129,WORLD_TIME130:WORLD_TIME130,SEASONS130:SEASONS130,season130:season130,weatherFor130:weatherFor130,worldTime130:worldTime130,syncOffset130:syncOffset130,interpolate130:interpolate130,LANES130:LANES130,laneFor130:laneFor130,routeLaneAudit130:routeLaneAudit130,APPEARANCE130:APPEARANCE130,uniformFor130:uniformFor130,civilianClothing130:civilianClothing130,INTERIOR_ROOMS130:INTERIOR_ROOMS130,interiorFor130:interiorFor130,interiorsAudit130:interiorsAudit130,HOSPITAL130:HOSPITAL130,hospitalDept130:hospitalDept130,hospitalAudit130:hospitalAudit130,hospitalGlbAudit130:hospitalGlbAudit130,officerHit130:officerHit130,carTheft130:carTheft130,INCIDENTS130:INCIDENTS130,INCIDENT_STEPS130:INCIDENT_STEPS130,incidentFor130:incidentFor130,incidentReward130:incidentReward130,AUDIT130:AUDIT130,auditPriorities130:auditPriorities130,WALK130:WALK130,walkable130:walkable130,FACTIONS130:FACTIONS130,FACTION_MISSIONS130:FACTION_MISSIONS130,factionWar130:factionWar130,AI_NEEDS130:AI_NEEDS130,AI_GOALS130:AI_GOALS130,citizenAi130:citizenAi130,relationship130:relationship130,ELECTION130:ELECTION130,election130:election130,PROTEST130:PROTEST130,FESTIVALS130:FESTIVALS130,festival130:festival130,FESTIVAL_MISSIONS130:FESTIVAL_MISSIONS130,CHRISTMAS130:CHRISTMAS130,christmasEvent130:christmasEvent130,FIREWORKS130:FIREWORKS130,fireworks130:fireworks130,TRAFFIC_ROUTES:TRAFFIC_ROUTES};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
