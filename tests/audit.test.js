@@ -1374,7 +1374,8 @@ console.log('v110 separate scenes / one renderer tests PASS');
  console.log('v124 cloud import button/language/ID overlay tests PASS');
 }
 
-\n// v131 AI traffic laws: speed caps, yellow dilemma, stop signs, emergency yielding.
+
+// v131 AI traffic laws: speed caps, yellow dilemma, stop signs, emergency yielding.
 assert.strictEqual(t3.TRAFFIC_LAWS130.citySpeedKmh,50);
 assert.strictEqual(t3.TRAFFIC_LAWS130.schoolZoneKmh,30);
 assert.strictEqual(t3.TRAFFIC_LAWS130.pedestrianZoneKmh,7);
