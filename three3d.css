@@ -684,3 +684,26 @@
 @media (max-width:480px){
  .t3d-route-cards121{grid-template-columns:1fr}
  .t3d-route-pin121{min-height:64px}}
+
+
+/* ===== v122 cloud fixes: RTL panels/cards, no duplicate-card squeeze ===== */
+/* Overlay stays LTR for canvas/controls, but every text panel/card is
+   RTL-first (Persian default): Persian right-aligned, German isolated. */
+.t3d-panel,.t3d-route120,.t3d-route-cards121,.t3d-reward120,
+.t3d-prison,.t3d-tablet,.t3d-armory-card{direction:rtl;text-align:start;
+ unicode-bidi:plaintext}
+.t3d-panel [dir="ltr"],.t3d-route120 [dir="ltr"],
+.t3d-route-pin121 [dir="ltr"]{direction:ltr;unicode-bidi:isolate;
+ text-align:left}
+.t3d-route-cards121{direction:rtl}
+.t3d-route-pin121{direction:rtl;text-align:start;min-width:0}
+.t3d-pin-names121,.t3d-pin-dist121{min-width:0;overflow-wrap:anywhere}
+.t3d-pin-names121 small{display:block}
+.t3d-nav-label,.t3d-toast,.t3d-prompt{direction:rtl;unicode-bidi:plaintext}
+.t3d-hud{direction:rtl;text-align:start}
+.t3d-hud b,.t3d-stats,.t3d-zone,.t3d-mode119{unicode-bidi:plaintext}
+@media (max-width:480px){
+ .t3d-route-cards121{grid-template-columns:1fr 1fr}
+ .t3d-route-pin121{padding:8px;min-height:68px}}
+@media (max-width:360px){
+ .t3d-route-cards121{grid-template-columns:1fr}}

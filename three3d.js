@@ -746,7 +746,7 @@ function positionLabel119(x,z){
 function modeBadge119(mode){
   return mode==="3d"?"🧊 سه‌بعدی WebGL · 3D WebGL":
     "🗺️ دوبعدی روشن (بدون WebGL) · Heller 2D-Modus (kein WebGL)";}
-/* ===== v121 cloud fixes: readable map labels, visible route, reward
+/* ===== v120 cloud fixes: readable map labels, visible route, reward
    dialog, dialog priority. Pure helpers (tested in Node). ===== */
 function routeDirection120(dx,dz){
   if(Math.abs(dx)>=Math.abs(dz))return dx>=0?
@@ -919,86 +919,46 @@ function routeCard121(from,target,finalDest,zone){
     indoor:zone!=="city"};}
 
 
-/* ===== v121 cloud fixes: fresh balances, label layout, route cards.
-   Pure helpers (tested in Node). ===== */
-/* Pick the freshest balance source: newest updatedAt wins; ties go to
-   the persisted wallet (what every surface writes), then in-memory
-   GameWallet, then the range save. A stale in-memory copy can no
-   longer hide a newer persisted balance (cloud v121 mismatch). */
-function freshBalance121(sources){
-  var best=null;
-  (sources||[]).forEach(function(s,i){
-    if(!s||typeof s.balance!=="number"||!isFinite(s.balance))return;
-    var cand={balance:clampBalance118(s.balance),
-      energy:(typeof s.energy==="number"&&isFinite(s.energy))?
-        Math.max(0,Math.min(100,Math.round(s.energy))):null,
-      at:finiteOr(s.updatedAt,0),rank:finiteOr(s.rank,i),source:s.source||""};
-    if(!best||cand.at>best.at||(cand.at===best.at&&cand.rank<best.rank))
-      best=cand;});
-  return best||{balance:500,energy:100,at:0,rank:99,source:"default"};}
-/* Label layout v121: priority labels first (destination), each label
-   tries offsets around its anchor and takes the first spot that is
-   fully inside and overlaps nothing already placed. A low-priority
-   label that cannot fit is hidden instead of stacked unreadable;
-   priority labels are always placed (clamped inside). */
-function mapLabelLayout121(labels,W,H){
-  W=Math.max(80,finiteOr(W,260));H=Math.max(80,finiteOr(H,260));
-  var sorted=(labels||[]).slice().sort(function(a,b){
-    return finiteOr(b.priority,0)-finiteOr(a.priority,0);});
-  var placed=[],out=[];
-  sorted.forEach(function(l){
-    var w=Math.min(Math.max(34,finiteOr(l.w,70)),W-8),h=18;
-    var ax=finiteOr(l.x,W/2),ay=finiteOr(l.y,H/2);
-    var offs=[[0,0],[0,-22],[0,22],[-w/2-6,0],[w/2+6,0],
-      [-w/2-6,-22],[w/2+6,-22],[-w/2-6,22],[w/2+6,22],
-      [0,-44],[0,44],[-w/2-6,-44],[w/2+6,44]];
-    var chosen=null;
-    for(var k=0;k<offs.length&&!chosen;k++){
-      var x=ax+offs[k][0],y=ay+offs[k][1];
-      if(x-w/2<3||x+w/2>W-3||y<12||y>H-8)continue;
-      var hit=false;
-      for(var i=0;i<placed.length;i++){var p=placed[i];
-        if(Math.abs(p.x-x)<(p.w+w)/2+2&&Math.abs(p.y-y)<h+2){hit=true;break;}}
-      if(!hit)chosen={x:x,y:y};}
-    if(!chosen&&finiteOr(l.priority,0)>0){
-      chosen={x:Math.max(w/2+4,Math.min(W-w/2-4,ax)),
-              y:Math.max(12,Math.min(H-8,ay))};}
-    if(!chosen){out.push({id:l.id,text:l.text,x:Math.round(ax),
-      y:Math.round(ay),w:Math.round(w),h:h,hidden:true});return;}
-    var rec={id:l.id,text:l.text,x:Math.round(chosen.x),
-      y:Math.round(chosen.y),w:Math.round(w),h:h,hidden:false};
-    placed.push(rec);out.push(rec);});
+
+/* ===== v122 cloud fixes: duplicate labels/cards + RTL. Pure helpers. ===== */
+/* Normalise a label for duplicate detection: emoji/punctuation and
+   extra spaces must not make "🧭 خانه" and "خانه" two labels. */
+function normalizeLabel122(text){
+  return String(text==null?"":text).toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");}
+function dedupeLabels122(labels){
+  var byKey={},order=[];
+  (labels||[]).forEach(function(l){
+    if(!l)return;
+    var key=normalizeLabel122(l.text)||String(l.id||"");
+    if(!key)return;
+    var prev=byKey[key];
+    if(!prev){byKey[key]=l;order.push(key);return;}
+    if(finiteOr(l.priority,0)>finiteOr(prev.priority,0))byKey[key]=l;});
+  return order.map(function(k){return byKey[k];});}
+/* One card per destination: same dest id, or same name+place, is a
+   duplicate card even if it arrived via pin and building registries. */
+function destKey122(id){
+  var d=String(id||"").replace(/^dest-/,"").replace(/^living-/,"");
+  var alias={police:"polizei",bus:"hbf","security-hq":"office"};
+  return alias[d]||d;}
+function dedupeCards122(cards){
+  var seen={},out=[];
+  (cards||[]).forEach(function(c){
+    if(!c)return;
+    var dest=destKey122(c._dest||c.dest||c.id||"");
+    var nameKey="name:"+normalizeLabel122((c.fa||"")+" "+(c.de||""))+"@"+
+      Math.round(finiteOr(c.x,0))+","+Math.round(finiteOr(c.z,0));
+    var keys=dest?["dest:"+dest,nameKey]:[nameKey];
+    for(var i=0;i<keys.length;i++)if(seen[keys[i]])return;
+    keys.forEach(function(k){seen[k]=1;});out.push(c);});
   return out;}
-/* Map pin id -> destination id (hospital pin had no DESTS entry, so
-   its route card silently kept the old destination in v121). */
-var PIN_DEST121={hospital:"living-hospital"};
-function pinDestId121(id){return PIN_DEST121[id]||id;}
-/* Route card model: only the REMAINING legs with remaining metres
-   (v121 listed full legs, so steps disagreed with the total), the
-   intermediate exit named when indoors, and no fake distance when
-   the player is not in the city yet. */
-function routeCard121(from,target,finalDest,zone){
-  from=from||{};target=target||{};finalDest=finalDest||target;
-  var next=routeNext120(from,target),steps=[];
-  if(!next.arrived){
-    var pts=[{x:finiteOr(from.x,0),z:finiteOr(from.z,0)}];
-    var planPts=next.plan.points;
-    for(var i=1;i<planPts.length;i++)
-      if(Math.hypot(planPts[i].x-pts[0].x,planPts[i].z-pts[0].z)>0.05)
-        pts.push(planPts[i]);
-    for(var j=1;j<pts.length;j++){
-      var sx=pts[j].x-pts[j-1].x,sz=pts[j].z-pts[j-1].z,
-          d=Math.hypot(sx,sz);if(d<0.05)continue;
-      var dir=routeDirection120(sx,sz);
-      steps.push({dist:Math.round(d),
-        fa:dir.arrow+" "+dir.fa+" "+Math.round(d)+" متر",
-        de:dir.arrow+" "+dir.de+" "+Math.round(d)+" m"});}}
-  var total=steps.reduce(function(a,s){return a+s.dist;},0);
-  return {arrived:next.arrived,steps:steps,remaining:total,
-    intermediate:(target.fa&&finalDest.fa&&target.fa!==finalDest.fa)?
-      {fa:target.fa,de:target.de||target.fa}:null,
-    finalFa:finalDest.fa||"",finalDe:finalDest.de||"",
-    indoor:zone!=="city"};}
+/* Bidi-safe mixed label: Persian stays RTL, German/numbers/§-refs are
+   isolated LTR so cloud RTL rendering cannot flip or mirror them. */
+function bidiLabel122(fa,de){
+  var f=String(fa==null?"":fa).trim(),d=String(de==null?"":de).trim();
+  if(f&&d)return f+" · \u2066"+d+"\u2069";
+  return f||("\u2066"+d+"\u2069");}
 
 /* ===== v118 Hauptbahnhof (Hbf): platforms, schedule, passengers,
    Zugbegleiter missions. Fictional training timetable (not DB live data),
@@ -1994,7 +1954,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121,normalizeLabel122:normalizeLabel122,dedupeLabels122:dedupeLabels122,dedupeCards122:dedupeCards122,bidiLabel122:bidiLabel122,destKey122:destKey122};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -2668,7 +2628,7 @@ function acceptCityMission(id){
   var m=missionById(id);if(!m)return;
   S.cityRp.active=id;saveCityRp();
   var loc=missionLocation(m);
-  var di=DESTS.findIndex(function(d){return d.id==="dest-"+m.building;});
+  var di=destIndex122("dest-"+m.building);
   if(di>=0)S.destIdx=di;
   S.panel.hidden=true;S.uiOpen=false;
   var dist=loc?Math.round(Math.hypot(loc.x-S.p.x,loc.z-S.p.z)):0;
@@ -2860,7 +2820,7 @@ function openCareerPanel(){
   var go=p.querySelector(".t3d-story-go");
   if(go)go.addEventListener("click",function(){
     var b=buildingById(story.chapter.building),d=buildingDoor(b);
-    var di=DESTS.findIndex(function(x){return x.id==="dest-"+b.id;});
+    var di=destIndex122("dest-"+b.id);
     if(di>=0)S.destIdx=di;
     p.hidden=true;S.uiOpen=false;
     toast("📖 "+story.chapter.fa+" — به "+b.fa+" برو و ACT بزن · "+story.chapter.de);
@@ -2908,7 +2868,7 @@ function spawnRandomEvent(){
   var ev=randomEventFor(seed);
   S.cityRp.activeEvent=ev.id;saveCityRp();
   var b=buildingById(ev.building),d=buildingDoor(b);
-  var di=DESTS.findIndex(function(x){return x.id==="dest-"+b.id;});
+  var di=destIndex122("dest-"+b.id);
   if(di>=0)S.destIdx=di;
   toast("📻🚨 رویداد شهر: "+ev.icon+" "+ev.fa+" در "+b.fa+" — فلش طلایی را دنبال کن و ACT بزن · Ereignis: "+ev.de);
   drawMinimap();
@@ -3193,7 +3153,7 @@ function openWardrobeEquipment(){
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
   var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v121</h3>"+
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v122</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
    "<div class='t3d-ward-figures' aria-hidden='true'>"+
@@ -3241,7 +3201,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v121</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v122</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-mode119">🗺️ دوبعدی/سه‌بعدی · 2D/3D</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -3389,7 +3349,7 @@ function close(){
 }
 function loadThree(cb){
   if(window.THREE)return cb(true);
-  var urls=["three.min.js?v=121","./three.min.js?v=121","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
+  var urls=["three.min.js?v=122","./three.min.js?v=122","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
   var i=0,done=false;
   function attempt(){
     if(done)return;
@@ -3661,10 +3621,10 @@ function openBigMap119(){
      "<div><b>باقی‌مانده: "+card.remaining+" متر · <span dir='ltr'>"+
      "Noch: "+card.remaining+" m</span></b></div>")+
    "</div>";
-  var pins=MAP_PINS119.map(function(p){
+  var pins=dedupeCards122(MAP_PINS119.map(function(p){
     var copy={id:p.id,icon:p.icon,fa:p.fa,de:p.de,x:p.x,z:p.z};
     copy._d=S.p.zone==="city"?routePlan120(S.p,p).total:null;
-    copy._dest=pinDestId121(p.id);return copy;})
+    copy._dest=pinDestId121(p.id);return copy;}))
    .sort(function(a,b){return (a._d==null?1e9:a._d)-(b._d==null?1e9:b._d);})
    .map(function(p){
     var cur=dest.id===p._dest;
@@ -3678,7 +3638,7 @@ function openBigMap119(){
      (cur?"🧭 هدف فعلی · Aktuelles Ziel":
        p._d!=null?"مسیر: "+p._d+" متر · Route: "+p._d+" m":
        "اول از ساختمان خارج شو · Zuerst Ausgang")+
-     "</span></button>";}).join("");
+     "</span></button>";}).join(""); /* v122 duplicate cards removed above */
   var p=panel118("<h3>🗺️ نقشه شهر · Stadtkarte</h3>"+
    "<p>مقصد را انتخاب کن؛ فلش طلایی و برچسب 🧭 راه را نشان می‌دهند. ایستگاه مرکزی با 🚉 Hbf مشخص است.<br>"+
    "<small>Ziel wählen; goldener Pfeil und 🧭-Label zeigen den Weg. Hauptbahnhof = 🚉 Hbf.</small></p>"+
@@ -6517,8 +6477,19 @@ var DESTS=[
    walkable destination (door coordinates from the registry). */
 CITY_BUILDINGS.forEach(function(b){
   var d=buildingDoor(b);
-  DESTS.push({id:"dest-"+b.id,fa:b.fa,de:b.de,zone:"city",x:d.x,z:d.z});
+  var cand={id:"dest-"+b.id,fa:b.fa,de:b.de,zone:"city",x:d.x,z:d.z};
+  /* v122 duplicate destination cards removed: a building already in
+     DESTS by name (academy/supermarket/mall/home/…) is not added again;
+     mission code resolves dest-<building> via destIndex122 fallback. */
+  if(dedupeCards122(DESTS.concat([cand])).length===DESTS.length)return;
+  DESTS.push(cand);
 });
+function destIndex122(id){
+  for(var i=0;i<DESTS.length;i++)if(DESTS[i].id===id)return i;
+  var bare=destKey122(id);
+  for(var j=0;j<DESTS.length;j++)
+    if(destKey122(DESTS[j].id)===bare)return j;
+  return -1;}
 function currentDest(){return DESTS[(S&&S.destIdx)||0];}
 function navTarget(){
   if(S.p.zone==="prison")return {x:120,z:3.8,fa:"در زندان",de:"Gefängnistür",final:currentDest()};
@@ -6660,7 +6631,7 @@ function drawMinimap(){
         mapLabels120.push({id:b.id,text:b.fa,x:ctr.x,y:ctr.y,
           w:Math.min(118,Math.max(44,b.fa.length*8))});
     });
-    c.font="bold 12px sans-serif";c.textAlign="center";
+    c.font="bold 12px sans-serif";c.textAlign="center";c.direction="ltr"; /* v122 canvas labels never mirrored by RTL page */
     /* v121: measured widths, destination label in the same layout
        pass (priority), unplaceable labels hidden, never stacked */
     mapLabels120.forEach(function(l){
@@ -6669,7 +6640,7 @@ function drawMinimap(){
     mapLabels120.push({id:"dest",text:"🧭 "+ni0.target.fa,x:dq0.x,
       y:dq0.y-18,priority:10,
       w:Math.min(170,Math.max(60,c.measureText("🧭 "+ni0.target.fa).width+16))});
-    mapLabelLayout121(mapLabels120,W,H).forEach(function(l){
+    mapLabelLayout121(dedupeLabels122(mapLabels120),W,H).forEach(function(l){ /* v122 no duplicate destination/building label */
       if(l.hidden)return;
       c.fillStyle=l.id==="dest"?"rgba(123,29,18,.92)":"rgba(8,12,18,.78)";
       c.fillRect(l.x-l.w/2,l.y-9,l.w,18);
@@ -6700,8 +6671,7 @@ function drawMinimap(){
     c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(pq2.x-13,pq2.y-10,26,20);
     c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";
     c.fillText("⛓️ زندان",pq2.x,pq2.y+4);
-    var hq2=mp(92,13);c.fillStyle="#c0392b";c.fillRect(hq2.x-16,hq2.y-11,32,22);
-    c.fillStyle="#fff";c.font="bold 11px sans-serif";c.fillText("🚉 Hbf",hq2.x,hq2.y+4);
+    /* v122: no fixed Hbf box duplicating the building/destination label; edge marker below stays */
     /* v119 Hbf + police stay findable: edge marker when off-view */
     [["🚉 Hbf",92,17.1,"#c0392b"],["🚔 Polizei",34,-19.4,"#2f4d7d"]].forEach(function(mk){
       var q=mp(mk[1],mk[2]),em=edgeMarker119(q.x,q.y,W,H,30);
@@ -6711,8 +6681,7 @@ function drawMinimap(){
       c.closePath();c.fill();c.restore();
       c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
       c.fillText(mk[0],Math.max(34,Math.min(W-34,em.x)),Math.max(16,Math.min(H-8,em.y+16)));});
-    var gq2=mp(38.5,-19.4);c.fillStyle="#4a3826";c.fillRect(gq2.x-20,gq2.y-11,40,22);
-    c.fillStyle="#fff";c.fillText("⚖️ Gericht",gq2.x,gq2.y+4); /* v118 findable */
+    /* v122: no fixed Gericht box duplicating its label */
     LIVING118.forEach(function(d){var q=mp(d.x,d.z);
       c.fillStyle="#c9a227";c.beginPath();c.arc(q.x,q.y,7,0,7);c.fill();
       c.fillStyle="#14100c";c.font="bold 10px sans-serif";c.fillText(d.icon,q.x,q.y+3);});
@@ -8423,7 +8392,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v121 · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان شهر · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v122 · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان شهر · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;
