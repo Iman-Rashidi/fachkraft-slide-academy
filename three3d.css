@@ -311,3 +311,11 @@
   .t3d-punch-btn{top:calc(env(safe-area-inset-top,0px) + 114px)}
   .t3d-weapon-btn{top:calc(env(safe-area-inset-top,0px) + 148px)}
 }
+
+/* v108 RP combat touch controls */
+.t3d-kick-btn,.t3d-defend-btn,.t3d-cuff-btn{position:absolute;right:8px;left:auto;z-index:10;transform:none;min-width:84px;max-width:31vw;padding:6px 9px;border:1px solid #c9a227;border-radius:12px;background:rgba(8,12,18,.91);color:#fff;font-weight:900;font-size:11.5px;box-shadow:0 3px 12px rgba(0,0,0,.35);touch-action:manipulation;cursor:pointer}
+.t3d-kick-btn{top:calc(env(safe-area-inset-top,0px) + 198px)}
+.t3d-defend-btn{top:calc(env(safe-area-inset-top,0px) + 234px)}
+.t3d-cuff-btn{top:calc(env(safe-area-inset-top,0px) + 270px)}
+.t3d-kick-btn:active,.t3d-defend-btn:active,.t3d-cuff-btn:active{background:#c9a227;color:#101318}
+@media(max-width:480px){.t3d-kick-btn,.t3d-defend-btn,.t3d-cuff-btn{font-size:10.5px;min-width:76px;padding:5px 7px;max-width:30vw}.t3d-kick-btn{top:calc(env(safe-area-inset-top,0px) + 194px)}.t3d-defend-btn{top:calc(env(safe-area-inset-top,0px) + 228px)}.t3d-cuff-btn{top:calc(env(safe-area-inset-top,0px) + 262px)}}
