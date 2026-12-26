@@ -1,3 +1,12 @@
+## v91 — Macro Writing + Incident Report Registration + Police Handover
+
+- New Persian/German section **Makro-Schreiben & Ereignisbericht**: seven templates (fresh theft/§127 temporary detention, de-escalation, Hausrecht, lost child, blocked emergency exit/fire, first aid, shift handover), one-tap macro sentences with Persian under German, 5W fields, Sachverhalt, Maßnahmen, Polizeiübergabe, evidence, result and signature.
+- Reports are registered and saved on-device in `ihk-incident-reports-v91`, included in the unified snapshot; saved reports can be reopened, copied, downloaded as TXT, printed/PDF or deleted with confirmation.
+- Quality checklist (date/time, place, complete 5W, Sachverhalt, Maßnahmen, police/result, signature) plus a separate crime/legal-conditions accuracy check. XP/game money (+10 XP, +200 €, each template once per Berlin day) is awarded only when the report is at least 70/100 **and** the crime and all legal conditions are written accurately (for §127: fresh crime, flight or unknown identity, proportionate measure, police called immediately, handover and evidence).
+- On accurate registration a police-car scene plays with siren: the police car arrives, the officer hands over the suspect, the suspect is taken into the car and the police car leaves.
+- Exact past-exam cases are selectable in the report section: Sommer 2024 Konzert/Einkaufszentrum, Krankenhaus, Winter 2025/26 Freizeitpark/Konzert/Club-Disco, Sommer 2025 Werkschutz/Festival/Bar/Park. Selecting a case fills place, charge, legal basis and conditions; **Announce charge & conditions to suspect** speaks the German announcement, shows Persian underneath and writes it into the report. Accuracy/XP requires this announcement.
+- One current version **v91**; cache `fachkraft-slides-v91`; snapshot/companion/citizen missions migrate from v89 without orphaning progress. Standalone version labels updated. Not yet phone-verified.
+
 ## v89 — Citizen Fachkraft Training + City Missions
 
 - Officer and girlfriend together interact with citizens in the city and run Fachkraft training scenarios with townspeople: de-escalation, Hausrecht, fresh theft with temporary detention/handcuffs only under §127 StPO legal conditions (fresh crime + flight or unknown identity, proportionate, call police immediately and hand over), lost child, blocked emergency exit and first aid.
@@ -704,3 +713,8 @@ front or back on release, the flip button always lands on a face,
 and the card height now follows its content with a compact,
 readable phone layout (smaller photo/fields/stats/medals/barcode,
 no clipped bottom row). Persian/German throughout. Cache v74.
+
+
+## Crime Observation v91
+
+Realistic game environment with full city map at the top, house/shooting room as rest place, and step-by-step security response to theft, armed robbery, vandalism, assault, burglary and drunk aggression: observe, assess, alarm, de-escalate, §127 decision, handcuff decision, macro report, police handover and XP.

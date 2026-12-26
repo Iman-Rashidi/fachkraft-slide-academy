@@ -1,12 +1,12 @@
-/* Unified save v89 — one current version, one automatic backup snapshot.
+/* Unified save v91 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v89";
-var SNAP_KEY="ihk-unified-save-v89";
-var OLD_SNAP_KEY="ihk-unified-save-v88"; /* v89: migrate the v85 snapshot, never orphan progress */
+var VERSION="v91";
+var SNAP_KEY="ihk-unified-save-v91";
+var OLD_SNAP_KEY="ihk-unified-save-v90"; /* v91: migrate the v90 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -16,8 +16,8 @@ var KEYS=[
  "ihk-3d-progress-v75",                 /* 3D position/zone/camera (legacy key kept) */
  "ihk-3d-rewards-v79",                  /* 3D world rewards (legacy key kept) */
  "ihk-3d-range-v79",                    /* range guns/best/local money (legacy key kept) */
- "ihk-companion-v89","ihk-citizen-missions-v89",                   /* companion position/zone/dialogue/talks */
- "ihk-companion-v88",                   /* v89 companion migration backup */
+ "ihk-companion-v91","ihk-citizen-missions-v91","ihk-incident-reports-v91","ihk-crime-observation-v91", /* companion, citizen missions, reports, crime observation */
+ "ihk-companion-v90","ihk-citizen-missions-v90","ihk-incident-reports-v90", /* v91 migration backups */
  "ihk-life-sim-v73",                    /* life-sim stage/onboarding (legacy key kept) */
  "ihk-virtual-life-v1","ihk-house-v1","ihk-missions-v1","ihk-lifelines-v1",
  "ihk-domain-mastery-v1","ihk-game-feedback-v1","ihk-game-collections-v1",
@@ -81,7 +81,7 @@ function status(){
  var app=ls?parse(ls.getItem("fachkraft-slide-academy-v1")):null;
  var pos=ls?parse(ls.getItem("ihk-3d-progress-v75")):null;
  var life=ls?parse(ls.getItem("ihk-life-sim-v73")):null;
- var comp=ls?parse(ls.getItem("ihk-companion-v89")||ls.getItem("ihk-companion-v88")):null;
+ var comp=ls?parse(ls.getItem("ihk-companion-v91")||ls.getItem("ihk-companion-v90")):null;
  var xp=0;
  if(course&&course.modules)Object.keys(course.modules).forEach(function(k){xp+=Math.max(0,Math.round(course.modules[k]||0));});
  return{
