@@ -986,14 +986,19 @@ function trafficStopSignDecision130(car,ctx,fx,fz,dt){
   car.stopSignApproach130=nearest.id;
   car.stopSignHold130=TRAFFIC_LAWS130.stopSignHoldSeconds;
  }
+ var stopLine=TRAFFIC_LAWS130.stopLineOffset;
  if(nearest.distance>trafficStoppingDistance130(car.speed,
-   ctx.grip130==null?1:ctx.grip130))return false;
- if(Math.abs(finiteOr(car.speed,0))>0.15)return true;
+   ctx.grip130==null?1:ctx.grip130))return null;
+ if(nearest.distance>stopLine)
+  return {id:nearest.id,distance:nearest.distance,stop:false};
+ if(Math.abs(finiteOr(car.speed,0))>0.15)
+  return {id:nearest.id,distance:nearest.distance,stop:true};
  car.stopSignHold130=Math.max(0,finiteOr(car.stopSignHold130,0)-Math.max(0,dt));
- if(car.stopSignHold130>0)return true;
+ if(car.stopSignHold130>0)
+  return {id:nearest.id,distance:nearest.distance,stop:true};
  car.stopSignPassed130=nearest.id;
  car.stopSignApproach130=null;
- return false;
+ return null;
 }
 function trafficStep(car,dt,ctx){
   ctx=ctx||{};dt=Math.max(0,Math.min(0.05,finiteOr(dt,0.016)));
@@ -1052,7 +1057,12 @@ function trafficStep(car,dt,ctx){
         Math.max(0,(bestLon-TRAFFIC_LAWS130.stopLineOffset)*1.1*grip));
   }
   /* Stop signs require a complete stop and a short dwell, even for AI. */
-  if(trafficStopSignDecision130(car,ctx,fx,fz,dt))want=0;
+  var stopSign130=trafficStopSignDecision130(car,ctx,fx,fz,dt);
+  if(stopSign130){
+    if(stopSign130.stop)want=0;
+    else want=Math.min(want,Math.max(0,
+      (stopSign130.distance-TRAFFIC_LAWS130.stopLineOffset)*1.1*grip));
+  }
   /* Uncontrolled intersections: yield to traffic approaching from the right. */
   var rightYield=false;
   (ctx.uncontrolledIntersections||[]).forEach(function(it){
