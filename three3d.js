@@ -1331,6 +1331,47 @@ function openCitizenScenario(id,step){
   p.querySelector(".t3d-citizen-back").addEventListener("click",openCitizenTraining);
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
 }
+function openMallMission(){
+  if(!S)return;
+  S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
+  var p=S.panel;p.hidden=false;
+  p.innerHTML="<h3>🛡️ مأموریت مرکز خرید · Einkaufszentrum</h3>"+
+    "<p><b>وضعیت:</b> مشتری عصبانی با کارکنان مشاجره می‌کند. وظیفه شما به‌عنوان نیروی امنیتی، کاهش تنش، حفظ فاصله ایمن و اطلاع‌رسانی به مسئول مربوط است.</p>"+
+    "<p><small>Ein Kunde streitet mit Mitarbeitern. Deeskalieren, Sicherheitsabstand halten und zuständige Stelle informieren.</small></p>"+
+    "<p><b>اقدام اول را انتخاب کن:</b></p>"+
+    "<button type='button' class='t3d-chip t3d-mall-choice' data-correct='1' style='display:block;width:100%;margin:8px 0;text-align:start'>با آرامش نزدیک می‌شوم، فاصله ایمن را حفظ می‌کنم، خودم را معرفی می‌کنم و با گفت‌وگوی محترمانه تنش را کاهش می‌دهم.</button>"+
+    "<button type='button' class='t3d-chip t3d-mall-choice' data-correct='0' style='display:block;width:100%;margin:8px 0;text-align:start'>مشتری را تهدید می‌کنم و بدون بررسی او را به زور بیرون می‌کنم.</button>"+
+    "<button type='button' class='t3d-chip t3d-mall-choice' data-correct='0' style='display:block;width:100%;margin:8px 0;text-align:start'>بدون ارزیابی خطر، مشتری را لمس می‌کنم و با او درگیر می‌شوم.</button>"+
+    "<div class='t3d-mall-result' aria-live='polite'></div>"+
+    "<button type='button' class='t3d-chip t3d-done'>بستن · Schließen</button>";
+  p.querySelectorAll(".t3d-mall-choice").forEach(function(b){
+    b.addEventListener("click",function(){
+      var res=p.querySelector(".t3d-mall-result");
+      if(b.dataset.correct!=="1"){
+        res.innerHTML="<p>❌ این اقدام تشدیدکننده و از نظر حرفه‌ای نامناسب است. دوباره انتخاب کن؛ امتیازی کم نمی‌شود.</p>";
+        return;
+      }
+      res.innerHTML="<p>✅ تنش کاهش یافت. اکنون گزارش حادثه را تکمیل کن.</p>"+
+        "<label style='display:block;margin:10px 0'>شرح کوتاه واقعه و اقدامات انجام‌شده"+
+        "<textarea class='t3d-mall-report' rows='4' maxlength='1200' style='display:block;width:100%;box-sizing:border-box;margin-top:6px' placeholder='چه اتفاقی افتاد؟ کجا؟ چه اقدامی انجام دادی؟ نتیجه چه بود؟'></textarea></label>"+
+        "<button type='button' class='t3d-chip t3d-mall-submit' style='width:100%'>ثبت گزارش و پایان مأموریت · Bericht absenden</button>";
+      p.querySelector(".t3d-mall-submit").addEventListener("click",function(){
+        var field=p.querySelector(".t3d-mall-report"),report=(field&&field.value||"").trim();
+        if(report.length<20){
+          res.insertAdjacentHTML("beforeend","<p>⚠️ گزارش باید حداقل ۲۰ نویسه و شامل شرح واقعه و اقدام باشد.</p>");
+          return;
+        }
+        S.rewards.missionActive=false;saveRewards();
+        var rw=claimWorldReward("mall-mission",20,500,"verhalten","مأموریت مرکز خرید: تنش‌زدایی و گزارش","Mission Einkaufszentrum: Deeskalation und Bericht");
+        p.innerHTML="<h3>✅ مأموریت تکمیل شد · Mission abgeschlossen</h3>"+
+          "<p>گزارش ثبت شد و مأموریت پایان یافت.</p><p>"+rw.msg+"</p>"+
+          "<button type='button' class='t3d-chip t3d-done'>بستن · Schließen</button>";
+        p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
+      });
+    });
+  });
+  p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
+}
 function act(){
   if(S.wanted&&S.wanted.phase==="prison"){toast("در زندان هستی؛ صبر کن یا جریمه $50 بده · Im Gefängnis: warten oder $50 zahlen");return;}
   S.p.interacting=true;setTimeout(function(){if(S)S.p.interacting=false;},650);
@@ -1347,12 +1388,10 @@ function act(){
   if(it.id==="office"){
     if(S.rewards.claimed["mall-mission"]){toast("مأموریت امروز انجام شده؛ فردا مأموریت جدید · Mission heute erledigt");return;}
     S.rewards.missionActive=true;saveRewards();
-    toast("مأموریت گرفتی: برو مرکز خرید، مشتری عصبانی را آرام کن و حادثه را گزارش بده · Mission: Einkaufszentrum, deeskalieren, melden");return;}
+    toast("مأموریت پذیرفته شد: به مرکز خرید برو، تنش‌زدایی کن و گزارش حادثه را تکمیل کن · Mission angenommen");return;}
   if(it.id==="mall"){
     if(!S.rewards.missionActive){toast("اول از دفتر امنیت مأموریت بگیر · Hole zuerst die Mission im Sicherheitsbüro");return;}
-    S.rewards.missionActive=false;saveRewards();
-    var rw8=claimWorldReward("mall-mission",20,500,"verhalten","مأموریت مرکز خرید: تنش‌زدایی و گزارش","Mission Einkaufszentrum: Deeskalation und Meldung");
-    toast("حادثه آرام شد و گزارش ثبت شد · Vorfall beruhigt und gemeldet"+rw8.msg);return;}
+    openMallMission();return;}
   if(it.id==="supermarket"){doorSound(true);energyAdd(40);var rwS=claimWorldReward("supermarket",5,100,"wiso","خرید سالم از سوپرمارکت","Gesunder Einkauf im Supermarkt");refreshHudStats();if(S.carDamage>0){toast("ماشین تعمیر شد، خسارت صفر شد · Auto repariert");S.carDamage=0;if(S.patrolCar)S.patrolCar.rotation.x=0;}
     toast("از سوپرمارکت غذا و نوشیدنی خریدی، انرژی +۴۰ · Im Supermarkt eingekauft, Energie +40"+rwS.msg);return;}
   if(it.id==="weaponshop"){doorSound(true);companionSay("range",true);openArmory();toast("مغازه اسلحه: فقط اسلحه تمرینی خریده‌شده · Waffengeschäft: nur gekaufte Trainingswaffe");return;}
