@@ -328,7 +328,7 @@ GLEVELS.push(
  analysisFa:"هر وبر: لنا رفته است؛ حالا حفاظت خود، مشخصات، حفظ آثار و گزارش مهم است. تخریب §303، ورود غیرمجاز §123، نماینده تصرف §855 و پیشگیری TOP.",
  examDe:"Modellantwort IHK: „Ich verfolge Lena nicht gefährlich, sondern beobachte aus sicherer Entfernung, notiere Beschreibung, Uhrzeit und Fluchtrichtung und rufe Kollegen sowie Polizei 110. Ich sperre den Bereich ab und fasse Spraydosen und Rucksack nicht an, damit Spuren gesichert werden. Rechtlich kommen Sachbeschädigung nach §303 StGB und Hausfriedensbruch nach §123 StGB in Betracht; als Besitzdiener nach §855 BGB schütze ich das Eigentum des Auftraggebers. Ich dokumentiere den Vorfall und schlage Prävention nach TOP vor: Licht, Bewegungsmelder und Anti-Graffiti-Beschichtung, unregelmäßige Patrouillen und sensibilisierte Mitarbeiter.“",
  examFa:"پاسخ مدل: تعقیب خطرناک نکن، از فاصله امن مشخصات و ساعت و مسیر فرار را ثبت و همکار و پلیس ۱۱۰ را خبر کن؛ محل را ببند و اسپری و کوله را دست نزن تا آثار حفظ شود؛ تخریب §303 و ورود غیرمجاز §123 و نقش نماینده تصرف §855؛ ثبت حادثه و پیشگیری TOP با نور، سنسور و پوشش ضدگرافیتی، گشت نامنظم و کارکنان حساس."},
-{id:"arnold",img:"assets/reception-forced.webp",start:72,
+{id:"arnold",img:"assets/arnold-badge.webp",start:72,
  titleDe:"Level 10 · Dr. Arnold – Ausweis & Datenschutz",titleFa:"مرحله ۱۰ · دکتر آرنولد – کارت و حریم داده",
  npc:"Dr. Arnold mit fremdem Ausweis",npcFa:"دکتر آرنولد با کارت دیگری",
  introDe:"Ein höflicher Mann im Anzug zeigt den Ausweis eines anderen Ingenieurs und will ohne Registrierung in den Serverraum.",
@@ -367,7 +367,7 @@ GLEVELS.push(
 
 
 GLEVELS.push(
-{id:"sophia",img:"assets/theft.webp",start:76,
+{id:"sophia",img:"assets/sophia-receipt.webp",start:76,
  titleDe:"Level 11 · Sophia Wolf – Betrug",titleFa:"مرحله ۱۱ · سوفیا ولف – کلاهبرداری",
  npc:"Sophia Wolf, freundliche Trickbetrügerin",npcFa:"سوفیا ولف، کلاهبردار خوش‌برخورد",
  introDe:"Sophia will mit einem verdächtigen Kassenbon und verändertem Preisetikett Geld für Ware zurück, die sie so nicht gekauft hat.",
@@ -402,7 +402,7 @@ GLEVELS.push(
  analysisFa:"هر وبر: سوفیا مؤدب است و فشار زمان می‌سازد. بررسی قبل از پرداخت و حفظ مدرک مهم است. اگر تحویل مال به‌علت فریب باشد §263 و اگر بدون تحویل داوطلبانه بردارد §242 است. §127 فقط جرم تازه، هویت نامعلوم و خطر فرار.",
  examDe:"Modellantwort IHK: „Ich stoppe Auszahlung und Herausgabe, bleibe ruhig und prüfe Bon, Etikett und Kaufdaten mit der Marktleitung. Täuscht Sophia die Kasse und erhält dadurch Geld oder Ware, liegt Betrug nach §263 StGB nahe; nimmt sie die Ware ohne freiwillige Herausgabe weg, kommt Diebstahl nach §242 StGB in Betracht. Ich sichere Video, Bon und Etikett, ziehe Zeugen hinzu und rufe die Polizei. Bei frischer Tat, unbekannter Identität und Fluchtgefahr halte ich sie verhältnismäßig nach §127 Abs. 1 StPO fest. Prävention nach TOP: manipulationssichere Etiketten, Vier-Augen-Prinzip bei Retouren, Liefercode mit digitaler Unterschrift und Schulung des Personals.“",
  examFa:"پاسخ مدل: پرداخت و تحویل را متوقف، آرام رسید و برچسب را با مدیر بررسی کن. فریب صندوق و گرفتن پول یا کالا §263 و برداشتن بدون تحویل داوطلبانه §242 است. فیلم و مدرک، شاهد و پلیس؛ §127 فقط با شرایطش. پیشگیری TOP: برچسب امن، اصل چهار چشم، کد تحویل و امضای دیجیتال و آموزش کارکنان."},
-{id:"lukas",img:"assets/colleague-group.webp",start:72,
+{id:"lukas",img:"assets/lukas-locker.webp",start:72,
  titleDe:"Level 12 · Lukas Klein – Unterschlagung",titleFa:"مرحله ۱۲ · لوکاس کلاین – خیانت در امانت",
  npc:"Lukas Klein, Kollege im Dienst",npcFa:"لوکاس کلاین، همکار در شیفت",
  introDe:"Bei der Schichtübergabe siehst du ein Firmengerät in Lukas' Spind und Fotos von Patrouillencodes auf seinem Privathandy.",
@@ -437,7 +437,7 @@ GLEVELS.push(
  analysisFa:"هر وبر: در پرونده لوکاس بی‌طرفی و گزارش درست مهم است. §246 به‌جای §242 چون دستگاه از قبل در اختیار او بود. کمد و گوشی را خودسرانه تفتیش نکن؛ کدها را ببند، حریم داده و اسرار را حفظ و همه را ثبت کن.",
  examDe:"Modellantwort IHK: „Ich bleibe ruhig und neutral, notiere die Beobachtung und informiere Einsatzleiter und Geschäftsleitung. Wollte Lukas das anvertraute Firmengerät wie eigenes behalten, kommt Unterschlagung nach §246 StGB in Betracht; ein Diebstahl scheidet ohne Wegnahme aus. Ich durchsuche weder Spind noch Handy eigenmächtig, sondern sichere den Bereich und dokumentiere im Wachbuch. Patrouillencodes lasse ich sofort sperren oder ändern und melde den Datenschutzvorfall. Prävention nach TOP: Seriennummern und Zugriffsprotokolle, Ausgabe und Rückgabe mit Unterschrift, Handyverbot in sensiblen Bereichen und Unterweisung zu Unterschlagung und Datenschutz.“",
  examFa:"پاسخ مدل: آرام و بی‌طرف مشاهده را ثبت و سرپرست و مدیریت را خبر کن. نگه‌داشتن دستگاه امانی مثل مال خود §246 است و بدون ربودن سرقت نیست. کمد و گوشی را تفتیش نکن، محل را امن و ثبت کن، کدها را ببند و حادثه داده را گزارش بده. پیشگیری TOP: شماره سریال و ثبت دسترسی، تحویل با امضا، ممنوعیت گوشی حساس و آموزش."},
-{id:"viktor",img:"assets/reception-forced.webp",start:88,
+{id:"viktor",img:"assets/notwehr.webp",start:88,
  titleDe:"Level 13 · Viktor Kovac – Nötigung & Bedrohung",titleFa:"مرحله ۱۳ · ویکتور کواچ – اجبار و تهدید",
  npc:"Viktor Kovac am Tor",npcFa:"ویکتور کواچ کنار دروازه",
  introDe:"Viktor blockiert die Ausfahrt und verlangt ruhig, aber drohend: Tor öffnen und Video löschen.",
@@ -472,7 +472,7 @@ GLEVELS.push(
  analysisFa:"هر وبر: ویکتور آرام تهدید می‌کند و این کم‌خطر نیست. حفاظت خود، اتاقک قفل، آلارم بی‌صدا، مرکز کنترل و پلیس اول است. حقوقی §240 و §241 و §253 فقط با ارتباط مالی. فیلم را پاک نکن و تهدید را دقیق ثبت کن.",
  examDe:"Modellantwort IHK: „Ich bleibe in der verriegelten Pförtnerloge, halte Abstand, löse den stillen Alarm aus und informiere Polizei 110 und NSL. Ich öffne das Tor nicht und lösche kein Video. Die Drohung ordne ich als Nötigung nach §240 StGB und Bedrohung nach §241 StGB ein; Erpressung nach §253 StGB prüft die Polizei bei Vermögensbezug. Ich warne Kollegen, notiere Wortlaut, Beschreibung und Kennzeichen und übergebe Bericht und Video unverändert. Prävention nach TOP: bruchsichere Verglasung und stiller Alarm, Kennzeichenerkennung und Zwei-Personen-Regel sowie Deeskalations- und Notfalltraining.“",
  examFa:"پاسخ مدل: در اتاقک قفل بمان، فاصله بگیر، آلارم بی‌صدا و پلیس و مرکز کنترل را خبر کن؛ دروازه و فیلم را دست نزن. تهدید §240 و §241 است و §253 در صورت مالی بررسی می‌شود. همکار را هشدار بده، متن و مشخصات و پلاک را ثبت و گزارش و فیلم را تحویل بده. پیشگیری TOP: شیشه ضدضربه و آلارم، پلاک‌خوان و دو نفر و آموزش."},
-{id:"hannah",img:"assets/train-drunk.webp",start:80,
+{id:"hannah",img:"assets/nothilfe.webp",start:80,
  titleDe:"Level 14 · Hannah Zimmermann – Hilfeleistung",titleFa:"مرحله ۱۴ · هانا زیمرمن – کمک‌رسانی",
  npc:"Hannah Zimmermann, filmende Zeugin",npcFa:"هانا زیمرمن، شاهد فیلم‌بردار",
  introDe:"Ein Mann liegt bewusstlos im Bahnhof. Hannah filmt, sagt „Geht mich nichts an“ und blockiert den Weg.",
@@ -590,6 +590,32 @@ function checkWriting(){
  document.getElementById("writeResult").scrollIntoView({behavior:"smooth"});
 }
 
+
+/* ---- v16 story characters & psychology branching ---- */
+const GPROFILES={
+einlass:["مراجعه‌کننده خشمگین","ترس از دیررسیدن؛ نیاز: جدی گرفته‌شدن","Sachinhalt + Beziehung"],
+alkohol:["مسافر مست","الکل، شرم و تحریک‌پذیری؛ جمله کوتاه","Eigenschutz + Deeskalation"],
+ohren:["مسافر معترض بلیت","احساس بی‌عدالتی؛ مدل چهار گوش","4-Ohren-Modell"],
+panik:["جمعیت وحشت‌زده","ترس جمعی و شایعه؛ دستور روشن","Massenpsychologie"],
+kultur:["ساکن مرکز اقامت","زبان، فرهنگ و نیاز خانواده","Interkulturelle Kompetenz"],
+marcus:["Marcus Becker · دزد خونسرد","اعتمادبه‌نفس و انکار؛ مدرک و شاهد","§242 StGB · §127 StPO"],
+kevin:["Kevin Schulz · مست پرخاشگر","تحقیر و مرز قدرت؛ Hausrecht","§123 · §185 StGB"],
+timo:["Timo Wagner · همکار مصدوم","عجله و بی‌احتیاطی؛ ایمنی کار","SGB VII · DGUV"],
+lena:["Lena Meyer · گرافیتی‌کار","فرار و تخریب؛ حفظ آثار","§303 · §123 StGB"],
+arnold:["Dr. Arnold · کارت دیگری","Social Engineering و اقتدار ظاهری","§281 StGB · DSGVO"],
+sophia:["Sophia Wolf · کلاهبردار","فریب، اعتماد و عجله ساختگی","§263 StGB"],
+lukas:["Lukas Klein · همکار متخلف","توجیه و سوءاستفاده از اعتماد","§246 StGB"],
+viktor:["Viktor Kovac · تهدیدکننده","ترساندن برای کنترل نگهبان","§240 · §241 StGB"],
+hannah:["Hannah Zimmermann · شاهد منفعل","فیلم‌گرفتن به‌جای کمک","§323c · §201a StGB"],
+dennis:["Dennis Kraus · خرابکار ایمنی","آلارم جعلی و خطر راه خروج","§145 · §303 StGB"]};
+const GACTS=[["پرده ۱ · Umgang mit Menschen","روان‌شناسی ارتباط و آرام‌سازی",0,5],["پرده ۲ · پرونده‌های شیفت","جرم، پاراگراف و اقدام نگهبان",5,10],["پرده ۳ · امتحان نهایی پرونده‌ها","تصمیم سخت، نوشتن و TOP",10,15]];
+function branchText(c){
+ if(c.delta<=-15)return["🌿 شاخه اعتماد","طرف مقابل احساس امنیت و احترام می‌کند؛ داستان به سمت همکاری می‌رود. اعتماد +۲۰، ترس −۱۵."];
+ if(c.delta<0)return["🌱 شاخه آرام","تنش کم می‌شود، اما هنوز مراقب باش؛ یک جمله اشتباه می‌تواند داستان را برگرداند. اعتماد +۱۰."];
+ if(c.delta<=8)return["⚠️ شاخه خاکستری","نه جنگ، نه همکاری؛ طرف مقابل هنوز تصمیم نگرفته است. ترس +۵."];
+ return["🔥 شاخه درگیری","احساس تحقیر یا تهدید بالا می‌رود؛ داستان به سمت درگیری می‌رود. ترس +۲۰، اعتماد −۱۵."];
+}
+
 /* ---- Engine ---- */
 let G=null;
 function faceSVG(stress,guard){
@@ -620,34 +646,41 @@ function gameHead(title){
 }
 function renderGameHome(){
  const done=Object.keys(gstate.best).length;
- document.getElementById("gameWrap").innerHTML=gameHead("🎮 Umgang mit Menschen")+
- `<p class="gsub"><b>Deeskalation-Simulator · IHK Fachkraft für Schutz und Sicherheit</b><br>
- تو نگهبان شیفت هستی. با لحن درست، زبان بدن، فاصله ایمن و پیام «من» تنش را زیر <b>۲۰٪</b> بیاور. اگر به <b>۱۰۰٪</b> برسد، درگیری می‌شود و مرحله را می‌بازی. Herr Weber بعد از هر انتخاب تحلیل می‌کند: 4-Ohren-Modell، پله‌های تنش و Ich-Botschaften.</p>
- <p class="gsub">امتیاز کل ذخیره‌شده: <b>${gstate.total}</b> · مرحله‌های تمام‌شده: <b>${done}/${GLEVELS.length}</b></p>
+ const stage=(l,i)=>{const pr=GPROFILES[l.id]||[l.npc,"",""];const unlocked=i===0||gstate.best[GLEVELS[i-1].id]!=null||gstate.best[l.id]!=null;
+ return `<button class="storynode" ${unlocked?"":"disabled"} onclick="startLevel(${i})">
+ <img src="${l.img}" alt=""><span class="storynum">${i+1}</span>
+ <span class="storytx"><b>${gesc(pr[0])}</b><small>${gesc(l.titleFa)}</small><small>${gesc(pr[1])}</small><em>${gesc(pr[2])}</em></span>
+ <span class="storybadge">${gstate.best[l.id]!=null?"✓ "+gstate.best[l.id]:unlocked?"▶ بازی":"🔒 قفل"}</span></button>`;};
+ document.getElementById("gameWrap").innerHTML=gameHead("🎮 بخش جدا · بازی داستانی فاخ‌کرفت")+
+ `<section class="storyhero"><img src="assets/stadium-crowd.webp" alt="">
+ <div><b>Nachtschicht im Rhein-Tower</b><span>شیفت سرنوشت‌ساز · روان‌شناسی، قانون و نوشتن امتحان IHK</span>
+ <small>هر انتخاب شاخه داستان را عوض می‌کند: اعتماد، ترس و تنش. هدف تنش زیر ۲۰٪؛ ۱۰۰٪ یعنی درگیری و باخت.</small></div></section>
+ <p class="gsub">امتیاز کل: <b>${gstate.total}</b> · تمام‌شده: <b>${done}/${GLEVELS.length}</b></p>
  ${skillBars()}
+ <h3 class="storyh">۱) اول شخصیت‌ها و نقش‌ها</h3>
+ <div class="teamgrid">${TEAM.map(t=>`<div class="teamcard"><div class="teamava">${t.ava}</div><b>${t.name}</b><br><small>${t.role}</small><p>${t.fa}</p></div>`).join("")}</div>
+ <div class="castgrid">${GLEVELS.slice(5).map(l=>{const pr=GPROFILES[l.id];return `<div class="castcard"><img src="${l.img}" alt=""><b>${gesc(pr[0])}</b><small>${gesc(pr[1])}</small><em>${gesc(pr[2])}</em></div>`}).join("")}</div>
  <button class="gbtn" onclick="openCards()">🃏 فلش‌کارت جملات طلایی E-R-M-D-P</button>
- <div class="teamgrid">${TEAM.map(t=>`<div class="teamcard"><div class="teamava">${t.ava}</div><b>${t.name}</b><br><small>${t.role}</small><p>${t.fa}</p></div>`).join("")}</div>`+
- GLEVELS.map((l,i)=>`<button class="levelbtn" onclick="startLevel(${i})"><span><b>${gesc(l.titleDe)}</b><br><small>${gesc(l.titleFa)}</small></span><span>${gstate.best[l.id]!=null?"✓ "+gstate.best[l.id]+" امتیاز":"▶ شروع"}</span></button>`).join("")+
- `<div class="ears">
-  <div class="ear"><b>Sachinhalt</b><br>محتوای واقعی پیام</div>
-  <div class="ear"><b>Selbstoffenbarung</b><br>احساس و نیاز گوینده</div>
-  <div class="ear"><b>Beziehung</b><br>«با من چطور رفتار می‌کنی؟»</div>
-  <div class="ear"><b>Appell</b><br>درخواست پنهان گوینده</div></div>
- <p class="gsub">قانون طلایی: فاصله ۱٫۵–۲ متر · نیم‌رخ · دست‌های باز و دیده‌شونده · صدای آرام · جمله کوتاه · Ich-Botschaft به‌جای Du-Botschaft · جایگزین پیشنهاد بده · کمک خبر کن · ثبت کن.</p>`;
+ <h3 class="storyh">۲) نقشه داستان · ۱۵ مرحله</h3>`+
+ GACTS.map(a=>`<section class="actbox"><h4>${a[0]}</h4><p class="gsub">${a[1]}</p>${GLEVELS.slice(a[2],a[3]).map((l,j)=>stage(l,a[2]+j)).join("")}</section>`).join("")+
+ `<div class="ears"><div class="ear"><b>Sachinhalt</b><br>محتوای واقعی</div><div class="ear"><b>Selbstoffenbarung</b><br>احساس و نیاز</div><div class="ear"><b>Beziehung</b><br>احترام و رابطه</div><div class="ear"><b>Appell</b><br>درخواست پنهان</div></div>
+ <p class="gsub">قانون طلایی: فاصله ۱٫۵–۲ متر · نیم‌رخ · دست باز · صدای آرام · Ich-Botschaft · جایگزین · خبر کمک · ثبت در Wachbuch.</p>`;
  document.getElementById("gameOverlay").scrollTop=0;
 }
 function startLevel(i){
  const l=GLEVELS[i];
- G={li:i,round:0,stress:l.start,score:0,answered:false,log:[]};
+ G={li:i,round:0,stress:l.start,score:0,answered:false,log:[],trust:40,fear:50};
  renderRound();
 }
 function renderRound(feedback){
  const l=GLEVELS[G.li],r=l.rounds[G.round];
  let h=gameHead(l.titleDe)+`<p class="gsub">${gesc(l.titleFa)} · سؤال ${G.round+1}/${l.rounds.length} · امتیاز مرحله: <b>${G.score}</b></p>`;
+ if(G.round===0&&!feedback)h+=`<div class="profilecard"><img src="${l.img}" alt=""><div><b>${gesc((GPROFILES[l.id]||[])[0]||l.npc)}</b><br><small>${gesc((GPROFILES[l.id]||[])[1]||"")}</small><br><em>${gesc((GPROFILES[l.id]||[])[2]||"")}</em></div></div>`;
  if(G.round===0&&!feedback)h+=`<div class="weber"><b>Herr Weber:</b> ${gesc(l.introDe)}<br><span dir="rtl">${gesc(l.introFa)}</span></div>`;
  h+=`<div class="stressbox"><div class="stresslab"><span>🌡 Eskalations-Bar · نوار تنش</span><b>${G.stress}%</b></div>
  <div class="stressbar"><div class="stressfill" style="width:${G.stress}%;background:${stressColor(G.stress)}"></div></div>
  <div class="stresslab"><span>هدف: زیر ۲۰٪</span><span>۱۰۰٪ = درگیری و باخت</span></div></div>`;
+ h+=`<div class="meters"><span>🤝 اعتماد <b>${G.trust}%</b><i><u style="width:${G.trust}%"></u></i></span><span>😨 ترس <b>${G.fear}%</b><i class="fear"><u style="width:${G.fear}%"></u></i></span></div>`;
  h+=`<div class="scene"><img src="${l.img}" alt=""><div class="guardface">${faceSVG(20,true)}</div><div class="npcface">${faceSVG(G.stress,false)}</div></div>`;
  h+=`<div class="bubble" id="npcBubble"><div class="who">${gesc(l.npc)} · ${gesc(l.npcFa)}</div>
  <div dir="ltr" style="text-align:left">${gesc(r.npcDe)}</div>
@@ -659,6 +692,7 @@ function renderRound(feedback){
  ${skillBars()}`;
  if(feedback){
    const c=feedback;
+   const br=branchText(c);h+=`<div class="branchbox"><b>${br[0]}</b><br>${br[1]}</div>`;
    h+=`<div class="weber"><b>Herr Weber analysiert:</b><br><span dir="ltr">${gesc(c.weberDe)}</span><br><span dir="rtl">${gesc(c.weberFa)}</span><br>
    <b>تنش: ${c.delta>0?"+"+c.delta:c.delta}%</b> · امتیاز این انتخاب: <b>${c.delta<=-15?25:c.delta<0?15:c.delta<=8?5:0}</b></div>`;
    h+=`<button class="gbtn" onclick="nextRound()">${G.stress>=100?"نتیجه مرحله":G.round>=l.rounds.length-1?"تحلیل نهایی و پاسخ مدل امتحان":"ادامه ▶"}</button>`;
@@ -674,6 +708,7 @@ function choose(i){
  const l=GLEVELS[G.li],c=l.rounds[G.round].choices[i];
  G.stress=Math.max(0,Math.min(100,G.stress+c.delta));
  const pts=c.delta<=-15?25:c.delta<0?15:c.delta<=8?5:0;
+ if(c.delta<=-15){G.trust+=20;G.fear-=15}else if(c.delta<0){G.trust+=10;G.fear-=8}else if(c.delta<=8){G.fear+=5}else{G.trust-=15;G.fear+=20} G.trust=Math.max(0,Math.min(100,G.trust));G.fear=Math.max(0,Math.min(100,G.fear));
  G.score+=pts;G.log.push({round:G.round+1,delta:c.delta,pts});
  if(c.delta<0)gstate.skills.deesk=Math.min(100,(gstate.skills.deesk||10)+(c.delta<=-15?4:2));
  if(/§|StGB|StPO|BGB|SGB|Hausrecht|Notwehr|Festnahme|Datenschutz|DGUV|TOP/.test(c.de)&&c.delta<0)gstate.skills.recht=Math.min(100,(gstate.skills.recht||10)+4);
@@ -694,7 +729,7 @@ function finishLevel(){
  document.getElementById("gameWrap").innerHTML=gameHead(l.titleDe)+
  `<div class="gscore">${win?"🏆 قبول شدی!":"✗ مرحله تمام نشد"}</div>
  <p class="gsub" style="text-align:center">تنش نهایی: <b>${G.stress}%</b> · امتیاز: <b>${total}</b>${win?" (شامل ۲۰ امتیاز آرام‌سازی)":""}<br>
- ${win?"تنش زیر ۲۰٪ آمد؛ دقیقاً مثل امتحان فاخ‌کرفت.":"هدف تنش زیر ۲۰٪ است. تحلیل Herr Weber را بخوان و دوباره بازی کن."}</p>
+ ${win?(G.trust>=70?"پایان طلایی: اعتماد ساخته شد و پرونده بدون درگیری بسته شد.":G.fear>=70?"پایان پرتنش: قبول شدی، اما ترس هنوز بالاست؛ دفعه بعد آرام‌تر.":"تنش زیر ۲۰٪ آمد؛ دقیقاً مثل امتحان فاخ‌کرفت."):"هدف تنش زیر ۲۰٪ است. تحلیل Herr Weber را بخوان و دوباره بازی کن."}<br>اعتماد: <b>${G.trust}%</b> · ترس: <b>${G.fear}%</b></p>
  <div class="scene"><img src="${l.img}" alt=""><div class="guardface">${faceSVG(10,true)}</div><div class="npcface">${faceSVG(G.stress,false)}</div></div>
  <div class="weber"><b>تحلیل نهایی Herr Weber</b><br><span dir="ltr">${gesc(l.analysisDe)}</span><br><span dir="rtl">${gesc(l.analysisFa)}</span></div>
  <div class="wbox"><b>✍️ Schreiben wie in der IHK-Prüfung · نوشتن امتحانی آلمانی</b>
