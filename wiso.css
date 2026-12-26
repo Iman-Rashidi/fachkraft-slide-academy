@@ -1,0 +1,35 @@
+/* WiSo Dual Exam Learning v29 */
+.wiso-hero{position:relative;border:1px solid #d4af37;border-radius:22px;overflow:hidden;background:#000;min-height:340px;margin:10px 0}
+.wiso-hero.small{min-height:300px}.wiso-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62);animation:missionZoom 16s ease-in-out infinite alternate}
+.wiso-hero>div{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.84);border:1px solid #d4af37;border-radius:18px;padding:15px;color:#fff;line-height:1.75}
+.wiso-hero span{color:#35d07f;font-weight:900;font-size:12px;letter-spacing:.04em}.wiso-hero h2{color:#ffd54a;margin:6px 0;line-height:1.45}.wiso-hero b{color:#ffe9a8}
+.wiso-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
+.wiso-topic{display:grid;grid-template-columns:42% 1fr;gap:0;text-align:start;background:linear-gradient(160deg,#1d212b,#08090d);border:1px solid #55440f;border-radius:18px;overflow:hidden;color:#f3ecd8;padding:0;min-height:132px;box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.wiso-topic>span:last-child{padding:13px;display:flex;flex-direction:column;gap:6px}.wiso-topic b{color:#ffd54a;line-height:1.45}.wiso-topic small{color:#cfc7ad}.wiso-topic em{font-style:normal;color:#35d07f;font-weight:800;line-height:1.6}
+.wiso-photo{position:relative;display:block;min-height:132px;background-size:200% 200%;background-repeat:no-repeat}
+.wiso-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(0,0,0,.58)),linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);background-size:100% 100%,250% 100%;animation:bizShine 5s ease-in-out infinite}
+.wiso-photo em{position:absolute;z-index:2;left:8px;bottom:8px;max-width:calc(100% - 16px);background:rgba(0,0,0,.84);color:#ffd54a;border:1px solid #d4af37;border-radius:999px;padding:4px 9px;font-style:normal;font-weight:900;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiso-steps{display:flex;gap:7px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+.wiso-steps button{flex:0 0 auto;background:#151515;color:#f3ecd8;border:1px solid #8a6d1f;border-radius:999px;padding:9px 12px;font-weight:900;min-height:48px}
+.wiso-steps button small{display:block;font-size:11px;opacity:.78;margin-top:2px}.wiso-steps button.on{background:#ffd54a;color:#111;border-color:#ffd54a}
+.wiso-visual{display:grid;grid-template-columns:1fr;border:1px solid #d4af37;border-radius:22px;overflow:hidden;background:#101216;color:#f3ecd8}
+.wiso-visual .wiso-photo.big{min-height:300px}.wiso-visual>div{padding:16px;line-height:1.8}.wiso-visual span{color:#35d07f;font-weight:900;font-size:12px}.wiso-visual h2{color:#ffd54a;margin:6px 0}
+.wiso-vocab{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#0b0b0b;border:1px solid #55440f;border-radius:14px;padding:12px;margin:9px 0}
+.wiso-vocab b{color:#ffd54a}.wiso-vocab span{color:#e8e0c8}
+.wiso-de{font-size:18px;line-height:1.75;color:#fff}.wiso-good{color:#35d07f;font-weight:900;line-height:1.8}.wiso-wrong{color:#ff7b7b;font-weight:900;line-height:1.8}
+.option-btn.wiso-sel{border-color:#35d07f!important;background:#0d2b1a!important;color:#fff!important}
+.option-btn.wiso-ok{border-color:#35d07f!important;background:#0d2b1a!important}.option-btn.wiso-bad{border-color:#ff5252!important;background:#2b0d0d!important}
+.wiso-feedback{background:#0d1526;border:1px solid #3a5a8a;border-radius:16px;padding:14px;margin-top:12px;line-height:1.75}
+.wiso-score{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.wiso-score span{background:#0b0b0b;border:1px solid #8a6d1f;border-radius:14px;padding:11px;color:#e8e0c8;line-height:1.6}.wiso-score b{display:block;color:#ffd54a;font-size:21px;margin-top:3px}
+.wiso-answer{background:#111827;border:1px solid #3a5a8a;border-radius:14px;padding:13px;line-height:1.75;white-space:pre-wrap}
+.wiso-model{background:#241b04;border:1px solid #d4af37;border-radius:14px;padding:13px;line-height:1.8;color:#ffe9a8}
+.wiso-weak button{margin:4px}.wiso-exam-kind{color:#35d07f;font-weight:900}
+.wiso-exam-nav{display:flex;gap:6px;overflow-x:auto;padding:9px 2px;scrollbar-width:none}
+.wiso-exam-nav button{flex:0 0 44px;height:44px;border-radius:50%;background:#151515;color:#f3ecd8;border:1px solid #8a6d1f;font-weight:900}
+.wiso-exam-nav button.done{border-color:#35d07f;color:#35d07f}.wiso-exam-nav button.on{background:#ffd54a;color:#111;border-color:#ffd54a}
+#wOpenText,#wExamOpen{width:100%;box-sizing:border-box;background:#0b0b0b;color:#fff;border:2px solid #35d07f;border-radius:16px;padding:14px;font-size:17px;line-height:1.7}
+#wRecall{width:100%;box-sizing:border-box;background:#0b0b0b;color:#fff;border:2px solid #d4af37;border-radius:14px;padding:13px;font-size:17px;margin:8px 0}
+@media(min-width:640px){.wiso-grid{grid-template-columns:1fr 1fr}.wiso-visual{grid-template-columns:1.15fr 1fr}.wiso-visual .wiso-photo.big{min-height:380px}.wiso-score{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:420px){.wiso-topic{grid-template-columns:38% 1fr;min-height:118px}.wiso-photo{min-height:118px}.wiso-visual .wiso-photo.big{min-height:240px}.wiso-hero{min-height:380px}}
+@media(prefers-reduced-motion:reduce){.wiso-hero>img,.wiso-photo:after{animation:none}}
