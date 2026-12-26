@@ -723,7 +723,8 @@ const CATS=[
  {id:"display",fa:"نمایش مدال‌ها",de:"Medaillen-Vitrine"},
  {id:"lifeline",fa:"خط نجات اضافه",de:"Extra-Lifelines"},
  {id:"accessory",fa:"اکسسوری آواتار",de:"Avatar-Accessoires"},
- {id:"table",fa:"تم میز بازی",de:"Tisch-Themes"}];
+ {id:"table",fa:"تم میز بازی",de:"Tisch-Themes"},
+ {id:"collection",fa:"کلکسیون اختیاری سرگرمی",de:"Optionale Spaß-Sammlung"}];
 const ITEMS=[
  {id:"gear-id",cat:"equipment",slot:"gear",icon:"🪪",de:"Dienstausweis",fa:"کارت شناسایی خدمت",img:"assets/arnold-badge.webp",price:150},
  {id:"gear-lampe",cat:"equipment",slot:"gear",icon:"🔦",de:"Einsatzlampe",fa:"چراغ‌قوه تاکتیکی",img:"assets/market-flashlight.webp",price:300},
@@ -777,7 +778,8 @@ const ITEMS=[
  {id:"car-patrol",cat:"cars",slot:"car",img:"assets/market-car-patrol.webp",de:"Security Patrol Car",fa:"خودروی گشت امنیتی",price:8500,need:400,detailFa:"سدان مشکی گشت با چراغ هشدار و ارتباط امن؛ قیمت خیالی بازی.",detailDe:"Schwarze Streifenlimousine mit Warnlicht und sicherer Kommunikation; fiktiver Spielpreis."},
  {id:"car-suv",cat:"cars",slot:"car",img:"assets/market-car-suv.webp",de:"Armored Black SUV",fa:"شاسی‌بلند مشکی زرهی",price:15000,need:600,detailFa:"SUV اجرایی زرهی، چهارچرخ محرک و کابین تقویت‌شده؛ قیمت خیالی بازی.",detailDe:"Gepanzerter Executive-SUV, Allrad und verstärkte Kabine; fiktiver Spielpreis."},
  {id:"car-sport",cat:"cars",slot:"car",img:"assets/market-car-sport.webp",de:"High-Speed Escort Coupé",fa:"کوپه اسکورت پرسرعت",price:25000,need:750,detailFa:"کوپه اسکورت سریع با بدنه کربنی؛ قیمت خیالی بازی.",detailDe:"Schnelles Escort-Coupé mit Carbon-Karosserie; fiktiver Spielpreis."},
- {id:"car-limo",cat:"cars",slot:"car",img:"assets/market-car-limo.webp",de:"Armored Luxury Limousine",fa:"لیموزین لوکس زرهی",price:40000,need:1000,detailFa:"لیموزین VIP زرهی با حریم خصوصی کامل؛ قیمت خیالی بازی.",detailDe:"Gepanzerte VIP-Limousine mit voller Privatsphäre; fiktiver Spielpreis."}];
+ {id:"car-limo",cat:"cars",slot:"car",img:"assets/market-car-limo.webp",de:"Armored Luxury Limousine",fa:"لیموزین لوکس زرهی",price:40000,need:1000,detailFa:"لیموزین VIP زرهی با حریم خصوصی کامل؛ قیمت خیالی بازی.",detailDe:"Gepanzerte VIP-Limousine mit voller Privatsphäre; fiktiver Spielpreis."},
+ {id:"collection-ak-kalashnikov",cat:"collection",slot:"collection",optional:true,collection:true,icon:"🎯",img:"assets/market-ak-kalashnikov.webp",de:"AK Kalaschnikow · Sammlerstück",fa:"کلاشینکف AK · آیتم کلکسیونی",price:12000,need:750,detailFa:"فقط کلکسیون و سرگرمی اختیاری داخل بازی؛ جزو پیشرفت اصلی IHK، درجه، مدال یا مجوز واقعی نیست و برای مأموریت امنیتی استفاده نمی‌شود. عکس را بکش تا ۳۶۰ درجه بچرخد.",detailDe:"Nur optionale Spiel-Sammlung und Spaß; kein IHK-Kernfortschritt, kein Rang, keine Medaille und keine echte Erlaubnis. Bild ziehen: 360° drehen."}];
 const MEDAL_BONUS={250:2500,500:5000,750:7500,1000:15000};
 const ECONOMY={xpEuro:20,win:500,daily:1000,weekly:3000,examPass:2000,
  startSeed:5000,medalBonus:MEDAL_BONUS,starterMoney:3000,starterEnergy:50,
@@ -1338,7 +1340,7 @@ function detailHtml(){
  ${item.need?" · نیاز: "+item.need+" XP":""}${item.energy?" · انرژی +"+item.energy:""}
  ${owned?" · در مالکیت تو":""}${isEquipped(item)?" · فعال":""}</p>
  <button class="gf-col-practice" onclick="GameWallet.buy('${item.id}')" ${isEquipped(item)?"disabled":""}>
- ${isEquipped(item)?"فعال است":owned?"بپوش / فعال کن":item.energy?"بخر و مصرف کن":"بخر و فعال کن"}</button>
+ ${item.collection?(isEquipped(item)?"در کلکسیون توست":owned?"در کلکسیون نمایش بده":"بخر و به کلکسیون اضافه کن"):isEquipped(item)?"فعال است":owned?"بپوش / فعال کن":item.energy?"بخر و مصرف کن":"بخر و فعال کن"}</button>
  </div></section>`;
 }
 function itemHtml(item){
@@ -1346,14 +1348,16 @@ function itemHtml(item){
  const equipped=isEquipped(item);
  const locked=item.need&&courseXp()<item.need;
  const afford=w.balance>=item.price;
- const state=equipped?"فعال / پوشیده":owned?"داری":locked?item.need+" XP لازم است":
+ const state=item.collection&&equipped?"در کلکسیون اختیاری تو":equipped?"فعال / پوشیده":owned?"داری":locked?item.need+" XP لازم است":
   afford?"قابل خرید":"پول کافی نیست";
- const btn=equipped?"فعال است":owned?"بپوش / فعال کن":
+ const btn=item.collection?(equipped?"در کلکسیون توست":owned?"در کلکسیون نمایش بده":"بخر و به کلکسیون اضافه کن"):
+  equipped?"فعال است":owned?"بپوش / فعال کن":
   item.energy?"بخر و مصرف کن":item.consumable?"بخر +۱":"بخر و فعال کن";
  const d=detailOf(item);
  return `<article class="shop-item ${equipped?"equipped":owned?"owned":""} ${locked?"locked":""}">
  ${photoHtml(item)}
  <b dir="ltr">${esc(item.de)}</b><span>${esc(item.fa)}</span>
+ ${item.optional?`<small class="shop-optional-badge">🎯 فقط سرگرمی و کلکسیون اختیاری · نه پیشرفت اصلی IHK<br><span dir="ltr">Nur optionaler Spaß · kein IHK-Kernfortschritt</span></small>`:""}
  <small class="shop-detail-text">${esc(d.fa)}</small>
  <span class="shop-price" dir="ltr">${item.price?fmt(item.price):"رایگان"}</span>
  <small>${state}${item.energy?" · انرژی +"+item.energy:""}</small>

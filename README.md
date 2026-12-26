@@ -1,3 +1,6 @@
+## v76 — Optional AK Kalashnikov Collection Item
+Market adds `AK Kalaschnikow · Sammlerstück / کلاشینکف AK · آیتم کلکسیونی` in the separate **Optionale Spaß-Sammlung / کلکسیون اختیاری سرگرمی** category: realistic supplied image (`assets/market-ak-kalashnikov.webp`) with existing drag/swipe 360° rotation, fictional price 12,000 € and 750 XP lock, Persian/German detail. It is optional fun/collection only and does not count toward IHK core progression, rank, medals, missions, or any real weapon licence.
+
 ## v75 — Three.js Third-Person Prototype (Phase 1)
 Playable security officer in apartment + city street: virtual joystick, camera swipe, RUN/JUMP/CROUCH/SIT/ACT, movement state machine (idle/walk/run/sprint/jump/fall/land/crouch/sit/stand/interact), AABB collision, character customization (hair/beard/skin/uniform/vest/height, 3 save slots), apartment interactions (bed/desk/wardrobe/fridge/sofa/door), patrol car with engine sound, adaptive quality (pixel-ratio + shadow scaling), progress + avatar saved in localStorage. Three.js r128 loads lazily from CDN (cdnjs, jsDelivr fallback); offline/no-WebGL runs a playable 2D fallback with identical controls. Persian/German bilingual HUD. Not PUBG/Unity quality — procedural low-poly prototype inside the PWA.
 
