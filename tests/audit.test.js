@@ -1383,6 +1383,8 @@ assert.strictEqual(legalCity.speedLimitKmh,50);
 assert.ok(legalCity.targetMps<=50/3.6+1e-9,'AI speed never exceeds 50 km/h');
 const legalSchool=t3.trafficLawDecision130({cruise:40},{schoolZone:true});
 assert.strictEqual(legalSchool.speedLimitKmh,30);
+const schoolZone=t3.trafficLawDecision130({x:42.5,z:24.8,cruise:40},{});
+assert.strictEqual(schoolZone.speedLimitKmh,30,'school street automatically becomes 30 km/h');
 assert.ok(legalSchool.targetMps<=30/3.6+1e-9,'school-zone speed cap');
 const legalPed=t3.trafficLawDecision130({cruise:40},{pedestrianZone:true});
 assert.strictEqual(legalPed.speedLimitKmh,7);
@@ -1402,7 +1404,7 @@ assert.strictEqual(stopCar.stopSignPassed130,'STOP-1');
 let distractedRed={x:36,z:3.25,route:[[94,3.25]],wpi:0,speed:5,cruise:5,
   heading:Math.PI/2,distractedT129:2};
 for(let i=0;i<100;i++)
-  distractedRed=t3.trafficStep(distractedRed,0.05,{t:8,people:[]});
+  distractedRed=t3.trafficStep(distractedRed,0.05,{t:15,people:[]});
 assert.ok(distractedRed.x<42&&distractedRed.speed<0.2,
   'distraction state cannot bypass a red light');
 let fastAI={x:30,z:32,route:[[90,32]],wpi:0,speed:0,cruise:40,heading:Math.PI/2};
