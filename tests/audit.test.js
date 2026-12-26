@@ -685,6 +685,21 @@ console.log('v110 separate scenes / one renderer tests PASS');
    'panel touch scroll');
  console.log('v115 cloud fixes tests PASS');
 })();
+
+/* v117: load the r128 GLTFLoader after Three core and before city initialization. */
+{
+ const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ const core=idx.indexOf('three.min.js?v=116');
+ const loader=idx.indexOf('GLTFLoader-r128.js?v=117');
+ const city=idx.indexOf('three3d.js?v=116');
+ assert.ok(core>=0&&loader>core&&city>loader,'GLTFLoader must load after THREE core and before three3d');
+ assert.ok(sw.includes('GLTFLoader-r128.js?v=117'),'GLTFLoader must be precached');
+ const src=fs.readFileSync(path.join(root,'GLTFLoader-r128.js'),'utf8');
+ assert.ok(src.includes('THREE.GLTFLoader = GLTFLoader'),'loader must attach to THREE');
+ assert.ok(src.includes('Three.js r128'),'vendored loader version must be documented');
+}
+
 /* v115 building GLB registry/loader/manager/LOD/license/fallback */
 (async function(){
  const assert=require('assert'),fs=require('fs');

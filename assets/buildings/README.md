@@ -69,3 +69,8 @@ Candidate packs currently recorded only as unverified leads:
 Low Poly City Kit, Kenney City Kit Commercial, Retro Town Buildings,
 and FPS Buildings Environment Kit. Do not enable them until the exact
 downloaded files and license text have been checked.
+
+
+## v117 loader integration
+
+The project now loads the local Three.js r128 GLTFLoader after the matching Three.js core and before `three3d.js`; the Service Worker precaches it. This enables the existing building manager to construct a loader when a building entry later passes the asset/license audit. It does not activate or add any model: all 24 third-party building entries remain planned/unverified and the procedural city remains the fallback. No third-party building model has been downloaded or license-verified in this change.
