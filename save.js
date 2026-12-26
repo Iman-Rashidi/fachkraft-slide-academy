@@ -1,15 +1,15 @@
-/* Unified save v120 — one current version, one automatic backup snapshot.
+/* Unified save v121 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v120";
+var VERSION="v121";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v120";
-var OLD_SNAP_KEY="ihk-unified-save-v119"; /* v120: migrate v119 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v121";
+var OLD_SNAP_KEY="ihk-unified-save-v120"; /* v121: migrate v120 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -53,7 +53,7 @@ function validateSnapshot(snap){
 }
 function readSnapshot(){
  var ls=storage();if(!ls)return null;
- var snap=parse(ls.getItem(SNAP_KEY))||parse(ls.getItem(OLD_SNAP_KEY))||parse(ls.getItem("ihk-unified-save-v117"))||parse(ls.getItem("ihk-unified-save-v116"))||parse(ls.getItem("ihk-unified-save-v115"))||parse(ls.getItem("ihk-unified-save-v114")); /* v117 also migrates skipped v115/v114 */
+ var snap=parse(ls.getItem(SNAP_KEY))||parse(ls.getItem(OLD_SNAP_KEY))||parse(ls.getItem("ihk-unified-save-v119"))||parse(ls.getItem("ihk-unified-save-v118"))||parse(ls.getItem("ihk-unified-save-v117"))||parse(ls.getItem("ihk-unified-save-v116"))||parse(ls.getItem("ihk-unified-save-v115"))||parse(ls.getItem("ihk-unified-save-v114")); /* v117 also migrates skipped v115/v114 */
  return validateSnapshot(snap)?snap:null;
 }
 function restoreMissing(){
@@ -151,7 +151,7 @@ function importBackup(text){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v120.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v121.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();

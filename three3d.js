@@ -746,7 +746,7 @@ function positionLabel119(x,z){
 function modeBadge119(mode){
   return mode==="3d"?"🧊 سه‌بعدی WebGL · 3D WebGL":
     "🗺️ دوبعدی روشن (بدون WebGL) · Heller 2D-Modus (kein WebGL)";}
-/* ===== v120 cloud fixes: readable map labels, visible route, reward
+/* ===== v121 cloud fixes: readable map labels, visible route, reward
    dialog, dialog priority. Pure helpers (tested in Node). ===== */
 function routeDirection120(dx,dz){
   if(Math.abs(dx)>=Math.abs(dz))return dx>=0?
@@ -835,6 +835,170 @@ function dialogPriority120(state){
   if(state.companion)return "companion";
   return "none";}
 
+
+
+/* ===== v121 cloud fixes: fresh balances, label layout, route cards.
+   Pure helpers (tested in Node). ===== */
+/* Pick the freshest balance source: newest updatedAt wins; ties go to
+   the persisted wallet (what every surface writes), then in-memory
+   GameWallet, then the range save. A stale in-memory copy can no
+   longer hide a newer persisted balance (cloud v121 mismatch). */
+function freshBalance121(sources){
+  var best=null;
+  (sources||[]).forEach(function(s,i){
+    if(!s||typeof s.balance!=="number"||!isFinite(s.balance))return;
+    var cand={balance:clampBalance118(s.balance),
+      energy:(typeof s.energy==="number"&&isFinite(s.energy))?
+        Math.max(0,Math.min(100,Math.round(s.energy))):null,
+      at:finiteOr(s.updatedAt,0),rank:finiteOr(s.rank,i),source:s.source||""};
+    if(!best||cand.at>best.at||(cand.at===best.at&&cand.rank<best.rank))
+      best=cand;});
+  return best||{balance:500,energy:100,at:0,rank:99,source:"default"};}
+/* Label layout v121: priority labels first (destination), each label
+   tries offsets around its anchor and takes the first spot that is
+   fully inside and overlaps nothing already placed. A low-priority
+   label that cannot fit is hidden instead of stacked unreadable;
+   priority labels are always placed (clamped inside). */
+function mapLabelLayout121(labels,W,H){
+  W=Math.max(80,finiteOr(W,260));H=Math.max(80,finiteOr(H,260));
+  var sorted=(labels||[]).slice().sort(function(a,b){
+    return finiteOr(b.priority,0)-finiteOr(a.priority,0);});
+  var placed=[],out=[];
+  sorted.forEach(function(l){
+    var w=Math.min(Math.max(34,finiteOr(l.w,70)),W-8),h=18;
+    var ax=finiteOr(l.x,W/2),ay=finiteOr(l.y,H/2);
+    var offs=[[0,0],[0,-22],[0,22],[-w/2-6,0],[w/2+6,0],
+      [-w/2-6,-22],[w/2+6,-22],[-w/2-6,22],[w/2+6,22],
+      [0,-44],[0,44],[-w/2-6,-44],[w/2+6,44]];
+    var chosen=null;
+    for(var k=0;k<offs.length&&!chosen;k++){
+      var x=ax+offs[k][0],y=ay+offs[k][1];
+      if(x-w/2<3||x+w/2>W-3||y<12||y>H-8)continue;
+      var hit=false;
+      for(var i=0;i<placed.length;i++){var p=placed[i];
+        if(Math.abs(p.x-x)<(p.w+w)/2+2&&Math.abs(p.y-y)<h+2){hit=true;break;}}
+      if(!hit)chosen={x:x,y:y};}
+    if(!chosen&&finiteOr(l.priority,0)>0){
+      chosen={x:Math.max(w/2+4,Math.min(W-w/2-4,ax)),
+              y:Math.max(12,Math.min(H-8,ay))};}
+    if(!chosen){out.push({id:l.id,text:l.text,x:Math.round(ax),
+      y:Math.round(ay),w:Math.round(w),h:h,hidden:true});return;}
+    var rec={id:l.id,text:l.text,x:Math.round(chosen.x),
+      y:Math.round(chosen.y),w:Math.round(w),h:h,hidden:false};
+    placed.push(rec);out.push(rec);});
+  return out;}
+/* Map pin id -> destination id (hospital pin had no DESTS entry, so
+   its route card silently kept the old destination in v121). */
+var PIN_DEST121={hospital:"living-hospital"};
+function pinDestId121(id){return PIN_DEST121[id]||id;}
+/* Route card model: only the REMAINING legs with remaining metres
+   (v121 listed full legs, so steps disagreed with the total), the
+   intermediate exit named when indoors, and no fake distance when
+   the player is not in the city yet. */
+function routeCard121(from,target,finalDest,zone){
+  from=from||{};target=target||{};finalDest=finalDest||target;
+  var next=routeNext120(from,target),steps=[];
+  if(!next.arrived){
+    var pts=[{x:finiteOr(from.x,0),z:finiteOr(from.z,0)}];
+    var planPts=next.plan.points;
+    for(var i=1;i<planPts.length;i++)
+      if(Math.hypot(planPts[i].x-pts[0].x,planPts[i].z-pts[0].z)>0.05)
+        pts.push(planPts[i]);
+    for(var j=1;j<pts.length;j++){
+      var sx=pts[j].x-pts[j-1].x,sz=pts[j].z-pts[j-1].z,
+          d=Math.hypot(sx,sz);if(d<0.05)continue;
+      var dir=routeDirection120(sx,sz);
+      steps.push({dist:Math.round(d),
+        fa:dir.arrow+" "+dir.fa+" "+Math.round(d)+" متر",
+        de:dir.arrow+" "+dir.de+" "+Math.round(d)+" m"});}}
+  var total=steps.reduce(function(a,s){return a+s.dist;},0);
+  return {arrived:next.arrived,steps:steps,remaining:total,
+    intermediate:(target.fa&&finalDest.fa&&target.fa!==finalDest.fa)?
+      {fa:target.fa,de:target.de||target.fa}:null,
+    finalFa:finalDest.fa||"",finalDe:finalDest.de||"",
+    indoor:zone!=="city"};}
+
+
+/* ===== v121 cloud fixes: fresh balances, label layout, route cards.
+   Pure helpers (tested in Node). ===== */
+/* Pick the freshest balance source: newest updatedAt wins; ties go to
+   the persisted wallet (what every surface writes), then in-memory
+   GameWallet, then the range save. A stale in-memory copy can no
+   longer hide a newer persisted balance (cloud v121 mismatch). */
+function freshBalance121(sources){
+  var best=null;
+  (sources||[]).forEach(function(s,i){
+    if(!s||typeof s.balance!=="number"||!isFinite(s.balance))return;
+    var cand={balance:clampBalance118(s.balance),
+      energy:(typeof s.energy==="number"&&isFinite(s.energy))?
+        Math.max(0,Math.min(100,Math.round(s.energy))):null,
+      at:finiteOr(s.updatedAt,0),rank:finiteOr(s.rank,i),source:s.source||""};
+    if(!best||cand.at>best.at||(cand.at===best.at&&cand.rank<best.rank))
+      best=cand;});
+  return best||{balance:500,energy:100,at:0,rank:99,source:"default"};}
+/* Label layout v121: priority labels first (destination), each label
+   tries offsets around its anchor and takes the first spot that is
+   fully inside and overlaps nothing already placed. A low-priority
+   label that cannot fit is hidden instead of stacked unreadable;
+   priority labels are always placed (clamped inside). */
+function mapLabelLayout121(labels,W,H){
+  W=Math.max(80,finiteOr(W,260));H=Math.max(80,finiteOr(H,260));
+  var sorted=(labels||[]).slice().sort(function(a,b){
+    return finiteOr(b.priority,0)-finiteOr(a.priority,0);});
+  var placed=[],out=[];
+  sorted.forEach(function(l){
+    var w=Math.min(Math.max(34,finiteOr(l.w,70)),W-8),h=18;
+    var ax=finiteOr(l.x,W/2),ay=finiteOr(l.y,H/2);
+    var offs=[[0,0],[0,-22],[0,22],[-w/2-6,0],[w/2+6,0],
+      [-w/2-6,-22],[w/2+6,-22],[-w/2-6,22],[w/2+6,22],
+      [0,-44],[0,44],[-w/2-6,-44],[w/2+6,44]];
+    var chosen=null;
+    for(var k=0;k<offs.length&&!chosen;k++){
+      var x=ax+offs[k][0],y=ay+offs[k][1];
+      if(x-w/2<3||x+w/2>W-3||y<12||y>H-8)continue;
+      var hit=false;
+      for(var i=0;i<placed.length;i++){var p=placed[i];
+        if(Math.abs(p.x-x)<(p.w+w)/2+2&&Math.abs(p.y-y)<h+2){hit=true;break;}}
+      if(!hit)chosen={x:x,y:y};}
+    if(!chosen&&finiteOr(l.priority,0)>0){
+      chosen={x:Math.max(w/2+4,Math.min(W-w/2-4,ax)),
+              y:Math.max(12,Math.min(H-8,ay))};}
+    if(!chosen){out.push({id:l.id,text:l.text,x:Math.round(ax),
+      y:Math.round(ay),w:Math.round(w),h:h,hidden:true});return;}
+    var rec={id:l.id,text:l.text,x:Math.round(chosen.x),
+      y:Math.round(chosen.y),w:Math.round(w),h:h,hidden:false};
+    placed.push(rec);out.push(rec);});
+  return out;}
+/* Map pin id -> destination id (hospital pin had no DESTS entry, so
+   its route card silently kept the old destination in v121). */
+var PIN_DEST121={hospital:"living-hospital"};
+function pinDestId121(id){return PIN_DEST121[id]||id;}
+/* Route card model: only the REMAINING legs with remaining metres
+   (v121 listed full legs, so steps disagreed with the total), the
+   intermediate exit named when indoors, and no fake distance when
+   the player is not in the city yet. */
+function routeCard121(from,target,finalDest,zone){
+  from=from||{};target=target||{};finalDest=finalDest||target;
+  var next=routeNext120(from,target),steps=[];
+  if(!next.arrived){
+    var pts=[{x:finiteOr(from.x,0),z:finiteOr(from.z,0)}];
+    var planPts=next.plan.points;
+    for(var i=1;i<planPts.length;i++)
+      if(Math.hypot(planPts[i].x-pts[0].x,planPts[i].z-pts[0].z)>0.05)
+        pts.push(planPts[i]);
+    for(var j=1;j<pts.length;j++){
+      var sx=pts[j].x-pts[j-1].x,sz=pts[j].z-pts[j-1].z,
+          d=Math.hypot(sx,sz);if(d<0.05)continue;
+      var dir=routeDirection120(sx,sz);
+      steps.push({dist:Math.round(d),
+        fa:dir.arrow+" "+dir.fa+" "+Math.round(d)+" متر",
+        de:dir.arrow+" "+dir.de+" "+Math.round(d)+" m"});}}
+  var total=steps.reduce(function(a,s){return a+s.dist;},0);
+  return {arrived:next.arrived,steps:steps,remaining:total,
+    intermediate:(target.fa&&finalDest.fa&&target.fa!==finalDest.fa)?
+      {fa:target.fa,de:target.de||target.fa}:null,
+    finalFa:finalDest.fa||"",finalDe:finalDest.de||"",
+    indoor:zone!=="city"};}
 
 /* ===== v118 Hauptbahnhof (Hbf): platforms, schedule, passengers,
    Zugbegleiter missions. Fictional training timetable (not DB live data),
@@ -1830,7 +1994,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -1886,7 +2050,7 @@ function companionContext(){
 }
 function companionSay(context,advance){
   if(!S||!S.comp)return;
-  /* v120 one dialog at a time: companion never covers reward/panel/toast */
+  /* v121 one dialog at a time: companion never covers reward/panel/toast */
   if(dialogPriority120({reward:S.rewardOpen,panel:S.uiOpen,
       toast:S.toastEl&&S.toastEl.classList.contains("show"),
       companion:true})!=="companion")return;
@@ -1968,23 +2132,29 @@ function courseXpAward111(amount,domain){
    tablet, standalone). Priority GameWallet > ihk-wallet-shop-v1 >
    range save; standalone earn/spend syncs wallet-shop so no surface
    can contradict another (cloud v112 balance mismatch). */
-function readBalance114(){ /* v118 one clamped balance everywhere */
-  try{if(window.GameWallet)return clampBalance118(GameWallet.balance());}catch(e){}
+function balanceSources121(){
+  var out=[];
   try{var w=JSON.parse(localStorage.getItem("ihk-wallet-shop-v1")||"null");
-    if(w&&typeof w.balance==="number")return clampBalance118(w.balance);}catch(e){}
-  try{return clampBalance118(loadRangeSave().money);}catch(e){return 500;}
-}
+    if(w)out.push({balance:w.balance,energy:w.energy,
+      updatedAt:w.updatedAt,rank:0,source:"persisted"});}catch(e){}
+  try{if(window.GameWallet){var st=GameWallet.state?GameWallet.state():null;
+    out.push({balance:GameWallet.balance(),
+      energy:GameWallet.energy().energy,
+      updatedAt:st?st.updatedAt:0,rank:1,source:"memory"});}}catch(e){}
+  try{var r=(S&&S.rangeSave)?S.rangeSave:loadRangeSave();
+    out.push({balance:r.money,energy:r.energy,
+      updatedAt:r.moneyUpdatedAt,rank:2,source:"range"});}catch(e){}
+  return out;}
+function readBalance114(){ /* v121 freshest source, never stale */
+  return freshBalance121(balanceSources121()).balance;}
 function readEnergy114(){
-  try{if(window.GameWallet)return GameWallet.energy().energy;}catch(e){}
-  try{var w=JSON.parse(localStorage.getItem("ihk-wallet-shop-v1")||"null");
-    if(w&&typeof w.energy==="number")return Math.max(0,Math.min(100,Math.round(w.energy)));}catch(e){}
-  try{return loadRangeSave().energy;}catch(e){return 100;}
-}
+  var f=freshBalance121(balanceSources121());
+  return f.energy==null?100:f.energy;}
 function syncWallet114(){
   /* standalone fallback: mirror range money/energy into wallet-shop */
   try{if(window.GameWallet||!S||!S.rangeSave)return;
     var w=JSON.parse(localStorage.getItem("ihk-wallet-shop-v1")||"null")||{version:1,owned:[],equipped:{}};
-    w.balance=Math.round(S.rangeSave.money);w.energy=Math.round(S.rangeSave.energy);
+    w.balance=Math.round(S.rangeSave.money);w.energy=Math.round(S.rangeSave.energy);w.updatedAt=Date.now(); /* v121 freshness stamp */w.updatedAt=Date.now(); /* v121 freshness stamp */
     localStorage.setItem("ihk-wallet-shop-v1",JSON.stringify(w));}catch(e){}
 }
 function hudStats(){
@@ -1998,10 +2168,10 @@ function el(html){var d=document.createElement("div");d.innerHTML=html;return d.
 function bidiSafe117(s){return String(s==null?"":s).replace(/(§\s*\d+[a-z]?)/g,"\u2066$1\u2069");} /* v117 mirrored text fix: §127 never renders 127§ */
 function toast(msg){if(!S)return;
   var bub=S.ov&&S.ov.querySelector(".t3d-companion-bubble");
-  if(bub)bub.classList.remove("show"); /* v120 toast replaces companion */
+  if(bub)bub.classList.remove("show"); /* v121 toast replaces companion */
   S.toastEl.textContent=bidiSafe117(msg);S.toastEl.classList.add("show");
   clearTimeout(S.toastT);S.toastT=setTimeout(function(){S.toastEl.classList.remove("show");},3400);}
-/* v120 dedicated reward dialog: separate from toast/companion, close
+/* v121 dedicated reward dialog: separate from toast/companion, close
    button, auto-close, balances from the single source. */
 function showReward120(result){
   if(!S||!S.ov)return null;
@@ -2012,7 +2182,9 @@ function showReward120(result){
   if(S.toastEl)S.toastEl.classList.remove("show");
   box.querySelector(".t3d-reward-title").textContent=d.title;
   box.querySelector(".t3d-reward-body").innerHTML=
-    "<span>"+d.bodyFa+"</span><small dir='ltr'>"+d.bodyDe+"</small>";
+    "<span>"+d.bodyFa+"</span><small dir='ltr'>"+d.bodyDe+"</small>"+
+    "<small>💶 <span dir='ltr' data-balance121>"+
+    readBalance114().toLocaleString("de-DE")+" €</span></small>";
   box.hidden=false;S.rewardOpen=true;
   clearTimeout(S.rewardT);
   S.rewardT=setTimeout(function(){box.hidden=true;S.rewardOpen=false;},5200);
@@ -2672,7 +2844,7 @@ function openCareerPanel(){
    "<br><small>حقوق بازی ماهانه: "+career.salary.toLocaleString("de-DE")+" € · مأموریت‌های انجام‌شده: "+career.missionsDone+"</small></p>"+
    "<p><b>⭐ شهرت · Reputation:</b> "+rep.labelFa+" · "+rep.labelDe+" ("+rep.total+")<br>"+
    "<small>شهروندان "+rep.citizens+" · کارفرما "+rep.employer+" · پلیس "+rep.police+"</small></p>"+
-   "<p><b>💶 اقتصاد · Wirtschaft:</b> موجودی "+eco.balance.toLocaleString("de-DE")+" € · دستمزد یک شیفت "+eco.shiftPay+" €"+
+   "<p><b>💶 اقتصاد · Wirtschaft:</b> موجودی <span dir='ltr' data-balance121>"+eco.balance.toLocaleString("de-DE")+" €</span> · دستمزد یک شیفت "+eco.shiftPay+" €"+
    "<br><small>اجاره "+eco.rent+" € · غذا "+eco.food+" € · حمل‌ونقل "+eco.transport+" € · قهوه "+eco.prices.coffee+" € · غذا "+eco.prices.meal+" €</small></p>"+
    (ev?"<p>🚨 <b>رویداد فعال:</b> "+ev.icon+" "+ev.fa+" · "+ev.de+" — به محل برو و ACT بزن.</p>":"")+
    (story.chapter?
@@ -3021,14 +3193,14 @@ function openWardrobeEquipment(){
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
   var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v120</h3>"+
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v121</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
    "<div class='t3d-ward-figures' aria-hidden='true'>"+
    "<span class='t3d-ward-figure male'><i class='wf-head'></i><i class='wf-cap'></i><i class='wf-body'></i><i class='wf-belt'></i><i class='wf-legs'></i><b>ایمان · Iman</b></span>"+
    "<span class='t3d-ward-figure female'><i class='wf-hair'></i><i class='wf-head'></i><i class='wf-body'></i><i class='wf-skirt'></i><i class='wf-legs'></i><b>همراه · Partnerin</b></span></div>"+
    "<img src='"+companionImgSrc()+"' alt=''>"+
-   "<div><b>👮 افسر + همراه · Offizier + Partnerin</b><div>💶 موجودی: <span dir=\"ltr\">"+walletFmt(walletBalance())+"</span> · Spielgeld</div>"+
+   "<div><b>👮 افسر + همراه · Offizier + Partnerin</b><div>💶 موجودی: <span dir=\"ltr\" data-balance121>"+walletFmt(walletBalance())+"</span> · Spielgeld</div>"+
    "<div class='t3d-ward-icons'>"+equippedIcons+"</div>"+
    "<small>"+equippedNames+"</small></div></div>"+
    "<p><small>XP دوره: "+xp+"/1000 · هر اسلات یک آیتم؛ آیتم قفل با XP باز می‌شود. تجهیزات روی افسر و همراه در بازی دیده می‌شود و خودکار ذخیره می‌شود.</small></p>"+
@@ -3069,7 +3241,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v120</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v121</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-mode119">🗺️ دوبعدی/سه‌بعدی · 2D/3D</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -3175,6 +3347,10 @@ function open(){
   bindControls(ov);
   S.saveHide=function(){saveOnHide();};
   S.saveVis=function(){if(document.visibilityState==="hidden")saveOnHide();};
+  S.walletSync121=function(e){if(!e||e.key==="ihk-wallet-shop-v1"||
+    e.key==="ihk-course-xp-v1")refreshHudStats();};
+  window.addEventListener("storage",S.walletSync121);
+  window.addEventListener("ihk-wallet-changed",S.walletSync121);
   window.addEventListener("pagehide",S.saveHide);
   document.addEventListener("visibilitychange",S.saveVis);
   toast("در حال بارگذاری دنیای سه‌بعدی… · 3D-Welt lädt…");
@@ -3213,7 +3389,7 @@ function close(){
 }
 function loadThree(cb){
   if(window.THREE)return cb(true);
-  var urls=["three.min.js?v=120","./three.min.js?v=120","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
+  var urls=["three.min.js?v=121","./three.min.js?v=121","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
   var i=0,done=false;
   function attempt(){
     if(done)return;
@@ -3463,40 +3639,59 @@ function panel118(html){if(!S)return null;S.uiOpen=true;S.input.x=0;S.input.z=0;
 
 /* v119: one-tap destination + labeled big city map with Hbf pin */
 function setDest119(id){
-  for(var i=0;i<DESTS.length;i++)if(DESTS[i].id===id){S.destIdx=i;break;}
+  var want=pinDestId121(id),found=false;
+  for(var i=0;i<DESTS.length;i++)if(DESTS[i].id===want){
+    S.destIdx=i;found=true;break;}
+  if(!found){toast("این مقصد پیدا نشد · Ziel nicht gefunden");return null;}
   var d=currentDest();
   toast("🧭 هدف: "+d.fa+" · Ziel: "+d.de+" — فلش طلایی و برچسب هدف را دنبال کن");
   drawMinimap();return d;}
 function openBigMap119(){
-  var dest=currentDest(),route=routeNext120(S.p,navTarget());
-  var routeHtml="<div class='t3d-route120'><b>🧭 مسیر فعلی · Aktuelle Route: "+
-   dest.fa+" · <span dir='ltr'>"+dest.de+"</span></b><br>"+
-   (route.arrived?"رسیدی ✓ · Angekommen ✓":
-     route.plan.steps.map(function(s,i){return (i+1)+". "+s.fa+
-       " · <span dir='ltr'>"+s.de+"</span>";}).join("<br>")+
-     "<br>کل مسیر: "+route.remaining+" متر · Gesamt: "+route.remaining+" m")+
+  var dest=currentDest(),card=routeCard121(S.p,navTarget(),dest,S.p.zone);
+  var routeHtml="<div class='t3d-route120 t3d-route-card121'>"+
+   "<b>🧭 مسیر فعلی · Aktuelle Route: "+dest.fa+
+   " · <span dir='ltr'>"+dest.de+"</span></b>"+
+   "<div>💶 موجودی: <span dir='ltr' data-balance121>"+
+   walletFmt(walletBalance())+"</span> · Spielgeld</div>"+
+   (card.arrived?"<div>رسیدی ✓ · Angekommen ✓</div>":
+     (card.intermediate?"<div>اول: "+card.intermediate.fa+
+       " · <span dir='ltr'>Zuerst: "+card.intermediate.de+"</span></div>":"")+
+     card.steps.map(function(s,i){return "<div>"+(i+1)+". "+s.fa+
+       " · <span dir='ltr'>"+s.de+"</span></div>";}).join("")+
+     "<div><b>باقی‌مانده: "+card.remaining+" متر · <span dir='ltr'>"+
+     "Noch: "+card.remaining+" m</span></b></div>")+
    "</div>";
-  var pins=MAP_PINS119.slice().map(function(p){
-    p._d=S.p.zone==="city"?routePlan120(S.p,p).total:null;return p;})
+  var pins=MAP_PINS119.map(function(p){
+    var copy={id:p.id,icon:p.icon,fa:p.fa,de:p.de,x:p.x,z:p.z};
+    copy._d=S.p.zone==="city"?routePlan120(S.p,p).total:null;
+    copy._dest=pinDestId121(p.id);return copy;})
    .sort(function(a,b){return (a._d==null?1e9:a._d)-(b._d==null?1e9:b._d);})
    .map(function(p){
-    return "<button type='button' class='t3d-chip t3d-map-pin119' data-pin119='"+p.id+
-     "' style='display:block;width:100%;text-align:start;margin:6px 0;white-space:normal;overflow-wrap:anywhere'>"+
-     p.icon+" "+p.fa+"<br><small dir='ltr'>"+p.de+"</small>"+
-     (p._d!=null?"<br><small>مسیر: "+p._d+" متر · Route: "+p._d+" m</small>":"")+
-     "</button>";}).join("");
+    var cur=dest.id===p._dest;
+    return "<button type='button' class='t3d-chip t3d-map-pin119 "+
+     "t3d-route-pin121"+(cur?" on":"")+"' data-pin119='"+p.id+
+     "' aria-pressed='"+(cur?"true":"false")+"'>"+
+     "<span class='t3d-pin-icon121'>"+p.icon+"</span>"+
+     "<span class='t3d-pin-names121'><b>"+p.fa+"</b>"+
+     "<small dir='ltr'>"+p.de+"</small></span>"+
+     "<span class='t3d-pin-dist121'>"+
+     (cur?"🧭 هدف فعلی · Aktuelles Ziel":
+       p._d!=null?"مسیر: "+p._d+" متر · Route: "+p._d+" m":
+       "اول از ساختمان خارج شو · Zuerst Ausgang")+
+     "</span></button>";}).join("");
   var p=panel118("<h3>🗺️ نقشه شهر · Stadtkarte</h3>"+
    "<p>مقصد را انتخاب کن؛ فلش طلایی و برچسب 🧭 راه را نشان می‌دهند. ایستگاه مرکزی با 🚉 Hbf مشخص است.<br>"+
    "<small>Ziel wählen; goldener Pfeil und 🧭-Label zeigen den Weg. Hauptbahnhof = 🚉 Hbf.</small></p>"+
-   routeHtml+pins+
+   routeHtml+"<div class='t3d-route-cards121'>"+pins+"</div>"+
    "<button type='button' class='t3d-chip t3d-map-zoom119' style='display:block;width:100%;margin-top:8px'>🔍 زوم نقشه کوچک: "+
    (S.cityRp.zoom||1)+"× · Kartenzoom</button>");
   p.querySelectorAll("[data-pin119]").forEach(function(b){
     b.addEventListener("click",function(){
-      setDest119(b.dataset.pin119);p.hidden=true;S.uiOpen=false;});});
+      if(setDest119(b.dataset.pin119)){p.hidden=true;S.uiOpen=false;}});});
   p.querySelector(".t3d-map-zoom119").addEventListener("click",function(){
     S.cityRp.zoom=S.cityRp.zoom>=3?1:S.cityRp.zoom+1;saveCityRp();drawMinimap();
     this.textContent="🔍 زوم نقشه کوچک: "+S.cityRp.zoom+"× · Kartenzoom";});
+  refreshHudStats();
   return p;}
 function quiz118(p,item,rewardKey,xp,euro,domain){
   p.querySelectorAll("[data-opt118]").forEach(function(b){b.addEventListener("click",function(){
@@ -6339,7 +6534,7 @@ function navTarget(){
 }
 function navInfo(){
   var t=navTarget(),dx=t.x-S.p.x,dz=t.z-S.p.z;
-  var route=routeNext120(S.p,t); /* v120 visible two-leg route */
+  var route=routeNext120(S.p,t); /* v121 visible two-leg route */
   return {target:t,dist:route.remaining,straight:Math.hypot(dx,dz),
     angle:Math.atan2(route.point.x-S.p.x,route.point.z-S.p.z),
     route:route};
@@ -6452,7 +6647,7 @@ function drawMinimap(){
       if(r.axis==="x"){a=mp(r.from,r.at-r.width/2);b=mp(r.to,r.at+r.width/2);}
       else{a=mp(r.at-r.width/2,r.from);b=mp(r.at+r.width/2,r.to);}
       c.fillRect(a.x,a.y,Math.max(2,b.x-a.x),Math.max(2,b.y-a.y));});
-    /* buildings; labels laid out v120: clamped pills, no overlap/clip */
+    /* buildings; labels laid out v121: clamped pills, no overlap/clip */
     var mapLabels120=[];
     CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;})
       .forEach(function(b){
@@ -6466,13 +6661,22 @@ function drawMinimap(){
           w:Math.min(118,Math.max(44,b.fa.length*8))});
     });
     c.font="bold 12px sans-serif";c.textAlign="center";
-    mapLabelLayout120(mapLabels120,W,H).forEach(function(l){
-      c.fillStyle="rgba(8,12,18,.78)";
+    /* v121: measured widths, destination label in the same layout
+       pass (priority), unplaceable labels hidden, never stacked */
+    mapLabels120.forEach(function(l){
+      l.w=Math.min(150,Math.max(44,c.measureText(l.text).width+16));});
+    var ni0=navInfo(),dq0=mp(ni0.target.x,ni0.target.z);
+    mapLabels120.push({id:"dest",text:"🧭 "+ni0.target.fa,x:dq0.x,
+      y:dq0.y-18,priority:10,
+      w:Math.min(170,Math.max(60,c.measureText("🧭 "+ni0.target.fa).width+16))});
+    mapLabelLayout121(mapLabels120,W,H).forEach(function(l){
+      if(l.hidden)return;
+      c.fillStyle=l.id==="dest"?"rgba(123,29,18,.92)":"rgba(8,12,18,.78)";
       c.fillRect(l.x-l.w/2,l.y-9,l.w,18);
       c.strokeStyle="rgba(255,215,94,.8)";c.lineWidth=1;
       c.strokeRect(l.x-l.w/2,l.y-9,l.w,18);
       c.fillStyle="#fff";c.fillText(l.text,l.x,l.y+4,l.w-6);});
-    /* v120 gold route line: player -> corner -> destination pin */
+    /* v121 gold route line: player -> corner -> destination pin */
     (function(){
       var ni=navInfo(),pts=ni.route.plan.points;
       c.save();c.lineCap="round";c.lineJoin="round";
@@ -6488,10 +6692,7 @@ function drawMinimap(){
       c.strokeStyle="#fff";c.lineWidth=2;c.stroke();
       c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
       c.fillText("🧭",dq.x,dq.y+4);
-      var dl=mapLabelLayout120([{id:"dest",text:ni.target.fa,x:dq.x,
-        y:dq.y-18,w:Math.min(150,Math.max(60,ni.target.fa.length*8))}],W,H)[0];
-      c.fillStyle="rgba(123,29,18,.92)";c.fillRect(dl.x-dl.w/2,dl.y-9,dl.w,18);
-      c.fillStyle="#fff";c.fillText(dl.text,dl.x,dl.y+4,dl.w-6);
+      /* v121 dest label drawn in the shared layout pass above */
       c.restore();})();
     /* v112 prison marker at police station — prison is findable on map */
     var pq2=mp(37.6,-20.3);
@@ -7439,7 +7640,7 @@ function claimWorldReward(key,xp,euro,domain,fa,de){
     r.xpTotal=courseXpTotal111();
   }
   var givenEuro=euro?walletEarn(euro,fa,de):0;
-  /* v120: never burn the daily claim when nothing was actually given */
+  /* v121: never burn the daily claim when nothing was actually given */
   if(!givenXp&&!givenEuro){var none={xp:0,euro:0,status:"capped",
     msg:" · سقف جایزه امروز پر شد · Tageslimit erreicht"};
     showReward120(none);return none;}
@@ -7471,21 +7672,21 @@ function saveRangeSave(){try{localStorage.setItem(RANGE_KEY,JSON.stringify(S.ran
 function walletBalance(){return readBalance114();} /* v115 single source */
 function walletFmt(n){try{if(window.GameWallet)return GameWallet.fmt(n);}catch(e){}return Math.round(n).toLocaleString("de-DE")+" €";}
 function walletSpend(amount,fa,de){
-  try{if(window.GameWallet)return GameWallet.spend(amount,fa,de);}catch(e){}
+  try{if(window.GameWallet){var ok121=GameWallet.spend(amount,fa,de);refreshHudStats();return ok121;}}catch(e){}
   var bal=readBalance114();if(bal<amount)return false;
-  S.rangeSave.money=bal-amount;saveRangeSave();syncWallet114();refreshHudStats();return true;
+  S.rangeSave.money=bal-amount;S.rangeSave.moneyUpdatedAt=Date.now();saveRangeSave();syncWallet114();refreshHudStats();return true;
 }
 function walletEarn(amount,fa,de){
   try{if(window.GameWallet){var g=GameWallet.earn(amount,fa,de,true);refreshHudStats();return g;}}catch(e){}
-  S.rangeSave.money=readBalance114()+amount;saveRangeSave();syncWallet114();refreshHudStats();return amount;
+  S.rangeSave.money=readBalance114()+amount;S.rangeSave.moneyUpdatedAt=Date.now();saveRangeSave();syncWallet114();refreshHudStats();return amount;
 }
 function energyNow(){return readEnergy114();} /* v115 single source */
 function energyUse(amount){
-  try{if(window.GameWallet)return GameWallet.useEnergy(amount);}catch(e){}
+  try{if(window.GameWallet){var u121=GameWallet.useEnergy(amount);refreshHudStats();return u121;}}catch(e){}
   var used=Math.min(readEnergy114(),amount);S.rangeSave.energy=readEnergy114()-used;saveRangeSave();syncWallet114();refreshHudStats();return used;
 }
 function energyAdd(amount){
-  try{if(window.GameWallet)return GameWallet.addEnergy(amount,"استراحت و غذا","Ruhe und Essen",true);}catch(e){}
+  try{if(window.GameWallet){var a121=GameWallet.addEnergy(amount,"استراحت و غذا","Ruhe und Essen",true);refreshHudStats();return a121;}}catch(e){}
   var before=readEnergy114();S.rangeSave.energy=Math.min(100,before+amount);saveRangeSave();syncWallet114();refreshHudStats();
   return S.rangeSave.energy-before;
 }
@@ -7497,6 +7698,11 @@ function ownsGun(i){
 function refreshHudStats(){
   if(!S||!S.ov)return;var st=hudStats(),elx=S.ov.querySelector(".t3d-stats");
   if(elx)elx.textContent="XP "+st.xp+"/1000 · "+st.euro+" · ⚡"+st.energy+"%";
+  /* v121: open panels/cards/dialogs show the same fresh balance */
+  S.ov.querySelectorAll("[data-balance121]").forEach(function(n){
+    n.textContent=st.euro;});
+  S.ov.querySelectorAll("[data-energy121]").forEach(function(n){
+    n.textContent=st.energy+"/100";});
 }
 function openArmory(resultMsg){
   if(!S)return;S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
@@ -7521,7 +7727,7 @@ function openArmory(resultMsg){
    '<span dir="ltr">Optionaler Spielspaß; keine echte Erlaubnis, ersetzt kein IHK-Lernen. Nur runde Ziele, keine Menschen. Belohnung: Spielgeld + 5 XP einmal täglich.</span></p>'+
    companionHtml()+
    (resultMsg?'<p class="t3d-range-result">'+resultMsg+'</p>':"")+
-   '<p><b>موجودی: <span dir="ltr">'+walletFmt(walletBalance())+'</span> · انرژی '+energyNow()+'/۱۰۰ · بهترین امتیاز '+S.rangeSave.best+'</b></p>'+
+   '<p><b>موجودی: <span dir="ltr" data-balance121>'+walletFmt(walletBalance())+'</span> · انرژی <span data-energy121>'+energyNow()+'/100</span> · بهترین امتیاز '+S.rangeSave.best+'</b></p>'+
    '<div class="t3d-gun-list">'+rows+'</div>'+
    '<button type="button" class="t3d-chip t3d-cinema-go">🎬 فیلم ۲۴ ثانیه‌ای مأمور: ورود، مجهز شدن و تیراندازی · جایزه +۱۰ XP و ۵۰۰ € روزی یک بار · <span dir="ltr">24-Sekunden-Film: Eintritt, Ausrüstung, Schießen · +10 XP, 500 €, 1×/Tag</span></button>'+
    '<button type="button" class="t3d-chip t3d-range-go">با همراه وارد اتاق تیراندازی داخل خانه شو (۶۰ ثانیه · انرژی ۱۰) · نشانه را بکش، لمس = شلیک دقیق · Zusammen in den Schießraum im Haus</button>'+
@@ -8217,7 +8423,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v120 · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان شهر · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v121 · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان شهر · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;
