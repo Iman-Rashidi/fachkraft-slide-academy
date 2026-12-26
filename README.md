@@ -1,4 +1,29 @@
-# Fachkraft Slide Academy v114 — cloud v112 fixes (local, not published)
+# Fachkraft Slide Academy v116 — cloud flat/HUD fix + building GLB system (local, not published)
+
+v116 fixes the cloud v114 flat look: responsive crisp 2D fallback
+(desktop/cloud sees a whole street, phone portrait readable, DPR canvas);
+roads with lane dashes/edge lines/crosswalks/traffic lights; buildings
+painter-sorted with floor bands, side windows, storefront glass, entrance
+steps and sign above the roof; detailed 2D people (readable face, cap,
+vest stripes, radio/bodycam/handcuffs/shoes, citizen gender/skin/hair/
+clothes variety); own patrol car + highlighted parked police cars visible
+in cloud; richer apartment/academy/prison interiors; wardrobe two-figure
+officer+partner preview and panels auto-close on scene transfer; final
+HUD stack (minimap/destination/toast/wanted, radio/prompt/steal/car
+controls) with driving/prison competing HUD hidden. Includes v115
+building GLB registry/loader/manager/LOD/license audit/fallback
+(buildings-v115.js, assets/buildings/README.md): 24 planned entries,
+0 enabled/loadable, no third-party model downloaded or license-verified,
+procedural city remains the fallback. Migration from v115,
+XP/money/stage untouched. Cloud + Samsung S23 Ultra visual check still
+required; not published.
+
+## v115 (previous)
+
+Building GLB registry/loader/manager/LOD/license audit/fallback plus
+retained cloud fixes; see v116 note above.
+
+## v114 (previous) — cloud v112 fixes
 
 v114 fixes the cloud (2D fallback) findings on top of v113 characters:
 2D buildings culled offscreen with fa·de sign pills on the facade,

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>شهر سه‌بعدی IHK · IHK Security Life v114</title><meta name="theme-color" content="#0b0f14">
+<title>شهر سه‌بعدی IHK · IHK Security Life v116</title><meta name="theme-color" content="#0b0f14">
 <style>
 /* IHK Security Life Sim v107 — third-person 3D prototype UI (phone-first) */
 .t3d-overlay{position:fixed;inset:0;z-index:1200;background:#0b0f14;overflow:hidden;touch-action:none;font-family:inherit}
@@ -430,7 +430,7 @@
 .t3d-eq-item[disabled]{opacity:.45}
 .t3d-eq-preset.on,.t3d-eq-item.on{background:#c9a227;color:#14100c}
 
-/* ===== v114 cloud fixes: scroll, wardrobe preview, dialog ===== */
+/* ===== v115 cloud fixes: scroll, wardrobe preview, dialog ===== */
 /* overlay is touch-action:none for the joystick; scrollable sheets must
    opt back in or the wardrobe/tablet cannot scroll on phone/cloud */
 .t3d-panel,.t3d-armory-card,.t3d-tablet,.t3d-prison{
@@ -461,25 +461,109 @@
  .t3d-ward-preview img{width:52px;height:52px}
 }
 
+/* ===== v116 cloud visual + HUD final: buildings/cars/characters readable,
+   wardrobe two-figure preview, prison clear, no HUD overlap ===== */
+.t3d-panel{left:50%;right:auto;transform:translateX(-50%);
+ width:min(760px,calc(100vw - 16px));max-height:82dvh;z-index:30}
+.t3d-ward-figures{display:flex;gap:14px;align-items:flex-end;flex:0 0 auto}
+.t3d-ward-figure{position:relative;display:block;width:58px;height:118px}
+.t3d-ward-figure i{position:absolute;display:block}
+.t3d-ward-figure b{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);
+ white-space:nowrap;font-size:10px;color:#f5d76e}
+.wf-head{left:15px;top:8px;width:28px;height:28px;border-radius:50%;
+ background:#e0ac7e;border:2px solid rgba(0,0,0,.35);z-index:3}
+.wf-cap{left:11px;top:2px;width:36px;height:15px;border-radius:18px 18px 4px 4px;
+ background:#2f4d7d;border-bottom:4px solid #c9a227;z-index:4}
+.wf-hair{left:11px;top:4px;width:36px;height:72px;border-radius:18px 18px 12px 12px;
+ background:#241610;z-index:2}
+.wf-body{left:9px;top:38px;width:40px;height:42px;border-radius:12px 12px 6px 6px;
+ background:linear-gradient(180deg,#33526b,#243d66);border:2px solid #c9a227;z-index:3}
+.wf-body::after{content:"";position:absolute;left:5px;right:5px;top:16px;height:6px;
+ background:#f5d76e;box-shadow:0 13px 0 #f5d76e}
+.wf-belt{left:9px;top:78px;width:40px;height:8px;background:#14181d;z-index:4}
+.wf-skirt{left:5px;top:76px;width:48px;height:30px;z-index:3;
+ background:#243d66;border-bottom:4px solid #c9a227;
+ clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.wf-legs{left:14px;top:86px;width:30px;height:26px;z-index:1;
+ background:linear-gradient(90deg,#232830 0 42%,transparent 42% 58%,#232830 58%)}
+.t3d-ward-preview{padding-bottom:26px}
+/* top centre stack: minimap -> destination -> toast -> wanted, no overlap */
+.t3d-minimap{width:72px;height:72px;top:calc(env(safe-area-inset-top,0px) + 6px)}
+.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 82px)}
+.t3d-toast{top:calc(env(safe-area-inset-top,0px) + 112px);
+ max-width:min(56vw,340px);white-space:normal;line-height:1.35}
+.t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 158px)}
+/* bottom centre stack above joystick/buttons; steal above action buttons */
+.t3d-radio-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 176px);
+ width:min(52vw,380px)}
+.t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 252px)}
+.t3d-steal-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 236px);
+ right:8px;max-width:min(44vw,300px)}
+.t3d-companion-bubble{bottom:calc(env(safe-area-inset-bottom,0px) + 286px)}
+.t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 236px);
+ width:min(94vw,430px);grid-template-columns:repeat(4,1fr)}
+.t3d-car-controls button{width:auto;min-width:0}
+/* driving: car controls own the centre; competing HUD hides */
+.t3d-overlay.t3d-driving .t3d-radio-hud,
+.t3d-overlay.t3d-driving .t3d-prompt,
+.t3d-overlay.t3d-driving .t3d-steal-btn,
+.t3d-overlay.t3d-driving .t3d-quickbar,
+.t3d-overlay.t3d-driving .t3d-love-btn,
+.t3d-overlay.t3d-driving .t3d-punch-btn,
+.t3d-overlay.t3d-driving .t3d-weapon-btn,
+.t3d-overlay.t3d-driving .t3d-companion-bubble{display:none!important}
+/* prison: only stats/map/close/joystick/buttons/prison sheet remain */
+.t3d-overlay.t3d-in-prison .t3d-steal-btn,
+.t3d-overlay.t3d-in-prison .t3d-car-controls,
+.t3d-overlay.t3d-in-prison .t3d-prompt,
+.t3d-overlay.t3d-in-prison .t3d-toast{display:none!important}
+.t3d-prison{bottom:calc(env(safe-area-inset-bottom,0px) + 176px);
+ width:min(360px,82vw);z-index:24}
+@media (max-width:480px){
+ .t3d-minimap{width:64px;height:64px}
+ .t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 74px)}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 104px);max-width:62vw}
+ .t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 148px)}
+ .t3d-radio-hud{width:min(58vw,330px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}
+ .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 240px)}
+ .t3d-steal-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 228px)}
+ .t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 228px)}
+ .t3d-prison{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}
+ .t3d-ward-figure{width:48px;height:104px}
+ .t3d-ward-figures{gap:8px}
+}
+@media (max-height:500px){
+ .t3d-minimap{width:54px;height:54px}
+ .t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 64px)}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 92px)}
+ .t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 128px)}
+ .t3d-radio-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
+ .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 196px)}
+ .t3d-steal-btn,.t3d-car-controls{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 188px)}
+ .t3d-prison{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
+}
+
 </style></head><body>
-<p style="position:fixed;z-index:999;inset-inline:10px;bottom:8px;color:#fff;background:rgba(0,0,0,.55);padding:6px;border-radius:10px;font-size:12px">نسخه مستقل v114: عکس چهره داخل همین فایل است؛ با احتیاط ارسال کن. · Standalone v114: Das Gesichtsfoto ist in dieser Datei; vorsichtig teilen.</p>
+<p style="position:fixed;z-index:999;inset-inline:10px;bottom:8px;color:#fff;background:rgba(0,0,0,.55);padding:6px;border-radius:10px;font-size:12px">نسخه مستقل v116: عکس چهره داخل همین فایل است؛ با احتیاط ارسال کن. · Standalone v116: Das Gesichtsfoto ist in dieser Datei; vorsichtig teilen.</p>
 <script>
 window.FACE='data:image/jpeg;base64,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';
 
 </script>
 <script>
-/* Unified save v114 — one current version, one automatic backup snapshot.
+/* Unified save v116 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v114";
+var VERSION="v116";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v114";
-var OLD_SNAP_KEY="ihk-unified-save-v113"; /* v114: migrate v113 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v116";
+var OLD_SNAP_KEY="ihk-unified-save-v115"; /* v116: migrate v115 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -621,7 +705,7 @@ function importBackup(text){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v114.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v116.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();
@@ -671,7 +755,6 @@ if(typeof module!=="undefined"&&module.exports){
 </script>
 <script>
 window.__IHK_STANDALONE__=true;
-
 </script>
 <script>
 /* Apartment v107 — single registry for fixtures, labels, exit alignment.
@@ -1790,7 +1873,690 @@ return {ART_STANDARD:ART_STANDARD,PROFILES:PROFILES,profile:profile,
 
 </script>
 <script>
-/* IHK Security Life Sim v114 — Three.js third-person prototype.
+/* Buildings v115 — GLB registry, loader, manager, LOD, license audit
+   and procedural fallback for the city.
+
+   Honest state: no third-party building GLB has been downloaded or
+   license-verified yet. Every registry entry therefore starts as
+   status:"planned", enabled:false, licenseStatus:"unverified". The
+   manager never requests a planned/unverified file; the existing
+   procedural city remains the visible fallback. A model may be enabled
+   only after its exact source, license text, attribution (if any),
+   checksum, size and triangle budget have been recorded and the audit
+   below passes. Candidate packs are leads for review, not proof of a
+   license and not copied Nintendo assets. */
+(function(root,factory){var api=factory();
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;
+ if(root)root.BuildingsV115=api;
+})(typeof window!=="undefined"?window:null,function(){
+"use strict";
+
+var VERSION="v115";
+var CATEGORIES=["residential","commercial","office","industrial",
+ "public","parks","roads","transport","interiors"];
+var ALLOWED_LICENSES=["project-original","CC0","MIT","Apache-2.0","CC-BY"];
+var LOD_LEVELS={
+ high:{id:"high",maxDistance:28,maxBytes:4*1024*1024,maxTriangles:60000,
+  fa:"جزئیات کامل",de:"Hohe Details"},
+ medium:{id:"medium",maxDistance:55,maxBytes:1536*1024,maxTriangles:25000,
+  fa:"جزئیات متوسط",de:"Mittlere Details"},
+ low:{id:"low",maxDistance:95,maxBytes:512*1024,maxTriangles:8000,
+  fa:"مدل سبک دوردست",de:"Leichtes Fernmodell"},
+ culled:{id:"culled",maxDistance:Infinity,maxBytes:0,maxTriangles:0,
+  fa:"خارج از محدوده",de:"Außerhalb der Sichtweite"}};
+var DEFAULT_THRESHOLDS={high:28,medium:55,low:95};
+
+/* Candidate packs supplied for review. claimedLicense is deliberately
+   not treated as verified evidence. */
+var ASSET_PACKS={
+ "low-poly-city-kit":{id:"low-poly-city-kit",
+  name:"Low Poly City Kit",
+  source:"https://github.com/kayquer/kit-cidade-lowpoly",
+  download:"https://kkyqr.itch.io/low-poly-city-kit",
+  claimedLicense:"CC0",licenseStatus:"unverified",
+  categories:["residential","commercial","public","parks","roads","transport"]},
+ "kenney-city-commercial":{id:"kenney-city-commercial",
+  name:"Kenney City Kit Commercial",
+  source:"https://kenney.nl/assets/city-kit-commercial",
+  claimedLicense:"CC0",licenseStatus:"unverified",
+  categories:["commercial","office"]},
+ "retro-town-buildings":{id:"retro-town-buildings",
+  name:"Retro Town Buildings",
+  source:"https://kkyqr.itch.io/retro-town-buildings-low-poly-3d",
+  claimedLicense:"CC0",licenseStatus:"unverified",
+  categories:["residential","commercial","public"]},
+ "fps-buildings-env-kit":{id:"fps-buildings-env-kit",
+  name:"FPS Buildings Environment Kit",
+  source:"https://github.com/petroulacl/fps-buildings-env-kit",
+  claimedLicense:"CC0",licenseStatus:"unverified",
+  categories:["residential","industrial","roads"]}};
+
+var CATEGORY_PACK={
+ residential:"low-poly-city-kit",commercial:"kenney-city-commercial",
+ office:"kenney-city-commercial",industrial:"fps-buildings-env-kit",
+ public:"low-poly-city-kit",parks:"low-poly-city-kit",
+ roads:"low-poly-city-kit",transport:"low-poly-city-kit",
+ interiors:"low-poly-city-kit"};
+
+/* The 24 live CITY_BUILDINGS ids in three3d.js. Keeping the mapping in
+   this module makes a missing/extra model entry testable without
+   changing gameplay coordinates, colliders, doors or missions. */
+var BUILDING_CATEGORY={
+ academy:"public","security-hq":"office",supermarket:"commercial",
+ mall:"commercial",weaponshop:"commercial",home:"residential",
+ police:"public",fire:"public",hospital:"public",cafe:"commercial",
+ restaurant:"commercial",shops:"commercial",warehouse:"industrial",
+ logistics:"industrial",factory:"industrial",apartments:"residential",
+ houses:"residential",park:"parks",plaza:"parks",parking:"transport",
+ bus:"transport",gas:"transport",taxi:"transport",garage:"transport"};
+
+function plannedEntry(id,category){
+ var pack=ASSET_PACKS[CATEGORY_PACK[category]];
+ var base="assets/buildings/"+category+"/"+id;
+ return {
+  id:id,category:category,status:"planned",enabled:false,
+  source:pack.source,sourcePack:pack.id,
+  claimedLicense:pack.claimedLicense,license:null,
+  licenseStatus:"unverified",attribution:null,sha256:null,
+  models:{high:base+".glb",medium:base+"-lod1.glb",low:base+"-lod2.glb"},
+  bytes:{high:null,medium:null,low:null},
+  triangles:{high:null,medium:null,low:null},
+  origin:"feet",up:"+Y",front:"+Z",rotationY:0,scale:1,
+  fitToBuilding:true,enterable:null,interior:null,entrance:null,
+  fallback:"procedural-existing",
+  fa:"مدل GLB برنامه‌ریزی‌شده؛ فعلاً ساختمان فعلی بازی نمایش داده می‌شود",
+  de:"GLB geplant; aktuell bleibt das vorhandene prozedurale Gebäude sichtbar"};
+}
+
+var REGISTRY={};
+Object.keys(BUILDING_CATEGORY).forEach(function(id){
+ REGISTRY[id]=plannedEntry(id,BUILDING_CATEGORY[id]);
+});
+
+function cloneEntry(e){return JSON.parse(JSON.stringify(e));}
+function registryList(registry){
+ var r=registry||REGISTRY;
+ return Object.keys(r).sort().map(function(id){return r[id];});
+}
+function buildingModel(id,registry){
+ var r=registry||REGISTRY;
+ return r[id]?cloneEntry(r[id]):null;
+}
+function finite(v){return typeof v==="number"&&isFinite(v);}
+function positive(v){return finite(v)&&v>0;}
+
+function validModelPath(path){
+ if(typeof path!=="string")return false;
+ if(!/^assets\/buildings\/[a-z0-9][a-z0-9/_-]*\.(glb|gltf)$/i.test(path))
+  return false;
+ return path.indexOf("..")<0&&path.indexOf("//")<0&&path.indexOf("\\")<0;
+}
+function franchiseWords(asset){
+ var hay=String(((asset&&asset.id)||"")+" "+((asset&&asset.source)||"")+" "+
+  ((asset&&asset.name)||"")+" "+((asset&&asset.sourcePack)||"")).toLowerCase();
+ return ["nintendo","mario","zelda","splatoon","animal crossing",
+  "pokemon","pikachu"].filter(function(w){return hay.indexOf(w)>=0;});
+}
+
+/* License + production audit for one building asset. Planned entries
+   are valid as plans, but are not loadable. Enabled entries must meet
+   every production rule; this is the gate used by loader and manager. */
+function validateBuildingAsset(entry,opts){
+ opts=opts||{};
+ var reasons=[],warnings=[];
+ if(!entry||typeof entry!=="object")
+  return {ok:false,loadable:false,reasons:["missing-entry"],warnings:warnings};
+ if(!entry.id||!/^[a-z0-9][a-z0-9-]*$/.test(entry.id))
+  reasons.push("invalid-id");
+ if(CATEGORIES.indexOf(entry.category)<0)
+  reasons.push("invalid-category:"+entry.category);
+ if(!entry.source)reasons.push("missing-source");
+ if(entry.fallback!=="procedural-existing"&&entry.fallback!=="procedural")
+  reasons.push("missing-procedural-fallback");
+ if(entry.origin!=="feet")reasons.push("origin-must-be-feet");
+ if(entry.up!=="+Y")reasons.push("up-must-be-+Y");
+ if(entry.front!=="+Z")reasons.push("front-must-be-+Z");
+ franchiseWords(entry).forEach(function(w){
+  reasons.push("copied-franchise-asset:"+w);});
+
+ var models=entry.models||{};
+ ["high","medium","low"].forEach(function(lod){
+  if(!validModelPath(models[lod]))
+   reasons.push("invalid-"+lod+"-model-path");
+ });
+
+ if(!entry.enabled){
+  if(entry.status!=="planned"&&entry.status!=="disabled")
+   warnings.push("disabled-entry-status:"+entry.status);
+  if(entry.licenseStatus!=="verified")
+   warnings.push("license-unverified");
+  return {ok:reasons.length===0,loadable:false,reasons:reasons,
+   warnings:warnings};
+ }
+
+ if(entry.status!=="ready")reasons.push("enabled-entry-not-ready");
+ if(ALLOWED_LICENSES.indexOf(entry.license)<0)
+  reasons.push("license-not-allowed:"+entry.license);
+ if(entry.licenseStatus!=="verified")
+  reasons.push("license-not-verified");
+ if(entry.license==="CC-BY"&&!entry.attribution)
+  reasons.push("cc-by-needs-attribution");
+ if(entry.license!=="project-original"&&
+    !/^[a-f0-9]{64}$/i.test(String(entry.sha256||"")))
+  reasons.push("missing-sha256");
+ ["high","medium","low"].forEach(function(lod){
+  var bytes=entry.bytes&&entry.bytes[lod];
+  var tris=entry.triangles&&entry.triangles[lod];
+  if(!positive(bytes))reasons.push("missing-"+lod+"-bytes");
+  else if(bytes>LOD_LEVELS[lod].maxBytes)
+   reasons.push(lod+"-bytes-over-budget");
+  if(!positive(tris))reasons.push("missing-"+lod+"-triangles");
+  else if(tris>LOD_LEVELS[lod].maxTriangles)
+   reasons.push(lod+"-triangles-over-budget");
+ });
+ if(entry.modelSize!=null){
+  ["x","y","z"].forEach(function(axis){
+   if(!positive(entry.modelSize[axis]))
+    reasons.push("invalid-model-size-"+axis);});
+ }
+ if(entry.entrance!=null&&
+    (!finite(entry.entrance.x)||!finite(entry.entrance.z)))
+  reasons.push("invalid-entrance");
+ if(opts.requireInterior&&entry.enterable&&!entry.interior)
+  reasons.push("enterable-needs-interior");
+
+ return {ok:reasons.length===0,loadable:reasons.length===0,
+  reasons:reasons,warnings:warnings};
+}
+
+function auditBuildingLicenses(registry,opts){
+ opts=opts||{};
+ var entries=registryList(registry);
+ var results=entries.map(function(entry){
+  var r=validateBuildingAsset(entry,opts);
+  return {id:entry.id,category:entry.category,enabled:!!entry.enabled,
+   status:entry.status,license:entry.license,
+   licenseStatus:entry.licenseStatus,ok:r.ok,loadable:r.loadable,
+   reasons:r.reasons,warnings:r.warnings};
+ });
+ var failures=results.filter(function(r){return !r.ok;});
+ var enabled=results.filter(function(r){return r.enabled;});
+ var planned=results.filter(function(r){return !r.enabled;});
+ var packResults=Object.keys(ASSET_PACKS).sort().map(function(id){
+  var p=ASSET_PACKS[id];
+  return {id:p.id,source:p.source,claimedLicense:p.claimedLicense,
+   licenseStatus:p.licenseStatus,
+   ok:p.licenseStatus==="verified",
+   reasons:p.licenseStatus==="verified"?[]:["license-unverified"]};
+ });
+ return {
+  ok:failures.length===0&&(!opts.strict||planned.length===0),
+  strict:!!opts.strict,checked:results.length,
+  enabled:enabled.length,planned:planned.length,
+  loadable:results.filter(function(r){return r.loadable;}).length,
+  failures:failures,results:results,packs:packResults,
+  note:"Planned/unverified GLBs are never loaded; procedural fallback stays visible."};
+}
+
+function registerBuildingModel(entry,registry,opts){
+ opts=opts||{};
+ var target=registry||REGISTRY;
+ var check=validateBuildingAsset(entry,opts);
+ if(!check.ok)return {ok:false,reasons:check.reasons,warnings:check.warnings};
+ if(target[entry.id]&&!opts.replace)
+  return {ok:false,reasons:["duplicate-building-id:"+entry.id],
+   warnings:check.warnings};
+ target[entry.id]=cloneEntry(entry);
+ return {ok:true,id:entry.id,loadable:check.loadable,
+  warnings:check.warnings};
+}
+
+function normalizeThresholds(t){
+ t=t||{};
+ var high=positive(t.high)?t.high:DEFAULT_THRESHOLDS.high;
+ var medium=positive(t.medium)?t.medium:DEFAULT_THRESHOLDS.medium;
+ var low=positive(t.low)?t.low:DEFAULT_THRESHOLDS.low;
+ medium=Math.max(high+1,medium);
+ low=Math.max(medium+1,low);
+ return {high:high,medium:medium,low:low};
+}
+function lodForDistance(distance,opts){
+ opts=opts||{};
+ var d=finite(distance)?Math.max(0,distance):Infinity;
+ var t=normalizeThresholds(opts.thresholds);
+ var lod=d<=t.high?"high":(d<=t.medium?"medium":
+  (d<=t.low?"low":"culled"));
+ if(lod==="culled"&&opts.keepAlive)return "low";
+ return lod;
+}
+function modelPathFor(entry,lod){
+ if(!entry||!entry.models)return null;
+ return entry.models[lod]||entry.models.high||null;
+}
+
+function disposeObject(root){
+ if(!root)return 0;
+ var disposed=0,seen=[];
+ function once(obj,fn){
+  if(obj&&seen.indexOf(obj)<0){seen.push(obj);fn();disposed++;}
+ }
+ function visit(obj){
+  if(!obj)return;
+  if(obj.geometry&&obj.geometry.dispose)
+   once(obj.geometry,function(){obj.geometry.dispose();});
+  var mats=Array.isArray(obj.material)?obj.material:
+   (obj.material?[obj.material]:[]);
+  mats.forEach(function(mat){
+   Object.keys(mat).forEach(function(k){
+    var v=mat[k];
+    if(v&&v.isTexture&&v.dispose)once(v,function(){v.dispose();});
+   });
+   if(mat.dispose)once(mat,function(){mat.dispose();});
+  });
+  (obj.children||[]).slice().forEach(visit);
+ }
+ visit(root);
+ if(root.parent&&root.parent.remove)root.parent.remove(root);
+ return disposed;
+}
+
+function cloneScene(scene){
+ if(scene&&typeof scene.clone==="function"){
+  try{return scene.clone(true);}catch(e){return scene;}
+ }
+ return scene;
+}
+function prepareModel(scene,lod){
+ if(!scene)return scene;
+ function visit(obj){
+  if(obj.isMesh){
+   obj.castShadow=lod==="high"||lod==="medium";
+   obj.receiveShadow=true;
+   obj.frustumCulled=true;
+  }
+  (obj.children||[]).forEach(visit);
+ }
+ visit(scene);
+ return scene;
+}
+
+/* Loader adapter. The game bundle currently has Three.js core but no
+   GLTFLoader; inject THREE.GLTFLoader (or a factory) when available.
+   Missing loader/file/license all reject cleanly so manager fallback
+   remains visible. Successful templates are cached and cloned. */
+function createBuildingLoader(opts){
+ opts=opts||{};
+ var cache={},pending={};
+ var timeoutMs=positive(opts.timeoutMs)?opts.timeoutMs:15000;
+ function makeLoader(){
+  if(typeof opts.loaderFactory==="function")return opts.loaderFactory();
+  var T=opts.THREE;
+  if(T&&typeof T.GLTFLoader==="function")return new T.GLTFLoader();
+  if(typeof opts.GLTFLoader==="function")return new opts.GLTFLoader();
+  return null;
+ }
+ function load(entry,lod){
+  lod=LOD_LEVELS[lod]&&lod!=="culled"?lod:"high";
+  var check=validateBuildingAsset(entry,opts);
+  if(!check.loadable){
+   var err=new Error("building GLB not loadable: "+
+    (check.reasons.join(",")||"planned/unverified"));
+   err.code="BUILDING_NOT_LOADABLE";err.reasons=check.reasons;
+   return Promise.reject(err);
+  }
+  var path=modelPathFor(entry,lod);
+  if(cache[path]){
+   return Promise.resolve({scene:prepareModel(cloneScene(cache[path]),lod),
+    lod:lod,path:path,fromCache:true});
+  }
+  if(pending[path])return pending[path].then(function(result){
+   return {scene:prepareModel(cloneScene(result.template),lod),
+    lod:lod,path:path,fromCache:true};
+  });
+  var loader;
+  try{loader=makeLoader();}catch(e){loader=null;}
+  if(!loader||typeof loader.load!=="function"){
+   var noLoader=new Error("GLTFLoader unavailable; procedural fallback");
+   noLoader.code="GLTF_LOADER_UNAVAILABLE";
+   return Promise.reject(noLoader);
+  }
+  pending[path]=new Promise(function(resolve,reject){
+   var settled=false;
+   var timer=setTimeout(function(){
+    if(settled)return;settled=true;
+    var e=new Error("building GLB load timeout: "+path);
+    e.code="BUILDING_LOAD_TIMEOUT";reject(e);
+   },timeoutMs);
+   function done(fn,value){
+    if(settled)return;settled=true;clearTimeout(timer);fn(value);
+   }
+   try{
+    loader.load(path,function(gltf){
+     var scene=gltf&&(gltf.scene||gltf);
+     if(!scene){
+      var e=new Error("building GLB has no scene: "+path);
+      e.code="BUILDING_EMPTY_SCENE";done(reject,e);return;
+     }
+     cache[path]=scene;
+     done(resolve,{template:scene,lod:lod,path:path,fromCache:false});
+    },undefined,function(event){
+     var e=new Error("building GLB load failed: "+path);
+     e.code="BUILDING_LOAD_FAILED";e.event=event||null;done(reject,e);
+    });
+   }catch(e){done(reject,e);}
+  }).then(function(result){
+   delete pending[path];return result;
+  },function(err){
+   delete pending[path];throw err;
+  });
+  return pending[path].then(function(result){
+   return {scene:prepareModel(cloneScene(result.template),lod),
+    lod:lod,path:path,fromCache:result.fromCache};
+  });
+ }
+ return {
+  load:load,
+  cachedPaths:function(){return Object.keys(cache).sort();},
+  pendingPaths:function(){return Object.keys(pending).sort();},
+  clearCache:function(){
+   Object.keys(cache).forEach(function(path){disposeObject(cache[path]);});
+   cache={};
+  }};
+}
+
+/* Small original procedural fallback for standalone manager use. The
+   main game passes no factory because its detailed procedural city is
+   already built; manager state still reports fallback honestly. */
+function createProceduralFallback(T,building,matFn){
+ if(!T||!building)return null;
+ function mat(color,rough){
+  if(typeof matFn==="function")return matFn(color,rough);
+  return new T.MeshStandardMaterial({color:color,
+   roughness:rough==null?0.85:rough,metalness:0.04});
+ }
+ var g=new T.Group();
+ g.name="v115-procedural-fallback-"+building.id;
+ function box(x,y,z,w,h,d,color,name){
+  var m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color,0.85));
+  m.position.set(x,y,z);m.castShadow=h>0.3;m.receiveShadow=true;
+  if(name)m.name=name;g.add(m);return m;
+ }
+ var w=building.w||6,d=building.d||6,h=Math.max(0.4,building.h||3.5);
+ var body=building.color==null?0xd8cfc0:building.color;
+ var accent=building.accent==null?0xc9a227:building.accent;
+ box(0,h/2,0,w,h,d,body,"v115-fallback-body");
+ box(0,h+0.16,0,w+0.5,0.32,d+0.5,0x3a3f47,"v115-fallback-roof");
+ box(0,0.22,0,w+0.65,0.44,d+0.65,0x2e333b,"v115-fallback-plinth");
+ box(0,1.05,d/2+0.05,1.6,2.1,0.08,0x7fc6e8,"v115-fallback-door");
+ box(0,2.32,d/2+0.08,2.2,0.16,0.08,accent,"v115-fallback-entrance-light");
+ var cols=Math.max(2,Math.floor(w/1.6));
+ for(var y=2.8;y<h-0.45;y+=1.45){
+  for(var i=0;i<cols;i++){
+   var x=-w/2+0.85+i*(w-1.7)/Math.max(1,cols-1);
+   box(x,y,d/2+0.04,0.92,1.02,0.06,0x232830,"v115-fallback-window-frame");
+   box(x,y,d/2+0.08,0.78,0.88,0.05,0x9fd8f2,"v115-fallback-window");
+  }
+ }
+ g.position.set(building.x||0,0,building.z||0);
+ g.userData={buildingId:building.id,fallback:true,version:VERSION};
+ return g;
+}
+
+function transformModel(scene,building,entry){
+ if(!scene||!building)return scene;
+ scene.name="v115-building-glb-"+building.id;
+ scene.position.set(building.x||0,entry.y||0,building.z||0);
+ if(scene.rotation)scene.rotation.y=entry.rotationY||0;
+ var sx=entry.scale||1,sy=entry.scale||1,sz=entry.scale||1;
+ if(entry.fitToBuilding&&entry.modelSize){
+  sx=(building.w||entry.modelSize.x)/entry.modelSize.x;
+  sy=(building.h||entry.modelSize.y)/entry.modelSize.y;
+  sz=(building.d||entry.modelSize.z)/entry.modelSize.z;
+  if(entry.uniformFit){
+   var s=Math.min(sx,sy,sz);sx=sy=sz=s;
+  }
+ }
+ if(scene.scale&&scene.scale.set)scene.scale.set(sx,sy,sz);
+ scene.userData=scene.userData||{};
+ scene.userData.buildingId=building.id;
+ scene.userData.category=entry.category;
+ scene.userData.version=VERSION;
+ return scene;
+}
+
+/* Manager: distance LOD + nearest-first load budget + concurrency cap
+   + far unload/dispose + fallback on every failure. It does not alter
+   building coordinates/colliders/doors; those remain CITY_BUILDINGS. */
+function createBuildingManager(opts){
+ opts=opts||{};
+ var buildings=(opts.buildings||[]).slice();
+ var registry=opts.registry||REGISTRY;
+ var loader=opts.loader||createBuildingLoader(opts);
+ var thresholds=normalizeThresholds(opts.thresholds);
+ var maxLoaded=Math.max(1,Math.round(opts.maxLoaded||8));
+ var maxConcurrent=Math.max(1,Math.round(opts.maxConcurrent||2));
+ var states={},queue=[],activeLoads=0,lastPlayer=null,lastOpts={};
+ var disposed=false;
+
+ buildings.forEach(function(b){
+  states[b.id]={building:b,entry:registry[b.id]||null,
+   status:"fallback",lod:null,desiredLod:"culled",distance:Infinity,
+   object:null,fallbackObject:null,fallbackVisible:true,
+   error:null,generation:0,lastUsed:0,loads:0,unloads:0};
+ });
+
+ function emit(type,state,extra){
+  if(typeof opts.onEvent==="function"){
+   try{opts.onEvent(Object.assign({type:type,id:state.building.id,
+    status:state.status,lod:state.lod,distance:state.distance},extra||{}));}
+   catch(e){}
+  }
+ }
+ function ensureFallback(state){
+  if(!state.fallbackObject&&typeof opts.fallbackFactory==="function"){
+   try{state.fallbackObject=opts.fallbackFactory(state.building,state.entry);}
+   catch(e){state.fallbackObject=null;}
+   if(state.fallbackObject&&opts.scene&&opts.scene.add)
+    opts.scene.add(state.fallbackObject);
+  }
+  if(state.fallbackObject)state.fallbackObject.visible=true;
+  state.fallbackVisible=true;
+  if(!state.object)state.status="fallback";
+ }
+ function hideFallback(state){
+  if(state.fallbackObject)state.fallbackObject.visible=false;
+  state.fallbackVisible=false;
+ }
+ function removeObject(state,reason){
+  if(!state.object)return;
+  disposeObject(state.object);
+  state.object=null;state.lod=null;state.unloads++;
+  emit("unload",state,{reason:reason||"distance"});
+ }
+ function unload(id,reason){
+  var state=states[id];if(!state)return false;
+  state.generation++;
+  queue=queue.filter(function(job){return job.id!==id;});
+  removeObject(state,reason||"manual");
+  ensureFallback(state);
+  return true;
+ }
+ function distanceTo(building,player){
+  if(!player)return Infinity;
+  return Math.hypot((building.x||0)-(player.x||0),
+   (building.z||0)-(player.z||0));
+ }
+ function startLoad(state,lod){
+  var generation=++state.generation;
+  state.status=state.object?"loading-lod":"loading";
+  state.error=null;activeLoads++;
+  emit("load-start",state,{requestedLod:lod});
+  return loader.load(state.entry,lod).then(function(result){
+   activeLoads--;
+   if(disposed||generation!==state.generation){
+    disposeObject(result.scene);processQueue();return state;
+   }
+   var old=state.object;
+   state.object=transformModel(result.scene,state.building,state.entry);
+   state.lod=result.lod||lod;state.status="loaded";state.loads++;
+   state.lastUsed=Date.now();
+   if(opts.scene&&opts.scene.add)opts.scene.add(state.object);
+   hideFallback(state);
+   if(old&&old!==state.object)disposeObject(old);
+   emit("load",state,{path:result.path,fromCache:!!result.fromCache});
+   processQueue();
+   return state;
+  },function(err){
+   activeLoads--;
+   if(!disposed&&generation===state.generation){
+    state.error=err&&err.message?err.message:String(err);
+    if(state.object)state.status="loaded";
+    else{ensureFallback(state);state.status="fallback";}
+    emit("load-error",state,{error:state.error,
+     code:err&&err.code?err.code:null});
+   }
+   processQueue();
+   return state;
+  });
+ }
+ function processQueue(){
+  if(disposed)return;
+  queue.sort(function(a,b){return a.distance-b.distance;});
+  while(activeLoads<maxConcurrent&&queue.length){
+   var job=queue.shift(),state=states[job.id];
+   if(!state||state.desiredLod==="culled")continue;
+   if(state.object&&state.lod===job.lod)continue;
+   startLoad(state,job.lod);
+  }
+ }
+ function queueLoad(state,lod){
+  if(queue.some(function(job){return job.id===state.building.id;})){
+   queue.forEach(function(job){
+    if(job.id===state.building.id){job.lod=lod;job.distance=state.distance;}
+   });
+  }else{
+   queue.push({id:state.building.id,lod:lod,distance:state.distance});
+  }
+  if(!state.object)state.status="queued";
+  processQueue();
+ }
+ function update(player,updateOpts){
+  if(disposed)return Promise.resolve(stats());
+  lastPlayer=player||lastPlayer;lastOpts=updateOpts||{};
+  var keep={};
+  (lastOpts.keepAlive||[]).forEach(function(id){keep[id]=true;});
+  if(lastOpts.missionBuilding)keep[lastOpts.missionBuilding]=true;
+
+  var ranked=buildings.map(function(b){
+   var state=states[b.id];
+   state.distance=distanceTo(b,lastPlayer);
+   state.desiredLod=lodForDistance(state.distance,{
+    thresholds:thresholds,
+    keepAlive:!!keep[b.id]||!!(b.enterable&&lastOpts.keepEnterable)});
+   return state;
+  }).sort(function(a,b){return a.distance-b.distance;});
+
+  var loadableRanked=ranked.filter(function(state){
+   return state.desiredLod!=="culled"&&state.entry&&
+    validateBuildingAsset(state.entry).loadable;
+  });
+  var allowed={};
+  loadableRanked.slice(0,maxLoaded).forEach(function(state){
+   allowed[state.building.id]=true;
+  });
+
+  ranked.forEach(function(state){
+   var check=state.entry?validateBuildingAsset(state.entry):
+    {loadable:false,reasons:["missing-registry-entry"]};
+   if(state.desiredLod==="culled"||!allowed[state.building.id]){
+    if(state.object||state.status==="loading"||state.status==="queued")
+     unload(state.building.id,
+      state.desiredLod==="culled"?"culled":"load-budget");
+    else ensureFallback(state);
+    return;
+   }
+   if(!check.loadable){
+    /* Planned/unverified: never fetch, never hide procedural city. */
+    ensureFallback(state);
+    state.error=null;
+    return;
+   }
+   if(state.object&&state.lod===state.desiredLod){
+    state.status="loaded";state.lastUsed=Date.now();hideFallback(state);
+    return;
+   }
+   if(state.status==="loading"||state.status==="loading-lod")return;
+   queueLoad(state,state.desiredLod);
+  });
+  processQueue();
+  return whenIdle().then(function(){return stats();});
+ }
+ function whenIdle(){
+  return new Promise(function(resolve){
+   (function check(){
+    if(disposed||(activeLoads===0&&queue.length===0))resolve(stats());
+    else setTimeout(check,5);
+   })();
+  });
+ }
+ function stats(){
+  var s={version:VERSION,total:buildings.length,loaded:0,loading:0,
+   queued:queue.length,fallback:0,culled:0,planned:0,errors:0,
+   maxLoaded:maxLoaded,maxConcurrent:maxConcurrent,
+   thresholds:Object.assign({},thresholds),byLod:{high:0,medium:0,low:0}};
+  buildings.forEach(function(b){
+   var state=states[b.id];
+   if(state.object){s.loaded++;if(s.byLod[state.lod]!=null)s.byLod[state.lod]++;}
+   if(state.status==="loading"||state.status==="loading-lod")s.loading++;
+   if(state.fallbackVisible)s.fallback++;
+   if(state.desiredLod==="culled")s.culled++;
+   if(!state.entry||!state.entry.enabled)s.planned++;
+   if(state.error)s.errors++;
+  });
+  return s;
+ }
+ function state(id){
+  var s=states[id];if(!s)return null;
+  return {id:id,status:s.status,lod:s.lod,desiredLod:s.desiredLod,
+   distance:s.distance,fallbackVisible:s.fallbackVisible,
+   hasObject:!!s.object,error:s.error,loads:s.loads,unloads:s.unloads,
+   entry:s.entry?cloneEntry(s.entry):null};
+ }
+ function dispose(){
+  disposed=true;queue=[];
+  buildings.forEach(function(b){
+   var s=states[b.id];s.generation++;
+   removeObject(s,"dispose");
+   if(s.fallbackObject){disposeObject(s.fallbackObject);s.fallbackObject=null;}
+  });
+  if(loader.clearCache)loader.clearCache();
+ }
+ return {update:update,whenIdle:whenIdle,unload:unload,dispose:dispose,
+  stats:stats,state:state,
+  audit:function(auditOpts){return auditBuildingLicenses(registry,auditOpts);}};
+}
+
+return {
+ VERSION:VERSION,CATEGORIES:CATEGORIES,ALLOWED_LICENSES:ALLOWED_LICENSES,
+ LOD_LEVELS:LOD_LEVELS,DEFAULT_THRESHOLDS:DEFAULT_THRESHOLDS,
+ ASSET_PACKS:ASSET_PACKS,CATEGORY_PACK:CATEGORY_PACK,
+ BUILDING_CATEGORY:BUILDING_CATEGORY,REGISTRY:REGISTRY,
+ registryList:registryList,buildingModel:buildingModel,
+ validModelPath:validModelPath,
+ validateBuildingAsset:validateBuildingAsset,
+ auditBuildingLicenses:auditBuildingLicenses,
+ registerBuildingModel:registerBuildingModel,
+ normalizeThresholds:normalizeThresholds,lodForDistance:lodForDistance,
+ modelPathFor:modelPathFor,disposeObject:disposeObject,
+ createBuildingLoader:createBuildingLoader,
+ createProceduralFallback:createProceduralFallback,
+ transformModel:transformModel,createBuildingManager:createBuildingManager
+};
+});
+
+</script>
+<script>
+/* IHK Security Life Sim v115 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -1822,6 +2588,13 @@ var CharacterFaceV107=(typeof window!=="undefined"&&window.CharacterFaceV107)||
    direction; no copied assets. Falls back to v107 procedural builders. */
 var CharactersV113=(typeof window!=="undefined"&&window.CharactersV113)||
  (typeof require!=="undefined"?require("./characters-v113.js"):null);
+/* v115 building GLB system (buildings-v115.js): registry, loader,
+   distance-LOD manager, license audit and procedural fallback. No
+   third-party GLB is downloaded or license-verified yet, so every
+   entry is planned/disabled and the existing procedural city stays
+   visible; the manager never fetches an unverified model. */
+var BuildingsV115=(typeof window!=="undefined"&&window.BuildingsV115)||
+ (typeof require!=="undefined"?require("./buildings-v115.js"):null);
 function hexNum113(v,d){if(typeof v==="number")return v;
  var n=parseInt(String(v||"").replace("#",""),16);return isFinite(n)?n:d;}
 var APT107=ApartmentV107?{exit:ApartmentV107.EXIT,bounds:ApartmentV107.BOUNDS,
@@ -2350,14 +3123,19 @@ function mapProject(x,z,view,W,H){
   var cz=view.zoom>1?view.cz:(CITY_BOUNDS.minZ+CITY_BOUNDS.maxZ)/2;
   return {x:(x-(cx-spanX/2))/spanX*W,y:(z-(cz-spanZ/2))/spanZ*H};
 }
-/* CityGLB: optional realistic models. If the files exist under
-   assets/characters/ and a GLTFLoader is available they replace the
-   procedural officer/partner/police/citizen; ANY failure (missing file,
-   no loader, offline, bad rig) silently keeps the procedural fallback.
-   Expected: officer.glb partner.glb police.glb citizen.glb, humanoid
-   rig, ~1.8 m, idle/walk/run animations, PBR textures. */
+/* CityGLB: optional realistic models. Character GLBs under
+   assets/characters/ replace the procedural officer/partner only when
+   a GLTFLoader is available and loading succeeds. Building GLBs are
+   governed separately by BuildingsV115: registry + loader + LOD
+   manager + license audit + procedural fallback. Planned/unverified
+   building entries are never fetched. ANY failure (missing file, no
+   loader, offline, bad model) keeps the procedural fallback. */
 var GLB_MODELS={officer:"assets/characters/officer.glb",partner:"assets/characters/partner.glb",
   police:"assets/characters/police.glb",citizen:"assets/characters/citizen.glb"};
+var BUILDING_GLB_REGISTRY=BuildingsV115?BuildingsV115.REGISTRY:{};
+var BUILDING_GLB_AUDIT=BuildingsV115?
+  BuildingsV115.auditBuildingLicenses(BUILDING_GLB_REGISTRY):
+  {ok:false,checked:0,enabled:0,planned:0,loadable:0,failures:[]};
 
 /* Living world: career story, team radio, reputation, economy and
    random city events. Modular pure systems; runtime only renders them.
@@ -2593,7 +3371,9 @@ function outboxSummary(outbox){
 
 var CITY_MODULES={
   map:{districts:CITY_DISTRICTS,roads:CITY_ROADS,intersections:CITY_INTERSECTIONS,districtAt:districtAt},
-  buildings:{registry:CITY_BUILDINGS,byId:buildingById,door:buildingDoor,colliders:cityColliders},
+  buildings:{registry:CITY_BUILDINGS,byId:buildingById,door:buildingDoor,colliders:cityColliders,
+    glbRegistry:BUILDING_GLB_REGISTRY,glbAudit:BUILDING_GLB_AUDIT,
+    glb:BuildingsV115},
   npc:{states:NPC_STATES,routes:NPC_ROUTES,step:npcStep,line:npcLine,roster:CITIZEN_ROSTER,routine:citizenRoutine,dialogue:citizenDialogue,react:citizenReact,remember:citizenRemember,lod:lodLevel},
   traffic:{routes:TRAFFIC_ROUTES,step:trafficStep,light:trafficLightState},
   radio:{teammates:TEAMMATES,status:radioStatus,lines:RADIO_LINES,line:radioLine},
@@ -2603,7 +3383,9 @@ var CITY_MODULES={
   missions:{registry:CITY_MISSIONS,byId:missionById,location:missionLocation},
   navigation:{project:mapProject},
   weather:{weathers:WEATHERS,state:envState,clock:clockText},
-  glb:{models:GLB_MODELS,fallback:"procedural"},
+  glb:{models:GLB_MODELS,fallback:"procedural",
+    buildings:BUILDING_GLB_REGISTRY,buildingAudit:BUILDING_GLB_AUDIT,
+    buildingSystem:BuildingsV115},
   career:{ranks:CAREER_RANKS,state:careerState},
   story:{chapters:STORY_CHAPTERS,state:storyState},
   reputation:{state:reputationState,step:reputationStep},
@@ -3047,7 +3829,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -3114,7 +3896,7 @@ function companionSay(context,advance){
       "<span>"+line.fa+"</span><small dir=\"ltr\">"+line.de+"</small>";
     bubble.classList.add("show");
   }
-  S.compBubbleT=5;saveCompanion(); /* v114 dialog auto-closes after 5s */
+  S.compBubbleT=5;saveCompanion(); /* v115 dialog auto-closes after 5s */
 }
 function companionTalk(){
   if(!S||!S.comp)return;
@@ -3128,7 +3910,7 @@ function updateCompanion(dt){
   companionStep(S.comp,S.p,dt);
   if(S.compBubbleT>0){S.compBubbleT-=dt;
     if(S.compBubbleT<=0||S.uiOpen){var b=S.ov.querySelector(".t3d-companion-bubble");
-      if(b)b.classList.remove("show");if(S.uiOpen)S.compBubbleT=0;}} /* v114 auto-close, never covers panel/wardrobe */
+      if(b)b.classList.remove("show");if(S.uiOpen)S.compBubbleT=0;}} /* v115 auto-close, never covers panel/wardrobe */
   S.compTalkT=(S.compTalkT||0)+dt;
   if(S.compTalkT>16&&!S.uiOpen){S.compTalkT=0;companionSay(companionContext(),true);}
   var st=S.ov.querySelector(".t3d-companion-state");
@@ -3177,7 +3959,7 @@ function courseXpAward111(amount,domain){
       localStorage.setItem("ihk-course-xp-v1",JSON.stringify(c));}
     return add;}catch(e){return 0;}
 }
-/* v114 balances: ONE source on every surface (HUD, prison, armory,
+/* v115 balances: ONE source on every surface (HUD, prison, armory,
    tablet, standalone). Priority GameWallet > ihk-wallet-shop-v1 >
    range save; standalone earn/spend syncs wallet-shop so no surface
    can contradict another (cloud v112 balance mismatch). */
@@ -3357,6 +4139,7 @@ function refreshCarUi(){
   var panel=S.ov.querySelector(".t3d-car-controls");
   var steal=S.ov.querySelector(".t3d-steal-btn");
   if(panel)panel.hidden=!S.driving;
+  if(S.ov)S.ov.classList.toggle("t3d-driving",!!S.driving); /* v116 HUD */
   if(steal)steal.hidden=!!S.driving||S.p.zone!=="city"||S.wanted.phase==="prison";
   var st=S.ov.querySelector('[data-car="start"]');
   if(st)st.classList.toggle("on",!!S.engineOn);
@@ -3475,11 +4258,11 @@ function updatePrisonPanel(){
   var mm=Math.floor(left/60),ss=("0"+(left%60)).slice(-2);
   elx.textContent="زمان آزادی: "+mm+":"+ss+" · Entlassung in "+mm+":"+ss;
   var bal=S.ov.querySelector(".t3d-prison-balance");
-  if(bal)bal.textContent="💶 موجودی: "+walletFmt(walletBalance())+" · جریمه آزادی: "+walletFmt(WANTED_FINE)+" · Spielgeld / Strafe: "+walletFmt(walletBalance())+" / "+walletFmt(WANTED_FINE); /* v114 same balance + fine, one currency */
+  if(bal)bal.textContent="💶 موجودی: "+walletFmt(walletBalance())+" · جریمه آزادی: "+walletFmt(WANTED_FINE)+" · Spielgeld / Strafe: "+walletFmt(walletBalance())+" / "+walletFmt(WANTED_FINE); /* v115 same balance + fine, one currency */
 }
 function enterPrison(){
   if(!S)return;
-  stopSiren();stopCarSiren();S.driving=false;S.stolenCar=null;S.engineOn=false;S.uiOpen=false;refreshCarUi();S.input.x=0;S.input.z=0;S.tapTarget=null; /* v114 prison panel is non-modal: joystick walk behind bars works */
+  stopSiren();stopCarSiren();S.driving=false;S.stolenCar=null;S.engineOn=false;S.uiOpen=false;refreshCarUi();S.input.x=0;S.input.z=0;S.tapTarget=null; /* v115 prison panel is non-modal: joystick walk behind bars works */
   if(S.engine){try{S.engine.stop();}catch(e){}S.engine=null;}
   teleport("prison",120,1.2);
   showPrisonPanel();updateWantedBanner();saveWanted();
@@ -4205,10 +4988,13 @@ function openWardrobeEquipment(){
     return id?("<span title='"+slot.fa+"'>"+api.byId(id).icon+"</span>"):"<span class='t3d-eq-empty'>·</span>";}).join("");
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
-  var scrollKeep=p.scrollTop||0; /* v114 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v114</h3>"+
+  var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v116</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
+   "<div class='t3d-ward-figures' aria-hidden='true'>"+
+   "<span class='t3d-ward-figure male'><i class='wf-head'></i><i class='wf-cap'></i><i class='wf-body'></i><i class='wf-belt'></i><i class='wf-legs'></i><b>ایمان · Iman</b></span>"+
+   "<span class='t3d-ward-figure female'><i class='wf-hair'></i><i class='wf-head'></i><i class='wf-body'></i><i class='wf-skirt'></i><i class='wf-legs'></i><b>همراه · Partnerin</b></span></div>"+
    "<img src='"+companionImgSrc()+"' alt=''>"+
    "<div><b>👮 افسر + همراه · Offizier + Partnerin</b>"+
    "<div class='t3d-ward-icons'>"+equippedIcons+"</div>"+
@@ -4243,7 +5029,7 @@ function openWardrobeEquipment(){
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
   var wc=p.querySelector(".t3d-ward-close");
   if(wc)wc.addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
-  p.scrollTop=scrollKeep; /* v114 keep scroll position after equip */
+  p.scrollTop=scrollKeep; /* v115 keep scroll position after equip */
 }
 
 function open(){
@@ -4251,7 +5037,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v114</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v116</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -4378,6 +5164,7 @@ function close(){
     toast("از اول شروع شد · Neustart");return;
   }
   saveProgress();saveWanted();stopSiren();cancelAnimationFrame(S.raf);
+  if(S.buildingGlb){try{S.buildingGlb.dispose();}catch(e){}S.buildingGlb=null;}
   if(S.cinema){cancelAnimationFrame(S.cinema.raf);S.cinema=null;}
   if(S.range){cancelAnimationFrame(S.range.raf);S.range=null;}
   if(S.renderer){try{S.renderer.dispose();if(S.renderer.forceContextLoss)S.renderer.forceContextLoss();}catch(e){}}
@@ -4482,7 +5269,16 @@ function activateScene(zone){
  }
  return id;
 }
+function closePanelsForSceneChange(){ /* v116 wardrobe/tablet auto-close on transfer */
+  if(!S)return;
+  if(S.panel)S.panel.hidden=true;
+  var arm=S.ov&&S.ov.querySelector(".t3d-armory-card");if(arm)arm.hidden=true;
+  var bub=S.ov&&S.ov.querySelector(".t3d-companion-bubble");
+  if(bub)bub.classList.remove("show");
+  S.uiOpen=false;
+}
 function teleport(zone,x,z){
+  closePanelsForSceneChange();
   S.p.zone=zone;S.p.x=x;S.p.z=z;S.p.sitting=false;S.p.pose=null;
   activateScene(zone); /* one renderer, only this scene renders/updates */
   recoverPlayer(S.p,true);
@@ -4861,7 +5657,13 @@ function loop(ts){
   if(S.loveT>0)S.loveT-=dt;if(S.punchT>0)S.punchT-=dt;
   if(S.driving){driveStep(dt);}else stepPhysics(S.p,S.input,dt);
   updateCompanion(dt);
-  if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);} /* city-only updates */
+  if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);
+    if(S.buildingGlb&&(S.buildingGlbTick=(S.buildingGlbTick||0)+dt)>0.35){
+      S.buildingGlbTick=0;
+      var activeMission=S.cityRp&&S.cityRp.active?missionById(S.cityRp.active):null;
+      S.buildingGlb.update(S.p,{keepEnterable:true,
+        missionBuilding:activeMission?activeMission.building:null});
+    }} /* city-only updates + v115 building GLB LOD */
   /* v107 footsteps synced to gait: one step per half phase cycle */
   if(S.p.moving&&S.p.grounded&&!S.p.sitting&&!S.uiOpen){
     var stepIdx=Math.floor(S.p.phase/Math.PI);
@@ -5801,7 +6603,8 @@ function init3D(){
         pbox(b.x+2.4,0.5,zb+1.2,3.4,0.14,0.7,0x3d6b8b,0.7,0.1);
         glowBox(b.x,b.h-0.9,zb+0.3,2.6,0.8,0.06,0x9fc6e8,0.7);}
     }
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       if(b.existing)return;
       if(b.open){
         pbox(b.x,0.05,b.z,b.w,0.1,b.d,b.id==="park"?0x5f9e6e:(b.id==="plaza"?0xcfc4ae:0x4a5058),0.95,0);
@@ -5853,7 +6656,8 @@ function init3D(){
     /* v112 physical buildings: dark plinth, corner pillars, accent
        parapet, framed glass entrance + canopy, side windows, big sign —
        every registry building reads as a solid physical building. */
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       if(b.open)return;
       var acc=b.accent||0xc9a227,zf=b.z+b.d/2;
       pbox(b.x,0.22,b.z,b.w+0.7,0.44,b.d+0.7,0x2e333b,0.9,0.05); /* plinth */
@@ -5891,7 +6695,8 @@ function init3D(){
     var FACADE111={academy:0x2a4a73,"security-hq":0x33526b,supermarket:0x2e6b46,
       mall:0xa85a32,weaponshop:0x5a4632,home:0x9e5a44};
     var THIN111={academy:1,supermarket:1,weaponshop:1}; /* facade already built */
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       if(b.open||b.id==="home")return;
       var acc=b.accent||0xc9a227,zf=b.z+b.d/2;
       /* floor bands across the front, every storey */
@@ -6061,6 +6866,22 @@ function init3D(){
       });
     }
     try{loadGlbCharacters(scene);}catch(e){/* procedural fallback stays */}
+    /* v115 building GLB manager: nearest-first LOD loading with a
+       hard budget, far unload/dispose and procedural fallback. All
+       registry entries are planned/unverified today, so update() is a
+       no-fetch audit/LOD pass and the procedural city stays visible. */
+    try{
+      if(BuildingsV115){
+        S.buildingGlb=BuildingsV115.createBuildingManager({
+          THREE:T,scene:cityScene,buildings:CITY_BUILDINGS,
+          registry:BUILDING_GLB_REGISTRY,
+          loader:BuildingsV115.createBuildingLoader({THREE:T}),
+          maxLoaded:S.safe3d?5:8,maxConcurrent:2,
+          thresholds:{high:28,medium:55,low:95}});
+        S.buildingGlbAudit=S.buildingGlb.audit();
+        S.buildingGlb.update(S.p,{keepEnterable:true});
+      }
+    }catch(e){S.buildingGlb=null;/* procedural buildings stay */}
   })();
 
   /* colliders split by scene (apartment x<20; city/academy/prison x>=20)
@@ -7195,7 +8016,8 @@ function drawMinimap(){
       else{a=mp(r.at-r.width/2,r.from);b=mp(r.at+r.width/2,r.to);}
       c.fillRect(a.x,a.y,Math.max(2,b.x-a.x),Math.max(2,b.y-a.y));});
     /* buildings with labels */
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       var a=mp(b.x-b.w/2,b.z-b.d/2),bb=mp(b.x+b.w/2,b.z+b.d/2);
       c.fillStyle=b.open?"#5f9e6e":"#5a6b7d";
       c.fillRect(a.x,a.y,Math.max(3,bb.x-a.x),Math.max(3,bb.y-a.y));
@@ -7348,7 +8170,8 @@ function animateCityLife(dt){
   if(S.p.zone==="city"){
     S.visitTick=(S.visitTick||0)+dt;
     if(S.visitTick>1){S.visitTick=0;
-      CITY_BUILDINGS.forEach(function(b){
+      CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
         var d=buildingDoor(b);
         if(Math.hypot(S.p.x-d.x,S.p.z-d.z)<3.2)recordBuildingVisit(b.id);});
     }
@@ -7558,16 +8381,23 @@ function init2D(){
 function render2D(){
   var cv=S.cv;if(!cv)return;
   var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight;
-  if(cv.width!==w){cv.width=w;cv.height=h;}
-  var c=cv.getContext("2d"),p=S.p,scale=Math.min(w,h)/9.5; /* v112 2D readable scale, no huge circles */
+  var dpr=Math.min(2,window.devicePixelRatio||1); /* v116 crisp cloud/phone canvas */
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+  var p=S.p,aspect=w/Math.max(1,h);
+  /* v116 responsive 2D scale: desktop/cloud sees a whole street (not giant
+     fragments), phone portrait stays readable. */
+  var scale=aspect>1.25?Math.min(54,w/26,h/15.5):
+    Math.max(30,Math.min(46,w/10.5,h/19));
   var ox=w/2-p.x*scale,oy=h/2-p.z*scale;
   c.fillStyle=p.zone==="city"?"#a8c69a":"#d9b98a";c.fillRect(0,0,w,h); /* v112 bright city */
   function rect(x,z,rw,rd,col){c.fillStyle=col;c.fillRect(ox+(x-rw/2)*scale,oy+(z-rd/2)*scale,rw*scale,rd*scale);}
   /* v112 top-down car that reads as a car: rounded body, glass cabin,
      4 wheels, headlights/taillights, stripe/badge for police. */
-  function drawCar2D(x,z,heading,color,police,kind){ /* v114 kind: police/taxi/ambulance/fire/car */
+  function drawCar2D(x,z,heading,color,police,kind){ /* v115 kind: police/taxi/ambulance/fire/car */
     var sx=ox+x*scale,sy=oy+z*scale;
-    if(sx<-90||sx>w+90||sy<-90||sy>h+90)return; /* v114 offscreen cull */
+    if(sx<-90||sx>w+90||sy<-90||sy>h+90)return; /* v115 offscreen cull */
     c.save();c.translate(ox+x*scale,oy+z*scale);c.rotate(heading);
     var L=scale*2.05,Wd=scale*0.98;
     c.fillStyle="rgba(0,0,0,.28)";c.beginPath();
@@ -7598,7 +8428,7 @@ function render2D(){
       c.arc(L/2-scale*0.05,dy*scale,scale*0.085,0,7);c.fill();});
     c.fillStyle="#cc1122"; /* taillights */
     [-0.32,0.32].forEach(function(dy){c.fillRect(-L/2,dy*scale-scale*0.07,scale*0.07,scale*0.14);});
-    /* v114 mirrors, door seams, plate — reads as a car, not a rectangle */
+    /* v115 mirrors, door seams, plate — reads as a car, not a rectangle */
     c.fillStyle="#14181d";
     [-1,1].forEach(function(sd){c.beginPath();
       c.ellipse(L*0.24,sd*(Wd/2+scale*0.07),scale*0.10,scale*0.06,0,0,7);c.fill();});
@@ -7624,7 +8454,7 @@ function render2D(){
     c.restore();
   }
   /* v112 small full figure (head/torso/legs/arms), not a huge circle */
-  function drawPerson2D(x,z,heading,uniform,skin,hair,female,label){
+  function drawPerson2D(x,z,heading,uniform,skin,hair,female,label,opts){ /* v116 detailed figure */
     var bob=Math.sin(performance.now()/180)*scale*0.02;
     c.save();c.translate(ox+x*scale,oy+z*scale-bob);c.rotate(heading);
     var u=scale*0.30;
@@ -7644,22 +8474,85 @@ function render2D(){
     c.strokeStyle=uniform;c.lineWidth=u*0.30; /* arms */
     c.beginPath();c.moveTo(-u*0.62,-u*0.75);c.lineTo(-u*0.95,u*0.15);c.stroke();
     c.beginPath();c.moveTo(u*0.62,-u*0.75);c.lineTo(u*0.95,u*0.15);c.stroke();
+    /* v116 vest stripes, belt, radio, bodycam, handcuffs, shoes */
+    c.fillStyle="rgba(245,215,110,.92)";
+    c.fillRect(-u*0.58,-u*0.48,u*1.16,u*0.13);
+    c.fillRect(-u*0.58,-u*0.12,u*1.16,u*0.13);
+    c.fillStyle="#14181d";c.fillRect(-u*0.62,u*0.18,u*1.24,u*0.20);
+    c.fillStyle="#c9a227";c.fillRect(-u*0.13,u*0.20,u*0.26,u*0.16);
+    c.fillStyle="#20262e";c.fillRect(-u*0.55,-u*0.88,u*0.24,u*0.34); /* radio */
+    c.strokeStyle="#20262e";c.lineWidth=2;c.beginPath();
+    c.moveTo(-u*0.48,-u*0.88);c.lineTo(-u*0.62,-u*1.28);c.stroke();
+    c.fillStyle="#111";c.fillRect(u*0.18,-u*0.86,u*0.24,u*0.20); /* bodycam */
+    c.fillStyle="#ff3b30";c.beginPath();c.arc(u*0.30,-u*0.76,u*0.055,0,7);c.fill();
+    c.strokeStyle="#d8dde3";c.lineWidth=2;
+    c.beginPath();c.arc(-u*0.72,u*0.30,u*0.14,0,7);c.stroke(); /* handcuffs */
+    c.beginPath();c.arc(-u*0.50,u*0.42,u*0.14,0,7);c.stroke();
+    c.fillStyle="#14181d";
+    [-1,1].forEach(function(sd){c.beginPath();
+      c.ellipse(sd*u*0.34,u*1.00,u*0.24,u*0.13,0,0,7);c.fill();
+      c.fillStyle="#f4f6f8";c.fillRect(sd*u*0.34-u*0.24,u*1.06,u*0.48,u*0.07);
+      c.fillStyle="#14181d";});
     c.fillStyle="#c9a227";c.beginPath();c.arc(u*0.30,-u*0.55,u*0.14,0,7);c.fill(); /* badge */
     if(female){c.fillStyle=hair;c.beginPath();
       c.ellipse(0,-u*0.85,u*0.52,u*0.95,0,0,7);c.fill();} /* long hair back */
     c.fillStyle=skin;c.beginPath();c.arc(0,-u*1.22,u*0.46,0,7);c.fill(); /* head */
+    c.strokeStyle="rgba(0,0,0,.35)";c.lineWidth=1.5;c.stroke();
     c.fillStyle=hair;c.beginPath();c.arc(0,-u*1.34,u*0.46,Math.PI,0);c.fill();
+    if(opts&&opts.cap){c.fillStyle=opts.cap;c.beginPath();
+      c.ellipse(0,-u*1.48,u*0.58,u*0.30,0,Math.PI,0);c.fill();
+      c.fillRect(-u*0.58,-u*1.50,u*1.16,u*0.14);
+      c.fillStyle="#c9a227";c.fillRect(-u*0.58,-u*1.38,u*1.16,u*0.07);
+      c.beginPath();c.arc(0,-u*1.55,u*0.11,0,7);c.fill();}
+    /* v116 readable face: eyes, brows, nose, smile, blush */
+    c.fillStyle="#fff";[-0.17,0.17].forEach(function(ex){
+      c.beginPath();c.ellipse(ex*u,-u*1.22,u*0.11,u*0.14,0,0,7);c.fill();});
+    c.fillStyle="#241a12";[-0.17,0.17].forEach(function(ex){
+      c.beginPath();c.arc(ex*u,-u*1.21,u*0.055,0,7);c.fill();
+      c.fillStyle="#fff";c.beginPath();c.arc(ex*u+u*0.02,-u*1.25,u*0.02,0,7);c.fill();
+      c.fillStyle="#241a12";});
+    c.strokeStyle=hair;c.lineWidth=2;[-0.17,0.17].forEach(function(ex){
+      c.beginPath();c.moveTo((ex-0.10)*u,-u*1.40);c.lineTo((ex+0.10)*u,-u*1.42);c.stroke();});
+    if(female){c.strokeStyle="#241a12";c.lineWidth=1.5;
+      [-0.28,0.28].forEach(function(ex){c.beginPath();
+        c.moveTo(ex*u,-u*1.30);c.lineTo((ex+(ex<0?-0.07:0.07))*u,-u*1.36);c.stroke();});}
+    c.strokeStyle="rgba(120,70,40,.8)";c.lineWidth=1.5;c.beginPath();
+    c.moveTo(0,-u*1.18);c.lineTo(u*0.04,-u*1.08);c.stroke();
+    c.strokeStyle="#8a3b3b";c.lineWidth=2;c.beginPath();
+    c.arc(0,-u*1.02,u*0.16,0.15*Math.PI,0.85*Math.PI);c.stroke();
+    c.fillStyle="rgba(255,130,150,.45)";[-0.30,0.30].forEach(function(ex){
+      c.beginPath();c.ellipse(ex*u,-u*1.05,u*0.10,u*0.06,0,0,7);c.fill();});
     c.restore();
-    if(label){c.fillStyle="#14100c";c.font="bold 12px Tahoma,sans-serif";c.textAlign="center";
-      c.fillText(label,ox+x*scale,oy+z*scale-scale*0.62);}
+    if(label){c.font="bold 11px Tahoma,sans-serif";c.textAlign="center";
+      c.textBaseline="middle";
+      var lw=c.measureText(label).width+14,ly=oy+z*scale-scale*0.72;
+      c.fillStyle="rgba(10,14,20,.88)";c.beginPath();
+      if(c.roundRect)c.roundRect(ox+x*scale-lw/2,ly-9,lw,18,9);
+      else c.rect(ox+x*scale-lw/2,ly-9,lw,18);c.fill();
+      c.strokeStyle="#c9a227";c.lineWidth=1;c.stroke();
+      c.fillStyle="#fff";c.fillText(label,ox+x*scale,ly);}
   }
-  if(p.zone==="prison"){ /* v114 cell first; characters + bars drawn after */
+  if(p.zone==="prison"){ /* v115 cell first; characters + bars drawn after */
     rect(120,0.6,8.4,12,"#8a929c");rect(120,0.6,6.8,9.6,"#c8cfd6");
     rect(118.3,-3.7,2.3,1.05,"#2c4a6b"); /* bed */
     c.fillStyle="#f2ead8";c.fillRect(ox+117.35*scale,oy-4.05*scale,0.55*scale,0.7*scale);
     c.fillStyle="#ffffff";c.beginPath();
     c.arc(ox+122.9*scale,oy-4.1*scale,scale*0.34,0,7);c.fill(); /* toilet */
     rect(121.4,-4.55,0.85,0.55,"#dfe6ec"); /* sink */
+    /* v116 prison interior: tiled floor, wall, barred window, door */
+    c.strokeStyle="rgba(70,80,90,.45)";c.lineWidth=1;
+    for(var pf=0;pf<8;pf++){c.beginPath();
+      c.moveTo(ox+(116.8+pf*0.85)*scale,oy-4.2*scale);
+      c.lineTo(ox+(116.8+pf*0.85)*scale,oy+5.4*scale);c.stroke();}
+    c.fillStyle="#5b6672";c.fillRect(ox+116.6*scale,oy-5.1*scale,6.8*scale,0.55*scale);
+    c.fillStyle="#bfe3ff";c.fillRect(ox+119.2*scale,oy-5.0*scale,1.6*scale,0.38*scale);
+    c.strokeStyle="#232830";c.lineWidth=3;
+    for(var pw=0;pw<5;pw++){c.beginPath();
+      c.moveTo(ox+(119.35+pw*0.32)*scale,oy-5.0*scale);
+      c.lineTo(ox+(119.35+pw*0.32)*scale,oy-4.62*scale);c.stroke();}
+    c.fillStyle="#39424c";c.fillRect(ox+122.55*scale,oy+1.2*scale,0.75*scale,2.2*scale);
+    c.fillStyle="#c9a227";c.beginPath();
+    c.arc(ox+122.75*scale,oy+2.3*scale,4,0,7);c.fill();
     c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";
     [["🛏️ تخت · Bett",118.3,-2.9],["🚽 توالت · WC",122.9,-3.3],
      ["⛓️ زندان پلیس · Gefängnis — پشت میله‌ها",120,-5.35]].forEach(function(L){
@@ -7669,7 +8562,22 @@ function render2D(){
       else c.rect(ox+L[1]*scale-tw2/2,oy+L[2]*scale-10,tw2,20);c.fill();
       c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
       c.fillText(L[0],ox+L[1]*scale,oy+L[2]*scale);});}
-  else if(p.zone==="academy"){rect(106,0.6,14,12,"#1d2a3a");rect(101.5,-3.4,3.6,3,"#0e3b2e");rect(106,-3.4,3.6,3,"#274156");rect(110.5,-3.4,3.6,3,"#3a2c14");rect(106,1.9,3.2,0.4,"#c9a227");rect(106,6.4,2.4,0.5,"#c9a227");}
+  else if(p.zone==="academy"){rect(106,0.6,14,12,"#1d2a3a");
+    /* v116 academy interior: floor, boards, desks, chairs, signs */
+    c.strokeStyle="rgba(255,255,255,.14)";c.lineWidth=1;
+    for(var af=0;af<13;af++){c.beginPath();
+      c.moveTo(ox+(99.6+af)*scale,oy-5.2*scale);
+      c.lineTo(ox+(99.6+af)*scale,oy+6.4*scale);c.stroke();}
+    [[101.5,"Recht"],["106","Verhalten"],[110.5,"Konzept"]].forEach(function(cl){
+      c.fillStyle="#0e3b2e";c.fillRect(ox+(+cl[0]-1.55)*scale,oy-4.75*scale,3.1*scale,0.75*scale);
+      c.strokeStyle="#c9a227";c.lineWidth=2;
+      c.strokeRect(ox+(+cl[0]-1.55)*scale,oy-4.75*scale,3.1*scale,0.75*scale);
+      c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
+      c.fillText(cl[1],ox+(+cl[0])*scale,oy-4.28*scale);
+      for(var dk=0;dk<3;dk++){rect(+cl[0]-1+dk,-1.7,0.72,0.42,"#8a6a42");
+        rect(+cl[0]-1+dk,-1.05,0.48,0.36,"#33526b");}});
+    c.fillStyle="#f5d76e";c.font="bold 14px sans-serif";c.textAlign="center";
+    c.fillText("🎓 آکادمی Fachkraft · Akademie",ox+106*scale,oy+5.55*scale);rect(101.5,-3.4,3.6,3,"#0e3b2e");rect(106,-3.4,3.6,3,"#274156");rect(110.5,-3.4,3.6,3,"#3a2c14");rect(106,1.9,3.2,0.4,"#c9a227");rect(106,6.4,2.4,0.5,"#c9a227");}
   else if(p.zone==="apartment"){rect(0,0.6,14,12,"#c9a87c");rect(0,0.6,6,4,"#8a2f3b");rect(-4.6,-3.4,2.2,3.4,"#33455e");rect(4.4,-3.9,2.4,1.1,"#4a3826");
     rect(-6.1,1.8,1.5,3.6,"#4a3826"); /* wardrobe + equipment, west wall */
     [0.75,1.27,1.79,2.31].forEach(function(z){rect(-6.1,z,1.1,0.42,"#2f4d7d");});
@@ -7677,6 +8585,21 @@ function render2D(){
     c.fillStyle="#fff";c.font="bold 13px sans-serif";c.textAlign="center";
     c.fillText("👔 کمد و تجهیزات",ox-6.1*scale,oy+0.05*scale);
     rect(5.9,2.2,1.3,1.2,"#b9c4cc");rect(6.35,-0.8,0.9,1.5,"#3d4a55");rect(0.4,3.7,3.2,1.2,"#2e4a3a");
+    /* v116 apartment interior: plank floor, rug pattern, sofa/TV/kitchen/bath */
+    c.strokeStyle="rgba(120,80,40,.35)";c.lineWidth=1;
+    for(var apf=0;apf<13;apf++){c.beginPath();
+      c.moveTo(ox+(-6.5+apf)*scale,oy-5.2*scale);
+      c.lineTo(ox+(-6.5+apf)*scale,oy+6.4*scale);c.stroke();}
+    c.strokeStyle="#c9a227";c.lineWidth=3;
+    c.strokeRect(ox-2.7*scale,oy-1.1*scale,5.4*scale,3.4*scale);
+    rect(-1.8,2.6,2.6,0.9,"#2e4a3a");rect(-1.8,2.05,2.6,0.35,"#3d6b52");
+    rect(3.9,-4.55,2.8,0.45,"#14181d"); /* TV */
+    c.fillStyle="#7fc6e8";c.fillRect(ox+2.65*scale,oy-4.68*scale,2.5*scale,0.30*scale);
+    rect(5.7,-2.4,1.7,2.2,"#dfe6ec");rect(5.7,-1.1,1.7,0.5,"#9fb3c4");
+    c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";
+    c.fillText("📺 تلویزیون",ox+3.9*scale,oy-4.95*scale);
+    c.fillText("🍳 آشپزخانه",ox+5.7*scale,oy-3.75*scale);
+    c.fillText("🛋️ نشیمن",ox-1.8*scale,oy+3.45*scale);
     rect(0,6.4,2.2,0.55,"#2eff6a"); /* exit to city, clearly marked */
     c.fillStyle="#0b3d20";c.font="bold 15px sans-serif";
     c.fillText("🚪 خروج به شهر ↓",ox,oy+6.45*scale);}
@@ -7684,16 +8607,46 @@ function render2D(){
     CITY_DISTRICTS.forEach(function(d){rect((d.x1+d.x2)/2,(d.z1+d.z2)/2,d.x2-d.x1,d.z2-d.z1,d.color);});
     CITY_ROADS.forEach(function(r){
       if(r.axis==="x")rect((r.from+r.to)/2,r.at,r.to-r.from,r.width,"#33373d");
-      else rect(r.at,(r.from+r.to)/2,r.width,r.to-r.from,"#33373d");});
+      else rect(r.at,(r.from+r.to)/2,r.width,r.to-r.from,"#33373d");
+      /* v116 lane dashes + edge lines: roads read as roads in cloud */
+      c.strokeStyle="#f5d76e";c.lineWidth=2;c.setLineDash([10,9]);
+      c.beginPath();
+      if(r.axis==="x"){c.moveTo(ox+r.from*scale,oy+r.at*scale);
+        c.lineTo(ox+r.to*scale,oy+r.at*scale);}
+      else{c.moveTo(ox+r.at*scale,oy+r.from*scale);
+        c.lineTo(ox+r.at*scale,oy+r.to*scale);}
+      c.stroke();c.setLineDash([]);
+      c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=2;
+      [-r.width/2+0.18,r.width/2-0.18].forEach(function(off){
+        c.beginPath();
+        if(r.axis==="x"){c.moveTo(ox+r.from*scale,oy+(r.at+off)*scale);
+          c.lineTo(ox+r.to*scale,oy+(r.at+off)*scale);}
+        else{c.moveTo(ox+(r.at+off)*scale,oy+r.from*scale);
+          c.lineTo(ox+(r.at+off)*scale,oy+r.to*scale);}
+        c.stroke();});});
+    /* v116 crosswalks + traffic lights at intersections */
+    (CITY_INTERSECTIONS||[]).forEach(function(ix){
+      var sx=ox+ix.x*scale,sy=oy+ix.z*scale;
+      if(sx<-70||sx>w+70||sy<-70||sy>h+70)return;
+      c.fillStyle="rgba(255,255,255,.88)";
+      for(var cw=0;cw<5;cw++){
+        c.fillRect(sx-scale*1.15,sy-scale*1.55+cw*scale*0.22,scale*2.3,scale*0.12);
+        c.fillRect(sx-scale*1.55+cw*scale*0.22,sy-scale*1.15,scale*0.12,scale*2.3);}
+      var tl=trafficLightState(performance.now()/1000,ix.phase||0);
+      c.fillStyle="#20262e";c.fillRect(sx+scale*1.55,sy-scale*1.9,14,40);
+      [["#ff3b30",tl==="red"],["#f2c14e",tl==="yellow"],["#2ecc71",tl==="green"]]
+        .forEach(function(L,i){c.fillStyle=L[1]?L[0]:"#3a3f47";
+          c.beginPath();c.arc(sx+scale*1.55+7,sy-scale*1.9+8+i*13,5,0,7);c.fill();});});
     /* v112 pseudo-3D facades: side wall, front wall, roof, windows,
        door and sign — buildings read as buildings in 2D/cloud too. */
     var FAC2={academy:"#2a4a73","security-hq":"#33526b",supermarket:"#2e6b46",
       mall:"#a85a32",weaponshop:"#5a4632",home:"#9e5a44",police:"#dfe5ea",
       fire:"#e8e2da",hospital:"#eef1f2",cafe:"#e6dccb",restaurant:"#e2d8cc"};
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       var bx=ox+(b.x-b.w/2)*scale,bz=oy+(b.z-b.d/2)*scale,
           bw=b.w*scale,bd=b.d*scale,lift=Math.min(scale*1.5,b.h*scale*0.42);
-      if(bx+bw<-40||bx>w+40||bz+bd<-40||bz>h+60)return; /* v114 cull offscreen */
+      if(bx+bw<-40||bx>w+40||bz+bd<-40||bz>h+60)return; /* v115 cull offscreen */
       /* sidewalk in front of every building */
       c.fillStyle="#c9c2b2";c.fillRect(bx-6,bz+bd,bw+12,Math.max(6,scale*0.35));
       if(b.open){rect(b.x,b.z,b.w,b.d,b.id==="park"?"#6fae7e":"#cfc4ae");
@@ -7719,6 +8672,26 @@ function render2D(){
           if(wy+scale*0.52>bz+bd-scale*0.55)continue; /* keep door row clear */
           c.fillStyle="#232830";c.fillRect(wx-2,wy-2,scale*0.44+4,scale*0.52+4);
           c.fillStyle="#9fd8f2";c.fillRect(wx,wy,scale*0.44,scale*0.52);}
+        /* v116 floor bands, side windows, storefront glass, entrance steps */
+        c.strokeStyle="rgba(255,255,255,.45)";c.lineWidth=2;
+        for(var fb=1;fb<rows;fb++){var fy=bz+bd-lift+fb*lift/Math.max(1,rows);
+          c.beginPath();c.moveTo(bx,fy);c.lineTo(bx+bw,fy);c.stroke();}
+        c.fillStyle="#9fd8f2";
+        for(var sw2=0;sw2<Math.max(1,rows);sw2++){
+          var sy2=bz+bd-lift+10+sw2*(lift-20)/Math.max(1,rows);
+          if(sy2+scale*0.4<bz+bd-scale*0.55)
+            c.fillRect(bx+bw+lift*0.16,sy2,scale*0.26,scale*0.40);}
+        c.fillStyle="rgba(127,198,232,.92)"; /* storefront */
+        c.fillRect(bx+8,bz+bd-scale*0.92,Math.max(10,bw/2-scale*0.55),scale*0.78);
+        c.fillRect(bx+bw/2+scale*0.42,bz+bd-scale*0.92,
+          Math.max(10,bw/2-scale*0.55),scale*0.78);
+        c.strokeStyle="#232830";c.lineWidth=2;
+        c.strokeRect(bx+8,bz+bd-scale*0.92,Math.max(10,bw/2-scale*0.55),scale*0.78);
+        c.strokeRect(bx+bw/2+scale*0.42,bz+bd-scale*0.92,
+          Math.max(10,bw/2-scale*0.55),scale*0.78);
+        c.fillStyle="#e8e2da";
+        c.fillRect(bx+bw/2-scale*0.55,bz+bd,scale*1.1,5);
+        c.fillRect(bx+bw/2-scale*0.70,bz+bd+5,scale*1.4,5);
         /* awning + framed glass door on the facade base */
         c.fillStyle="#c9a227";c.fillRect(bx+bw/2-scale*0.62,bz+bd-scale*1.08,scale*1.24,scale*0.16);
         c.fillStyle="#2a4a63";
@@ -7730,8 +8703,8 @@ function render2D(){
           c.fillStyle="#5a4632";c.fillRect(tx2-2,ty2-scale*0.35,4,scale*0.35);
           c.fillStyle="#3e7d46";c.beginPath();c.arc(tx2,ty2-scale*0.55,scale*0.30,0,7);c.fill();});
       }
-      /* v114 sign pill ON the building (fa · de), never loose on the road */
-      var signY=b.open?bz+bd*0.72:bz+bd-lift+13;
+      /* v115 sign pill ON the building (fa · de), never loose on the road */
+      var signY=b.open?bz+bd*0.72:bz+bd-lift*1.7-14; /* v116 sign above roof */
       c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";
       var label=b.fa+" · "+b.de,tw=Math.min(bw+30,c.measureText(label).width+16);
       c.fillStyle="rgba(10,14,20,.88)";
@@ -7752,11 +8725,22 @@ function render2D(){
     if(c.roundRect)c.roundRect(ox+37.6*scale-pTw/2,oy-19.9*scale-10,pTw,20,10);
     else c.rect(ox+37.6*scale-pTw/2,oy-19.9*scale-10,pTw,20);c.fill();
     c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
-    c.fillText(pLab,ox+37.6*scale,oy-19.9*scale); /* v114 prison label pill */
-    if(S.cityLife){S.cityLife.citizens.forEach(function(ci){
-        drawPerson2D(ci.x,ci.z,ci.heading||0,"#7a2e35","#e0ac7e","#241a12",false,null);});
+    c.fillText(pLab,ox+37.6*scale,oy-19.9*scale); /* v115 prison label pill */
+    if(S.cityLife){S.cityLife.citizens.forEach(function(ci,ciIdx){
+        /* v116 citizen variety: gender/skin/hair/clothes by identity */
+        var cid=(ci.identity&&ci.identity.id)||("c"+ciIdx);
+        var seed=0;for(var si=0;si<cid.length;si++)seed+=cid.charCodeAt(si)*(si+3);
+        var fem=["lena","mia","sara","emma","nora","anna","lisa","julia",
+          "hanna","sofia","marie"].indexOf(cid)>=0;
+        var skins2=["#f2c9a4","#e0ac7e","#c98e64","#a06a42","#8a5a3a"];
+        var hairs2=["#241a12","#4a2e1a","#8a6a42","#c9a227","#5a5a5a","#14100c"];
+        var clothes2=["#7a2e35","#274156","#2e5a44","#8a6a1a","#4a2e5a",
+          "#5a6b7d","#9e5a2a","#33526b","#6b3a4a","#2a6b6b"];
+        drawPerson2D(ci.x,ci.z,ci.heading||0,clothes2[seed%clothes2.length],
+          skins2[seed%skins2.length],hairs2[(seed>>2)%hairs2.length],fem,
+          Math.hypot(ci.x-p.x,ci.z-p.z)<7?((ci.identity&&ci.identity.fa)||null):null);});
       S.cityLife.cars.forEach(function(car){
-        drawCar2D(car.x,car.z,Math.PI/2-(car.heading||0), /* v114 heading: front follows travel */
+        drawCar2D(car.x,car.z,Math.PI/2-(car.heading||0), /* v115 heading: front follows travel */
           car.type==="taxi"?"#f2c14e":(car.type==="police"?"#2f4d7d":
           car.type==="fire"?"#b03030":car.type==="ambulance"?"#ffffff":"#2a5a9e"),
           car.type==="police",car.type);});}
@@ -7768,11 +8752,24 @@ function render2D(){
   }
   INTERACTS.forEach(function(it){if(p.zone==="city"&&!(it.x>40&&it.x<90))return;if(p.zone==="academy"&&it.x<90)return;if(p.zone==="apartment"&&it.x>40)return;
     c.strokeStyle="rgba(201,162,39,.8)";c.beginPath();c.arc(ox+it.x*scale,oy+it.z*scale,it.r*scale*0.55,0,7);c.stroke();});
-  drawPerson2D(p.x,p.z,p.heading,S.avatar.uniform,S.avatar.skin,S.avatar.hairColor,false,"ایمان · Iman");
+  drawPerson2D(p.x,p.z,p.heading,S.avatar.uniform,S.avatar.skin,S.avatar.hairColor,false,"ایمان · Iman",{cap:"#2f4d7d"});
   if(S.comp)drawPerson2D(S.comp.x,S.comp.z,S.comp.heading,"#2f4d7d","#e0ac7e","#241610",true,COMPANION_NAME_FA);
   if(p.zone==="city"){ /* v107 parked/stolen blue police cars in 2D too */
+    if(!S.driving){ /* v116 own patrol car visible in cloud too */
+      drawCar2D(S.carX||64,S.carZ||2.6,Math.PI/2-(S.carHeading||Math.PI/2),
+        "#1d3a5f",true,"police");
+      c.font="bold 11px sans-serif";c.textAlign="center";
+      c.fillStyle="rgba(10,14,20,.88)";
+      var plw=118,plx=ox+(S.carX||64)*scale,ply=oy+(S.carZ||2.6)*scale-scale*0.85;
+      c.beginPath();if(c.roundRect)c.roundRect(plx-plw/2,ply-9,plw,18,9);
+      else c.rect(plx-plw/2,ply-9,plw,18);c.fill();
+      c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
+      c.fillText("🚔 ماشین گشت · Streife",plx,ply);}
     PARKED_POLICE.forEach(function(pc,i){
       if(S.driving&&S.stolenCar===i)return;
+      c.strokeStyle="rgba(245,215,110,.9)";c.lineWidth=3;c.setLineDash([7,6]);
+      c.beginPath();c.ellipse(ox+pc.x*scale,oy+pc.z*scale,
+        scale*1.25,scale*0.72,0,0,7);c.stroke();c.setLineDash([]);
       drawCar2D(pc.x,pc.z,Math.PI/2-pc.heading,"#2f4d7d",true,"police");});
     if(S.driving)drawCar2D(S.carX,S.carZ,Math.PI/2-S.carHeading,
       S.stolenCar!=null?"#2f4d7d":"#1d3a5f",S.stolenCar!=null,
@@ -7782,11 +8779,11 @@ function render2D(){
     S.policeSim.cars.forEach(function(car){
       drawCar2D(car.x,car.z,Math.PI/2-car.heading,car.armored?"#243d66":"#2f4d7d",true,"police");});
     S.policeSim.officers.forEach(function(o){
-      drawPerson2D(o.x,o.z,o.heading||0,"#1246c8","#e0ac7e","#1246c8",false,"POLIZEI");});
+      drawPerson2D(o.x,o.z,o.heading||0,"#1246c8","#e0ac7e","#241a12",false,"POLIZEI",{cap:"#1246c8"});});
     if(S.policeSim.heli.active){c.font="34px sans-serif";c.textAlign="center";
       c.fillText("🚁",ox+S.policeSim.heli.x*scale,oy+S.policeSim.heli.z*scale-50);}
   }
-  if(p.zone==="prison"){ /* v114 bars OVER characters (behind bars) */
+  if(p.zone==="prison"){ /* v115 bars OVER characters (behind bars) */
     c.strokeStyle="#232830";c.lineWidth=6;
     for(var bx2=116.8;bx2<=123.2;bx2+=0.55){c.beginPath();
       c.moveTo(ox+bx2*scale,oy+3.8*scale);c.lineTo(ox+bx2*scale,oy+6.4*scale);c.stroke();}
@@ -7860,7 +8857,7 @@ function loadRangeSave(){
   return d;
 }
 function saveRangeSave(){try{localStorage.setItem(RANGE_KEY,JSON.stringify(S.rangeSave));}catch(e){}}
-function walletBalance(){return readBalance114();} /* v114 single source */
+function walletBalance(){return readBalance114();} /* v115 single source */
 function walletFmt(n){try{if(window.GameWallet)return GameWallet.fmt(n);}catch(e){}return Math.round(n).toLocaleString("de-DE")+" €";}
 function walletSpend(amount,fa,de){
   try{if(window.GameWallet)return GameWallet.spend(amount,fa,de);}catch(e){}
@@ -7871,7 +8868,7 @@ function walletEarn(amount,fa,de){
   try{if(window.GameWallet){var g=GameWallet.earn(amount,fa,de,true);refreshHudStats();return g;}}catch(e){}
   S.rangeSave.money=readBalance114()+amount;saveRangeSave();syncWallet114();refreshHudStats();return amount;
 }
-function energyNow(){return readEnergy114();} /* v114 single source */
+function energyNow(){return readEnergy114();} /* v115 single source */
 function energyUse(amount){
   try{if(window.GameWallet)return GameWallet.useEnergy(amount);}catch(e){}
   var used=Math.min(readEnergy114(),amount);S.rangeSave.energy=readEnergy114()-used;saveRangeSave();syncWallet114();refreshHudStats();return used;

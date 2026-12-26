@@ -1,4 +1,4 @@
-/* IHK Security Life Sim v114 — Three.js third-person prototype.
+/* IHK Security Life Sim v115 — Three.js third-person prototype.
    Playable officer, apartment + city street, PUBG-style touch controls.
    Three.js loads lazily from CDN; if offline / no WebGL, a playable 2D
    fallback with the same controls runs instead. Original code/assets only. */
@@ -30,6 +30,13 @@ var CharacterFaceV107=(typeof window!=="undefined"&&window.CharacterFaceV107)||
    direction; no copied assets. Falls back to v107 procedural builders. */
 var CharactersV113=(typeof window!=="undefined"&&window.CharactersV113)||
  (typeof require!=="undefined"?require("./characters-v113.js"):null);
+/* v115 building GLB system (buildings-v115.js): registry, loader,
+   distance-LOD manager, license audit and procedural fallback. No
+   third-party GLB is downloaded or license-verified yet, so every
+   entry is planned/disabled and the existing procedural city stays
+   visible; the manager never fetches an unverified model. */
+var BuildingsV115=(typeof window!=="undefined"&&window.BuildingsV115)||
+ (typeof require!=="undefined"?require("./buildings-v115.js"):null);
 function hexNum113(v,d){if(typeof v==="number")return v;
  var n=parseInt(String(v||"").replace("#",""),16);return isFinite(n)?n:d;}
 var APT107=ApartmentV107?{exit:ApartmentV107.EXIT,bounds:ApartmentV107.BOUNDS,
@@ -558,14 +565,19 @@ function mapProject(x,z,view,W,H){
   var cz=view.zoom>1?view.cz:(CITY_BOUNDS.minZ+CITY_BOUNDS.maxZ)/2;
   return {x:(x-(cx-spanX/2))/spanX*W,y:(z-(cz-spanZ/2))/spanZ*H};
 }
-/* CityGLB: optional realistic models. If the files exist under
-   assets/characters/ and a GLTFLoader is available they replace the
-   procedural officer/partner/police/citizen; ANY failure (missing file,
-   no loader, offline, bad rig) silently keeps the procedural fallback.
-   Expected: officer.glb partner.glb police.glb citizen.glb, humanoid
-   rig, ~1.8 m, idle/walk/run animations, PBR textures. */
+/* CityGLB: optional realistic models. Character GLBs under
+   assets/characters/ replace the procedural officer/partner only when
+   a GLTFLoader is available and loading succeeds. Building GLBs are
+   governed separately by BuildingsV115: registry + loader + LOD
+   manager + license audit + procedural fallback. Planned/unverified
+   building entries are never fetched. ANY failure (missing file, no
+   loader, offline, bad model) keeps the procedural fallback. */
 var GLB_MODELS={officer:"assets/characters/officer.glb",partner:"assets/characters/partner.glb",
   police:"assets/characters/police.glb",citizen:"assets/characters/citizen.glb"};
+var BUILDING_GLB_REGISTRY=BuildingsV115?BuildingsV115.REGISTRY:{};
+var BUILDING_GLB_AUDIT=BuildingsV115?
+  BuildingsV115.auditBuildingLicenses(BUILDING_GLB_REGISTRY):
+  {ok:false,checked:0,enabled:0,planned:0,loadable:0,failures:[]};
 
 /* Living world: career story, team radio, reputation, economy and
    random city events. Modular pure systems; runtime only renders them.
@@ -801,7 +813,9 @@ function outboxSummary(outbox){
 
 var CITY_MODULES={
   map:{districts:CITY_DISTRICTS,roads:CITY_ROADS,intersections:CITY_INTERSECTIONS,districtAt:districtAt},
-  buildings:{registry:CITY_BUILDINGS,byId:buildingById,door:buildingDoor,colliders:cityColliders},
+  buildings:{registry:CITY_BUILDINGS,byId:buildingById,door:buildingDoor,colliders:cityColliders,
+    glbRegistry:BUILDING_GLB_REGISTRY,glbAudit:BUILDING_GLB_AUDIT,
+    glb:BuildingsV115},
   npc:{states:NPC_STATES,routes:NPC_ROUTES,step:npcStep,line:npcLine,roster:CITIZEN_ROSTER,routine:citizenRoutine,dialogue:citizenDialogue,react:citizenReact,remember:citizenRemember,lod:lodLevel},
   traffic:{routes:TRAFFIC_ROUTES,step:trafficStep,light:trafficLightState},
   radio:{teammates:TEAMMATES,status:radioStatus,lines:RADIO_LINES,line:radioLine},
@@ -811,7 +825,9 @@ var CITY_MODULES={
   missions:{registry:CITY_MISSIONS,byId:missionById,location:missionLocation},
   navigation:{project:mapProject},
   weather:{weathers:WEATHERS,state:envState,clock:clockText},
-  glb:{models:GLB_MODELS,fallback:"procedural"},
+  glb:{models:GLB_MODELS,fallback:"procedural",
+    buildings:BUILDING_GLB_REGISTRY,buildingAudit:BUILDING_GLB_AUDIT,
+    buildingSystem:BuildingsV115},
   career:{ranks:CAREER_RANKS,state:careerState},
   story:{chapters:STORY_CHAPTERS,state:storyState},
   reputation:{state:reputationState,step:reputationStep},
@@ -1255,7 +1271,7 @@ function policeTarget(p,vel,index,stars,lastKnown){
   return {x:px+fx*offF+rx*offR,z:pz+fz*offF+rz*offR,role:role,stop:stop,speedMul:speedMul};
 }
 
-if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113};return;}
+if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -1322,7 +1338,7 @@ function companionSay(context,advance){
       "<span>"+line.fa+"</span><small dir=\"ltr\">"+line.de+"</small>";
     bubble.classList.add("show");
   }
-  S.compBubbleT=5;saveCompanion(); /* v114 dialog auto-closes after 5s */
+  S.compBubbleT=5;saveCompanion(); /* v115 dialog auto-closes after 5s */
 }
 function companionTalk(){
   if(!S||!S.comp)return;
@@ -1336,7 +1352,7 @@ function updateCompanion(dt){
   companionStep(S.comp,S.p,dt);
   if(S.compBubbleT>0){S.compBubbleT-=dt;
     if(S.compBubbleT<=0||S.uiOpen){var b=S.ov.querySelector(".t3d-companion-bubble");
-      if(b)b.classList.remove("show");if(S.uiOpen)S.compBubbleT=0;}} /* v114 auto-close, never covers panel/wardrobe */
+      if(b)b.classList.remove("show");if(S.uiOpen)S.compBubbleT=0;}} /* v115 auto-close, never covers panel/wardrobe */
   S.compTalkT=(S.compTalkT||0)+dt;
   if(S.compTalkT>16&&!S.uiOpen){S.compTalkT=0;companionSay(companionContext(),true);}
   var st=S.ov.querySelector(".t3d-companion-state");
@@ -1385,7 +1401,7 @@ function courseXpAward111(amount,domain){
       localStorage.setItem("ihk-course-xp-v1",JSON.stringify(c));}
     return add;}catch(e){return 0;}
 }
-/* v114 balances: ONE source on every surface (HUD, prison, armory,
+/* v115 balances: ONE source on every surface (HUD, prison, armory,
    tablet, standalone). Priority GameWallet > ihk-wallet-shop-v1 >
    range save; standalone earn/spend syncs wallet-shop so no surface
    can contradict another (cloud v112 balance mismatch). */
@@ -1565,6 +1581,7 @@ function refreshCarUi(){
   var panel=S.ov.querySelector(".t3d-car-controls");
   var steal=S.ov.querySelector(".t3d-steal-btn");
   if(panel)panel.hidden=!S.driving;
+  if(S.ov)S.ov.classList.toggle("t3d-driving",!!S.driving); /* v116 HUD */
   if(steal)steal.hidden=!!S.driving||S.p.zone!=="city"||S.wanted.phase==="prison";
   var st=S.ov.querySelector('[data-car="start"]');
   if(st)st.classList.toggle("on",!!S.engineOn);
@@ -1683,11 +1700,11 @@ function updatePrisonPanel(){
   var mm=Math.floor(left/60),ss=("0"+(left%60)).slice(-2);
   elx.textContent="زمان آزادی: "+mm+":"+ss+" · Entlassung in "+mm+":"+ss;
   var bal=S.ov.querySelector(".t3d-prison-balance");
-  if(bal)bal.textContent="💶 موجودی: "+walletFmt(walletBalance())+" · جریمه آزادی: "+walletFmt(WANTED_FINE)+" · Spielgeld / Strafe: "+walletFmt(walletBalance())+" / "+walletFmt(WANTED_FINE); /* v114 same balance + fine, one currency */
+  if(bal)bal.textContent="💶 موجودی: "+walletFmt(walletBalance())+" · جریمه آزادی: "+walletFmt(WANTED_FINE)+" · Spielgeld / Strafe: "+walletFmt(walletBalance())+" / "+walletFmt(WANTED_FINE); /* v115 same balance + fine, one currency */
 }
 function enterPrison(){
   if(!S)return;
-  stopSiren();stopCarSiren();S.driving=false;S.stolenCar=null;S.engineOn=false;S.uiOpen=false;refreshCarUi();S.input.x=0;S.input.z=0;S.tapTarget=null; /* v114 prison panel is non-modal: joystick walk behind bars works */
+  stopSiren();stopCarSiren();S.driving=false;S.stolenCar=null;S.engineOn=false;S.uiOpen=false;refreshCarUi();S.input.x=0;S.input.z=0;S.tapTarget=null; /* v115 prison panel is non-modal: joystick walk behind bars works */
   if(S.engine){try{S.engine.stop();}catch(e){}S.engine=null;}
   teleport("prison",120,1.2);
   showPrisonPanel();updateWantedBanner();saveWanted();
@@ -2413,10 +2430,13 @@ function openWardrobeEquipment(){
     return id?("<span title='"+slot.fa+"'>"+api.byId(id).icon+"</span>"):"<span class='t3d-eq-empty'>·</span>";}).join("");
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
-  var scrollKeep=p.scrollTop||0; /* v114 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v114</h3>"+
+  var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v116</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
+   "<div class='t3d-ward-figures' aria-hidden='true'>"+
+   "<span class='t3d-ward-figure male'><i class='wf-head'></i><i class='wf-cap'></i><i class='wf-body'></i><i class='wf-belt'></i><i class='wf-legs'></i><b>ایمان · Iman</b></span>"+
+   "<span class='t3d-ward-figure female'><i class='wf-hair'></i><i class='wf-head'></i><i class='wf-body'></i><i class='wf-skirt'></i><i class='wf-legs'></i><b>همراه · Partnerin</b></span></div>"+
    "<img src='"+companionImgSrc()+"' alt=''>"+
    "<div><b>👮 افسر + همراه · Offizier + Partnerin</b>"+
    "<div class='t3d-ward-icons'>"+equippedIcons+"</div>"+
@@ -2451,7 +2471,7 @@ function openWardrobeEquipment(){
   p.querySelector(".t3d-done").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
   var wc=p.querySelector(".t3d-ward-close");
   if(wc)wc.addEventListener("click",function(){p.hidden=true;S.uiOpen=false;});
-  p.scrollTop=scrollKeep; /* v114 keep scroll position after equip */
+  p.scrollTop=scrollKeep; /* v115 keep scroll position after equip */
 }
 
 function open(){
@@ -2459,7 +2479,7 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v114</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v116</b><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
@@ -2586,6 +2606,7 @@ function close(){
     toast("از اول شروع شد · Neustart");return;
   }
   saveProgress();saveWanted();stopSiren();cancelAnimationFrame(S.raf);
+  if(S.buildingGlb){try{S.buildingGlb.dispose();}catch(e){}S.buildingGlb=null;}
   if(S.cinema){cancelAnimationFrame(S.cinema.raf);S.cinema=null;}
   if(S.range){cancelAnimationFrame(S.range.raf);S.range=null;}
   if(S.renderer){try{S.renderer.dispose();if(S.renderer.forceContextLoss)S.renderer.forceContextLoss();}catch(e){}}
@@ -2690,7 +2711,16 @@ function activateScene(zone){
  }
  return id;
 }
+function closePanelsForSceneChange(){ /* v116 wardrobe/tablet auto-close on transfer */
+  if(!S)return;
+  if(S.panel)S.panel.hidden=true;
+  var arm=S.ov&&S.ov.querySelector(".t3d-armory-card");if(arm)arm.hidden=true;
+  var bub=S.ov&&S.ov.querySelector(".t3d-companion-bubble");
+  if(bub)bub.classList.remove("show");
+  S.uiOpen=false;
+}
 function teleport(zone,x,z){
+  closePanelsForSceneChange();
   S.p.zone=zone;S.p.x=x;S.p.z=z;S.p.sitting=false;S.p.pose=null;
   activateScene(zone); /* one renderer, only this scene renders/updates */
   recoverPlayer(S.p,true);
@@ -3069,7 +3099,13 @@ function loop(ts){
   if(S.loveT>0)S.loveT-=dt;if(S.punchT>0)S.punchT-=dt;
   if(S.driving){driveStep(dt);}else stepPhysics(S.p,S.input,dt);
   updateCompanion(dt);
-  if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);} /* city-only updates */
+  if(S.activeSceneId==="city"){updateWanted(dt);livingWorldTick(dt);
+    if(S.buildingGlb&&(S.buildingGlbTick=(S.buildingGlbTick||0)+dt)>0.35){
+      S.buildingGlbTick=0;
+      var activeMission=S.cityRp&&S.cityRp.active?missionById(S.cityRp.active):null;
+      S.buildingGlb.update(S.p,{keepEnterable:true,
+        missionBuilding:activeMission?activeMission.building:null});
+    }} /* city-only updates + v115 building GLB LOD */
   /* v107 footsteps synced to gait: one step per half phase cycle */
   if(S.p.moving&&S.p.grounded&&!S.p.sitting&&!S.uiOpen){
     var stepIdx=Math.floor(S.p.phase/Math.PI);
@@ -4009,7 +4045,8 @@ function init3D(){
         pbox(b.x+2.4,0.5,zb+1.2,3.4,0.14,0.7,0x3d6b8b,0.7,0.1);
         glowBox(b.x,b.h-0.9,zb+0.3,2.6,0.8,0.06,0x9fc6e8,0.7);}
     }
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       if(b.existing)return;
       if(b.open){
         pbox(b.x,0.05,b.z,b.w,0.1,b.d,b.id==="park"?0x5f9e6e:(b.id==="plaza"?0xcfc4ae:0x4a5058),0.95,0);
@@ -4061,7 +4098,8 @@ function init3D(){
     /* v112 physical buildings: dark plinth, corner pillars, accent
        parapet, framed glass entrance + canopy, side windows, big sign —
        every registry building reads as a solid physical building. */
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       if(b.open)return;
       var acc=b.accent||0xc9a227,zf=b.z+b.d/2;
       pbox(b.x,0.22,b.z,b.w+0.7,0.44,b.d+0.7,0x2e333b,0.9,0.05); /* plinth */
@@ -4099,7 +4137,8 @@ function init3D(){
     var FACADE111={academy:0x2a4a73,"security-hq":0x33526b,supermarket:0x2e6b46,
       mall:0xa85a32,weaponshop:0x5a4632,home:0x9e5a44};
     var THIN111={academy:1,supermarket:1,weaponshop:1}; /* facade already built */
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       if(b.open||b.id==="home")return;
       var acc=b.accent||0xc9a227,zf=b.z+b.d/2;
       /* floor bands across the front, every storey */
@@ -4269,6 +4308,22 @@ function init3D(){
       });
     }
     try{loadGlbCharacters(scene);}catch(e){/* procedural fallback stays */}
+    /* v115 building GLB manager: nearest-first LOD loading with a
+       hard budget, far unload/dispose and procedural fallback. All
+       registry entries are planned/unverified today, so update() is a
+       no-fetch audit/LOD pass and the procedural city stays visible. */
+    try{
+      if(BuildingsV115){
+        S.buildingGlb=BuildingsV115.createBuildingManager({
+          THREE:T,scene:cityScene,buildings:CITY_BUILDINGS,
+          registry:BUILDING_GLB_REGISTRY,
+          loader:BuildingsV115.createBuildingLoader({THREE:T}),
+          maxLoaded:S.safe3d?5:8,maxConcurrent:2,
+          thresholds:{high:28,medium:55,low:95}});
+        S.buildingGlbAudit=S.buildingGlb.audit();
+        S.buildingGlb.update(S.p,{keepEnterable:true});
+      }
+    }catch(e){S.buildingGlb=null;/* procedural buildings stay */}
   })();
 
   /* colliders split by scene (apartment x<20; city/academy/prison x>=20)
@@ -5403,7 +5458,8 @@ function drawMinimap(){
       else{a=mp(r.at-r.width/2,r.from);b=mp(r.at+r.width/2,r.to);}
       c.fillRect(a.x,a.y,Math.max(2,b.x-a.x),Math.max(2,b.y-a.y));});
     /* buildings with labels */
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       var a=mp(b.x-b.w/2,b.z-b.d/2),bb=mp(b.x+b.w/2,b.z+b.d/2);
       c.fillStyle=b.open?"#5f9e6e":"#5a6b7d";
       c.fillRect(a.x,a.y,Math.max(3,bb.x-a.x),Math.max(3,bb.y-a.y));
@@ -5556,7 +5612,8 @@ function animateCityLife(dt){
   if(S.p.zone==="city"){
     S.visitTick=(S.visitTick||0)+dt;
     if(S.visitTick>1){S.visitTick=0;
-      CITY_BUILDINGS.forEach(function(b){
+      CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
         var d=buildingDoor(b);
         if(Math.hypot(S.p.x-d.x,S.p.z-d.z)<3.2)recordBuildingVisit(b.id);});
     }
@@ -5766,16 +5823,23 @@ function init2D(){
 function render2D(){
   var cv=S.cv;if(!cv)return;
   var w=S.stage.clientWidth||innerWidth,h=S.stage.clientHeight||innerHeight;
-  if(cv.width!==w){cv.width=w;cv.height=h;}
-  var c=cv.getContext("2d"),p=S.p,scale=Math.min(w,h)/9.5; /* v112 2D readable scale, no huge circles */
+  var dpr=Math.min(2,window.devicePixelRatio||1); /* v116 crisp cloud/phone canvas */
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+  var p=S.p,aspect=w/Math.max(1,h);
+  /* v116 responsive 2D scale: desktop/cloud sees a whole street (not giant
+     fragments), phone portrait stays readable. */
+  var scale=aspect>1.25?Math.min(54,w/26,h/15.5):
+    Math.max(30,Math.min(46,w/10.5,h/19));
   var ox=w/2-p.x*scale,oy=h/2-p.z*scale;
   c.fillStyle=p.zone==="city"?"#a8c69a":"#d9b98a";c.fillRect(0,0,w,h); /* v112 bright city */
   function rect(x,z,rw,rd,col){c.fillStyle=col;c.fillRect(ox+(x-rw/2)*scale,oy+(z-rd/2)*scale,rw*scale,rd*scale);}
   /* v112 top-down car that reads as a car: rounded body, glass cabin,
      4 wheels, headlights/taillights, stripe/badge for police. */
-  function drawCar2D(x,z,heading,color,police,kind){ /* v114 kind: police/taxi/ambulance/fire/car */
+  function drawCar2D(x,z,heading,color,police,kind){ /* v115 kind: police/taxi/ambulance/fire/car */
     var sx=ox+x*scale,sy=oy+z*scale;
-    if(sx<-90||sx>w+90||sy<-90||sy>h+90)return; /* v114 offscreen cull */
+    if(sx<-90||sx>w+90||sy<-90||sy>h+90)return; /* v115 offscreen cull */
     c.save();c.translate(ox+x*scale,oy+z*scale);c.rotate(heading);
     var L=scale*2.05,Wd=scale*0.98;
     c.fillStyle="rgba(0,0,0,.28)";c.beginPath();
@@ -5806,7 +5870,7 @@ function render2D(){
       c.arc(L/2-scale*0.05,dy*scale,scale*0.085,0,7);c.fill();});
     c.fillStyle="#cc1122"; /* taillights */
     [-0.32,0.32].forEach(function(dy){c.fillRect(-L/2,dy*scale-scale*0.07,scale*0.07,scale*0.14);});
-    /* v114 mirrors, door seams, plate — reads as a car, not a rectangle */
+    /* v115 mirrors, door seams, plate — reads as a car, not a rectangle */
     c.fillStyle="#14181d";
     [-1,1].forEach(function(sd){c.beginPath();
       c.ellipse(L*0.24,sd*(Wd/2+scale*0.07),scale*0.10,scale*0.06,0,0,7);c.fill();});
@@ -5832,7 +5896,7 @@ function render2D(){
     c.restore();
   }
   /* v112 small full figure (head/torso/legs/arms), not a huge circle */
-  function drawPerson2D(x,z,heading,uniform,skin,hair,female,label){
+  function drawPerson2D(x,z,heading,uniform,skin,hair,female,label,opts){ /* v116 detailed figure */
     var bob=Math.sin(performance.now()/180)*scale*0.02;
     c.save();c.translate(ox+x*scale,oy+z*scale-bob);c.rotate(heading);
     var u=scale*0.30;
@@ -5852,22 +5916,85 @@ function render2D(){
     c.strokeStyle=uniform;c.lineWidth=u*0.30; /* arms */
     c.beginPath();c.moveTo(-u*0.62,-u*0.75);c.lineTo(-u*0.95,u*0.15);c.stroke();
     c.beginPath();c.moveTo(u*0.62,-u*0.75);c.lineTo(u*0.95,u*0.15);c.stroke();
+    /* v116 vest stripes, belt, radio, bodycam, handcuffs, shoes */
+    c.fillStyle="rgba(245,215,110,.92)";
+    c.fillRect(-u*0.58,-u*0.48,u*1.16,u*0.13);
+    c.fillRect(-u*0.58,-u*0.12,u*1.16,u*0.13);
+    c.fillStyle="#14181d";c.fillRect(-u*0.62,u*0.18,u*1.24,u*0.20);
+    c.fillStyle="#c9a227";c.fillRect(-u*0.13,u*0.20,u*0.26,u*0.16);
+    c.fillStyle="#20262e";c.fillRect(-u*0.55,-u*0.88,u*0.24,u*0.34); /* radio */
+    c.strokeStyle="#20262e";c.lineWidth=2;c.beginPath();
+    c.moveTo(-u*0.48,-u*0.88);c.lineTo(-u*0.62,-u*1.28);c.stroke();
+    c.fillStyle="#111";c.fillRect(u*0.18,-u*0.86,u*0.24,u*0.20); /* bodycam */
+    c.fillStyle="#ff3b30";c.beginPath();c.arc(u*0.30,-u*0.76,u*0.055,0,7);c.fill();
+    c.strokeStyle="#d8dde3";c.lineWidth=2;
+    c.beginPath();c.arc(-u*0.72,u*0.30,u*0.14,0,7);c.stroke(); /* handcuffs */
+    c.beginPath();c.arc(-u*0.50,u*0.42,u*0.14,0,7);c.stroke();
+    c.fillStyle="#14181d";
+    [-1,1].forEach(function(sd){c.beginPath();
+      c.ellipse(sd*u*0.34,u*1.00,u*0.24,u*0.13,0,0,7);c.fill();
+      c.fillStyle="#f4f6f8";c.fillRect(sd*u*0.34-u*0.24,u*1.06,u*0.48,u*0.07);
+      c.fillStyle="#14181d";});
     c.fillStyle="#c9a227";c.beginPath();c.arc(u*0.30,-u*0.55,u*0.14,0,7);c.fill(); /* badge */
     if(female){c.fillStyle=hair;c.beginPath();
       c.ellipse(0,-u*0.85,u*0.52,u*0.95,0,0,7);c.fill();} /* long hair back */
     c.fillStyle=skin;c.beginPath();c.arc(0,-u*1.22,u*0.46,0,7);c.fill(); /* head */
+    c.strokeStyle="rgba(0,0,0,.35)";c.lineWidth=1.5;c.stroke();
     c.fillStyle=hair;c.beginPath();c.arc(0,-u*1.34,u*0.46,Math.PI,0);c.fill();
+    if(opts&&opts.cap){c.fillStyle=opts.cap;c.beginPath();
+      c.ellipse(0,-u*1.48,u*0.58,u*0.30,0,Math.PI,0);c.fill();
+      c.fillRect(-u*0.58,-u*1.50,u*1.16,u*0.14);
+      c.fillStyle="#c9a227";c.fillRect(-u*0.58,-u*1.38,u*1.16,u*0.07);
+      c.beginPath();c.arc(0,-u*1.55,u*0.11,0,7);c.fill();}
+    /* v116 readable face: eyes, brows, nose, smile, blush */
+    c.fillStyle="#fff";[-0.17,0.17].forEach(function(ex){
+      c.beginPath();c.ellipse(ex*u,-u*1.22,u*0.11,u*0.14,0,0,7);c.fill();});
+    c.fillStyle="#241a12";[-0.17,0.17].forEach(function(ex){
+      c.beginPath();c.arc(ex*u,-u*1.21,u*0.055,0,7);c.fill();
+      c.fillStyle="#fff";c.beginPath();c.arc(ex*u+u*0.02,-u*1.25,u*0.02,0,7);c.fill();
+      c.fillStyle="#241a12";});
+    c.strokeStyle=hair;c.lineWidth=2;[-0.17,0.17].forEach(function(ex){
+      c.beginPath();c.moveTo((ex-0.10)*u,-u*1.40);c.lineTo((ex+0.10)*u,-u*1.42);c.stroke();});
+    if(female){c.strokeStyle="#241a12";c.lineWidth=1.5;
+      [-0.28,0.28].forEach(function(ex){c.beginPath();
+        c.moveTo(ex*u,-u*1.30);c.lineTo((ex+(ex<0?-0.07:0.07))*u,-u*1.36);c.stroke();});}
+    c.strokeStyle="rgba(120,70,40,.8)";c.lineWidth=1.5;c.beginPath();
+    c.moveTo(0,-u*1.18);c.lineTo(u*0.04,-u*1.08);c.stroke();
+    c.strokeStyle="#8a3b3b";c.lineWidth=2;c.beginPath();
+    c.arc(0,-u*1.02,u*0.16,0.15*Math.PI,0.85*Math.PI);c.stroke();
+    c.fillStyle="rgba(255,130,150,.45)";[-0.30,0.30].forEach(function(ex){
+      c.beginPath();c.ellipse(ex*u,-u*1.05,u*0.10,u*0.06,0,0,7);c.fill();});
     c.restore();
-    if(label){c.fillStyle="#14100c";c.font="bold 12px Tahoma,sans-serif";c.textAlign="center";
-      c.fillText(label,ox+x*scale,oy+z*scale-scale*0.62);}
+    if(label){c.font="bold 11px Tahoma,sans-serif";c.textAlign="center";
+      c.textBaseline="middle";
+      var lw=c.measureText(label).width+14,ly=oy+z*scale-scale*0.72;
+      c.fillStyle="rgba(10,14,20,.88)";c.beginPath();
+      if(c.roundRect)c.roundRect(ox+x*scale-lw/2,ly-9,lw,18,9);
+      else c.rect(ox+x*scale-lw/2,ly-9,lw,18);c.fill();
+      c.strokeStyle="#c9a227";c.lineWidth=1;c.stroke();
+      c.fillStyle="#fff";c.fillText(label,ox+x*scale,ly);}
   }
-  if(p.zone==="prison"){ /* v114 cell first; characters + bars drawn after */
+  if(p.zone==="prison"){ /* v115 cell first; characters + bars drawn after */
     rect(120,0.6,8.4,12,"#8a929c");rect(120,0.6,6.8,9.6,"#c8cfd6");
     rect(118.3,-3.7,2.3,1.05,"#2c4a6b"); /* bed */
     c.fillStyle="#f2ead8";c.fillRect(ox+117.35*scale,oy-4.05*scale,0.55*scale,0.7*scale);
     c.fillStyle="#ffffff";c.beginPath();
     c.arc(ox+122.9*scale,oy-4.1*scale,scale*0.34,0,7);c.fill(); /* toilet */
     rect(121.4,-4.55,0.85,0.55,"#dfe6ec"); /* sink */
+    /* v116 prison interior: tiled floor, wall, barred window, door */
+    c.strokeStyle="rgba(70,80,90,.45)";c.lineWidth=1;
+    for(var pf=0;pf<8;pf++){c.beginPath();
+      c.moveTo(ox+(116.8+pf*0.85)*scale,oy-4.2*scale);
+      c.lineTo(ox+(116.8+pf*0.85)*scale,oy+5.4*scale);c.stroke();}
+    c.fillStyle="#5b6672";c.fillRect(ox+116.6*scale,oy-5.1*scale,6.8*scale,0.55*scale);
+    c.fillStyle="#bfe3ff";c.fillRect(ox+119.2*scale,oy-5.0*scale,1.6*scale,0.38*scale);
+    c.strokeStyle="#232830";c.lineWidth=3;
+    for(var pw=0;pw<5;pw++){c.beginPath();
+      c.moveTo(ox+(119.35+pw*0.32)*scale,oy-5.0*scale);
+      c.lineTo(ox+(119.35+pw*0.32)*scale,oy-4.62*scale);c.stroke();}
+    c.fillStyle="#39424c";c.fillRect(ox+122.55*scale,oy+1.2*scale,0.75*scale,2.2*scale);
+    c.fillStyle="#c9a227";c.beginPath();
+    c.arc(ox+122.75*scale,oy+2.3*scale,4,0,7);c.fill();
     c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";
     [["🛏️ تخت · Bett",118.3,-2.9],["🚽 توالت · WC",122.9,-3.3],
      ["⛓️ زندان پلیس · Gefängnis — پشت میله‌ها",120,-5.35]].forEach(function(L){
@@ -5877,7 +6004,22 @@ function render2D(){
       else c.rect(ox+L[1]*scale-tw2/2,oy+L[2]*scale-10,tw2,20);c.fill();
       c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
       c.fillText(L[0],ox+L[1]*scale,oy+L[2]*scale);});}
-  else if(p.zone==="academy"){rect(106,0.6,14,12,"#1d2a3a");rect(101.5,-3.4,3.6,3,"#0e3b2e");rect(106,-3.4,3.6,3,"#274156");rect(110.5,-3.4,3.6,3,"#3a2c14");rect(106,1.9,3.2,0.4,"#c9a227");rect(106,6.4,2.4,0.5,"#c9a227");}
+  else if(p.zone==="academy"){rect(106,0.6,14,12,"#1d2a3a");
+    /* v116 academy interior: floor, boards, desks, chairs, signs */
+    c.strokeStyle="rgba(255,255,255,.14)";c.lineWidth=1;
+    for(var af=0;af<13;af++){c.beginPath();
+      c.moveTo(ox+(99.6+af)*scale,oy-5.2*scale);
+      c.lineTo(ox+(99.6+af)*scale,oy+6.4*scale);c.stroke();}
+    [[101.5,"Recht"],["106","Verhalten"],[110.5,"Konzept"]].forEach(function(cl){
+      c.fillStyle="#0e3b2e";c.fillRect(ox+(+cl[0]-1.55)*scale,oy-4.75*scale,3.1*scale,0.75*scale);
+      c.strokeStyle="#c9a227";c.lineWidth=2;
+      c.strokeRect(ox+(+cl[0]-1.55)*scale,oy-4.75*scale,3.1*scale,0.75*scale);
+      c.fillStyle="#fff";c.font="bold 12px sans-serif";c.textAlign="center";
+      c.fillText(cl[1],ox+(+cl[0])*scale,oy-4.28*scale);
+      for(var dk=0;dk<3;dk++){rect(+cl[0]-1+dk,-1.7,0.72,0.42,"#8a6a42");
+        rect(+cl[0]-1+dk,-1.05,0.48,0.36,"#33526b");}});
+    c.fillStyle="#f5d76e";c.font="bold 14px sans-serif";c.textAlign="center";
+    c.fillText("🎓 آکادمی Fachkraft · Akademie",ox+106*scale,oy+5.55*scale);rect(101.5,-3.4,3.6,3,"#0e3b2e");rect(106,-3.4,3.6,3,"#274156");rect(110.5,-3.4,3.6,3,"#3a2c14");rect(106,1.9,3.2,0.4,"#c9a227");rect(106,6.4,2.4,0.5,"#c9a227");}
   else if(p.zone==="apartment"){rect(0,0.6,14,12,"#c9a87c");rect(0,0.6,6,4,"#8a2f3b");rect(-4.6,-3.4,2.2,3.4,"#33455e");rect(4.4,-3.9,2.4,1.1,"#4a3826");
     rect(-6.1,1.8,1.5,3.6,"#4a3826"); /* wardrobe + equipment, west wall */
     [0.75,1.27,1.79,2.31].forEach(function(z){rect(-6.1,z,1.1,0.42,"#2f4d7d");});
@@ -5885,6 +6027,21 @@ function render2D(){
     c.fillStyle="#fff";c.font="bold 13px sans-serif";c.textAlign="center";
     c.fillText("👔 کمد و تجهیزات",ox-6.1*scale,oy+0.05*scale);
     rect(5.9,2.2,1.3,1.2,"#b9c4cc");rect(6.35,-0.8,0.9,1.5,"#3d4a55");rect(0.4,3.7,3.2,1.2,"#2e4a3a");
+    /* v116 apartment interior: plank floor, rug pattern, sofa/TV/kitchen/bath */
+    c.strokeStyle="rgba(120,80,40,.35)";c.lineWidth=1;
+    for(var apf=0;apf<13;apf++){c.beginPath();
+      c.moveTo(ox+(-6.5+apf)*scale,oy-5.2*scale);
+      c.lineTo(ox+(-6.5+apf)*scale,oy+6.4*scale);c.stroke();}
+    c.strokeStyle="#c9a227";c.lineWidth=3;
+    c.strokeRect(ox-2.7*scale,oy-1.1*scale,5.4*scale,3.4*scale);
+    rect(-1.8,2.6,2.6,0.9,"#2e4a3a");rect(-1.8,2.05,2.6,0.35,"#3d6b52");
+    rect(3.9,-4.55,2.8,0.45,"#14181d"); /* TV */
+    c.fillStyle="#7fc6e8";c.fillRect(ox+2.65*scale,oy-4.68*scale,2.5*scale,0.30*scale);
+    rect(5.7,-2.4,1.7,2.2,"#dfe6ec");rect(5.7,-1.1,1.7,0.5,"#9fb3c4");
+    c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";
+    c.fillText("📺 تلویزیون",ox+3.9*scale,oy-4.95*scale);
+    c.fillText("🍳 آشپزخانه",ox+5.7*scale,oy-3.75*scale);
+    c.fillText("🛋️ نشیمن",ox-1.8*scale,oy+3.45*scale);
     rect(0,6.4,2.2,0.55,"#2eff6a"); /* exit to city, clearly marked */
     c.fillStyle="#0b3d20";c.font="bold 15px sans-serif";
     c.fillText("🚪 خروج به شهر ↓",ox,oy+6.45*scale);}
@@ -5892,16 +6049,46 @@ function render2D(){
     CITY_DISTRICTS.forEach(function(d){rect((d.x1+d.x2)/2,(d.z1+d.z2)/2,d.x2-d.x1,d.z2-d.z1,d.color);});
     CITY_ROADS.forEach(function(r){
       if(r.axis==="x")rect((r.from+r.to)/2,r.at,r.to-r.from,r.width,"#33373d");
-      else rect(r.at,(r.from+r.to)/2,r.width,r.to-r.from,"#33373d");});
+      else rect(r.at,(r.from+r.to)/2,r.width,r.to-r.from,"#33373d");
+      /* v116 lane dashes + edge lines: roads read as roads in cloud */
+      c.strokeStyle="#f5d76e";c.lineWidth=2;c.setLineDash([10,9]);
+      c.beginPath();
+      if(r.axis==="x"){c.moveTo(ox+r.from*scale,oy+r.at*scale);
+        c.lineTo(ox+r.to*scale,oy+r.at*scale);}
+      else{c.moveTo(ox+r.at*scale,oy+r.from*scale);
+        c.lineTo(ox+r.at*scale,oy+r.to*scale);}
+      c.stroke();c.setLineDash([]);
+      c.strokeStyle="rgba(255,255,255,.75)";c.lineWidth=2;
+      [-r.width/2+0.18,r.width/2-0.18].forEach(function(off){
+        c.beginPath();
+        if(r.axis==="x"){c.moveTo(ox+r.from*scale,oy+(r.at+off)*scale);
+          c.lineTo(ox+r.to*scale,oy+(r.at+off)*scale);}
+        else{c.moveTo(ox+(r.at+off)*scale,oy+r.from*scale);
+          c.lineTo(ox+(r.at+off)*scale,oy+r.to*scale);}
+        c.stroke();});});
+    /* v116 crosswalks + traffic lights at intersections */
+    (CITY_INTERSECTIONS||[]).forEach(function(ix){
+      var sx=ox+ix.x*scale,sy=oy+ix.z*scale;
+      if(sx<-70||sx>w+70||sy<-70||sy>h+70)return;
+      c.fillStyle="rgba(255,255,255,.88)";
+      for(var cw=0;cw<5;cw++){
+        c.fillRect(sx-scale*1.15,sy-scale*1.55+cw*scale*0.22,scale*2.3,scale*0.12);
+        c.fillRect(sx-scale*1.55+cw*scale*0.22,sy-scale*1.15,scale*0.12,scale*2.3);}
+      var tl=trafficLightState(performance.now()/1000,ix.phase||0);
+      c.fillStyle="#20262e";c.fillRect(sx+scale*1.55,sy-scale*1.9,14,40);
+      [["#ff3b30",tl==="red"],["#f2c14e",tl==="yellow"],["#2ecc71",tl==="green"]]
+        .forEach(function(L,i){c.fillStyle=L[1]?L[0]:"#3a3f47";
+          c.beginPath();c.arc(sx+scale*1.55+7,sy-scale*1.9+8+i*13,5,0,7);c.fill();});});
     /* v112 pseudo-3D facades: side wall, front wall, roof, windows,
        door and sign — buildings read as buildings in 2D/cloud too. */
     var FAC2={academy:"#2a4a73","security-hq":"#33526b",supermarket:"#2e6b46",
       mall:"#a85a32",weaponshop:"#5a4632",home:"#9e5a44",police:"#dfe5ea",
       fire:"#e8e2da",hospital:"#eef1f2",cafe:"#e6dccb",restaurant:"#e2d8cc"};
-    CITY_BUILDINGS.forEach(function(b){
+    CITY_BUILDINGS.slice().sort(function(a,b2){return a.z-b2.z;}) /* v116 painter order */
+      .forEach(function(b){
       var bx=ox+(b.x-b.w/2)*scale,bz=oy+(b.z-b.d/2)*scale,
           bw=b.w*scale,bd=b.d*scale,lift=Math.min(scale*1.5,b.h*scale*0.42);
-      if(bx+bw<-40||bx>w+40||bz+bd<-40||bz>h+60)return; /* v114 cull offscreen */
+      if(bx+bw<-40||bx>w+40||bz+bd<-40||bz>h+60)return; /* v115 cull offscreen */
       /* sidewalk in front of every building */
       c.fillStyle="#c9c2b2";c.fillRect(bx-6,bz+bd,bw+12,Math.max(6,scale*0.35));
       if(b.open){rect(b.x,b.z,b.w,b.d,b.id==="park"?"#6fae7e":"#cfc4ae");
@@ -5927,6 +6114,26 @@ function render2D(){
           if(wy+scale*0.52>bz+bd-scale*0.55)continue; /* keep door row clear */
           c.fillStyle="#232830";c.fillRect(wx-2,wy-2,scale*0.44+4,scale*0.52+4);
           c.fillStyle="#9fd8f2";c.fillRect(wx,wy,scale*0.44,scale*0.52);}
+        /* v116 floor bands, side windows, storefront glass, entrance steps */
+        c.strokeStyle="rgba(255,255,255,.45)";c.lineWidth=2;
+        for(var fb=1;fb<rows;fb++){var fy=bz+bd-lift+fb*lift/Math.max(1,rows);
+          c.beginPath();c.moveTo(bx,fy);c.lineTo(bx+bw,fy);c.stroke();}
+        c.fillStyle="#9fd8f2";
+        for(var sw2=0;sw2<Math.max(1,rows);sw2++){
+          var sy2=bz+bd-lift+10+sw2*(lift-20)/Math.max(1,rows);
+          if(sy2+scale*0.4<bz+bd-scale*0.55)
+            c.fillRect(bx+bw+lift*0.16,sy2,scale*0.26,scale*0.40);}
+        c.fillStyle="rgba(127,198,232,.92)"; /* storefront */
+        c.fillRect(bx+8,bz+bd-scale*0.92,Math.max(10,bw/2-scale*0.55),scale*0.78);
+        c.fillRect(bx+bw/2+scale*0.42,bz+bd-scale*0.92,
+          Math.max(10,bw/2-scale*0.55),scale*0.78);
+        c.strokeStyle="#232830";c.lineWidth=2;
+        c.strokeRect(bx+8,bz+bd-scale*0.92,Math.max(10,bw/2-scale*0.55),scale*0.78);
+        c.strokeRect(bx+bw/2+scale*0.42,bz+bd-scale*0.92,
+          Math.max(10,bw/2-scale*0.55),scale*0.78);
+        c.fillStyle="#e8e2da";
+        c.fillRect(bx+bw/2-scale*0.55,bz+bd,scale*1.1,5);
+        c.fillRect(bx+bw/2-scale*0.70,bz+bd+5,scale*1.4,5);
         /* awning + framed glass door on the facade base */
         c.fillStyle="#c9a227";c.fillRect(bx+bw/2-scale*0.62,bz+bd-scale*1.08,scale*1.24,scale*0.16);
         c.fillStyle="#2a4a63";
@@ -5938,8 +6145,8 @@ function render2D(){
           c.fillStyle="#5a4632";c.fillRect(tx2-2,ty2-scale*0.35,4,scale*0.35);
           c.fillStyle="#3e7d46";c.beginPath();c.arc(tx2,ty2-scale*0.55,scale*0.30,0,7);c.fill();});
       }
-      /* v114 sign pill ON the building (fa · de), never loose on the road */
-      var signY=b.open?bz+bd*0.72:bz+bd-lift+13;
+      /* v115 sign pill ON the building (fa · de), never loose on the road */
+      var signY=b.open?bz+bd*0.72:bz+bd-lift*1.7-14; /* v116 sign above roof */
       c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";
       var label=b.fa+" · "+b.de,tw=Math.min(bw+30,c.measureText(label).width+16);
       c.fillStyle="rgba(10,14,20,.88)";
@@ -5960,11 +6167,22 @@ function render2D(){
     if(c.roundRect)c.roundRect(ox+37.6*scale-pTw/2,oy-19.9*scale-10,pTw,20,10);
     else c.rect(ox+37.6*scale-pTw/2,oy-19.9*scale-10,pTw,20);c.fill();
     c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
-    c.fillText(pLab,ox+37.6*scale,oy-19.9*scale); /* v114 prison label pill */
-    if(S.cityLife){S.cityLife.citizens.forEach(function(ci){
-        drawPerson2D(ci.x,ci.z,ci.heading||0,"#7a2e35","#e0ac7e","#241a12",false,null);});
+    c.fillText(pLab,ox+37.6*scale,oy-19.9*scale); /* v115 prison label pill */
+    if(S.cityLife){S.cityLife.citizens.forEach(function(ci,ciIdx){
+        /* v116 citizen variety: gender/skin/hair/clothes by identity */
+        var cid=(ci.identity&&ci.identity.id)||("c"+ciIdx);
+        var seed=0;for(var si=0;si<cid.length;si++)seed+=cid.charCodeAt(si)*(si+3);
+        var fem=["lena","mia","sara","emma","nora","anna","lisa","julia",
+          "hanna","sofia","marie"].indexOf(cid)>=0;
+        var skins2=["#f2c9a4","#e0ac7e","#c98e64","#a06a42","#8a5a3a"];
+        var hairs2=["#241a12","#4a2e1a","#8a6a42","#c9a227","#5a5a5a","#14100c"];
+        var clothes2=["#7a2e35","#274156","#2e5a44","#8a6a1a","#4a2e5a",
+          "#5a6b7d","#9e5a2a","#33526b","#6b3a4a","#2a6b6b"];
+        drawPerson2D(ci.x,ci.z,ci.heading||0,clothes2[seed%clothes2.length],
+          skins2[seed%skins2.length],hairs2[(seed>>2)%hairs2.length],fem,
+          Math.hypot(ci.x-p.x,ci.z-p.z)<7?((ci.identity&&ci.identity.fa)||null):null);});
       S.cityLife.cars.forEach(function(car){
-        drawCar2D(car.x,car.z,Math.PI/2-(car.heading||0), /* v114 heading: front follows travel */
+        drawCar2D(car.x,car.z,Math.PI/2-(car.heading||0), /* v115 heading: front follows travel */
           car.type==="taxi"?"#f2c14e":(car.type==="police"?"#2f4d7d":
           car.type==="fire"?"#b03030":car.type==="ambulance"?"#ffffff":"#2a5a9e"),
           car.type==="police",car.type);});}
@@ -5976,11 +6194,24 @@ function render2D(){
   }
   INTERACTS.forEach(function(it){if(p.zone==="city"&&!(it.x>40&&it.x<90))return;if(p.zone==="academy"&&it.x<90)return;if(p.zone==="apartment"&&it.x>40)return;
     c.strokeStyle="rgba(201,162,39,.8)";c.beginPath();c.arc(ox+it.x*scale,oy+it.z*scale,it.r*scale*0.55,0,7);c.stroke();});
-  drawPerson2D(p.x,p.z,p.heading,S.avatar.uniform,S.avatar.skin,S.avatar.hairColor,false,"ایمان · Iman");
+  drawPerson2D(p.x,p.z,p.heading,S.avatar.uniform,S.avatar.skin,S.avatar.hairColor,false,"ایمان · Iman",{cap:"#2f4d7d"});
   if(S.comp)drawPerson2D(S.comp.x,S.comp.z,S.comp.heading,"#2f4d7d","#e0ac7e","#241610",true,COMPANION_NAME_FA);
   if(p.zone==="city"){ /* v107 parked/stolen blue police cars in 2D too */
+    if(!S.driving){ /* v116 own patrol car visible in cloud too */
+      drawCar2D(S.carX||64,S.carZ||2.6,Math.PI/2-(S.carHeading||Math.PI/2),
+        "#1d3a5f",true,"police");
+      c.font="bold 11px sans-serif";c.textAlign="center";
+      c.fillStyle="rgba(10,14,20,.88)";
+      var plw=118,plx=ox+(S.carX||64)*scale,ply=oy+(S.carZ||2.6)*scale-scale*0.85;
+      c.beginPath();if(c.roundRect)c.roundRect(plx-plw/2,ply-9,plw,18,9);
+      else c.rect(plx-plw/2,ply-9,plw,18);c.fill();
+      c.strokeStyle="#c9a227";c.stroke();c.fillStyle="#f5d76e";
+      c.fillText("🚔 ماشین گشت · Streife",plx,ply);}
     PARKED_POLICE.forEach(function(pc,i){
       if(S.driving&&S.stolenCar===i)return;
+      c.strokeStyle="rgba(245,215,110,.9)";c.lineWidth=3;c.setLineDash([7,6]);
+      c.beginPath();c.ellipse(ox+pc.x*scale,oy+pc.z*scale,
+        scale*1.25,scale*0.72,0,0,7);c.stroke();c.setLineDash([]);
       drawCar2D(pc.x,pc.z,Math.PI/2-pc.heading,"#2f4d7d",true,"police");});
     if(S.driving)drawCar2D(S.carX,S.carZ,Math.PI/2-S.carHeading,
       S.stolenCar!=null?"#2f4d7d":"#1d3a5f",S.stolenCar!=null,
@@ -5990,11 +6221,11 @@ function render2D(){
     S.policeSim.cars.forEach(function(car){
       drawCar2D(car.x,car.z,Math.PI/2-car.heading,car.armored?"#243d66":"#2f4d7d",true,"police");});
     S.policeSim.officers.forEach(function(o){
-      drawPerson2D(o.x,o.z,o.heading||0,"#1246c8","#e0ac7e","#1246c8",false,"POLIZEI");});
+      drawPerson2D(o.x,o.z,o.heading||0,"#1246c8","#e0ac7e","#241a12",false,"POLIZEI",{cap:"#1246c8"});});
     if(S.policeSim.heli.active){c.font="34px sans-serif";c.textAlign="center";
       c.fillText("🚁",ox+S.policeSim.heli.x*scale,oy+S.policeSim.heli.z*scale-50);}
   }
-  if(p.zone==="prison"){ /* v114 bars OVER characters (behind bars) */
+  if(p.zone==="prison"){ /* v115 bars OVER characters (behind bars) */
     c.strokeStyle="#232830";c.lineWidth=6;
     for(var bx2=116.8;bx2<=123.2;bx2+=0.55){c.beginPath();
       c.moveTo(ox+bx2*scale,oy+3.8*scale);c.lineTo(ox+bx2*scale,oy+6.4*scale);c.stroke();}
@@ -6068,7 +6299,7 @@ function loadRangeSave(){
   return d;
 }
 function saveRangeSave(){try{localStorage.setItem(RANGE_KEY,JSON.stringify(S.rangeSave));}catch(e){}}
-function walletBalance(){return readBalance114();} /* v114 single source */
+function walletBalance(){return readBalance114();} /* v115 single source */
 function walletFmt(n){try{if(window.GameWallet)return GameWallet.fmt(n);}catch(e){}return Math.round(n).toLocaleString("de-DE")+" €";}
 function walletSpend(amount,fa,de){
   try{if(window.GameWallet)return GameWallet.spend(amount,fa,de);}catch(e){}
@@ -6079,7 +6310,7 @@ function walletEarn(amount,fa,de){
   try{if(window.GameWallet){var g=GameWallet.earn(amount,fa,de,true);refreshHudStats();return g;}}catch(e){}
   S.rangeSave.money=readBalance114()+amount;saveRangeSave();syncWallet114();refreshHudStats();return amount;
 }
-function energyNow(){return readEnergy114();} /* v114 single source */
+function energyNow(){return readEnergy114();} /* v115 single source */
 function energyUse(amount){
   try{if(window.GameWallet)return GameWallet.useEnergy(amount);}catch(e){}
   var used=Math.min(readEnergy114(),amount);S.rangeSave.energy=readEnergy114()-used;saveRangeSave();syncWallet114();refreshHudStats();return used;

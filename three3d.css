@@ -425,7 +425,7 @@
 .t3d-eq-item[disabled]{opacity:.45}
 .t3d-eq-preset.on,.t3d-eq-item.on{background:#c9a227;color:#14100c}
 
-/* ===== v114 cloud fixes: scroll, wardrobe preview, dialog ===== */
+/* ===== v115 cloud fixes: scroll, wardrobe preview, dialog ===== */
 /* overlay is touch-action:none for the joystick; scrollable sheets must
    opt back in or the wardrobe/tablet cannot scroll on phone/cloud */
 .t3d-panel,.t3d-armory-card,.t3d-tablet,.t3d-prison{
@@ -454,4 +454,88 @@
  .t3d-companion-bubble{display:flex;max-width:min(62vw,250px);
   bottom:calc(env(safe-area-inset-bottom,0px) + 248px);font-size:11px}
  .t3d-ward-preview img{width:52px;height:52px}
+}
+
+/* ===== v116 cloud visual + HUD final: buildings/cars/characters readable,
+   wardrobe two-figure preview, prison clear, no HUD overlap ===== */
+.t3d-panel{left:50%;right:auto;transform:translateX(-50%);
+ width:min(760px,calc(100vw - 16px));max-height:82dvh;z-index:30}
+.t3d-ward-figures{display:flex;gap:14px;align-items:flex-end;flex:0 0 auto}
+.t3d-ward-figure{position:relative;display:block;width:58px;height:118px}
+.t3d-ward-figure i{position:absolute;display:block}
+.t3d-ward-figure b{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);
+ white-space:nowrap;font-size:10px;color:#f5d76e}
+.wf-head{left:15px;top:8px;width:28px;height:28px;border-radius:50%;
+ background:#e0ac7e;border:2px solid rgba(0,0,0,.35);z-index:3}
+.wf-cap{left:11px;top:2px;width:36px;height:15px;border-radius:18px 18px 4px 4px;
+ background:#2f4d7d;border-bottom:4px solid #c9a227;z-index:4}
+.wf-hair{left:11px;top:4px;width:36px;height:72px;border-radius:18px 18px 12px 12px;
+ background:#241610;z-index:2}
+.wf-body{left:9px;top:38px;width:40px;height:42px;border-radius:12px 12px 6px 6px;
+ background:linear-gradient(180deg,#33526b,#243d66);border:2px solid #c9a227;z-index:3}
+.wf-body::after{content:"";position:absolute;left:5px;right:5px;top:16px;height:6px;
+ background:#f5d76e;box-shadow:0 13px 0 #f5d76e}
+.wf-belt{left:9px;top:78px;width:40px;height:8px;background:#14181d;z-index:4}
+.wf-skirt{left:5px;top:76px;width:48px;height:30px;z-index:3;
+ background:#243d66;border-bottom:4px solid #c9a227;
+ clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.wf-legs{left:14px;top:86px;width:30px;height:26px;z-index:1;
+ background:linear-gradient(90deg,#232830 0 42%,transparent 42% 58%,#232830 58%)}
+.t3d-ward-preview{padding-bottom:26px}
+/* top centre stack: minimap -> destination -> toast -> wanted, no overlap */
+.t3d-minimap{width:72px;height:72px;top:calc(env(safe-area-inset-top,0px) + 6px)}
+.t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 82px)}
+.t3d-toast{top:calc(env(safe-area-inset-top,0px) + 112px);
+ max-width:min(56vw,340px);white-space:normal;line-height:1.35}
+.t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 158px)}
+/* bottom centre stack above joystick/buttons; steal above action buttons */
+.t3d-radio-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 176px);
+ width:min(52vw,380px)}
+.t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 252px)}
+.t3d-steal-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 236px);
+ right:8px;max-width:min(44vw,300px)}
+.t3d-companion-bubble{bottom:calc(env(safe-area-inset-bottom,0px) + 286px)}
+.t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 236px);
+ width:min(94vw,430px);grid-template-columns:repeat(4,1fr)}
+.t3d-car-controls button{width:auto;min-width:0}
+/* driving: car controls own the centre; competing HUD hides */
+.t3d-overlay.t3d-driving .t3d-radio-hud,
+.t3d-overlay.t3d-driving .t3d-prompt,
+.t3d-overlay.t3d-driving .t3d-steal-btn,
+.t3d-overlay.t3d-driving .t3d-quickbar,
+.t3d-overlay.t3d-driving .t3d-love-btn,
+.t3d-overlay.t3d-driving .t3d-punch-btn,
+.t3d-overlay.t3d-driving .t3d-weapon-btn,
+.t3d-overlay.t3d-driving .t3d-companion-bubble{display:none!important}
+/* prison: only stats/map/close/joystick/buttons/prison sheet remain */
+.t3d-overlay.t3d-in-prison .t3d-steal-btn,
+.t3d-overlay.t3d-in-prison .t3d-car-controls,
+.t3d-overlay.t3d-in-prison .t3d-prompt,
+.t3d-overlay.t3d-in-prison .t3d-toast{display:none!important}
+.t3d-prison{bottom:calc(env(safe-area-inset-bottom,0px) + 176px);
+ width:min(360px,82vw);z-index:24}
+@media (max-width:480px){
+ .t3d-minimap{width:64px;height:64px}
+ .t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 74px)}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 104px);max-width:62vw}
+ .t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 148px)}
+ .t3d-radio-hud{width:min(58vw,330px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}
+ .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 240px)}
+ .t3d-steal-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 228px)}
+ .t3d-car-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 228px)}
+ .t3d-prison{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}
+ .t3d-ward-figure{width:48px;height:104px}
+ .t3d-ward-figures{gap:8px}
+}
+@media (max-height:500px){
+ .t3d-minimap{width:54px;height:54px}
+ .t3d-dest-btn{top:calc(env(safe-area-inset-top,0px) + 64px)}
+ .t3d-toast{top:calc(env(safe-area-inset-top,0px) + 92px)}
+ .t3d-wanted{top:calc(env(safe-area-inset-top,0px) + 128px)}
+ .t3d-radio-hud{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
+ .t3d-prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 196px)}
+ .t3d-steal-btn,.t3d-car-controls{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 188px)}
+ .t3d-prison{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
 }
