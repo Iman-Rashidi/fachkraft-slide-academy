@@ -1,0 +1,57 @@
+/* Security Business Simulator v25 — realistic photo / 3D cards */
+.biz-hero{position:relative;border:2px solid #d4af37;border-radius:22px;overflow:hidden;min-height:260px;background:linear-gradient(145deg,#0a0f1e,#2a2105);box-shadow:0 24px 60px #000;perspective:900px}
+.biz-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62);animation:missionZoom 14s ease-in-out infinite alternate}
+.biz-hero.small{min-height:210px}
+.biz-hero-in{position:relative;z-index:2;padding:20px;color:#fff}
+.biz-hero.small .biz-hero-in{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.76);border:1px solid #d4af37;border-radius:16px;padding:14px}
+.biz-hero-in span{color:#35d07f;font-weight:900;font-size:12px;letter-spacing:.08em}
+.biz-hero-in h2{color:#ffd54a;margin:8px 0;line-height:1.5}
+.biz-hero-in p{line-height:1.8;color:#f3ecd8}
+.biz-six{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;line-height:1.7;color:#ffe9a8;font-weight:700;padding-inline-start:22px}
+.biz-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:14px 0;perspective:1000px}
+.biz-card3d{display:block;width:100%;text-align:right;background:linear-gradient(160deg,#1d212b,#08090d);color:#fff;border:1px solid #8a6d1f;border-radius:20px;overflow:hidden;padding:0;transform:rotateX(5deg) rotateY(-3deg);transform-style:preserve-3d;transition:.3s;box-shadow:0 22px 44px rgba(0,0,0,.6)}
+.biz-card3d:hover,.biz-card3d:active{transform:rotateX(0) rotateY(0) translateY(-5px) scale(1.015);border-color:#ffd54a}
+.biz-photo{position:relative;display:block;height:190px;overflow:hidden}
+.biz-photo img{width:100%;height:100%;object-fit:cover;animation:missionZoom 12s ease-in-out infinite alternate}
+.biz-photo em{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.8);color:#ffd54a;border:1px solid #d4af37;border-radius:999px;padding:5px 10px;font-style:normal;font-size:11px;font-weight:800;transform:translateZ(40px)}
+.biz-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-size:250% 100%;animation:bizShine 4.5s ease-in-out infinite}
+@keyframes bizShine{0%{background-position:120% 0}55%,100%{background-position:-40% 0}}
+.biz-cardtx{display:flex;flex-direction:column;gap:4px;padding:14px;transform:translateZ(30px)}
+.biz-cardtx b{color:#ffd54a;font-size:17px}.biz-cardtx small{color:#e8e0c8;line-height:1.6}
+.biz-cardtx em{color:#35d07f;font-style:normal;font-weight:900}
+.biz-stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:12px 0}
+.biz-stepper button{background:#171717;color:#cfc7ad;border:1px solid #6f5718;border-radius:12px;padding:8px 2px;font-weight:900;min-height:52px}
+.biz-stepper button small{display:block;font-size:8.5px;line-height:1.25;margin-top:2px;word-break:break-word}
+.biz-stepper button.on{background:#ffd54a;color:#111;border-color:#ffd54a}
+.biz-stage-photo{position:relative;border:2px solid #d4af37;border-radius:20px;overflow:hidden;min-height:230px;margin-bottom:12px;background:#000}
+.biz-stage-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:missionZoom 13s ease-in-out infinite alternate}
+.biz-stage-photo span{position:absolute;top:10px;left:10px;color:#ffd54a;font:700 12px monospace;text-shadow:0 2px 8px #000}
+.biz-risk{display:grid;grid-template-columns:1fr auto auto 42px;gap:8px;align-items:center;background:#0d0d0d;border:1px solid #55440f;border-radius:14px;padding:10px;margin:8px 0}
+.biz-risk small{display:block;color:#cfc7ad}.biz-risk select{background:#222;color:#ffd54a;border:1px solid #8a6d1f;border-radius:8px;padding:7px;font-weight:900}
+.biz-risk em{text-align:center;font-style:normal;font-weight:900;border-radius:10px;padding:9px 0;background:#123d24;color:#35d07f}
+.biz-risk em.mid{background:#4a3803;color:#ffd54a}.biz-risk em.hot{background:#5a1414;color:#ff8a8a}
+.biz-measure{display:flex;gap:10px;align-items:flex-start;background:#0d0d0d;border:1px solid #55440f;border-radius:14px;padding:12px;margin:8px 0;cursor:pointer}
+.biz-measure.on{border-color:#ffd54a;background:#241b04}
+.biz-measure input{width:22px;height:22px;accent-color:#d4af37;flex:none}
+.biz-measure small{display:block;color:#cfc7ad;line-height:1.6}
+.biz-top{flex:none;width:30px;height:30px;border-radius:50%;background:#ffd54a;color:#111;font-weight:900;display:flex;align-items:center;justify-content:center}
+.biz-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.biz-fields label,.biz-own label{display:flex;flex-direction:column;gap:5px;color:#e8e0c8;font-size:13px;line-height:1.5}
+.biz-fields input,.biz-own input{background:#0b0b0b;color:#ffd54a;border:1px solid #d4af37;border-radius:10px;padding:11px;font-size:16px;font-weight:800;width:100%;box-sizing:border-box}
+.biz-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+.biz-table th,.biz-table td{border:1px solid #6f5718;padding:8px;text-align:right;line-height:1.5}
+.biz-table th{background:#2a2105;color:#ffd54a}
+.biz-own{background:#0d1526;border:1px solid #3a5a8a;border-radius:14px;padding:14px;display:grid;gap:10px;margin-top:12px}
+#bizText{width:100%;box-sizing:border-box;background:#0b0b0b;color:#fff;border:1px solid #d4af37;border-radius:14px;padding:14px;font-size:16px;line-height:1.6}
+.biz-nav{display:flex;gap:10px;flex-wrap:wrap}.biz-nav .gbtn,.biz-nav .gghost{flex:1}
+.biz-doc{position:relative;background:#fff;color:#111;border-radius:16px;padding:20px;margin:14px 0;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);line-height:1.6}
+.biz-doc header{display:flex;flex-direction:column;border-bottom:3px solid #d4af37;padding-bottom:10px}
+.biz-doc header b{font-size:19px}.biz-doc header small{color:#555}
+.biz-doc h3{letter-spacing:.06em}
+.biz-doc .biz-table th{background:#f5ecd2;color:#111}.biz-doc .biz-table th,.biz-doc .biz-table td{border-color:#cbbd8a}
+.biz-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:rgba(180,40,40,.13);transform:rotate(-24deg);pointer-events:none}
+.biz-train{color:#a00;font-weight:800}
+@media(min-width:640px){.biz-grid{grid-template-columns:1fr 1fr 1fr}.biz-six{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:480px){.biz-fields{grid-template-columns:1fr}.biz-risk{grid-template-columns:1fr auto auto 36px;font-size:12px}.biz-stepper button small{display:none}.biz-stepper button{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.biz-card3d,.biz-photo img,.biz-hero>img,.biz-stage-photo img,.biz-shine{animation:none;transform:none}}
+@media print{body *{visibility:hidden}.biz-doc,.biz-doc *{visibility:visible}.biz-doc{position:absolute;inset:0;box-shadow:none}}

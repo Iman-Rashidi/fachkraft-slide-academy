@@ -1,0 +1,244 @@
+"use strict";
+/* Security Business Simulator v25 — Objektschutz, Veranstaltungsschutz, Verkauf.
+   IHK 6-stage Sicherheitskonzept, calculator, Angebot/Rechnung, customer objections.
+   Training simulation only; fictional company, hypothetical rates. */
+const BKEY="security-business-v25";
+let biz=JSON.parse(localStorage.getItem(BKEY)||"{}");
+biz.best=biz.best||{}; biz.texts=biz.texts||{}; biz.measures=biz.measures||{};
+biz.calc=biz.calc||{}; biz.risk=biz.risk||{}; biz.attempts=biz.attempts||0;
+const bsave=()=>localStorage.setItem(BKEY,JSON.stringify(biz));
+let bizIdx=0,bizStageN=0;
+const BSTAGES=[
+["1 · Informationssammlung","جمع‌آوری اطلاعات از وضعیت مشتری","Zuerst sammle ich alle Informationen über Objekt, Personen, Zeiten und bisherige Vorfälle."],
+["2 · Risikoanalyse","تحلیل خطر و ارزیابی ریسک","Ich bewerte jedes Risiko nach Wahrscheinlichkeit und Schadensausmaß."],
+["3 · Schutzzieldefinition","تعیین هدف‌های حفاظتی","Die Schutzziele sind der Schutz von Personen, Eigentum und Betriebsabläufen."],
+["4 · Maßnahmenkatalog","فهرست اقدامات TOP","Ich wähle technische, organisatorische und personenbezogene Maßnahmen nach dem TOP-Prinzip."],
+["5 · Kostenrechnung","محاسبه هزینه و پیشنهاد قیمت","Die Kosten ergeben sich aus Personalstunden, Zuschlägen, Sachkosten, Verwaltung und Gewinn zuzüglich Umsatzsteuer."],
+["6 · Empfehlung an den Kunden","توصیه نهایی و دفاع از پیشنهاد","Ich empfehle dieses Konzept, weil es die erkannten Risiken verhältnismäßig und wirtschaftlich abdeckt."]];
+const BIZ=[
+{id:"objekt",title:"OBJEKTSCHUTZ",fa:"حفاظت از کارخانه و انبار",img:"assets/forced-entry.webp",
+ place:"Industrieanlage · Lager · Parkplatz · Leitstelle",
+ briefDe:"Eine Fabrik mit Lager, Seitentor und Parkplatz meldet Diebstähle und unbefugten Zutritt in der Nacht. Der Kunde wünscht Schutz, kennt aber seinen genauen Bedarf nicht.",
+ briefFa:"کارخانه‌ای با انبار و درِ جانبی شب‌ها سرقت و ورود غیرمجاز دارد. مشتری حفاظت می‌خواهد ولی نیاز دقیقش را نمی‌داند؛ تو باید کشف کنی.",
+ customer:"Frau Lehmann · Werksleiterin",
+ lines:[
+  ["Frau Lehmann","Nachts wurde Material aus unserem Lager gestohlen. Das Seitentor war offen.","شب از انبار ما جنس دزدیده شد؛ درِ جانبی باز بود.","نکته امتحان: اول Sachverhalt و زمان/مکان دقیق، نه حدس درباره دزد.","Zuerst kläre ich Sachverhalt, Ort, Zeit und bisherige Vorfälle."],
+  ["Du · Fachkraft","Wie viele Zugänge gibt es, wer hat Schlüssel und wann ist niemand im Betrieb?","چند ورودی دارید، کلید دست کیست و چه وقت کسی در کارخانه نیست؟","نکته امتحان: Informationssammlung یعنی سؤال هدفمند درباره Zugang, Schlüssel, Zeiten.","Ich frage nach Zugängen, Schlüsseln, Arbeitszeiten und Alarmanlage."],
+  ["Frau Lehmann","Zwei Tore, ein Lager und ab 22 Uhr ist das Gelände leer. Kameras sind alt.","دو در، یک انبار؛ از ساعت ۲۲ محوطه خالی است و دوربین‌ها قدیمی‌اند.","نکته امتحان: خطر از ترکیبِ خالی‌بودن + Zugang + Technik ضعیف ساخته می‌شود.","Das Risiko steigt durch leeres Gelände, offene Zugänge und veraltete Technik."]],
+ info:["Objektart, Größe, Zugänge, Zaun/Tore","Arbeitszeiten, Leerzeiten, Schlüsselinhaber","Werte im Lager, bisherige Vorfälle","Alarm, Video, Beleuchtung, Brandschutz","Hausrecht, Ansprechpartner, Notfallplan"],
+ risks:[["Unbefugter Zutritt / Hausfriedensbruch §123 StGB","ورود غیرمجاز"],["Diebstahl §242 StGB im Lager","سرقت از انبار"],["Brand / blockierter Rettungsweg","آتش و مسیر فرار بسته"],["Vandalismus / Sabotage §303 StGB","خرابکاری"],["Datenschutz bei Video/Besucherliste (DSGVO)","حفاظت داده دوربین و لیست"]],
+ goals:["Personen und Eigentum schützen","Unbefugten Zutritt erkennen und verhindern","Diebstahl und Sachbeschädigung reduzieren","Rettungswege und Brandschutz sichern","Vorfälle lückenlos dokumentieren"],
+ measures:[
+  ["T","Videoüberwachung mit Hinweis + Aufzeichnung","دوربین با تابلو و ضبط",[0,1,3,4]],
+  ["T","Beleuchtung, Zaun- und Torsicherung, Schließanlage","نور، حصار، قفل",[0,1,3]],
+  ["T","Einbruch-/Brandmeldeanlage zur Leitstelle","آلارم به مرکز کنترل",[0,1,2]],
+  ["O","Zutrittskontrolle, Besucherausweis, Schlüsselordnung","کنترل ورود و کلید",[0,1,4]],
+  ["O","Unregelmäßige Kontrollgänge + Wachbuch","گشت نامنظم و دفتر ثبت",[0,1,2,3]],
+  ["O","Dienstanweisung, Notfall- und Alarmplan","دستورالعمل و برنامه اضطراری",[2,4]],
+  ["P","2 Kräfte Nachtschicht, Eigenschutz, Funk","دو نیرو شب، بی‌سیم",[0,1,2,3]],
+  ["P","Unterweisung Brandschutz/Datenschutz","آموزش آتش و داده",[2,4]]],
+ calc:{staff:4,hours:8,days:30,rate:25,surcharge:10,sach:800,verw:8,gewinn:10,einmal:1500},
+ objections:[
+  ["Warum brauchen wir zwei Kräfte? Einer ist billiger.","چرا دو نفر؟ یک نفر ارزان‌تر است.","Eigenschutz, Kontrollgang und Leitstelle gleichzeitig; ein einzelner Mitarbeiter kann nicht überall sein."],
+  ["Ein Konkurrent ist 20 % günstiger.","رقیب ۲۰٪ ارزان‌تر است.","Ich vergleiche Leistung, Qualifikation §34a GewO, Zuschläge und Dokumentation, nicht nur den Preis."],
+  ["Reichen Kameras nicht aus?","دوربین کافی نیست؟","Technik erkennt, aber Personal reagiert, deeskaliert und dokumentiert; TOP verbindet beides."]],
+ model:"Nach Informationssammlung und Risikoanalyse empfehle ich Zutrittskontrolle, Video mit Datenschutzhinweis, Beleuchtung, unregelmäßige Kontrollgänge und zwei Kräfte in der Nacht. So werden Zutritt, Diebstahl und Brandgefahr verhältnismäßig reduziert; alle Vorfälle werden im Wachbuch dokumentiert."},
+{id:"event",title:"VERANSTALTUNGSSCHUTZ",fa:"حفاظت کنسرت و مراسم",img:"assets/stadium-crowd.webp",
+ place:"Konzert · Einlass · VIP · Notausgänge",
+ briefDe:"Ein Konzert mit 3.000 Besuchern: enger Einlass, Alkohol, VIP-Bereich und nur zwei Notausgänge. Der Veranstalter will wenig Personal, aber maximale Sicherheit.",
+ briefFa:"کنسرت ۳۰۰۰ نفری با ورودی تنگ، الکل و VIP؛ برگزارکننده نیروی کم می‌خواهد ولی امنیت کامل. تو باید تعادل قانونی و اقتصادی بسازی.",
+ customer:"Herr Yilmaz · Veranstalter",
+ lines:[
+  ["Herr Yilmaz","Wir erwarten 3.000 Gäste. Der Einlass ist eng, aber wir wollen Kosten sparen.","۳۰۰۰ مهمان داریم؛ ورودی تنگ است ولی می‌خواهیم هزینه کم شود.","نکته امتحان: Leben/Sicherheit geht vor Kostenersparnis.","Der Schutz von Leben und Gesundheit hat Vorrang vor Kosteneinsparungen."],
+  ["Du · Fachkraft","Wie viele Ein- und Ausgänge, Rettungswege und Sanitäter sind geplant?","چند ورودی/خروجی، مسیر نجات و امدادگر برنامه‌ریزی شده؟","نکته امتحان: اول Kapazität و Rettungswege، بعد Personalstärke.","Zuerst prüfe ich Kapazität, Rettungswege und medizinische Versorgung."],
+  ["Herr Yilmaz","Zwei Notausgänge, ein VIP-Bereich und viel Alkohol an den Ständen.","دو خروجی اضطراری، بخش VIP و الکل زیاد.","نکته امتحان: Alkohol + Gedränge = Eskalation و Panik-Risiko.","Alkohol und Gedränge erhöhen das Risiko von Gewalt und Panik."]],
+ info:["Besucherzahl, Kapazität, Einlasszeiten","Ein-/Ausgänge, Rettungswege, Sammelplatz","VIP, Bühne, Technik, Alkohol-Verkauf","Sanitätsdienst, Feuerwehr, Polizei-Kontakt","Wetter, Verkehr, Nachbarschaft, Hausrecht"],
+ risks:[["Gedränge / Panik am Einlass","ازدحام و وحشت"],["Gewalt durch Alkohol, Körperverletzung §223 StGB","خشونت الکلی"],["Blockierte Rettungswege / Brand","مسیر نجات بسته و آتش"],["Einlass ohne Ticket / Hausfriedensbruch §123","ورود بدون بلیت"],["Medizinischer Notfall, §323c StGB Hilfe","اورژانس پزشکی"]],
+ goals:["Leben und Gesundheit der Besucher schützen","Geordneten Einlass ohne Gedränge sichern","Rettungswege jederzeit frei halten","Konflikte deeskalieren, Hausrecht durchsetzen","Schnelle Hilfe und Dokumentation sichern"],
+ measures:[
+  ["T","Absperrgitter, Einlassschleusen, Beschilderung","نرده و مسیر ورود",[0,2,3]],
+  ["T","Funkgeräte, Lautsprecher, Notbeleuchtung","بی‌سیم و بلندگو",[0,2,4]],
+  ["O","Einlasskontrolle Ticket/Ausweis, Taschen nur mit Einwilligung","کنترل بلیت؛ کیف فقط با رضایت",[3,1]],
+  ["O","Crowd-Management, Zählung, Stopp bei Kapazität","مدیریت جمعیت و توقف ورود",[0,2]],
+  ["O","Rettungswege frei, Sammelplatz, Alarmplan","مسیر نجات و محل تجمع",[2,4]],
+  ["O","VIP-Zutritt nur mit Berechtigung","VIP فقط با مجوز",[3,1]],
+  ["P","Genug Kräfte an Einlass/Notausgängen, Deeskalation","نیروی کافی و تنش‌زدایی",[0,1,2,3]],
+  ["P","Erste-Hilfe-Team, AED, 112-Alarmierung","کمک اولیه و AED",[4,2]]],
+ calc:{staff:12,hours:6,days:4,rate:28,surcharge:25,sach:1200,verw:8,gewinn:10,einmal:900},
+ objections:[
+  ["12 Kräfte sind zu teuer. Gehen auch 6?","۱۲ نفر گران است؛ ۶ نفر نمی‌شود؟","Einlass, Notausgänge und VIP müssen gleichzeitig besetzt sein; sonst entstehen Gedränge und blockierte Rettungswege."],
+  ["Warum Taschenkontrolle nur mit Einwilligung?","چرا کنترل کیف فقط با رضایت؟","Sicherheitskräfte haben kein Hoheitsrecht; ohne Einwilligung entscheidet die Polizei."],
+  ["Der VIP-Bereich braucht doch keine Kontrolle.","VIP کنترل لازم ندارد.","Gerade dort schützen Zutrittsregeln Personen, Künstler und Eigentum und verhindern Konflikte."]],
+ model:"Ich empfehle getrennte Einlassschleusen, Zählung mit Einlassstopp, freie Rettungswege, Funk, Deeskalationskräfte an Einlass und Notausgängen sowie ein Erste-Hilfe-Team. Taschen werden nur mit Einwilligung kontrolliert; das Hausrecht wird verhältnismäßig durchgesetzt."},
+{id:"verkauf",title:"VERKAUF VON SICHERHEITSDIENSTLEISTUNGEN",fa:"فروش مشاوره‌ای خدمات امنیتی",img:"assets/reception-forced.webp",
+ place:"Beratung · Büro · Bedarf · Angebot",
+ briefDe:"Ein Geschäftsführer sagt nur: „Ich brauche einen Sicherheitsdienst für mein Unternehmen.“ Er kennt seinen Bedarf nicht und vergleicht nur Preise.",
+ briefFa:"مدیر فقط می‌گوید نگهبان می‌خواهم و فقط قیمت مقایسه می‌کند. تو باید نیاز واقعی را کشف کنی، نه گران‌ترین بسته را بفروشی.",
+ customer:"Herr Berger · Geschäftsführer",
+ lines:[
+  ["Herr Berger","Ich brauche einen Sicherheitsdienst für mein Unternehmen.","برای شرکت‌ام خدمات امنیتی می‌خواهم.","نکته امتحان: فروش حرفه‌ای با Bedarfsanalyse شروع می‌شود، نه با قیمت.","Zuerst analysiere ich den tatsächlichen Bedarf des Kunden."],
+  ["Du · Fachkraft","Was soll geschützt werden: Personen, Eigentum, Daten oder Betriebsabläufe?","چه چیزی باید محافظت شود: افراد، اموال، داده یا روند کار؟","نکته امتحان: Schutzziel قبل از Maßnahme و Preis.","Vor Maßnahmen und Preis definiere ich die Schutzziele."],
+  ["Herr Berger","Ein anderer Anbieter ist billiger. Warum soll ich Sie nehmen?","دیگری ارزان‌تر است؛ چرا شما؟","نکته امتحان: با Qualität, Recht, Dokumentation دفاع کن، نه تخفیف کور.","Ich begründe den Preis mit Qualifikation, Rechtssicherheit und Dokumentation."]],
+ info:["Branche, Objekt, Öffnungszeiten","Personen, Werte, Daten, Betriebsabläufe","Bisherige Vorfälle und Schwachstellen","Gesetzliche Pflichten, Hausrecht, Datenschutz","Budget, Vertragslaufzeit, Erwartungen"],
+ risks:[["Falsche Leistung verkauft (Bedarf unbekannt)","فروش خدمت اشتباه"],["Unbefugter Zutritt / Diebstahl","ورود و سرقت"],["Rechtliche Fehler, fehlende §34a-Qualifikation","خطای حقوقی و صلاحیت"],["Datenschutzverstoß bei Video/Listen","نقض داده"],["Unzufriedener Kunde, Vertragskündigung","نارضایتی و فسخ"]],
+ goals:["Echten Bedarf statt Maximalpaket verkaufen","Personen, Eigentum und Daten schützen","Rechtssichere, qualifizierte Leistung anbieten","Transparenten Preis mit Nutzen erklären","Langfristige Kundenbeziehung aufbauen"],
+ measures:[
+  ["T","Objektbegehung mit Schwachstellen-Checkliste","بازدید و چک‌لیست ضعف‌ها",[0,1]],
+  ["T","Passende Technik: Zutritt, Video, Alarm","فناوری متناسب",[1,3]],
+  ["O","Schriftliches Sicherheitskonzept in 6 Stufen","مفهوم کتبی شش‌مرحله‌ای",[0,2,4]],
+  ["O","Transparentes Angebot: Netto, MwSt., Brutto","پیشنهاد شفاف قیمت",[4,0]],
+  ["O","Dienstanweisung, Wachbuch, Monatsbericht","دستورالعمل و گزارش ماهانه",[2,4]],
+  ["P","Qualifizierte Kräfte §34a GewO, Dienstausweis","نیروی صلاحیت‌دار و کارت خدمت",[2,1]],
+  ["P","Beratung, Deeskalation, Kundengespräch","مشاوره و گفت‌وگوی مشتری",[4,0]],
+  ["P","Datenschutz-Unterweisung","آموزش حفاظت داده",[3,2]]],
+ calc:{staff:2,hours:8,days:22,rate:26,surcharge:10,sach:400,verw:8,gewinn:12,einmal:600},
+ objections:[
+  ["Das ist zu teuer.","خیلی گران است.","Ich zeige die Kostenaufstellung und biete eine kleinere, aber sichere Alternative an, ohne Schutzziele zu gefährden."],
+  ["Ich brauche nur einen Mann am Tor.","فقط یک نفر دم در می‌خواهم.","Ich prüfe, ob Eigenschutz, Pausen, Kontrollgänge und Alarmierung damit überhaupt möglich sind."],
+  ["Können Sie den Preis garantiert senken?","قیمت را حتماً کم می‌کنید؟","Ich senke nur Leistungen, die das Risiko nicht erhöhen, und erkläre jede Änderung schriftlich."]],
+ model:"Ich verkaufe nicht das teuerste Paket, sondern analysiere Bedarf, Risiken und Schutzziele. Danach erstelle ich ein Sicherheitskonzept mit TOP-Maßnahmen, transparenter Kostenrechnung und begründeter Empfehlung. So erhält der Kunde Rechtssicherheit, Dokumentation und einen fairen Preis."}];
+const eur=n=>n.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const besc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function bizCalcVals(i){const d=BIZ[i].calc;biz.calc[BIZ[i].id]=Object.assign({},d,biz.calc[BIZ[i].id]||{});return biz.calc[BIZ[i].id];}
+function bizCompute(c){const ph=c.staff*c.hours*c.days,base=ph*c.rate,zuschlag=base*c.surcharge/100,personal=base+zuschlag,
+ sub=personal+ +c.sach,verw=sub*c.verw/100,gewinn=(sub+verw)*c.gewinn/100,netto=sub+verw+gewinn,mwst=netto*.19,brutto=netto+mwst,
+ einmalNetto=+c.einmal,einmalBrutto=einmalNetto*1.19;
+ return{ph,base,zuschlag,personal,sub,verw,gewinn,netto,mwst,brutto,einmalNetto,einmalBrutto,first:brutto+einmalBrutto};}
+function bizHead(){return aHead("Security Business Simulator");}
+function openBiz(){openGame();bizHome();}
+function bizHome(){document.getElementById("gameWrap").innerHTML=bizHead()+
+`<section class="biz-hero"><div class="biz-hero-in"><span>💼 SECURITY BUSINESS SIMULATOR · IHK KONZEPT</span><h2>تحلیل کن، طراحی کن، حساب کن، بفروش، دفاع کن</h2>
+<p>نه فروشندگی ساده: نیاز مشتری، خطر، Sicherheitskonzept شش‌مرحله‌ای IHK، قیمت و دفاع فنی/حقوقی/اقتصادی.</p>
+<ol dir="ltr" class="biz-six">${BSTAGES.map(s=>`<li>${s[0]}</li>`).join("")}</ol></div></section>
+<div class="biz-grid">${BIZ.map((s,i)=>`<button class="biz-card3d" onclick="startBiz(${i})"><span class="biz-photo"><img src="${s.img}" alt=""><i class="biz-shine"></i><em>${s.place}</em></span>
+<span class="biz-cardtx"><b dir="ltr">${s.title}</b><small>${s.fa}</small><small dir="ltr">${s.customer}</small>
+<em>${biz.best[s.id]?("بهترین نمره "+biz.best[s.id]+"/100"):"▶ شروع سناریو"}</em></span></button>`).join("")}</div>
+<div class="academy-card"><b>دو خروجی هر سناریو</b><p>۱) برگه کامل Konzept برای کتبی ۹۰ دقیقه‌ای &nbsp; ۲) گفت‌وگوی مشتری و اعتراض‌ها برای شفاهی. ارقام فرضی آموزشی‌اند، نرخ واقعی بازار نیستند.</p></div>`;
+document.getElementById("gameOverlay").scrollTop=0;}
+function startBiz(i){bizIdx=i;bizStageN=0;renderBiz();}
+function bizTextKey(){return BIZ[bizIdx].id+"-"+bizStageN;}
+function bizSaveText(){const ta=document.getElementById("bizText");if(ta){biz.texts[bizTextKey()]=ta.value;bsave();}}
+function bizGo(n){bizSaveText();bizStageN=Math.max(0,Math.min(5,n));renderBiz();}
+function bizSpeak(txt){if(window.speakText)speakText(txt);}
+function renderBiz(){const s=BIZ[bizIdx],st=BSTAGES[bizStageN],c=bizCalcVals(bizIdx),r=bizCompute(c);
+let body="";
+if(bizStageN===0){body=`<div class="biz-stage-photo"><img src="${s.img}"><span>● LIVE · ${s.place}</span></div>
+${s.lines.map(l=>`<div class="krim-dialogue"><span>${l[0]}</span><p dir="ltr">„${l[1]}“</p><small>${l[2]}</small>
+<button class="gghost" onclick="bizSpeak(${JSON.stringify(l[1])})">🔊 Deutsch</button></div>
+<div class="krim-note"><b>⭐ ${l[3]}</b><p dir="ltr">${l[4]}</p></div>`).join("")}
+<div class="academy-card"><b dir="ltr">Informationssammlung – Checkliste</b><ul dir="ltr">${s.info.map(x=>`<li>${x}</li>`).join("")}</ul>
+<p dir="ltr">${s.briefDe}</p><p>${s.briefFa}</p></div>`;}
+else if(bizStageN===1){biz.risk[s.id]=biz.risk[s.id]||s.risks.map(()=>[3,4]);
+body=`<div class="academy-card"><b>Risiko = Wahrscheinlichkeit × Schadensausmaß</b><p>برای هر خطر احتمال و شدت را انتخاب کن؛ امتیاز ۱ تا ۲۵.</p>
+${s.risks.map((x,i)=>{const v=biz.risk[s.id][i],score=v[0]*v[1];return `<div class="biz-risk"><div><b dir="ltr">${x[0]}</b><small>${x[1]}</small></div>
+<label>W <select onchange="bizRisk(${i},0,this.value)">${[1,2,3,4,5].map(n=>`<option ${v[0]===n?"selected":""}>${n}</option>`).join("")}</select></label>
+<label>S <select onchange="bizRisk(${i},1,this.value)">${[1,2,3,4,5].map(n=>`<option ${v[1]===n?"selected":""}>${n}</option>`).join("")}</select></label>
+<em class="${score>=15?"hot":score>=8?"mid":"low"}">${score}</em></div>`;}).join("")}
+<p class="krim-note"><b>⭐ نکته امتحان:</b> فرضیه مدرک نیست؛ خطر را با Tatsache و پاراگراف بنویس.</p></div>`;}
+else if(bizStageN===2){body=`<div class="academy-card"><b dir="ltr">Schutzzieldefinition</b><ul dir="ltr">${s.goals.map(x=>`<li>${x}</li>`).join("")}</ul>
+<p>هدف باید روشن و قابل سنجش باشد: چه کسی/چه چیزی، در برابر چه خطر، تا چه سطح؟</p></div>`;}
+else if(bizStageN===3){biz.measures[s.id]=biz.measures[s.id]||[];
+const covered=new Set();s.measures.forEach((m,i)=>{if(biz.measures[s.id].includes(i))m[3].forEach(x=>covered.add(x));});
+body=`<div class="academy-card"><b>Maßnahmenkatalog · TOP</b><p>T=Technisch · O=Organisatorisch · P=Personenbezogen — اقدام‌هایی را انتخاب کن که خطرهای مرحله ۲ را پوشش دهند. پوشش فعلی: <b>${covered.size}/${s.risks.length} خطر</b></p>
+${s.measures.map((m,i)=>`<label class="biz-measure ${biz.measures[s.id].includes(i)?"on":""}"><input type="checkbox" ${biz.measures[s.id].includes(i)?"checked":""} onchange="bizMeasure(${i},this.checked)">
+<span class="biz-top">${m[0]}</span><span><b dir="ltr">${m[1]}</b><small>${m[2]} · deckt Risiko ${m[3].map(x=>x+1).join(", ")}</small></span></label>`).join("")}</div>`;}
+else if(bizStageN===4){const fields=[["staff","Kräfte / تعداد نیرو",1],["hours","Stunden je Schicht / ساعت شیفت",1],["days","Tage / روز",1],["rate","Stundenverrechnungssatz € / نرخ ساعتی فرضی",1],
+["surcharge","Zuschläge Nacht/Sonn-/Feiertag %",1],["sach","Sachkosten € / هزینه تجهیزات",10],["verw","Verwaltungskosten %",1],["gewinn","Gewinn %",1],["einmal","Einmalkosten netto €",10]];
+body=`<div class="academy-card biz-calc"><b>🧮 Kostenrechnung · ماشین‌حساب آموزشی</b>
+<p>مثال پایه: 4 Kräfte × 8 Std. × 30 Tage = 960 Std. × 25 € = 24.000 € — ارقام فرضی‌اند.</p>
+<div class="biz-fields">${fields.map(f=>`<label>${f[1]}<input type="number" min="0" step="${f[2]}" value="${c[f[0]]}" oninput="bizCalcInput('${f[0]}',this.value)"></label>`).join("")}</div>
+<div id="bizCalcOut">${bizCalcTable(c,r)}</div>
+<div class="biz-own"><b>خودت حساب کن، بعد چک کن:</b>
+<label>Personalstunden <input id="bizGuessH" type="number" placeholder="؟"></label>
+<label>Brutto monatlich € <input id="bizGuessB" type="number" placeholder="؟"></label>
+<button class="gghost" onclick="bizCheckGuess()">بررسی حساب من</button><p id="bizGuessOut"></p></div></div>`;}
+else{body=`<div class="academy-card"><b>اعتراض مشتری را مثل کارشناس جواب بده</b>
+${s.objections.map(o=>`<div class="krim-dialogue"><span>${s.customer}</span><p dir="ltr">„${o[0]}“</p><small>${o[1]}</small>
+<button class="gghost" onclick="bizSpeak(${JSON.stringify(o[0])})">🔊 Deutsch</button></div>
+<div class="krim-note"><b>⭐ دفاع آماده:</b><p dir="ltr">${o[2]}</p></div>`).join("")}
+<p>در کادر پایین توصیه نهایی و دفاع خودت را به آلمانی بنویس؛ بعد Angebot و Rechnung آموزشی بساز.</p>
+<button class="gbtn" onclick="bizDoc('angebot')">📄 Angebot erstellen</button>
+<button class="gbtn" onclick="bizDoc('rechnung')">🧾 Rechnung erstellen</button>
+<p><b>تفاوت:</b> Angebot = پیشنهاد قیمت قبل از قرارداد؛ Rechnung = مطالبه پرداخت بعد از انجام خدمت.</p><div id="bizDocOut"></div></div>`;}
+document.getElementById("gameWrap").innerHTML=bizHead()+
+`<section class="biz-hero small"><img src="${s.img}"><div class="biz-hero-in"><span>${s.place}</span><h2 dir="ltr">${s.title}</h2><p>${s.fa} · ${s.customer}</p></div></section>
+<nav class="biz-stepper">${BSTAGES.map((x,i)=>`<button class="${i===bizStageN?"on":""}" onclick="bizGo(${i})">${i+1}<small dir="ltr">${x[0].split("· ")[1]}</small></button>`).join("")}</nav>
+<div class="academy-card"><b dir="ltr">${st[0]}</b><p>${st[1]}</p><div class="krim-note"><b>⭐ جمله آماده امتحان:</b><p dir="ltr">${st[2]}</p>
+<button class="gghost" onclick="bizSpeak(${JSON.stringify(st[2])})">🔊 Deutsch</button></div></div>
+${body}
+<div class="academy-card"><b>✍️ پاسخ کتبی آلمانی این مرحله</b>
+<textarea id="bizText" dir="ltr" rows="6" placeholder="Ich analysiere zuerst ... / Ich empfehle ..., weil ...">${besc(biz.texts[bizTextKey()]||"")}</textarea>
+<p id="bizCount"></p>
+<div class="biz-nav"><button class="gghost" ${bizStageN===0?"disabled":""} onclick="bizGo(${bizStageN-1})">◀ قبلی</button>
+${bizStageN<5?`<button class="gbtn" onclick="bizGo(${bizStageN+1})">مرحله بعد ▶</button>`:`<button class="gbtn" onclick="bizEvaluate()">✅ ارزیابی کامل Konzept /100</button>`}</div></div>`;
+const ta=document.getElementById("bizText"),cnt=()=>document.getElementById("bizCount").textContent=(ta.value.trim()?ta.value.trim().split(/\s+/).length:0)+" Wörter";
+ta.oninput=()=>{cnt();bizSaveText();};cnt();document.getElementById("gameOverlay").scrollTop=0;}
+function bizRisk(i,j,v){biz.risk[BIZ[bizIdx].id][i][j]=+v;bsave();renderBiz();}
+function bizMeasure(i,on){const id=BIZ[bizIdx].id;biz.measures[id]=biz.measures[id]||[];
+biz.measures[id]=on?[...new Set([...biz.measures[id],i])]:biz.measures[id].filter(x=>x!==i);bsave();renderBiz();}
+function bizCalcTable(c,r){const row=(a,b,d)=>`<tr><td dir="ltr">${a}</td><td dir="ltr">${b}</td><td>${d}</td></tr>`;
+return `<table class="biz-table"><tr><th>Schritt</th><th>Rechnung</th><th>Betrag</th></tr>
+${row("Personalstunden",`${c.staff} × ${c.hours} Std. × ${c.days} Tage`,r.ph.toLocaleString("de-DE")+" Std.")}
+${row("Personalkosten Basis",`${r.ph} Std. × ${eur(+c.rate)}`,eur(r.base))}
+${row("Zuschläge Nacht/Sonn-/Feiertag",`${c.surcharge} % von ${eur(r.base)}`,eur(r.zuschlag))}
+${row("Personalkosten gesamt",`${eur(r.base)} + ${eur(r.zuschlag)}`,eur(r.personal))}
+${row("Sachkosten","Funk, Kleidung, Technik",eur(+c.sach))}
+${row("Zwischensumme",`${eur(r.personal)} + ${eur(+c.sach)}`,eur(r.sub))}
+${row("Verwaltungskosten",`${c.verw} %`,eur(r.verw))}
+${row("Gewinn",`${c.gewinn} %`,eur(r.gewinn))}
+${row("<b>Netto monatlich</b>","ohne Umsatzsteuer","<b>"+eur(r.netto)+"</b>")}
+${row("Umsatzsteuer 19 %",`19 % von ${eur(r.netto)}`,eur(r.mwst))}
+${row("<b>Brutto monatlich</b>","Netto + MwSt.","<b>"+eur(r.brutto)+"</b>")}
+${row("Einmalkosten brutto",`${eur(r.einmalNetto)} netto + 19 %`,eur(r.einmalBrutto))}
+${row("<b>Erster Monat gesamt</b>","Brutto + Einmalkosten","<b>"+eur(r.first)+"</b>")}</table>`;}
+function bizCalcInput(k,v){const c=bizCalcVals(bizIdx);c[k]=Math.max(0,parseFloat(v)||0);bsave();
+document.getElementById("bizCalcOut").innerHTML=bizCalcTable(c,bizCompute(c));}
+function bizCheckGuess(){const c=bizCalcVals(bizIdx),r=bizCompute(c),
+h=parseFloat(document.getElementById("bizGuessH").value),b=parseFloat(document.getElementById("bizGuessB").value);
+const okH=Math.abs(h-r.ph)<0.5,okB=Math.abs(b-r.brutto)<=Math.max(5,r.brutto*.01);
+document.getElementById("bizGuessOut").innerHTML=
+`${okH?"✅":"❌"} Personalstunden: ${c.staff} × ${c.hours} × ${c.days} = <b>${r.ph}</b> &nbsp; ${okB?"✅":"❌"} Brutto: <b>${eur(r.brutto)}</b> (Netto ${eur(r.netto)} + 19 % MwSt. ${eur(r.mwst)})`;}
+function bizDoc(type){bizSaveText();const s=BIZ[bizIdx],c=bizCalcVals(bizIdx),r=bizCompute(c);
+const isR=type==="rechnung",nr=(isR?"RE":"AN")+"-2026-"+(1000+bizIdx*7+ (isR?3:1));
+const today=new Date().toLocaleDateString("de-DE");
+document.getElementById("bizDocOut").innerHTML=`<article class="biz-doc"><div class="biz-watermark">TRAINING</div>
+<header><b>IDK Security Training GmbH</b><small>Fiktive Trainingsfirma · Musterstraße 1 · 45127 Essen · keine echte Rechnung</small></header>
+<h3 dir="ltr">${isR?"RECHNUNG":"ANGEBOT"} ${nr}</h3><p dir="ltr">Datum: ${today} · Kunde: ${s.customer} · Leistung: ${s.title}</p>
+<table class="biz-table"><tr><th>Leistung</th><th>Menge</th><th>Betrag netto</th></tr>
+<tr><td dir="ltr">Sicherheitsdienst ${s.title} (${c.staff} Kräfte, ${c.hours} Std., ${c.days} Tage)</td><td>${r.ph} Std.</td><td>${eur(r.personal)}</td></tr>
+<tr><td dir="ltr">Sachkosten, Verwaltung, Gewinn</td><td>1</td><td>${eur(r.netto-r.personal)}</td></tr>
+<tr><td dir="ltr"><b>Netto</b></td><td></td><td><b>${eur(r.netto)}</b></td></tr>
+<tr><td dir="ltr">Umsatzsteuer 19 %</td><td></td><td>${eur(r.mwst)}</td></tr>
+<tr><td dir="ltr"><b>Brutto ${isR?"zu zahlen":"monatlich"}</b></td><td></td><td><b>${eur(r.brutto)}</b></td></tr>
+<tr><td dir="ltr">Einmalkosten brutto (nur erster Monat)</td><td></td><td>${eur(r.einmalBrutto)}</td></tr></table>
+<p dir="ltr">${isR?"Zahlungsziel: 14 Tage ohne Abzug. Vielen Dank für Ihren Auftrag.":"Dieses Angebot ist 30 Tage gültig. Nach Annahme erhalten Sie eine Auftragsbestätigung."}</p>
+<p class="biz-train">⚠️ Trainings-Simulation — kein rechtlich gültiges Angebot / keine echte Rechnung. Hypothetische Preise.</p>
+<button class="gghost" onclick="window.print()">🖨 چاپ / PDF</button></article>`;
+document.getElementById("bizDocOut").scrollIntoView({behavior:"smooth"});}
+function bizEvaluate(){bizSaveText();const s=BIZ[bizIdx];
+const all=[0,1,2,3,4,5].map(i=>biz.texts[s.id+"-"+i]||"").join("\n");
+const grp=(terms,max,need)=>window.SemanticScore?SemanticScore.groupScore(all,terms,max,need).points:
+Math.round(max*Math.min(1,terms.filter(t=>all.toLowerCase().includes(t.toLowerCase())).length/need));
+const covered=new Set();(biz.measures[s.id]||[]).forEach(i=>s.measures[i][3].forEach(x=>covered.add(x)));
+const rows=[
+["Informationssammlung",grp(["informationen","sachverhalt","zugang","zeiten","vorfälle","bedarf","fragen"],15,3),15],
+["Risikoanalyse",grp(["risiko","wahrscheinlichkeit","schaden","gefahr","diebstahl","zutritt","brand","gewalt"],20,3),20],
+["Schutzzieldefinition",grp(["schutzziel","personen schützen","eigentum","gesundheit","betrieb","daten"],15,3),15],
+["Maßnahmenkatalog TOP",Math.round(20*(covered.size/s.risks.length)*.7+grp(["technisch","organisatorisch","personenbezogen","top","kontrollgang","zutrittskontrolle"],6,2)),20],
+["Kostenrechnung",grp(["personalstunden","kosten","netto","brutto","umsatzsteuer","zuschlag","gewinn","verwaltung"],15,3),15],
+["Empfehlung & Verkauf",grp(["empfehle","weil","verhältnismäßig","qualität","rechtssicherheit","dokumentation","alternative","nutzen"],15,3),15]];
+let score=Math.min(100,rows.reduce((a,r)=>a+r[1],0));
+biz.attempts++;biz.best[s.id]=Math.max(biz.best[s.id]||0,score);bsave();
+const medal=score>=85?"🥇 Gold – Konzept selbstständig erstellt und verteidigt":score>=70?"🥈 Silber":"🥉 Bronze – weiter üben";
+document.getElementById("gameWrap").innerHTML=bizHead()+
+`<div class="academy-card"><b dir="ltr">${s.title}: ${score}/100</b><p>${medal} · بهترین نمره ${biz.best[s.id]}/100 · تلاش ${biz.attempts}</p>
+${rows.map(r=>`<div class="skillrow"><span dir="ltr">${r[0]}</span><div class="skillbar"><div style="width:${r[1]/r[2]*100}%;background:#ffd54a"></div></div><b>${r[1]}/${r[2]}</b></div>`).join("")}
+<p>پوشش خطر با اقدامات انتخابی: ${covered.size}/${s.risks.length}</p>
+<div class="krim-note"><b>⭐ پاسخ مدل Konzept:</b><p dir="ltr">${s.model}</p></div>
+<p>معنی و جمله‌بندی خودت نمره می‌گیرد؛ کپی عین مدل لازم نیست.</p>
+<button class="gbtn" onclick="bizHome()">سناریوهای Business</button>
+<button class="gghost" onclick="startBiz(${bizIdx})">تکرار سناریو</button></div>`;
+document.getElementById("gameOverlay").scrollTop=0;}
+window.openBiz=openBiz;window.bizHome=bizHome;window.startBiz=startBiz;window.bizGo=bizGo;
+window.bizRisk=bizRisk;window.bizMeasure=bizMeasure;window.bizCalcInput=bizCalcInput;
+window.bizCheckGuess=bizCheckGuess;window.bizDoc=bizDoc;window.bizEvaluate=bizEvaluate;window.bizSpeak=bizSpeak;
