@@ -466,3 +466,38 @@ Each rank also shows a stronger uniform/appearance/gear and a fictional
 in-game monthly salary in euro increasing per rank (800 € trainee to
 12,000 € General), clearly labelled not a real job salary, on home,
 profile, rank ladder and next-level motivation panel.
+
+## v65 — Game wallet, security market, energy, garage and mini-games
+Fictional in-game euro wallet (clearly labelled not real money): earn
+1 € per course XP, +50 € win/milestone bonus, +100 € daily mission,
++300 € weekly mission, medal bonuses 250/500/750/1500 €, rank-promotion
+bonuses and a once-per-month game-salary claim (rank salary/10).
+Wrong answers never take money away. Market categories in Persian/German:
+security equipment (radio, flashlight, headset, first-aid kit, bodycam,
+gloves and a training baton explicitly labelled a non-lethal training
+device), beautiful clothes/uniforms (vests, suits, gala uniform, jacket,
+boots), food, drinks, energy/rest items, luxury cars at expensive
+fictional prices (patrol 8,500 €, armored SUV 15,000 €, escort coupé
+25,000 €, armored limousine 40,000 €), medal display, extra lifelines,
+avatar accessories and table themes. Balance, prices, owned/equipped
+state, XP locks, transactions and equipped gear are shown on home,
+profile and in the shop. Item photos are realistic crops from the
+generated security-market sheet (radio/flashlight/vest/suit/food/energy
+drink/first-aid/headset) and luxury-car sheet (SUV/patrol/sport/limo),
+with clear Persian/German details and a drag/swipe 360° rotateY view
+with moving shine; no sticker/emoji item icons in the shop. Energy bar
+0–100: answers/games/missions use energy, food/drinks/energy items and
+a free daily rest (+50) refill it, daily recovery to at least 70;
+learning is never locked at zero energy. Owned cars appear in the
+profile garage and the active car is used in the driving mini-game.
+Mini-games: safe target shooting range (round targets only, no people,
+10 targets, 10 energy) and driving course with the bought car (touch
+buttons/swipe/keyboard steering, cones and stars, 15 energy), both with
+XP and fictional euro rewards in Persian/German. Cache v65.
+Shooting range uses the exact generated range graphic
+(assets/shooting-range.webp) with generated shot sound, pointer aim
+crosshair movement, recoil animation, hit marker and ring scoring
+(10/8/6/4/2 by distance from centre) feeding XP/euro rewards. Bow
+archery mode plus Sportbogen shop item: hold to draw with power meter,
+move aim, release for animated arrow flight with weak-draw drop, ring
+score 10/8/6/4/2, XP/euro rewards, 10 energy per round.

@@ -48,7 +48,8 @@ function html(scope){
  <span>👑 تاج <b>${t.crowns}</b></span><span>⭐ ستاره <b>${t.stars}</b></span><span>− منفی <b>${t.minuses}</b></span>
  <button class="gf-col-btn" onclick="GameFeedback.openCollections('correct')">✅ درست‌ها (${col.correct.length})</button>
  <button class="gf-col-btn" onclick="GameFeedback.openCollections('wrong')">❌ غلط‌ها (${col.wrong.length})</button>
- <button class="gf-col-btn" onclick="ProfileAvatar.open()">👤 پروفایل</button></div>`;
+ <button class="gf-col-btn" onclick="ProfileAvatar.open()">👤 پروفایل</button>
+ ${window.GameWallet?`<button class="gf-col-btn" onclick="GameWallet.open()">فروشگاه · ${GameWallet.fmt(GameWallet.balance())} · انرژی ${GameWallet.energy().energy}/۱۰۰</button>`:""}</div>`;
 }
 window.fbAll=record;
 window.fbAllScore=score;
@@ -168,7 +169,7 @@ function homeHtml(){
  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
  <p>${s.next?`🔓 بازشدن بعدی · Nächste Stufe: <b dir="ltr">${s.next.name}</b> (${s.next.fa}) — ${s.next.need-s.g.points} XP دیگر · ${pct}٪ · یونیفرم قوی‌تر و حقوق بازی ${s.next.salary.toLocaleString("de-DE")} €`:"👑 ژنرال تمام شدی! بالاترین رتبه داخلی بازی · General erreicht"}</p>
  <p><small>درجه‌ها فقط رتبه داخلی بازی‌اند، نه درجه نظامی یا مدرک رسمی IHK.</small></p>
- ${motivationHtml(s)}<div class="medal-row">${s.medals.length?s.medals.map(m=>`<span class="medal-chip">${medalImg(m,46)}<small>${m.fa}</small></span>`).join(""):`<span class="medal-chip locked-medal">${medalImg(MEDALS[0],54)}<small>با ۲۵۰ XP مدال برنز بگیر</small></span>`}</div>
+ ${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}<div class="medal-row">${s.medals.length?s.medals.map(m=>`<span class="medal-chip">${medalImg(m,46)}<small>${m.fa}</small></span>`).join(""):`<span class="medal-chip locked-medal">${medalImg(MEDALS[0],54)}<small>با ۲۵۰ XP مدال برنز بگیر</small></span>`}</div>
  <button class="act" onclick="ProfileAvatar.open()">👤 پروفایل و تغییر ظاهر · Profil</button>${window.Missions?window.Missions.summaryHtml():""}</div></div>`;
 }
 function optBtn(kind,val,label,unlocked,need){
@@ -199,7 +200,7 @@ function open(){
  <p style="text-align:center"><b dir="ltr">${s.level.name}</b> · ${s.level.fa}<br>
  XP کل دوره <b>${s.g.points}/۱۰۰۰</b> · 💶 حقوق بازی ${s.level.salary.toLocaleString("de-DE")} €/ماه (خیالی) · 👑 تاج ${s.g.crowns} · ⭐ ستاره ${s.g.stars} · جواب درست ${s.g.correct} · − ${s.g.minuses}<br>
  <small>درجه‌ها (گروهبان تا ژنرال تمام) فقط رتبه داخلی بازی‌اند، نه درجه نظامی رسمی و نه مدرک یا عنوان IHK. با XP، ستاره، تاج و مأموریت باز می‌شوند. سرعت نمره دانش نیست؛ اشتباه XP کم نمی‌کند و جریمه ندارد.</small></p>
- ${motivationHtml(s)}${ladderHtml(s)}
+ ${motivationHtml(s)}${window.GameWallet?window.GameWallet.summaryHtml():""}${ladderHtml(s)}
  ${window.Participants?window.Participants.profileHtml():""}${window.DomainMastery?window.DomainMastery.html():""}${window.Missions?window.Missions.html():""}<h3>${gearMedal(34)} مدال‌ها و نشان‌ها</h3><div class="medal-row">${MEDALS.map(m=>`<span class="medal-chip ${m.test(s.g)?"":"locked-medal"}">${medalImg(m,58)}<small>${m.fa}</small></span>`).join("")}</div>
  <div class="gf-col-actions"><button onclick="ProfileAvatar.close()">بستن</button></div>
  </div></div>`;
@@ -384,6 +385,16 @@ function html(){
  <p><img class="medal-inline" src="assets/medal-gold.webp" alt="مدال واقعی" style="--medal-size:28px"> قطعه‌های یونیفرم/مدال بازشده: ${st.pieces.length?st.pieces.join(" · "):"هنوز هیچ؛ اولین مأموریت را کامل کن"}</p>
  <p><small>XP مأموریت‌ها: ${st.bonus||0} (داخل سقف ۱۰۰۰ XP دوره حساب می‌شود) · ساعت برلین، روزانه/هفتگی از نو شروع می‌شود.</small></p>`;
 }
+function garageHtml(){
+ const cars=ITEMS.filter(i=>i.cat==="cars"&&isOwned(i.id));
+ const active=itemById(w.equipped.car);
+ return `<div class="garage-box" dir="rtl"><h4>گاراژ من · <span dir="ltr">Meine Garage</span></h4>
+ ${cars.length?`<div class="garage-grid">${cars.map(c=>`
+  <button class="garage-car ${active&&active.id===c.id?"active":""}" onclick="GameWallet.equip('${c.id}')">
+   ${photoHtml(c,"garage-photo")}<b dir="ltr">${esc(c.de)}</b><span>${esc(c.fa)}</span>
+   <small>${active&&active.id===c.id?"خودروی فعال":"برای فعال‌کردن لمس کن"}</small></button>`).join("")}</div>`
+ :`<p>هنوز خودرویی نداری؛ در دسته خودروهای لوکس از بازار بخر.</p>`}</div>`;
+}
 function summaryHtml(){
  roll();const done=st.claimedDaily.length;
  return `<p>🛡️ مأموریت روزانه · Tagesmissionen: <b>${done}/${DAILY.length}</b> کامل · هفتگی: <b>${st.claimedWeekly.length}/${WEEKLY.length}</b>
@@ -430,7 +441,7 @@ function lifelineToast(html){
  if(!el){el=document.createElement("div");el.id="fbAllToast";document.body.appendChild(el);}
  el.innerHTML=html;clearTimeout(el._t);el._t=setTimeout(()=>{el.innerHTML="";},3400);
 }
-window.Lifelines={defs:LIFELINES,tokens:()=>({...ll}),
+window.Lifelines={defs:LIFELINES,tokens:()=>({...ll}),add(kind,n){ll[kind]=(ll[kind]||0)+(n||1);llSave();return ll[kind];},
  earn(kind,n){ll[kind]=(ll[kind]||0)+(n||1);llSave();
   lifelineToast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">🛟</span>
    <span dir="ltr">${LIFELINES[kind].de} +1</span><b>خط نجات گرفتی!</b>
@@ -608,5 +619,459 @@ if(window.GameFeedback&&!window.GameFeedback._domainWrapped){
   return r;
  };
  window.GameFeedback._domainWrapped=true;
+}
+})();
+
+/* ---- Game wallet & shop v65 ----
+   Fictional in-game euro only. Earn from course XP, wins/milestones,
+   missions, medal unlocks, rank promotions and a monthly game-salary
+   claim. Spend on uniform pieces, vest/suit styles, medal display,
+   extra lifelines, avatar accessories and table themes. Wrong answers
+   never take money away. */
+(function(){
+const KEY="ihk-wallet-shop-v1";
+const CATS=[
+ {id:"equipment",fa:"تجهیزات امنیتی",de:"Sicherheitsausrüstung"},
+ {id:"clothes",fa:"لباس و یونیفرم زیبا",de:"Kleidung & Uniformen"},
+ {id:"food",fa:"غذا",de:"Essen"},
+ {id:"drink",fa:"نوشیدنی",de:"Getränke"},
+ {id:"energy",fa:"انرژی و استراحت",de:"Energie & Pause"},
+ {id:"cars",fa:"خودروهای لوکس",de:"Luxusautos"},
+ {id:"display",fa:"نمایش مدال‌ها",de:"Medaillen-Vitrine"},
+ {id:"lifeline",fa:"خط نجات اضافه",de:"Extra-Lifelines"},
+ {id:"accessory",fa:"اکسسوری آواتار",de:"Avatar-Accessoires"},
+ {id:"table",fa:"تم میز بازی",de:"Tisch-Themes"}];
+const ITEMS=[
+ {id:"gear-id",cat:"equipment",slot:"gear",icon:"🪪",de:"Dienstausweis",fa:"کارت شناسایی خدمت",img:"assets/arnold-badge.webp",price:150},
+ {id:"gear-lampe",cat:"equipment",slot:"gear",icon:"🔦",de:"Einsatzlampe",fa:"چراغ‌قوه تاکتیکی",img:"assets/market-flashlight.webp",price:300},
+ {id:"gear-funk",cat:"equipment",slot:"gear",icon:"📻",de:"Funkgerät",fa:"بی‌سیم سازمانی",img:"assets/market-radio.webp",price:400},
+ {id:"gear-headset",cat:"equipment",slot:"gear",icon:"🎧",de:"Funk-Headset",fa:"هدست بی‌سیم",img:"assets/market-headset.webp",price:600,need:225},
+ {id:"gear-tablet",cat:"equipment",slot:"gear",icon:"📱",de:"Lage-Tablet",fa:"تبلت کنترل بحران",img:"assets/catalog-equipment.webp",price:1200,need:600},
+ {id:"vest-basis",cat:"clothes",slot:"vest",icon:"🦺",de:"Basisweste",fa:"جلیقه پایه",img:"assets/market-vest.webp",price:0},
+ {id:"vest-sturm",cat:"clothes",slot:"vest",icon:"🦺",de:"Sturmweste",fa:"جلیقه تهاجمی",img:"assets/market-vest.webp",price:500,need:50},
+ {id:"vest-elite",cat:"clothes",slot:"vest",icon:"🛡️",de:"Eliteweste",fa:"جلیقه نخبه",img:"assets/market-vest.webp",price:900,need:225},
+ {id:"vest-koenig",cat:"clothes",slot:"vest",icon:"👑",de:"Königsweste",fa:"جلیقه پادشاه",img:"assets/market-vest.webp",price:1600,need:500},
+ {id:"suit-basis",cat:"clothes",slot:"suit",icon:"👔",de:"Basisanzug",fa:"کت‌وشلوار پایه",img:"assets/market-suit.webp",price:700,need:150},
+ {id:"suit-agent",cat:"clothes",slot:"suit",icon:"🕴️",de:"Agentenanzug",fa:"کت‌وشلوار مأمور",img:"assets/market-suit.webp",price:1100,need:300},
+ {id:"suit-elite",cat:"clothes",slot:"suit",icon:"✨",de:"Eliteanzug",fa:"کت‌وشلوار نخبه",img:"assets/market-suit.webp",price:1800,need:600},
+ {id:"suit-general",cat:"clothes",slot:"suit",icon:"🎖️",de:"Generalsanzug",fa:"کت‌وشلوار ژنرال",img:"assets/market-suit.webp",price:3000,need:875},
+ {id:"display-simple",cat:"display",icon:"🏅",de:"Einfache Ablage",fa:"نمایش ساده مدال",img:"assets/medal-star.webp",price:0},
+ {id:"display-wood",cat:"display",icon:"🪵",de:"Holz-Vitrine",fa:"ویترین چوبی مدال",img:"assets/medal-bronze.webp",price:350},
+ {id:"display-gold",cat:"display",icon:"🖼️",de:"Goldrahmen",fa:"قاب طلایی مدال‌ها",img:"assets/medal-gold.webp",price:800,need:250},
+ {id:"display-wall",cat:"display",icon:"🏆",de:"Ehrenwand",fa:"دیوار افتخار مدال‌ها",img:"assets/medal-crown.webp",price:1500,need:500},
+ {id:"life-fifty",cat:"lifeline",icon:"🎯",de:"Einsatzleiter 50:50 +1",fa:"خط نجات سرپرست عملیات +۱",img:"assets/market-headset.webp",price:200,consumable:"fifty"},
+ {id:"life-law",cat:"lifeline",icon:"📖",de:"Gesetzbuch-Blick +1",fa:"خط نجات کتاب قانون +۱",img:"assets/market-first-aid.webp",price:200,consumable:"law"},
+ {id:"acc-sunglasses",cat:"accessory",icon:"🕶️",de:"Sonnenbrille",fa:"عینک آفتابی",img:"assets/officer-stage-3.webp",price:250},
+ {id:"acc-cap",cat:"accessory",icon:"🧢",de:"Dienstmütze",fa:"کلاه خدمت",img:"assets/officer-stage-2.webp",price:350,need:100},
+ {id:"acc-nameplate",cat:"accessory",icon:"🏷️",de:"Goldenes Namensschild",fa:"نام‌نشان طلایی",img:"assets/arnold-badge.webp",price:450,need:225},
+ {id:"acc-pin",cat:"accessory",icon:"📌",de:"Ehrennadel",fa:"سنجاق افتخار",img:"assets/medal-gold.webp",price:650,need:400},
+ {id:"table-emerald",cat:"table",icon:"🟢",de:"Smaragd-Tisch",fa:"میز سبز زمردی",img:"assets/stadium-crowd.webp",price:0},
+ {id:"table-navy",cat:"table",icon:"🔵",de:"Nachtblau-Tisch",fa:"میز آبی شب",img:"assets/catalog-cameras.webp",price:600},
+ {id:"table-purple",cat:"table",icon:"🟣",de:"Royal-Purple-Tisch",fa:"میز بنفش سلطنتی",img:"assets/customer-agreement.webp",price:600,need:225},
+ {id:"table-crimson",cat:"table",icon:"🔴",de:"Crimson-Casino-Tisch",fa:"میز قرمز کازینویی",img:"assets/disco-door.webp",price:800,need:400},
+ {id:"table-blackgold",cat:"table",icon:"⚫",de:"Black-Gold-Tisch",fa:"میز مشکی‌طلایی",img:"assets/officer-ranks-poster.webp",price:1200,need:600},
+ {id:"gear-baton",cat:"equipment",slot:"gear",img:"assets/catalog-equipment.webp",de:"Trainingsstock (Übungsgerät)",fa:"باتوم تمرینی آموزشی",price:350,need:100,detailFa:"فقط وسیله تمرین و آموزش؛ سلاح کشنده نیست و برای تمرین کنترل و فاصله است.",detailDe:"Nur Trainingsgerät, keine tödliche Waffe; für Distanz- und Kontrolltraining."},
+ {id:"gear-first-aid",cat:"equipment",slot:"gear",img:"assets/market-first-aid.webp",de:"Erste-Hilfe-Set",fa:"کیف کمک‌های اولیه",price:450,detailFa:"باند، گاز استریل و وسایل کمک اولیه برای شیفت.",detailDe:"Verband und Erste-Hilfe-Material für die Schicht."},
+ {id:"gear-bodycam",cat:"equipment",slot:"gear",img:"assets/catalog-cameras.webp",de:"Bodycam",fa:"دوربین روی لباس",price:900,need:300,detailFa:"ثبت شفاف حادثه و گزارش دقیق‌تر.",detailDe:"Transparente Dokumentation von Vorfällen."},
+ {id:"gear-bow",cat:"equipment",slot:"gear",img:"assets/shooting-range.webp",de:"Sportbogen",fa:"کمان ورزشی تیراندازی",price:600,need:100,detailFa:"کمان ورزشی برای حالت تیراندازی با کمان؛ کشیدن، نشانه‌گیری و رها کردن تیر.",detailDe:"Sportbogen für den Bogenschieß-Modus; ziehen, zielen und Pfeil lösen."},
+ {id:"gear-gloves",cat:"equipment",slot:"gear",img:"assets/catalog-personnel.webp",de:"Sicherheitshandschuhe",fa:"دستکش ایمنی",price:250,detailFa:"حفاظت دست در بازرسی و کمک‌رسانی.",detailDe:"Handschutz bei Kontrolle und Hilfeleistung."},
+ {id:"clothes-shirt",cat:"clothes",slot:"clothes",img:"assets/officer-stage-0.webp",de:"Diensthemd",fa:"پیراهن خدمت شیک",price:300},
+ {id:"clothes-jacket",cat:"clothes",slot:"clothes",img:"assets/officer-stage-3.webp",de:"Einsatzjacke",fa:"کاپشن عملیات",price:800,need:225},
+ {id:"clothes-gala",cat:"clothes",slot:"clothes",img:"assets/officer-stage-5.webp",de:"Gala-Uniform",fa:"یونیفرم گالا طلایی",price:2200,need:750},
+ {id:"clothes-boots",cat:"clothes",slot:"clothes",img:"assets/catalog-personnel.webp",de:"Einsatzstiefel",fa:"بوت عملیات",price:550,need:100},
+ {id:"food-mre",cat:"food",img:"assets/market-food.webp",de:"Feldration MRE",fa:"جیره غذایی کامل",price:80,energy:40,detailFa:"غذای کامل شیفت؛ انرژی +۴۰.",detailDe:"Komplette Schichtmahlzeit; Energie +40."},
+ {id:"food-bar",cat:"food",img:"assets/market-food.webp",de:"Proteinriegel",fa:"بار پروتئینی",price:40,energy:20,detailFa:"میان‌وعده سریع؛ انرژی +۲۰.",detailDe:"Schneller Snack; Energie +20."},
+ {id:"food-nuts",cat:"food",img:"assets/market-food.webp",de:"Nussmischung",fa:"مخلوط آجیل",price:35,energy:15,detailFa:"آجیل انرژی‌زا؛ انرژی +۱۵.",detailDe:"Energiereiche Nüsse; Energie +15."},
+ {id:"food-sandwich",cat:"food",img:"assets/market-food.webp",de:"Dienst-Sandwich",fa:"ساندویچ شیفت",price:50,energy:25,detailFa:"ساندویچ تازه؛ انرژی +۲۵.",detailDe:"Frisches Sandwich; Energie +25."},
+ {id:"drink-water",cat:"drink",img:"assets/market-energy-drink.webp",de:"Mineralwasser",fa:"آب معدنی",price:20,energy:10,detailFa:"آب‌رسانی بدن؛ انرژی +۱۰.",detailDe:"Flüssigkeit für den Körper; Energie +10."},
+ {id:"drink-coffee",cat:"drink",img:"assets/market-energy-drink.webp",de:"Kaffee",fa:"قهوه",price:30,energy:15,detailFa:"قهوه برای تمرکز شیفت؛ انرژی +۱۵.",detailDe:"Kaffee für Konzentration; Energie +15."},
+ {id:"drink-tea",cat:"drink",img:"assets/market-energy-drink.webp",de:"Tee",fa:"چای",price:25,energy:12,detailFa:"چای گرم و آرامش؛ انرژی +۱۲.",detailDe:"Warmer Tee; Energie +12."},
+ {id:"drink-energy",cat:"drink",img:"assets/market-energy-drink.webp",de:"Energy Drink VOLT",fa:"نوشابه انرژی‌زا",price:60,energy:35,detailFa:"انرژی سریع +۳۵؛ در مصرفش تعادل داشته باش.",detailDe:"Schnelle Energie +35; maßvoll trinken."},
+ {id:"energy-bar-item",cat:"energy",img:"assets/market-food.webp",de:"Energieriegel",fa:"بار انرژی",price:50,energy:30,detailFa:"انرژی فوری +۳۰ برای بازی و مأموریت.",detailDe:"Sofort-Energie +30 für Spiel und Missionen."},
+ {id:"energy-break",cat:"energy",img:"assets/customer-greeting.webp",de:"Ruhepause",fa:"استراحت کوتاه",price:100,energy:50,detailFa:"استراحت و نفس عمیق؛ انرژی +۵۰.",detailDe:"Pause und Durchatmen; Energie +50."},
+ {id:"energy-nap",cat:"energy",img:"assets/officer-trainee-card.webp",de:"Power Nap",fa:"چرت کوتاه",price:180,energy:80,detailFa:"خواب کوتاه بازیابی؛ انرژی +۸۰.",detailDe:"Kurzer Erholungsschlaf; Energie +80."},
+ {id:"energy-full",cat:"energy",img:"assets/market-energy-drink.webp",de:"Volle Aufladung",fa:"شارژ کامل انرژی",price:300,energy:100,detailFa:"انرژی را کامل پر می‌کند.",detailDe:"Füllt die Energie vollständig auf."},
+ {id:"car-patrol",cat:"cars",slot:"car",img:"assets/market-car-patrol.webp",de:"Security Patrol Car",fa:"خودروی گشت امنیتی",price:8500,need:400,detailFa:"سدان مشکی گشت با چراغ هشدار و ارتباط امن؛ قیمت خیالی بازی.",detailDe:"Schwarze Streifenlimousine mit Warnlicht und sicherer Kommunikation; fiktiver Spielpreis."},
+ {id:"car-suv",cat:"cars",slot:"car",img:"assets/market-car-suv.webp",de:"Armored Black SUV",fa:"شاسی‌بلند مشکی زرهی",price:15000,need:600,detailFa:"SUV اجرایی زرهی، چهارچرخ محرک و کابین تقویت‌شده؛ قیمت خیالی بازی.",detailDe:"Gepanzerter Executive-SUV, Allrad und verstärkte Kabine; fiktiver Spielpreis."},
+ {id:"car-sport",cat:"cars",slot:"car",img:"assets/market-car-sport.webp",de:"High-Speed Escort Coupé",fa:"کوپه اسکورت پرسرعت",price:25000,need:750,detailFa:"کوپه اسکورت سریع با بدنه کربنی؛ قیمت خیالی بازی.",detailDe:"Schnelles Escort-Coupé mit Carbon-Karosserie; fiktiver Spielpreis."},
+ {id:"car-limo",cat:"cars",slot:"car",img:"assets/market-car-limo.webp",de:"Armored Luxury Limousine",fa:"لیموزین لوکس زرهی",price:40000,need:1000,detailFa:"لیموزین VIP زرهی با حریم خصوصی کامل؛ قیمت خیالی بازی.",detailDe:"Gepanzerte VIP-Limousine mit voller Privatsphäre; fiktiver Spielpreis."}];
+const MEDAL_BONUS={250:250,500:500,750:750,1000:1500};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Math.round(n||0).toLocaleString("de-DE")+" €";
+let w=null;
+try{w=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(w));}catch(e){}}
+function courseXp(){return window.CourseXP?window.CourseXP.state().total:0;}
+function rankIdx(){return window.ProfileAvatar?window.ProfileAvatar.state().li:0;}
+function init(){
+ if(w&&w.version===1){
+  w.balance=Math.max(0,Math.round(w.balance||0));
+  w.earnedTotal=Math.max(0,Math.round(w.earnedTotal||0));
+  w.spentTotal=Math.max(0,Math.round(w.spentTotal||0));
+  w.owned=Array.isArray(w.owned)?w.owned:[];
+  w.equipped=w.equipped||{};
+  w.claimedMedals=Array.isArray(w.claimedMedals)?w.claimedMedals:[];
+  w.transactions=Array.isArray(w.transactions)?w.transactions:[];
+  w.energy=Math.max(0,Math.min(100,Math.round(w.energy==null?80:w.energy)));
+  w.lastEnergyDay=w.lastEnergyDay||"";w.lastRestDay=w.lastRestDay||"";
+ }else{
+  const xp=courseXp();
+  const medals=Object.keys(MEDAL_BONUS).map(Number).filter(n=>xp>=n);
+  const seed=250+xp*2+medals.reduce((a,n)=>a+MEDAL_BONUS[n],0);
+  w={version:1,balance:seed,earnedTotal:seed,spentTotal:0,
+   owned:["vest-basis","display-simple","table-emerald"],
+   equipped:{vest:"vest-basis",display:"display-simple",table:"table-emerald"},
+   claimedMedals:medals,lastSalaryMonth:"",energy:80,lastEnergyDay:"",lastRestDay:"",
+   transactions:[{amount:seed,fa:"موجودی شروع بازی + پاداش XP و مدال‌های قبلی",
+    de:"Startguthaben + Bonus für bisherige XP/Medaillen",at:new Date().toISOString()}]};
+ }
+ ["vest-basis","display-simple","table-emerald"].forEach(id=>{
+  if(!w.owned.includes(id))w.owned.push(id);});
+ w.equipped.vest=w.equipped.vest||"vest-basis";
+ w.equipped.display=w.equipped.display||"display-simple";
+ w.equipped.table=w.equipped.table||"table-emerald";
+ const today=berlinDay();
+ if(w.lastEnergyDay!==today){w.energy=Math.max(w.energy==null?80:w.energy,70);w.lastEnergyDay=today;}
+ save();applyTheme();
+}
+function applyTheme(){
+ try{
+  document.body.dataset.tableTheme=w.equipped.table||"table-emerald";
+  document.body.dataset.medalDisplay=w.equipped.display||"display-simple";
+ }catch(e){}
+}
+function toast(html){
+ let el=document.getElementById("fbAllToast");
+ if(!el){el=document.createElement("div");el.id="fbAllToast";document.body.appendChild(el);}
+ el.innerHTML=html;clearTimeout(el._t);el._t=setTimeout(()=>{el.innerHTML="";},3400);
+}
+function addTx(amount,fa,de){
+ w.transactions.unshift({amount,fa,de,at:new Date().toISOString()});
+ w.transactions=w.transactions.slice(0,50);
+}
+function earn(amount,fa,de,quiet){
+ amount=Math.max(0,Math.round(amount||0));if(!amount)return 0;
+ w.balance+=amount;w.earnedTotal+=amount;addTx(amount,fa,de);save();
+ if(!quiet)toast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">💶</span>
+  <span dir="ltr">+${fmt(amount)}</span><b>${esc(fa)}</b>
+  <small>موجودی کیف پول بازی: ${fmt(w.balance)} · پول خیالی داخل بازی</small></div>`);
+ return amount;
+}
+function snapshot(){
+ const ms=window.Missions?window.Missions.state():{claimedDaily:[],claimedWeekly:[]};
+ return{xp:courseXp(),li:rankIdx(),
+  daily:(ms.claimedDaily||[]).length,weekly:(ms.claimedWeekly||[]).length};
+}
+function settle(before,opts){
+ opts=opts||{};const after=snapshot();let total=0;const parts=[];
+ const xpGain=Math.max(0,after.xp-before.xp);
+ if(xpGain){total+=earn(xpGain,"درآمد از XP","Einkommen aus XP",true);parts.push("XP +"+fmt(xpGain));}
+ if(opts.win){total+=earn(50,"پاداش برد","Sieg-Bonus",true);parts.push("برد +"+fmt(50));}
+ const daily=Math.max(0,after.daily-before.daily);
+ if(daily){useEnergy(daily*10);total+=earn(daily*100,"پاداش مأموریت روزانه","Tagesmission-Bonus",true);parts.push("مأموریت روزانه +"+fmt(daily*100));}
+ const weekly=Math.max(0,after.weekly-before.weekly);
+ if(weekly){useEnergy(weekly*20);total+=earn(weekly*300,"پاداش مأموریت هفتگی","Wochenmission-Bonus",true);parts.push("مأموریت هفتگی +"+fmt(weekly*300));}
+ Object.keys(MEDAL_BONUS).map(Number).forEach(need=>{
+  if(after.xp>=need&&!w.claimedMedals.includes(need)){
+   w.claimedMedals.push(need);save();
+   total+=earn(MEDAL_BONUS[need],"پاداش مدال "+need+" XP","Medaillen-Bonus "+need+" XP",true);
+   parts.push("مدال +"+fmt(MEDAL_BONUS[need]));
+  }});
+ if(window.ProfileAvatar&&after.li>before.li){
+  for(let i=before.li+1;i<=after.li;i++){
+   const cur=window.ProfileAvatar.LEVELS[i],prev=window.ProfileAvatar.LEVELS[i-1];
+   const bonus=Math.max(0,Math.round((cur.salary-prev.salary)/10));
+   total+=earn(bonus,"پاداش ارتقای درجه "+cur.name,"Beförderungs-Bonus "+cur.name,true);
+   parts.push("ارتقا +"+fmt(bonus));
+  }}
+ if(total&&!opts.quiet)toast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">💶</span>
+  <span dir="ltr">+${fmt(total)}</span><b>پول بازی گرفتی! ${esc(parts.join(" · "))}</b>
+  <small>موجودی: ${fmt(w.balance)} · در فروشگاه خرجش کن · پول خیالی داخل بازی</small></div>`);
+ return total;
+}
+function berlinDay(){
+ try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+ catch(e){return new Date().toISOString().slice(0,10);}
+}
+function energyState(){return{energy:w.energy,max:100,pct:w.energy};}
+function energyHtml(){
+ const pct=w.energy,low=pct<25;
+ return `<div class="energy-box ${low?"low":""}" dir="rtl">
+ <div class="energy-top"><b>انرژی · <span dir="ltr">Energie</span></b><b dir="ltr">${pct} / 100</b></div>
+ <div class="bar energy-bar" role="progressbar" aria-label="انرژی" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+ <small>${low?"انرژی کم است؛ غذا، نوشیدنی یا استراحت بخر. یادگیری قفل نمی‌شود.":
+ "بازی و مأموریت انرژی مصرف می‌کند؛ با غذا، نوشیدنی، استراحت و خواب روزانه شارژ می‌شود."}</small></div>`;
+}
+function addEnergy(amount,fa,de,quiet){
+ amount=Math.max(0,Math.round(amount||0));
+ const before=w.energy;w.energy=Math.min(100,w.energy+amount);save();
+ const given=w.energy-before;
+ if(given&&!quiet)toast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">⚡</span>
+  <span dir="ltr">+${given} Energie</span><b>${esc(fa||"انرژی گرفتی")}</b>
+  <small>انرژی: ${w.energy}/۱۰۰</small></div>`);
+ return given;
+}
+function useEnergy(amount,fa,de){
+ amount=Math.max(0,Math.round(amount||0));
+ const used=Math.min(w.energy,amount);w.energy-=used;save();
+ return used;
+}
+function claimRest(dayKey){
+ const day=dayKey||berlinDay();
+ if(w.lastRestDay===day){
+  toast(`<div class="fb-toast bad" dir="rtl"><span class="fb-toast-icon">⚡</span>
+   <b>استراحت رایگان امروز را گرفته‌ای</b><small>انرژی ${w.energy}/۱۰۰؛ غذا یا نوشیدنی بخر</small></div>`);
+  return 0;
+ }
+ w.lastRestDay=day;save();
+ const given=addEnergy(50,"استراحت رایگان روزانه","Kostenlose Tagespause",true);
+ toast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">⚡</span>
+  <span dir="ltr">+${given} Energie</span><b>استراحت کردی و انرژی گرفتی</b>
+  <small>انرژی: ${w.energy}/۱۰۰</small></div>`);
+ if(document.getElementById("walletShop")&&document.getElementById("walletShop").innerHTML)open(activeCat);
+ return given;
+}
+function berlinMonth(){
+ try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit"}).format(new Date());}
+ catch(e){return new Date().toISOString().slice(0,7);}
+}
+function salaryAmount(){
+ const s=window.ProfileAvatar?window.ProfileAvatar.state():null;
+ return s?Math.round(s.level.salary/10):80;
+}
+function claimSalary(monthKey){
+ const month=monthKey||berlinMonth();
+ if(w.lastSalaryMonth===month){
+  toast(`<div class="fb-toast bad" dir="rtl"><span class="fb-toast-icon">💶</span>
+   <b>حقوق بازی این ماه را گرفته‌ای</b><small>ماه بعد دوباره · موجودی ${fmt(w.balance)}</small></div>`);
+  return 0;
+ }
+ w.lastSalaryMonth=month;save();
+ const amount=earn(salaryAmount(),"حقوق ماهانه بازی","Monatliches Spiel-Gehalt",true);
+ toast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">💶</span>
+  <span dir="ltr">+${fmt(amount)}</span><b>حقوق ماهانه بازی پرداخت شد!</b>
+  <small>موجودی: ${fmt(w.balance)} · پول خیالی داخل بازی، نه پول واقعی</small></div>`);
+ if(document.getElementById("walletShop")&&document.getElementById("walletShop").innerHTML)open(activeCat);
+ return amount;
+}
+function itemById(id){return ITEMS.find(i=>i.id===id)||null;}
+function isOwned(id){return w.owned.includes(id);}
+function slotOf(item){return item.slot||item.cat;}
+function isEquipped(item){return !!item&&w.equipped[slotOf(item)]===item.id;}
+function equip(id){
+ const item=itemById(id);if(!item||item.consumable||!isOwned(id))return false;
+ w.equipped[slotOf(item)]=id;save();applyTheme();
+ toast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">${item.icon}</span>
+  <span dir="ltr">${esc(item.de)}</span><b>پوشیده/فعال شد: ${esc(item.fa)}</b>
+  <small>موجودی: ${fmt(w.balance)}</small></div>`);
+ if(document.getElementById("walletShop")&&document.getElementById("walletShop").innerHTML)open(activeCat);
+ return true;
+}
+function buy(id){
+ const item=itemById(id);if(!item)return false;
+ if(!item.consumable&&isOwned(id))return equip(id);
+ const xp=courseXp();
+ if(item.need&&xp<item.need){
+  toast(`<div class="fb-toast bad" dir="rtl"><span class="fb-toast-icon">🔒</span>
+   <span dir="ltr">${esc(item.de)}</span><b>هنوز قفل است: ${item.need} XP لازم است</b>
+   <small>الان ${xp} XP داری · ${item.need-xp} XP دیگر</small></div>`);
+  return false;
+ }
+ if(item.energy&&w.energy>=100){
+  toast(`<div class="fb-toast bad" dir="rtl"><span class="fb-toast-icon">⚡</span>
+   <b>انرژی کامل است</b><small>اول بازی یا مأموریت انجام بده، بعد غذا و نوشیدنی بخر</small></div>`);
+  return false;
+ }
+ if(w.balance<item.price){
+  toast(`<div class="fb-toast bad" dir="rtl"><span class="fb-toast-icon">💶</span>
+   <span dir="ltr">${esc(item.de)} · ${fmt(item.price)}</span>
+   <b>پول بازی کافی نیست</b>
+   <small>موجودی ${fmt(w.balance)} · ${fmt(item.price-w.balance)} دیگر لازم است؛ بازی کن و مأموریت انجام بده</small></div>`);
+  return false;
+ }
+ w.balance-=item.price;w.spentTotal+=item.price;
+ addTx(-item.price,"خرید "+item.fa,"Kauf "+item.de);
+ if(item.energy){
+  addEnergy(item.energy,item.fa,item.de,true);
+ }else if(item.consumable){
+  if(window.Lifelines&&window.Lifelines.add)window.Lifelines.add(item.consumable,1);
+  else if(window.Lifelines)window.Lifelines.earn(item.consumable,1);
+ }else{
+  w.owned.push(id);w.equipped[slotOf(item)]=id;
+ }
+ save();applyTheme();
+ if(window.ArcadeAudio){window.ArcadeAudio.ding();window.ArcadeAudio.applauseCheer();}
+ toast(`<div class="fb-toast ok" dir="rtl"><span class="fb-toast-icon">${item.icon}</span>
+  <span dir="ltr">${esc(item.de)} · -${fmt(item.price)}</span>
+  <b>${item.energy?"خریدی و مصرف کردی":"خریدی و فعال شد"}: ${esc(item.fa)}</b>
+  <small>موجودی باقی‌مانده: ${fmt(w.balance)}${item.energy?" · انرژی "+w.energy+"/۱۰۰":""} · پول خیالی داخل بازی</small></div>`);
+ if(document.getElementById("walletShop")&&document.getElementById("walletShop").innerHTML)open(activeCat);
+ return true;
+}
+function equippedHtml(){
+ const names=Object.values(w.equipped).map(id=>itemById(id)).filter(Boolean)
+  .map(i=>i.icon+" "+i.fa).join(" · ");
+ const gear=ITEMS.filter(i=>i.cat==="equipment"&&isOwned(i.id))
+  .map(i=>i.icon+" "+i.fa).join(" · ");
+ return `<p>🎒 تجهیزات فعال: ${esc(names||"—")}${gear?`<br>قطعه‌های یونیفرم تو: ${esc(gear)}`:""}</p>`;
+}
+function garageHtml(){
+ const cars=ITEMS.filter(i=>i.cat==="cars"&&isOwned(i.id));
+ const active=itemById(w.equipped.car);
+ return `<div class="garage-box" dir="rtl"><h4>گاراژ من · <span dir="ltr">Meine Garage</span></h4>
+ ${cars.length?`<div class="garage-grid">${cars.map(c=>`
+  <button class="garage-car ${active&&active.id===c.id?"active":""}" onclick="GameWallet.equip('${c.id}')">
+   ${photoHtml(c,"garage-photo")}<b dir="ltr">${esc(c.de)}</b><span>${esc(c.fa)}</span>
+   <small>${active&&active.id===c.id?"خودروی فعال":"برای فعال‌کردن لمس کن"}</small></button>`).join("")}</div>`
+ :`<p>هنوز خودرویی نداری؛ در دسته خودروهای لوکس از بازار بخر.</p>`}</div>`;
+}
+function summaryHtml(){
+ const canSalary=w.lastSalaryMonth!==berlinMonth();
+ return `<section class="wallet-panel" dir="rtl" aria-label="کیف پول و فروشگاه بازی">
+ <h3>💶 کیف پول بازی · <span dir="ltr">Spiel-Geldbeutel &amp; Shop</span></h3>
+ <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
+ <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)}</small></p>
+ <p>از XP، برد، مأموریت، مدال و ارتقای درجه پول بازی بگیر و برای تجهیزات امنیتی، لباس و یونیفرم، غذا، نوشیدنی، انرژی، خودرو، نمایش مدال، خط نجات، اکسسوری و تم میز خرج کن.</p>
+ ${energyHtml()}${equippedHtml()}${garageHtml()}
+ <div class="wallet-actions">
+ <button class="gf-col-btn" onclick="GameWallet.open()">فروشگاه بازی · Shop</button>
+ <button class="gf-col-btn" onclick="GameWallet.claimRest()">استراحت رایگان +۵۰ انرژی</button>
+ <button class="gf-col-btn" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
+ ${canSalary?"💶 حقوق ماهانه بازی +"+fmt(salaryAmount()):"✅ حقوق این ماه گرفته شد"}</button></div>
+ <small>پول فقط داخل بازی و خیالی است؛ پول واقعی نیست و قابل برداشت یا خرید واقعی نیست. ·
+ Nur fiktives Spielgeld, kein echtes Geld.</small></section>`;
+}
+let activeCat="equipment";let selectedId=null;
+function detailOf(item){
+ const fa=item.detailFa||(item.energy?("انرژی +"+item.energy+" می‌دهد و بلافاصله مصرف می‌شود."):
+  item.cat==="cars"?"خودروی لوکس بازی؛ بعد از خرید در گاراژ پروفایل می‌نشیند و برای پیست رانندگی فعال می‌شود.":
+  item.cat==="clothes"?"لباس و یونیفرم زیبا برای پروفایل افسر؛ بعد از خرید پوشیده می‌شود.":
+  item.cat==="equipment"?"تجهیزات امنیتی غیرکشنده برای شیفت و مأموریت؛ بعد از خرید در تجهیزات پروفایل دیده می‌شود.":
+  "آیتم بازار بازی؛ بعد از خرید در پروفایل فعال می‌شود.");
+ const de=item.detailDe||(item.energy?("Gibt +"+item.energy+" Energie und wird sofort verbraucht."):
+  item.cat==="cars"?"Luxus-Spielauto; nach dem Kauf in der Profil-Garage und für die Fahrstrecke aktiv.":
+  item.cat==="clothes"?"Schöne Kleidung/Uniform für das Offizier-Profil; wird nach dem Kauf getragen.":
+  item.cat==="equipment"?"Nicht-tödliche Sicherheitsausrüstung für Schicht und Missionen.":
+  "Marktartikel; wird nach dem Kauf im Profil aktiv.");
+ return{fa,de};
+}
+function photoHtml(item,cls){
+ return `<span class="shop-photo ${cls||""}" role="img" aria-label="${esc(item.fa)} · ${esc(item.de)}"
+  title="بکش یا سوایپ کن تا بچرخد · Ziehen zum Drehen"
+  onpointerdown="GameWallet.rotateStart(event,this)" onpointermove="GameWallet.rotateMove(event,this)"
+  onpointerup="GameWallet.rotateEnd(event,this)" onpointercancel="GameWallet.rotateEnd(event,this)">
+  <img src="${item.img}" alt="${esc(item.fa)} · ${esc(item.de)}" draggable="false" loading="lazy">
+  <span class="shop-shine" aria-hidden="true"></span>
+  <span class="shop-360" dir="ltr">360°</span></span>`;
+}
+function rotateStart(ev,el){
+ el.dataset.drag="1";el.dataset.startX=ev.clientX;el.dataset.angle=el.dataset.angle||"0";
+ try{el.setPointerCapture(ev.pointerId);}catch(e){}
+}
+function rotateMove(ev,el){
+ if(el.dataset.drag!=="1")return;
+ const dx=ev.clientX-Number(el.dataset.startX||ev.clientX);
+ const angle=(Number(el.dataset.angle||0)+dx*1.4)%360;
+ el.dataset.liveAngle=angle;
+ const img=el.querySelector("img"),shine=el.querySelector(".shop-shine");
+ if(img)img.style.transform=`rotateY(${angle}deg) scale(${1-Math.abs(Math.sin(angle*Math.PI/180))*.08})`;
+ if(shine)shine.style.transform=`translateX(${Math.sin(angle*Math.PI/180)*70}%) skewX(-18deg)`;
+ el.dataset.deg=Math.round((angle+360)%360);
+}
+function rotateEnd(ev,el){
+ if(el.dataset.drag!=="1")return;
+ el.dataset.angle=el.dataset.liveAngle||el.dataset.angle||"0";el.dataset.drag="0";
+}
+function detail(id){selectedId=id;open(activeCat);}
+function detailHtml(){
+ const item=itemById(selectedId);if(!item)return"";
+ const d=detailOf(item),owned=!item.consumable&&!item.energy&&isOwned(item.id);
+ return `<section class="shop-detail" dir="rtl">
+ ${photoHtml(item,"shop-detail-photo")}
+ <div><small>جزئیات آیتم · Artikeldetails · برای چرخش ۳۶۰ درجه عکس را بکش</small>
+ <h3 dir="ltr">${esc(item.de)}</h3><b>${esc(item.fa)}</b>
+ <p>${esc(d.fa)}</p><p dir="ltr">${esc(d.de)}</p>
+ <p>قیمت: <b dir="ltr">${item.price?fmt(item.price):"رایگان"}</b>
+ ${item.need?" · نیاز: "+item.need+" XP":""}${item.energy?" · انرژی +"+item.energy:""}
+ ${owned?" · در مالکیت تو":""}${isEquipped(item)?" · فعال":""}</p>
+ <button class="gf-col-practice" onclick="GameWallet.buy('${item.id}')" ${isEquipped(item)?"disabled":""}>
+ ${isEquipped(item)?"فعال است":owned?"بپوش / فعال کن":item.energy?"بخر و مصرف کن":"بخر و فعال کن"}</button>
+ </div></section>`;
+}
+function itemHtml(item){
+ const owned=!item.consumable&&!item.energy&&isOwned(item.id);
+ const equipped=isEquipped(item);
+ const locked=item.need&&courseXp()<item.need;
+ const afford=w.balance>=item.price;
+ const state=equipped?"فعال / پوشیده":owned?"داری":locked?item.need+" XP لازم است":
+  afford?"قابل خرید":"پول کافی نیست";
+ const btn=equipped?"فعال است":owned?"بپوش / فعال کن":
+  item.energy?"بخر و مصرف کن":item.consumable?"بخر +۱":"بخر و فعال کن";
+ const d=detailOf(item);
+ return `<article class="shop-item ${equipped?"equipped":owned?"owned":""} ${locked?"locked":""}">
+ ${photoHtml(item)}
+ <b dir="ltr">${esc(item.de)}</b><span>${esc(item.fa)}</span>
+ <small class="shop-detail-text">${esc(d.fa)}</small>
+ <span class="shop-price" dir="ltr">${item.price?fmt(item.price):"رایگان"}</span>
+ <small>${state}${item.energy?" · انرژی +"+item.energy:""}</small>
+ <button onclick="GameWallet.detail('${item.id}')">جزئیات و چرخش ۳۶۰°</button>
+ <button onclick="GameWallet.buy('${item.id}')" ${equipped?"disabled":""}>${btn}</button>
+ </article>`;
+}
+function open(cat){
+ if(cat&&CATS.some(c=>c.id===cat))activeCat=cat;
+ let el=document.getElementById("walletShop");
+ if(!el){el=document.createElement("div");el.id="walletShop";document.body.appendChild(el);}
+ const canSalary=w.lastSalaryMonth!==berlinMonth();
+ el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="فروشگاه بازی">
+ <div class="gf-col wallet-col" dir="rtl">
+ <div class="gf-col-top"><b>فروشگاه بازی · Shop</b>
+ <button class="gf-col-x" onclick="GameWallet.close()" aria-label="بستن">✕</button></div>
+ <p class="wallet-balance">موجودی: <b dir="ltr">${fmt(w.balance)}</b>
+ <small>درآمد کل ${fmt(w.earnedTotal)} · خرج کل ${fmt(w.spentTotal)} · XP تو ${courseXp()}/۱۰۰۰</small></p>
+ <p>درآمد: هر XP = ۱ € بازی · برد +۵۰ € · مأموریت روزانه +۱۰۰ € · هفتگی +۳۰۰ € ·
+ مدال برنز/نقره/طلا/اصلی +۲۵۰/+۵۰۰/+۷۵۰/+۱۵۰۰ € · ارتقای درجه پاداش دارد.
+ جواب غلط پول کم نمی‌کند.</p>
+ <button class="gf-col-practice" onclick="GameWallet.claimSalary()" ${canSalary?"":"disabled"}>
+ ${canSalary?"گرفتن حقوق ماهانه بازی +"+fmt(salaryAmount()):"حقوق ماهانه بازی گرفته شد"}</button>
+ <button class="gf-col-practice" onclick="GameWallet.claimRest()">استراحت رایگان روزانه +۵۰ انرژی · Kostenlose Tagespause</button>
+ ${energyHtml()}${equippedHtml()}${garageHtml()}${detailHtml()}
+ <div class="shop-cats">${CATS.map(c=>
+  `<button class="${activeCat===c.id?"on":""}" onclick="GameWallet.open('${c.id}')">
+   ${esc(c.fa)}<small dir="ltr">${esc(c.de)}</small></button>`).join("")}</div>
+ <div class="shop-grid">${ITEMS.filter(i=>i.cat===activeCat).map(itemHtml).join("")}</div>
+ <h3>🧾 آخرین تراکنش‌ها · Letzte Buchungen</h3>
+ <div class="wallet-tx">${w.transactions.slice(0,8).map(tx=>
+  `<p><b dir="ltr" class="${tx.amount>=0?"plus":"minus"}">${tx.amount>=0?"+":""}${fmt(tx.amount)}</b>
+   ${esc(tx.fa)} · <span dir="ltr">${esc(tx.de)}</span></p>`).join("")||"<p>هنوز تراکنشی نیست.</p>"}</div>
+ <div class="gf-col-actions"><button onclick="GameWallet.close()">بستن</button></div>
+ <small>پول فقط داخل بازی و خیالی است؛ پول واقعی نیست. Nur fiktives Spielgeld, kein echtes Geld.</small>
+ </div></div>`;
+}
+function close(){const el=document.getElementById("walletShop");if(el)el.innerHTML="";}
+init();
+window.GameWallet={open,close,buy,equip,earn,claimSalary,claimRest,summaryHtml,equippedHtml,garageHtml,
+ energyHtml,energy:energyState,addEnergy,useEnergy,detail,rotateStart,rotateMove,rotateEnd,
+ balance:()=>w.balance,state:()=>JSON.parse(JSON.stringify(w)),ITEMS,CATS,
+ salaryAmount,fmt};
+/* Earn on every recorded answer/win/mission/medal/rank change. */
+if(window.GameFeedback&&!window.GameFeedback._walletWrapped){
+ const orig=window.GameFeedback.record;
+ window.GameFeedback.record=function(scope,ok,fa,opts){
+  const before=snapshot();
+  const r=orig(scope,ok,fa,opts);
+  if(r)useEnergy(opts&&opts.milestone?5:1);
+  if(r&&ok){
+   const earned=settle(before,{win:!!(opts&&opts.milestone)});
+   r.walletEarned=earned;r.walletBalance=w.balance;
+  }else if(r){r.walletEarned=0;r.walletBalance=w.balance;}
+  return r;
+ };
+ const origMark=window.GameFeedback.practiceMark;
+ window.GameFeedback.practiceMark=function(learned){
+  const before=snapshot();origMark(learned);
+  if(learned)settle(before,{});
+ };
+ window.GameFeedback._walletWrapped=true;
 }
 })();

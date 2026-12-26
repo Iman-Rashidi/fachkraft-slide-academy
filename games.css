@@ -146,3 +146,92 @@
 .motivation-medal{flex-direction:row;align-items:center}
 .motivation-medal>div{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
 .motivation-box .bar{margin:4px 0}
+
+/* v65 wallet, market, energy, garage, realistic rotating photos */
+.wallet-panel{margin:12px 0;padding:14px;border:2px solid rgba(212,175,55,.65);border-radius:18px;background:linear-gradient(145deg,rgba(212,175,55,.16),rgba(0,60,40,.22));line-height:1.8}
+.wallet-balance{font-size:1.15rem}.wallet-balance b{color:#ffd75e;font-size:1.45rem}
+.wallet-balance small{display:block;color:#d8e8dc}
+.wallet-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.energy-box{margin:10px 0;padding:10px 12px;border:1px solid rgba(255,215,94,.55);border-radius:14px;background:rgba(0,0,0,.32)}
+.energy-box.low{border-color:#d64550;background:rgba(120,10,20,.28)}
+.energy-top{display:flex;justify-content:space-between;gap:10px}
+.energy-bar{height:16px}.energy-bar i{background:linear-gradient(90deg,#0d7a38,#ffd75e,#ff9f1a)!important}
+.wallet-col{width:min(760px,100%)}
+.shop-cats{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.shop-cats button{min-height:52px;border-radius:13px;border:2px solid #d4af37;background:#151515;color:#fff;font-weight:1000;cursor:pointer;padding:7px 10px}
+.shop-cats button small{display:block;color:#d8e8dc}
+.shop-cats button.on{background:#ffd75e;color:#161616}.shop-cats button.on small{color:#444}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
+.shop-item{display:flex;flex-direction:column;gap:5px;padding:11px;border:2px solid rgba(212,175,55,.5);border-radius:17px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.42));line-height:1.55}
+.shop-item.equipped{border-color:#ffd700;box-shadow:0 0 0 2px rgba(255,215,0,.3)}
+.shop-item.owned{border-color:#1e9e4a}.shop-item.locked{opacity:.72}
+.shop-item button{min-height:48px;border-radius:12px;border:2px solid #d4af37;background:#1d3a5f;color:#fff;font-weight:1000;cursor:pointer;padding:8px}
+.shop-item button:disabled{opacity:.55;cursor:default}
+.shop-price{color:#ffd75e;font-weight:1000;font-size:1.2rem}
+.shop-detail-text{color:#d8e8dc}
+.shop-photo{position:relative;display:block;height:190px;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at center,#2b2110,#050505 72%);border:1px solid rgba(212,175,55,.55);perspective:900px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.shop-photo:active{cursor:grabbing}
+.shop-photo img{display:block;width:100%;height:100%;object-fit:cover;transform-style:preserve-3d;transition:transform .18s ease;pointer-events:none}
+.shop-shine{position:absolute;top:-20%;bottom:-20%;left:35%;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);pointer-events:none;mix-blend-mode:screen}
+.shop-360{position:absolute;inset-inline-end:8px;bottom:8px;background:rgba(0,0,0,.78);color:#ffd75e;border:1px solid #d4af37;border-radius:999px;padding:3px 9px;font-weight:1000;font-size:.78rem}
+.shop-detail{display:grid;grid-template-columns:minmax(220px,42%) 1fr;gap:14px;align-items:center;margin:12px 0;padding:12px;border:2px solid #ffd700;border-radius:18px;background:rgba(0,0,0,.42);line-height:1.75}
+.shop-detail-photo{height:280px}
+@media(max-width:560px){.shop-detail{grid-template-columns:1fr}.shop-detail-photo{height:240px}.shop-photo{height:170px}}
+.garage-box{margin:12px 0;padding:12px;border:1px solid rgba(212,175,55,.55);border-radius:16px;background:rgba(0,0,0,.34)}
+.garage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+.garage-car{display:flex;flex-direction:column;gap:4px;text-align:start;padding:10px;border:2px solid rgba(212,175,55,.5);border-radius:16px;background:#101418;color:#fff;cursor:pointer;font:inherit}
+.garage-car.active{border-color:#ffd700;box-shadow:0 0 0 2px rgba(255,215,0,.3)}
+.garage-photo{height:150px}
+.wallet-tx p{margin:4px 0}.wallet-tx .plus{color:#7ee2a0}.wallet-tx .minus{color:#ff9aa5}
+body[data-medal-display="display-gold"] .medal-chip{border:3px solid #ffd700;background:linear-gradient(160deg,rgba(120,85,0,.75),rgba(0,0,0,.65))}
+body[data-medal-display="display-wall"] .medal-row{padding:12px;border:3px solid #d4af37;border-radius:18px;background:linear-gradient(160deg,#241a08,#050505)}
+body[data-table-theme="table-navy"] .arcade-felt,body[data-table-theme="table-navy"] .hk-table{background:radial-gradient(ellipse at center,#1d4e89,#0d2c52 72%)!important}
+body[data-table-theme="table-purple"] .arcade-felt,body[data-table-theme="table-purple"] .hk-table{background:radial-gradient(ellipse at center,#6d35a3,#2a1245 72%)!important}
+body[data-table-theme="table-crimson"] .arcade-felt,body[data-table-theme="table-crimson"] .hk-table{background:radial-gradient(ellipse at center,#a41623,#4d0710 72%)!important}
+body[data-table-theme="table-blackgold"] .arcade-felt,body[data-table-theme="table-blackgold"] .hk-table{background:radial-gradient(ellipse at center,#3a2c08,#050505 72%)!important;border-color:#d4af37!important}
+body[data-table-theme="table-navy"] .nd-board{outline-color:#4da3ff}
+body[data-table-theme="table-purple"] .nd-board{outline-color:#b07fe8}
+body[data-table-theme="table-crimson"] .nd-board{outline-color:#ff5a68}
+body[data-table-theme="table-blackgold"] .nd-board{outline-color:#ffd700}
+/* v65 mini-games */
+.mini-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mini-head h1{margin:4px 0}.mini-wallet{font-weight:1000;color:#ffd75e;text-align:end}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.mini-card img{width:100%;height:220px;object-fit:cover;border-radius:16px}
+.mini-score{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;font-weight:1000}
+.mini-score span{background:#0d1f14;color:#ffd75e;border:1px solid #c9a227;border-radius:999px;padding:6px 12px}
+.shoot-range{position:relative;height:min(58vh,480px);min-height:340px;border:4px solid #6b421c;border-radius:22px;background:radial-gradient(ellipse at center,#24402c,#0b1f12 72%);overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.65)}
+.shoot-target{position:absolute;width:86px;height:86px;border-radius:50%;border:0;background:radial-gradient(circle,#fff 0 12%,#d43a2f 13% 28%,#fff 29% 44%,#d43a2f 45% 62%,#fff 63% 80%,#161616 81%);box-shadow:0 12px 28px rgba(0,0,0,.6);cursor:pointer;animation:targetPulse 1.2s ease-in-out infinite alternate}
+.shoot-target span{display:block;width:12px;height:12px;margin:auto;border-radius:50%;background:#161616}
+@keyframes targetPulse{from{transform:scale(.94)}to{transform:scale(1.06)}}
+.drive-road{position:relative;height:min(58vh,500px);min-height:360px;border:4px solid #d4af37;border-radius:24px;background:linear-gradient(90deg,#111 0 8%,#26313a 8% 92%,#111 92%);overflow:hidden;touch-action:pan-y}
+.drive-line{position:absolute;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#ffd75e 0 42px,transparent 42px 84px);opacity:.75}
+.drive-car{position:absolute;bottom:18px;width:min(190px,42%);height:120px;object-fit:cover;border-radius:18px;transform:translateX(-50%);transition:left .18s ease;box-shadow:0 16px 34px rgba(0,0,0,.65);border:2px solid #d4af37}
+.drive-item{position:absolute;transform:translate(-50%,-50%);font-size:2.2rem;color:#ffd75e;text-shadow:0 4px 14px #000}
+.drive-item.cone{color:#ff7a1a}
+.drive-controls{display:flex;gap:10px;margin:12px 0}
+.drive-controls button{flex:1;min-height:64px;border-radius:16px;border:2px solid #d4af37;background:#1d3a5f;color:#fff;font-size:1.1rem;font-weight:1000;cursor:pointer;touch-action:none}
+.mini-result{text-align:center;line-height:1.8}
+.mini-result-car{width:min(520px,100%);height:240px;object-fit:cover;border-radius:18px;border:2px solid #d4af37}
+@media(prefers-reduced-motion:reduce){.shoot-target{animation:none}.shop-photo img,.drive-car{transition:none}}
+
+/* v65 shooting range exact graphic, aim, recoil, hit marker, archery */
+.shoot-range{cursor:crosshair}
+.shoot-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.shoot-range.recoil{animation:shootRecoil .28s ease both}
+@keyframes shootRecoil{0%{transform:translateY(0)}35%{transform:translateY(7px) rotate(.35deg)}100%{transform:translateY(0)}}
+.shoot-target{z-index:3;transform:translate(-50%,-50%)}
+.shoot-crosshair{position:absolute;z-index:5;width:54px;height:54px;transform:translate(-50%,-50%);pointer-events:none;border:2px solid rgba(255,215,94,.95);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.65),inset 0 0 18px rgba(255,215,94,.35)}
+.shoot-crosshair::before,.shoot-crosshair::after{content:"";position:absolute;background:#ffd75e;left:50%;top:50%}
+.shoot-crosshair::before{width:72px;height:2px;transform:translate(-50%,-50%)}
+.shoot-crosshair::after{width:2px;height:72px;transform:translate(-50%,-50%)}
+.hit-marker{position:absolute;z-index:6;transform:translate(-50%,-130%);background:#ffd75e;color:#161616;border:2px solid #fff;border-radius:999px;padding:3px 10px;font-weight:1000;box-shadow:0 8px 22px rgba(0,0,0,.6);animation:gfPop .35s ease both;pointer-events:none}
+.archery-range{position:relative;height:min(58vh,500px);min-height:360px;border:4px solid #6b421c;border-radius:22px;overflow:hidden;background:#0b1f12;cursor:crosshair;touch-action:pan-y}
+.archery-target{position:absolute;left:50%;top:42%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffd75e 0 10%,#d43a2f 11% 24%,#fff8ea 25% 42%,#161616 43% 60%,#fff8ea 61% 78%,#1450a0 79%);box-shadow:0 16px 36px rgba(0,0,0,.65);z-index:2}
+.archery-target span{display:block;width:16px;height:16px;margin:67px auto;border-radius:50%;background:#161616}
+.archery-bow{position:absolute;left:50%;bottom:8px;width:120px;height:170px;transform-origin:50% 100%;border-left:10px solid #8a5a2b;border-radius:50%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7));z-index:4;pointer-events:none}
+.archery-bow::after{content:"";position:absolute;left:52px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85)}
+.archery-arrow{position:absolute;z-index:6;width:74px;height:4px;background:linear-gradient(90deg,#fff,#ffd75e);transform:translate(-50%,-50%) rotate(-38deg);border-radius:99px;box-shadow:0 4px 12px rgba(0,0,0,.7);pointer-events:none}
+.archery-arrow::after{content:"";position:absolute;right:-12px;top:-6px;border-left:14px solid #ffd75e;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.archery-draw{width:100%;min-height:72px;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(prefers-reduced-motion:reduce){.shoot-range.recoil,.hit-marker{animation:none}}
