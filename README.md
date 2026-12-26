@@ -21,13 +21,19 @@ Separate individual slides: Notwehr §32, Nothilfe §32, Notstand §34, Aggressi
 Defensiver Notstand §228 BGB, Selbsthilfe §229 BGB, vorläufige Festnahme §127 StPO — each with labelled
 German→Persian parts, paragraph, explanation, guard behaviour, exam trick, memory shortcut and question.
 No emoji/sticker visuals: every slide shows a topic-mapped real scenario photo (9 assets) or an animated CSS scene with moving guard/thief/fire/alarm/chart/scale/customer figures and German→Persian labels.
-Cache/service worker: v7, photos included for offline use.
+Cache/service worker: v8, photos included for offline use.
 
 
 ## Exam-level written tasks + App No. 2
-Short multiple-choice checks replaced by situational written Fachkraft tasks: Persian+German scenario, sub-questions a/b/c, points, German writing fields, full-sentence model answers with paragraph/reasoning, Persian explanation, common mistakes and self-scoring rubric. Chapter tasks and timed written final exams (official module durations in metadata). Installable as **Fachkraft Slide Academy 2** with distinct gold “2” icon, install button and Chrome/iPhone instructions. Cache v7.
+Short multiple-choice checks replaced by situational written Fachkraft tasks: Persian+German scenario, sub-questions a/b/c, points, German writing fields, full-sentence model answers with paragraph/reasoning, Persian explanation, common mistakes and self-scoring rubric. Chapter tasks and timed written final exams (official module durations in metadata). Installable as **Fachkraft Slide Academy 2** with distinct gold “2” icon, install button and Chrome/iPhone instructions. Cache v8.
 
-Voice v7: robust Android Chrome speechSynthesis — user-gesture buttons, voiceschanged loading,
+Voice v8: robust Android Chrome speechSynthesis — user-gesture buttons, voiceschanged loading,
 fa-IR with ar/default fallback (visible status + install hint, no blocking alert), chunked text,
 cancel/resume workaround, speaking/error status line, Persian/German test buttons on the home screen.
 Autoplay reads Persian then German, advances, and stops at written exercises and exams.
+
+Umgang mit Menschen v8: 11 new exam-level chapters in Situationsgerechtes Verhalten — drunk at train station, disco door, store detective/shoplifter, aggressive person, mocking/insulting guard, refugee accommodation conflict, queue, lost child, disabled person, racist insult, group pressure. Each with real photo (train/disco/accommodation/lost child + existing assets) or animated scene, German→Persian labels, explanation, paragraph, correct behaviour, exam trick, memory shortcut, ready German exam sentences and written a/b/c task with points, model answer and rubric; plus 2 final-exam tasks. Cache v8.
+
+Umgang mit Menschen v9: 3 more exam scenarios — inexperienced colleague + group attack + drunk agitator, stadium entrance crowd pressure, ticket control/train companion fare evader. Real photos colleague-group/stadium-crowd/ticket-control, labels, paragraph, behaviour, trick, memory, a/b/c 20 points model/rubric. Cache v9.
+
+Umgang mit Menschen v10: reception forced entry angry visitor scenario, real photo reception-forced, labels, paragraph, behaviour, trick, memory, a/b/c 20 points model/rubric. Cache v10.
