@@ -1166,3 +1166,74 @@
  .t3d-air-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
  .t3d-air-controls button{min-height:46px}
 }
+
+/* ===== v140 separate flight / ground HUD, map and tablet =====
+   Ground HUD and flight HUD are distinct elements; only one shows.
+   Flight tablet/map are compact sheets that keep air controls,
+   joystick, minimap and flight HUD visible and usable. */
+.t3d-ground-hud140[hidden],.t3d-flight-hud140[hidden]{display:none!important}
+.t3d-flight-hud140{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);
+ left:8px;right:auto;z-index:15;display:flex;flex-direction:column;gap:2px;
+ color:#fff;background:rgba(6,18,34,.78);border:2px solid #7fc6e8;
+ border-radius:14px;padding:7px 10px;font-size:11px;line-height:1.4;
+ max-width:min(46vw,300px);box-sizing:border-box;direction:rtl;text-align:start}
+.t3d-flight-hud140 b{color:#bcd8ff;font-size:12px;unicode-bidi:plaintext}
+.t3d-flight-main140{font-weight:900;unicode-bidi:plaintext;overflow-wrap:anywhere}
+.t3d-flight-sub140{opacity:.94;unicode-bidi:plaintext;overflow-wrap:anywhere}
+.t3d-flight-btns140{display:flex;gap:6px;margin-top:4px;pointer-events:auto}
+.t3d-flight-btns140 button{flex:1 1 0;min-width:0;min-height:44px;
+ border-radius:12px;border:2px solid rgba(127,198,232,.9);
+ background:rgba(10,28,48,.92);color:#fff;font-weight:900;font-size:11.5px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:4px 2px;touch-action:manipulation}
+.t3d-flight-btns140 button small{font-size:10px;color:#bcd8ff}
+/* Flying: ground surface fully away, flight surface only. */
+.t3d-overlay.t3d-mode-flight140 :is(.t3d-ground-hud140,.t3d-quickbar,
+ .t3d-radio-hud,.t3d-dest-btn,.t3d-hbf-btn,.t3d-nav-label,.t3d-prompt,
+ .t3d-enter-btn,.t3d-companion-bubble,.t3d-punch-btn,.t3d-kick-btn,
+ .t3d-guard-btn,.t3d-weapon-btn,.t3d-love-btn,.t3d-citizens-btn,
+ .t3d-city-btn,.t3d-weather-btn,.t3d-time-btn,.t3d-career-btn,
+ .t3d-custom-btn,.t3d-face-btn,.t3d-steal-btn,.t3d-car-controls,
+ .t3d-boat-controls){display:none!important}
+.t3d-overlay.t3d-mode-ground140 .t3d-flight-hud140{display:none!important}
+/* Drone on ground: flight strip sits under ground HUD, both readable. */
+.t3d-overlay.t3d-mode-ground140 .t3d-flight-hud140:not([hidden]){
+ display:flex!important;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 196px);
+ max-width:min(52vw,280px)}
+/* Flight map: blue ring, slightly larger; ground map keeps gold ring. */
+.t3d-minimap.t3d-map-flight140{width:76px;height:76px;
+ filter:drop-shadow(0 0 0 3px rgba(127,198,232,.85)) drop-shadow(0 4px 14px rgba(0,0,0,.55))}
+/* Flight tablet/map sheet: compact, controls stay visible. */
+.t3d-overlay.t3d-flight-sheet140 .t3d-panel{
+ top:calc(env(safe-area-inset-top,0px) + 118px)!important;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 196px)!important;
+ width:min(540px,calc(100vw - 16px))!important;
+ max-width:min(540px,calc(100vw - 16px))!important;
+ border:2px solid #7fc6e8!important;z-index:38!important}
+.t3d-overlay.t3d-flight-sheet140.t3d-panel-open138
+ :is(.t3d-flight-hud140,.t3d-minimap,.t3d-air-controls,.t3d-joy,.t3d-toast),
+.t3d-overlay.t3d-flight-sheet140:has(> .t3d-panel:not([hidden]))
+ :is(.t3d-flight-hud140,.t3d-minimap,.t3d-air-controls,.t3d-joy,.t3d-toast){
+ display:flex!important}
+.t3d-overlay.t3d-flight-sheet140.t3d-panel-open138 .t3d-minimap,
+.t3d-overlay.t3d-flight-sheet140:has(> .t3d-panel:not([hidden])) .t3d-minimap{
+ display:block!important}
+.t3d-overlay.t3d-flight-sheet140.t3d-panel-open138 .t3d-toast,
+.t3d-overlay.t3d-flight-sheet140:has(> .t3d-panel:not([hidden])) .t3d-toast{
+ display:-webkit-box!important}
+.t3d-flight-pin140.on{background:rgba(122,29,18,.92);color:#fff}
+.t3d-panel .t3d-done140{position:sticky;bottom:0;z-index:3;width:100%;
+ box-shadow:0 -8px 18px rgba(0,0,0,.35)}
+@media(max-width:520px){
+ .t3d-flight-hud140{max-width:48vw;font-size:10.5px;padding:6px 8px}
+ .t3d-minimap.t3d-map-flight140{width:66px;height:66px}
+ .t3d-overlay.t3d-flight-sheet140 .t3d-panel{
+  top:calc(env(safe-area-inset-top,0px) + 108px)!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 186px)!important}
+}
+@media(max-height:560px){
+ .t3d-overlay.t3d-flight-sheet140 .t3d-panel{
+  top:calc(env(safe-area-inset-top,0px) + 84px)!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
+ .t3d-flight-sub140{display:none}
+}
