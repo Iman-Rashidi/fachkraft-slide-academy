@@ -1,10 +1,20 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 20}
+        with:
+          node-version: 20
+      - name: Version consistency
+        run: |
+          node -e "const fs=require('fs');const pkg=require('./package.json');const v=pkg.version.split('.')[0];const idx=fs.readFileSync('index.html','utf8');const sw=fs.readFileSync('sw.js','utf8');const save=fs.readFileSync('save.js','utf8');const readme=fs.readFileSync('README.md','utf8');const checks=[idx.includes('three3d.js?v='+v),sw.includes('fachkraft-slides-v'+v),sw.includes('three3d.js?v='+v),save.includes('var VERSION=\"v'+v+'\"'),readme.startsWith('# Fachkraft Slide Academy v'+v)];if(checks.some(x=>!x)){console.error('Version mismatch for v'+v,checks);process.exit(1);}console.log('Version consistency v'+v+' PASS');"
       - run: npm test
