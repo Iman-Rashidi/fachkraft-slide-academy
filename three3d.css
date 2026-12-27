@@ -1167,7 +1167,7 @@
  .t3d-air-controls button{min-height:46px}
 }
 
-/* ===== v140 separate flight / ground HUD, map and tablet =====
+/* ===== v141 separate flight / ground HUD, map and tablet =====
    Ground HUD and flight HUD are distinct elements; only one shows.
    Flight tablet/map are compact sheets that keep air controls,
    joystick, minimap and flight HUD visible and usable. */
