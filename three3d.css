@@ -996,3 +996,42 @@
  .t3d-panel{max-width:96vw!important}
  .t3d-grid127{grid-template-columns:1fr!important}
 }
+
+/* v134 helicopter flight controls: thumb zone, never covers centre */
+.t3d-air-controls{position:absolute;left:50%;transform:translateX(-50%);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:14;
+ display:flex;gap:8px;max-width:96vw}
+.t3d-air-controls[hidden]{display:none}
+.t3d-air-controls button{min-width:62px;min-height:58px;border-radius:16px;
+ border:2px solid rgba(245,215,110,.85);background:rgba(10,18,30,.82);
+ color:#fff;font-weight:900;font-size:14px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;touch-action:none}
+.t3d-air-controls button small{font-size:10px;opacity:.85}
+.t3d-air-controls button:active{background:rgba(201,162,39,.9);color:#14100c}
+.t3d-air134{color:#bcd8ff;font-weight:700}
+.t3d-flying .t3d-quickbar{opacity:.92}
+@media(max-width:520px){
+ .t3d-air-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 132px);gap:5px}
+ .t3d-air-controls button{min-width:56px;min-height:54px;font-size:13px}
+}
+
+/* v135 harbor boat controls: thumb zone, never covers centre */
+.t3d-boat-controls{position:absolute;left:50%;transform:translateX(-50%);
+ bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:9;
+ display:flex;gap:6px;max-width:96vw;overflow-x:auto;padding:4px}
+.t3d-boat-controls[hidden]{display:none}
+.t3d-boat-controls button{min-width:58px;min-height:56px;border-radius:16px;
+ border:2px solid #c9a227;background:rgba(8,24,38,.90);color:#fff;
+ font-weight:900;font-size:14px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;flex:0 0 auto}
+.t3d-boat-controls button small{font-size:10px;opacity:.85}
+.t3d-boat-controls button:active{background:rgba(42,90,158,.95)}
+.t3d-harbor135{color:#aee3ff;font-weight:700}
+.t3d-boating .t3d-quickbar{opacity:.92}
+@media (max-width:640px){
+ .t3d-boat-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 132px);gap:5px}
+ .t3d-boat-controls button{min-width:52px;min-height:52px;font-size:13px}}
+
+/* v136 connected campuses HUD */
+.t3d-campus136{color:#ffe9a8;font-weight:700}
+.t3d-campus-btn{border-color:#c9a227}
