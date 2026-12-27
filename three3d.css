@@ -1036,7 +1036,7 @@
 .t3d-campus136{color:#ffe9a8;font-weight:700}
 .t3d-campus-btn{border-color:#c9a227}
 
-/* ===== v138 cloud green overlay / HUD panels / bidi labels / graph =====
+/* ===== v139 cloud green overlay / HUD panels / bidi labels / graph =====
    Final cascade: transient messages stay compact and truly hidden when
    inactive; an open panel owns the screen (game controls do not lie over
    it); Persian/German/number runs are isolated; the city graph keeps a
@@ -1130,4 +1130,39 @@
 @media(max-height:560px){
  .t3d-toast{max-height:48px!important}
  .t3d-city-graph138{height:210px;min-height:180px}
+}
+
+/* ===== v139 flight / HUD / map / tablet / labels ===== */
+/* Empty HUD lines take no space; flight line is one short line. */
+.t3d-hud span:empty{display:none!important}
+.t3d-air134{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}
+/* Flying: declutter — hide ground action buttons, keep HUD/map/nav/joystick. */
+.t3d-overlay.t3d-flying :is(.t3d-punch-btn,.t3d-kick-btn,.t3d-guard-btn,
+ .t3d-weapon-btn,.t3d-love-btn,.t3d-citizens-btn,.t3d-city-btn,
+ .t3d-weather-btn,.t3d-time-btn,.t3d-career-btn,.t3d-custom-btn,
+ .t3d-face-btn,.t3d-steal-btn,.t3d-quickbar,.t3d-radio-hud){display:none!important}
+.t3d-air-controls{width:min(96vw,430px);justify-content:center;flex-wrap:nowrap}
+.t3d-air-controls button{flex:1 1 0;min-width:0;padding:4px 2px}
+.t3d-air-controls button small{display:block;white-space:nowrap}
+/* Tablet: sticky bilingual tabs + sticky close, readable cards. */
+.t3d-panel .t3d-row{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:-12px;
+ z-index:3;padding:10px 0 8px;background:rgba(10,16,24,.96)}
+.t3d-tablet-tab{flex:1 1 30%;min-width:96px;display:flex;flex-direction:column;
+ align-items:center;gap:1px;line-height:1.35}
+.t3d-tablet-tab small{font-size:10px;opacity:.85}
+.t3d-panel .t3d-done{position:sticky;bottom:0;z-index:3;width:100%;
+ box-shadow:0 -8px 18px rgba(0,0,0,.35)}
+/* Big-map pins: Persian first, German isolated under it, no clipping. */
+.t3d-route-pin121{min-width:0}
+.t3d-pin-names121 b,.t3d-pin-names121 small{overflow-wrap:anywhere}
+@media(max-width:520px){
+ .t3d-air-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 124px);gap:4px}
+ .t3d-air-controls button{min-height:52px;font-size:12px}
+ .t3d-air134{max-width:54vw;font-size:11px}
+ .t3d-tablet-tab{flex-basis:31%;min-width:88px;font-size:12px}
+ .t3d-minimap{max-width:34vw;max-height:34vw}
+}
+@media(max-height:560px){
+ .t3d-air-controls{bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+ .t3d-air-controls button{min-height:46px}
 }

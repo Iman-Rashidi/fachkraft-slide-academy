@@ -1,15 +1,15 @@
-/* Unified save v138 — one current version, one automatic backup snapshot.
+/* Unified save v139 — one current version, one automatic backup snapshot.
    Existing module storage keys are preserved (no progress is orphaned);
    this layer restores any missing key from the snapshot and re-snapshots
    stage/progress/XP/money/position/avatar on change, hide and close. */
 (function(){
 "use strict";
-var VERSION="v138";
+var VERSION="v139";
 var SCHEMA_VERSION=2;
 var XP_POLICY={learning:"Course/mastery XP only from assessed learning, exam-style decisions and reviewed reports.",fun:"Fun/game rewards are separate fictional money/energy and never prove IHK mastery or exam readiness."};
 var CONTENT_SOURCE_FLAGS={status:"NEEDS_LEGAL_REVIEW",officialIhk:false,note:"Educational paraphrase; verify StGB/BGB/StPO/GewO/BewachV against current official sources before relying on an answer."};
-var SNAP_KEY="ihk-unified-save-v138";
-var OLD_SNAP_KEY="ihk-unified-save-v137"; /* v138: migrate v137 snapshot, never orphan progress */
+var SNAP_KEY="ihk-unified-save-v139";
+var OLD_SNAP_KEY="ihk-unified-save-v138"; /* v139: migrate v137 snapshot, never orphan progress */
 var KEYS=[
  "fachkraft-slide-academy-v1",          /* lessons: position, max stage, done */
  "ihk-course-xp-v1",                    /* course XP by module */
@@ -53,7 +53,7 @@ function validateSnapshot(snap){
 }
 function readSnapshot(){
  var ls=storage();if(!ls)return null;
- var snap=parse(ls.getItem(SNAP_KEY))||parse(ls.getItem(OLD_SNAP_KEY))||parse(ls.getItem("ihk-unified-save-v136"))||parse(ls.getItem("ihk-unified-save-v135"))||parse(ls.getItem("ihk-unified-save-v134"))||parse(ls.getItem("ihk-unified-save-v133"))||parse(ls.getItem("ihk-unified-save-v132"))||parse(ls.getItem("ihk-unified-save-v131"))||parse(ls.getItem("ihk-unified-save-v130"))||parse(ls.getItem("ihk-unified-save-v129"))||parse(ls.getItem("ihk-unified-save-v127"))||parse(ls.getItem("ihk-unified-save-v126"))||parse(ls.getItem("ihk-unified-save-v125"))||parse(ls.getItem("ihk-unified-save-v124"))||parse(ls.getItem("ihk-unified-save-v122"))||parse(ls.getItem("ihk-unified-save-v121"))||parse(ls.getItem("ihk-unified-save-v120"))||parse(ls.getItem("ihk-unified-save-v119"))||parse(ls.getItem("ihk-unified-save-v118"))||parse(ls.getItem("ihk-unified-save-v117"))||parse(ls.getItem("ihk-unified-save-v116"))||parse(ls.getItem("ihk-unified-save-v115"))||parse(ls.getItem("ihk-unified-save-v114")); /* v117 also migrates skipped v115/v114 */
+ var snap=parse(ls.getItem(SNAP_KEY))||parse(ls.getItem(OLD_SNAP_KEY))||parse(ls.getItem("ihk-unified-save-v137"))||parse(ls.getItem("ihk-unified-save-v136"))||parse(ls.getItem("ihk-unified-save-v135"))||parse(ls.getItem("ihk-unified-save-v134"))||parse(ls.getItem("ihk-unified-save-v133"))||parse(ls.getItem("ihk-unified-save-v132"))||parse(ls.getItem("ihk-unified-save-v131"))||parse(ls.getItem("ihk-unified-save-v130"))||parse(ls.getItem("ihk-unified-save-v129"))||parse(ls.getItem("ihk-unified-save-v127"))||parse(ls.getItem("ihk-unified-save-v126"))||parse(ls.getItem("ihk-unified-save-v125"))||parse(ls.getItem("ihk-unified-save-v124"))||parse(ls.getItem("ihk-unified-save-v122"))||parse(ls.getItem("ihk-unified-save-v121"))||parse(ls.getItem("ihk-unified-save-v120"))||parse(ls.getItem("ihk-unified-save-v119"))||parse(ls.getItem("ihk-unified-save-v118"))||parse(ls.getItem("ihk-unified-save-v117"))||parse(ls.getItem("ihk-unified-save-v116"))||parse(ls.getItem("ihk-unified-save-v115"))||parse(ls.getItem("ihk-unified-save-v114")); /* v117 also migrates skipped v115/v114 */
  return validateSnapshot(snap)?snap:null;
 }
 function restoreMissing(){
@@ -199,7 +199,7 @@ function importFile(input){
 function downloadBackup(){
  if(typeof document==="undefined")return false;
  var blob=new Blob([exportBackup()],{type:"application/json"}),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v138.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
+ a.href=URL.createObjectURL(blob);a.download="fachkraft-save-v139.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);return true;
 }
 function html(){
  var s=status();

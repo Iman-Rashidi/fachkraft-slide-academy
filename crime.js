@@ -174,7 +174,7 @@ function render(){
   '<small>امتیاز مرحله‌ها: '+S.score+'/80 · تلاش‌ها: '+S.attempts+' · جواب غلط XP کم نمی‌کند؛ توضیح را بخوان و دوباره تلاش کن.</small></section>';
  document.getElementById("crimeObservation").innerHTML=
  '<div class="crime-back"><div class="crime-box" dir="rtl" role="dialog" aria-label="مشاهده جرم و اجرای مرحله‌به‌مرحله">'+
- '<div class="crime-top"><b>👀 مشاهده جرم و اجرای امنیت v138<br><small dir="ltr">Tat beobachten & Schritt für Schritt handeln</small></b>'+
+ '<div class="crime-top"><b>👀 مشاهده جرم و اجرای امنیت v139<br><small dir="ltr">Tat beobachten & Schritt für Schritt handeln</small></b>'+
  '<button onclick="CrimeObservation.close()">✕ بستن · Zu</button></div>'+
  cityMapHtml(c)+sceneHtml(c,Math.min(S.step,7))+
  '<div class="crime-steps">'+STEPS.map(function(x,i){return '<span class="'+(i<S.step||S.finished?"done":i===S.step?"on":"")+'">'+x.icon+' '+esc(x.fa)+'</span>';}).join("")+'</div>'+
