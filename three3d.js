@@ -204,7 +204,7 @@ var INTERACTS=[
    weapon shop 77, home door 60, academy interior x=106, prison x=120.
    ===================================================================== */
 var CITY_BOUNDS={minX:28,maxX:98,minZ:-32,maxZ:34};
-/* v137 map bounds are wider than movement bounds so harbor water,
+/* v138 map bounds are wider than movement bounds so harbor water,
    beach swim zone and edge labels stay visible on the minimap. */
 var MAP_BOUNDS137={minX:26,maxX:100,minZ:-36,maxZ:35};
 /* v134: the living city has one official in-game name everywhere. */
@@ -1385,11 +1385,14 @@ function cityControl132(cars,citizens){
   return !parkingCheck132(c.x,c.z,c.heading,{type:c.type}).legal;});
  var crossing=citizens.filter(function(p){return p.crossing129;}).length;
  var occ=parkingOccupancy132(cars);
- var freeBays=occ.filter(function(o){return !o.occupied;}).length;
- /* congestion per named road: cars on it + stopped share */
+ var freeBays=occ.filter(function(o){return !o.occupied&&o.bay.kind==="standard";}).length;
+ var emptyBays=occ.filter(function(o){return !o.occupied;}).length;
+ var restrictedEmpty=emptyBays-freeBays;
+ /* v138 congestion: assign every car to its nearest road segment once,
+    so an intersection car is never counted on two roads. */
+ var roadAssign138=roadAssignment138(cars);
  var roads=CITY_ROADS.map(function(r){
-  var on=cars.filter(function(c){
-   return r.axis==="x"?Math.abs(c.z-r.at)<2.6:Math.abs(c.x-r.at)<2.6;});
+  var on=roadAssign138.byRoad[r.id]||[];
   var st=on.filter(function(c){return c.stopped;}).length;
   return {id:r.id,cars:on.length,stopped:st,
    level:on.length===0?"frei":(st>=2?"Stau":"fließend"),
@@ -1405,8 +1408,9 @@ function cityControl132(cars,citizens){
   traffic:{cars:cars.length,moving:moving,stopped:stopped,
    parkingNow:parkingNow},
   pedestrians:{citizens:citizens.length,crossing:crossing},
-  parking:{bays:occ.length,free:freeBays,
-   occupied:occ.length-freeBays,parkedLegal:parked.length-illegal.length,
+  parking:{bays:occ.length,free:freeBays,empty:emptyBays,
+   restrictedEmpty:restrictedEmpty,occupied:occ.length-emptyBays,
+   parkedLegal:parked.length-illegal.length,
    parkedIllegal:illegal.length},
   roads:roads,enforcement:enforcement,
   statusFa:illegal.length?"⚠️ پارک غیرمجاز برای گزارش به پلیس":
@@ -5699,6 +5703,70 @@ function nearestCar133(cars,x,z,maxDist){
   if(d<bd){bd=d;best=c;}});
  return best?{car:best,dist:bd}:null;}
 
+/* ===== v138 cloud overlay / HUD / bidi / graph fixes =====
+   Pure helpers are exported for tests: nearest-road assignment (no
+   double count at intersections), restricted-parking status, graph
+   layout with citizens/player and edge-safe labels, and bidi-safe
+   Persian/German labels. */
+function roadAssignment138(cars){
+ var byRoad={},assigned=0;
+ CITY_ROADS.forEach(function(r){byRoad[r.id]=[];});
+ (cars||[]).forEach(function(c){
+  var best=null,bestD=1e9;
+  CITY_ROADS.forEach(function(r){
+   var along=r.axis==="x"?c.x:c.z,across=r.axis==="x"?c.z:c.x;
+   var lo=Math.min(r.from,r.to),hi=Math.max(r.from,r.to);
+   var clamped=Math.max(lo,Math.min(hi,along));
+   var d=Math.hypot(along-clamped,across-r.at);
+   if(d<bestD-1e-9){bestD=d;best=r;}});
+  if(best&&bestD<=3.2){byRoad[best.id].push(c);assigned++;}});
+ return {byRoad:byRoad,assigned:assigned,total:(cars||[]).length,
+  counted:Object.keys(byRoad).reduce(function(a,k){return a+byRoad[k].length;},0)};}
+function parkingStatus138(bay,occupied){
+ if(occupied)return "occupied";
+ return bay&&bay.kind==="standard"?"public-free":"restricted-empty";}
+function bidiLabel138(fa,de){
+ var f=String(fa==null?"":fa).trim(),d=String(de==null?"":de).trim();
+ if(f&&d)return "\u2067"+f+"\u2069 · \u2066"+d+"\u2069";
+ return f?("\u2067"+f+"\u2069"):("\u2066"+d+"\u2069");}
+function graphLayout138(cars,citizens,player){
+ var g=cityGraph132();
+ var xs=g.nodes.map(function(n){return n.x;}),zs=g.nodes.map(function(n){return n.z;});
+ var minX=Math.min.apply(null,xs)-5,maxX=Math.max.apply(null,xs)+5;
+ var minZ=Math.min.apply(null,zs)-5,maxZ=Math.max.apply(null,zs)+5;
+ function Y(z){return z-minZ;}
+ var key=[["bus","Hbf"],["police","Polizei"],["golden-house","Golden House 18+"],
+  ["rathaus","Rathaus"],["hospital","Krankenhaus"]];
+ var labels=key.map(function(k,i){
+  var n=g.nodes.filter(function(x){return x.id===k[0];})[0];if(!n)return null;
+  var anchor=n.x<minX+14?"start":(n.x>maxX-14?"end":"middle");
+  var x=anchor==="start"?Math.max(minX+1,n.x-2):
+   (anchor==="end"?Math.min(maxX-1,n.x+2):n.x);
+  var y=Math.max(3.2,Math.min(maxZ-minZ-2,Y(n.z)+(i%2?4.2:-2.4)));
+  return {id:k[0],text:k[1],x:x,y:y,anchor:anchor};}).filter(Boolean);
+ return {graph:g,minX:minX,maxX:maxX,minZ:minZ,maxZ:maxZ,width:maxX-minX,
+  height:maxZ-minZ,labels:labels,
+  citizens:(citizens||[]).filter(function(c){return isFinite(c.x)&&isFinite(c.z);}),
+  cars:cars||[],player:player&&isFinite(player.x)&&isFinite(player.z)?player:null,
+  drawnNodes:g.nodes.length,drawnEdges:g.edges.length,
+  drawnCitizens:(citizens||[]).length,drawnCars:(cars||[]).length};}
+function cloudOverlayAudit138(){
+ var cars=[{x:65,z:4.2,speed:8},{x:42,z:-16,speed:0,stopped:true},
+  {x:70,z:4.2,speed:9},{x:84,z:10,speed:7}];
+ var ra=roadAssignment138(cars),pl=parkingLabels133([]),
+  gl=graphLayout138(cars,[{x:60,z:5},{x:66,z:5}],{x:65,z:5});
+ return {ok:ra.counted===cars.length&&ra.assigned===cars.length&&
+   pl.free<pl.total&&pl.restrictedEmpty>0&&pl.empty===pl.total&&
+   gl.drawnNodes===gl.graph.nodes.length&&gl.drawnEdges===gl.graph.edges.length&&
+   gl.labels.every(function(l){return l.x>=gl.minX&&l.x<=gl.maxX&&
+    l.y>=0&&l.y<=gl.height;})&&gl.drawnCitizens===2&&!!gl.player,
+  roadCounted:ra.counted,roadTotal:ra.total,publicFree:pl.free,
+  restrictedEmpty:pl.restrictedEmpty,empty:pl.empty,totalBays:pl.total,
+  graphNodes:gl.drawnNodes,graphEdges:gl.drawnEdges,
+  graphLabels:gl.labels.length,graphCitizens:gl.drawnCitizens};}
+function v138Audit(){return {cloud:cloudOverlayAudit138(),core:coreAudit137(),
+  ok:cloudOverlayAudit138().ok&&coreAudit137().ok};}
+
 /* Cloud panel fixes: graph draws every counted node/edge, counts
    break down intersections + buildings + roads, parking labels carry
    bay id/kind/coords/status and per-kind free/occupied counts. */
@@ -5722,19 +5790,29 @@ function parkingLabels133(cars){
  var byKind={};
  var labels=occ.map(function(o){
   var kind=PARK_KIND133[o.bay.kind]||PARK_KIND133.standard;
-  byKind[o.bay.kind]=byKind[o.bay.kind]||{total:0,free:0,occupied:0};
+  byKind[o.bay.kind]=byKind[o.bay.kind]||
+   {total:0,free:0,empty:0,restrictedEmpty:0,occupied:0};
   byKind[o.bay.kind].total++;
-  if(o.occupied)byKind[o.bay.kind].occupied++;else byKind[o.bay.kind].free++;
-  return {id:o.bay.id,kind:o.bay.kind,occupied:!!o.occupied,
+  var status138=parkingStatus138(o.bay,o.occupied);
+  if(o.occupied)byKind[o.bay.kind].occupied++;
+  else{byKind[o.bay.kind].empty++;
+   if(status138==="public-free")byKind[o.bay.kind].free++;
+   else byKind[o.bay.kind].restrictedEmpty++;}
+  return {id:o.bay.id,kind:o.bay.kind,occupied:!!o.occupied,status:status138,
    x:o.bay.x,z:o.bay.z,
-   fa:(o.occupied?"🔴 اشغال":"🟢 آزاد")+" · "+o.bay.fa+" · نوع: "+kind.fa+
+   fa:(o.occupied?"🔴 اشغال":(status138==="public-free"?"🟢 آزاد عمومی":
+    "🟠 خالی اما رزرو/ممنوع"))+" · "+o.bay.fa+" · نوع: "+kind.fa+
     " · مختصات ("+o.bay.x+"، "+o.bay.z+")"+
     (o.occupied?" · ماشین: "+(o.car.plate132||o.car.type):""),
-   de:(o.occupied?"🔴 belegt":"🟢 frei")+" · "+o.bay.de+" · Art: "+kind.de+
+   de:(o.occupied?"🔴 belegt":(status138==="public-free"?"🟢 öffentlich frei":
+    "🟠 leer, aber reserviert/verboten"))+" · "+o.bay.de+" · Art: "+kind.de+
     " · Position ("+o.bay.x+", "+o.bay.z+")"+
     (o.occupied?" · Auto: "+(o.car.plate132||o.car.type):"")};});
  return {labels:labels,total:labels.length,
-  free:labels.filter(function(l){return !l.occupied;}).length,
+  free:labels.filter(function(l){return l.status==="public-free";}).length,
+  empty:labels.filter(function(l){return !l.occupied;}).length,
+  restrictedEmpty:labels.filter(function(l){
+   return l.status==="restricted-empty";}).length,
   occupied:labels.filter(function(l){return l.occupied;}).length,
   byKind:byKind};}
 
@@ -6678,7 +6756,7 @@ function campusAudit136(){
    MAFIA_ESTATE136.zones.length===7&&FAITH136.ceremonies.length===7&&
    CAMPUS_MISSIONS136.length===22&&NGO136.zones.length===9&&NGO136.volunteers.length===6&&armory.ok&&!armoryDeny.ok&&visitor.ok&&
    !mafia.ok&&rest.ok&&faith.ok&&risk.level==="acute"};}
-/* ===== v137 city core stabilization / audit corrections =====
+/* ===== v138 city core stabilization / audit corrections =====
    Distracted drivers now brake late but stop for red lights and
    pedestrians; bicycle lanes/cyclists are simulated; pedestrian
    crossings are deduplicated and clamped to city bounds; minimap
@@ -6769,7 +6847,7 @@ function v134Audit(){
    graphCounts133().nodes};}
 
 if(typeof document==="undefined"){if(typeof module!=="undefined")module.exports={stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,SPAWN:SPAWN,nextState:nextState,nearestInteract:nearestInteract,INTERACTS:INTERACTS,BOUNDS:BOUNDS,DEFAULT_AVATAR:DEFAULT_AVATAR,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,safeHeight:safeHeight,CINEMA_DURATION:CINEMA_DURATION,CINEMA_PHASES:CINEMA_PHASES,CINEMA_SHOTS:CINEMA_SHOTS,CINEMA_REWARD:CINEMA_REWARD,cinemaPhase:cinemaPhase,COMPANION_KEY:COMPANION_KEY,COMPANION_LINES:COMPANION_LINES,companionLine:companionLine,companionTarget:companionTarget,companionStep:companionStep,safeCamera:safeCamera,ACADEMY_CLASSES:ACADEMY_CLASSES,CITIZEN_SCENARIOS:CITIZEN_SCENARIOS,citizenMissionToday:citizenMissionToday,WANTED_KEY:WANTED_KEY,WANTED_FINE:WANTED_FINE,WANTED_PRISON_SECONDS:WANTED_PRISON_SECONDS,WANTED_LEVELS:WANTED_LEVELS,wantedLevel:wantedLevel,createWantedState:createWantedState,sanitizeWanted:sanitizeWanted,wantedOffense:wantedOffense,wantedStep:wantedStep,wantedRelease:wantedRelease,policeRole:policeRole,policeTarget:policeTarget,SECURITY103:SECURITY103,PARKED_POLICE:PARKED_POLICE,CITY_BOUNDS:CITY_BOUNDS,CITY_DISTRICTS:CITY_DISTRICTS,CITY_ROADS:CITY_ROADS,CITY_INTERSECTIONS:CITY_INTERSECTIONS,CITY_BUILDINGS:CITY_BUILDINGS,CITY_MISSIONS:CITY_MISSIONS,CITY_MODULES:CITY_MODULES,GLB_MODELS:GLB_MODELS,districtAt:districtAt,buildingById:buildingById,buildingDoor:buildingDoor,cityColliders:cityColliders,missionById:missionById,missionLocation:missionLocation,npcStep:npcStep,npcLine:npcLine,trafficStep:trafficStep,trafficLightState:trafficLightState,envState:envState,clockText:clockText,mapProject:mapProject,CITIZEN_ROSTER:CITIZEN_ROSTER,citizenRoutine:citizenRoutine,citizenDialogue:citizenDialogue,citizenReact:citizenReact,citizenRemember:citizenRemember,citizenMemory:citizenMemory,lodLevel:lodLevel,CAREER_RANKS:CAREER_RANKS,careerState:careerState,STORY_CHAPTERS:STORY_CHAPTERS,storyState:storyState,reputationState:reputationState,reputationStep:reputationStep,economyState:economyState,RANDOM_EVENTS:RANDOM_EVENTS,randomEventFor:randomEventFor,radioLine:radioLine,TEAMMATES:TEAMMATES,radioStatus:radioStatus,SECURITY_CONTRACTS:SECURITY_CONTRACTS,contractById:contractById,contractProgress:contractProgress,makeAttemptId:makeAttemptId,enqueueSubmission:enqueueSubmission,applyServerAck:applyServerAck,retryDelayMs:retryDelayMs,outboxSummary:outboxSummary,SCENE_FOR_ZONE:SCENE_FOR_ZONE,sceneIdForZone:sceneIdForZone,createSceneState:createSceneState,transitionSceneState:transitionSceneState,tickSceneState:tickSceneState,APT107:APT107,ApartmentV107:ApartmentV107,ApartmentExitV107:ApartmentExitV107,CharacterFaceV107:CharacterFaceV107,EquipmentV112:(typeof EquipmentV112!=="undefined"?EquipmentV112:null),CharactersV113:CharactersV113,BuildingsV115:BuildingsV115,BUILDING_GLB_REGISTRY:BUILDING_GLB_REGISTRY,BUILDING_GLB_AUDIT:BUILDING_GLB_AUDIT,clampLabel118:clampLabel118,carTextAngle118:carTextAngle118,clampBalance118:clampBalance118,HEAD118:HEAD118,HBF118:HBF118,hbfSchedule118:hbfSchedule118,nextDeparture118:nextDeparture118,zugMissionById118:zugMissionById118,hbfPassengerById118:hbfPassengerById118,POLICE118:POLICE118,stgbById118:stgbById118,releaseDocument118:releaseDocument118,COURT118:COURT118,geldstrafe118:geldstrafe118,einspruchFrist118:einspruchFrist118,caseProfileText118:caseProfileText118,CHAR118:CHAR118,LIVING118:LIVING118,livingById118:livingById118,MAP_PINS119:MAP_PINS119,mapPin119:mapPin119,edgeMarker119:edgeMarker119,keyInput119:keyInput119,positionLabel119:positionLabel119,modeBadge119:modeBadge119,routePlan120:routePlan120,routeNext120:routeNext120,mapLabelLayout120:mapLabelLayout120,rewardDialog120:rewardDialog120,dialogPriority120:dialogPriority120,freshBalance121:freshBalance121,mapLabelLayout121:mapLabelLayout121,pinDestId121:pinDestId121,routeCard121:routeCard121,normalizeLabel122:normalizeLabel122,dedupeLabels122:dedupeLabels122,dedupeCards122:dedupeCards122,bidiLabel122:bidiLabel122,destKey122:destKey122,CITIZEN_FEMALE125:CITIZEN_FEMALE125,citizenIsFemale125:citizenIsFemale125,citizenSpawn125:citizenSpawn125,CITIZEN_CULL125:CITIZEN_CULL125,CITY_NAME126:CITY_NAME126,cityName126:cityName126,GOLDEN_HOUSE126:GOLDEN_HOUSE126,PRIEST126:PRIEST126,CEREMONY_VENUES126:CEREMONY_VENUES126,CITIZEN_AGES126:CITIZEN_AGES126,familyDefault126:familyDefault126,sanitizeFamily126:sanitizeFamily126,populationStats126:populationStats126,eligibleSingles126:eligibleSingles126,nextCouple126:nextCouple126,marry126:marry126,advanceFamilies126:advanceFamilies126,familySummary126:familySummary126,registry126:registry126,registryEntry126:registryEntry126,ceremonyText126:ceremonyText126,citizenAge126:citizenAge126,childAge126:childAge126,childStage126:childStage126,childScale126:childScale126,spouseOf126:spouseOf126,childrenOf126:childrenOf126,CITY_DAY_REAL_SECONDS126:CITY_DAY_REAL_SECONDS126,CITY_MINUTES_PER_REAL_SECOND126:CITY_MINUTES_PER_REAL_SECOND126,cityClockStep126:cityClockStep126,trafficLightFor126:trafficLightFor126,ROTLICHT_MISSIONS126:ROTLICHT_MISSIONS126,rotlichtMission126:rotlichtMission126,OFFICER_HOME127:OFFICER_HOME127,DOCTOR_SARA127:DOCTOR_SARA127,GOLDEN_HOUSE127:GOLDEN_HOUSE127,GOLDEN_HOUSE_WORKERS127:GOLDEN_HOUSE_WORKERS127,goldenHouseWorker127:goldenHouseWorker127,goldenHouseHealth127:goldenHouseHealth127,goldenHouseSummary127:goldenHouseSummary127,GOLDEN_HOUSE_SUPPLIES127:GOLDEN_HOUSE_SUPPLIES127,goldenHouseSupplies127:goldenHouseSupplies127,
-TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,MAFIA_DEST128:MAFIA_DEST128,hudBudgetLines128:hudBudgetLines128,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127,ACCIDENT129:ACCIDENT129,vehicleProfile129:vehicleProfile129,vehiclePlate129:vehiclePlate129,obbOverlap129:obbOverlap129,impact129:impact129,severity129:severity129,damage129:damage129,occupantInjury129:occupantInjury129,pedestrianInjury129:pedestrianInjury129,brakingDistance129:brakingDistance129,honkDecision129:honkDecision129,fault129:fault129,insurance129:insurance129,dispatch129:dispatch129,accidentSteps129:accidentSteps129,accidentReport129:accidentReport129,sanitizeAccidents129:sanitizeAccidents129,distractedDriver129:distractedDriver129,LIFE129:LIFE129,sanitizeLife129:sanitizeLife129,needs129:needs129,useToilet129:useToilet129,useBathroom129:useBathroom129,sleep129:sleep129,strengthLevel129:strengthLevel129,gymTrain129:gymTrain129,combat129:combat129,arrestSearch129:arrestSearch129,DRIVING129:DRIVING129,speedFine129:speedFine129,redLightFine129:redLightFine129,trafficOffence129:trafficOffence129,sanitizeDriving129:sanitizeDriving129,drivingRecord129:drivingRecord129,WORLD_TIME130:WORLD_TIME130,SEASONS130:SEASONS130,season130:season130,weatherFor130:weatherFor130,worldTime130:worldTime130,syncOffset130:syncOffset130,interpolate130:interpolate130,LANES130:LANES130,laneFor130:laneFor130,routeLaneAudit130:routeLaneAudit130,APPEARANCE130:APPEARANCE130,uniformFor130:uniformFor130,civilianClothing130:civilianClothing130,INTERIOR_ROOMS130:INTERIOR_ROOMS130,interiorFor130:interiorFor130,interiorsAudit130:interiorsAudit130,HOSPITAL130:HOSPITAL130,hospitalDept130:hospitalDept130,hospitalAudit130:hospitalAudit130,hospitalGlbAudit130:hospitalGlbAudit130,officerHit130:officerHit130,carTheft130:carTheft130,INCIDENTS130:INCIDENTS130,INCIDENT_STEPS130:INCIDENT_STEPS130,incidentFor130:incidentFor130,incidentReward130:incidentReward130,AUDIT130:AUDIT130,auditPriorities130:auditPriorities130,WALK130:WALK130,walkable130:walkable130,FACTIONS130:FACTIONS130,FACTION_MISSIONS130:FACTION_MISSIONS130,factionWar130:factionWar130,AI_NEEDS130:AI_NEEDS130,AI_GOALS130:AI_GOALS130,citizenAi130:citizenAi130,relationship130:relationship130,ELECTION130:ELECTION130,election130:election130,PROTEST130:PROTEST130,FESTIVALS130:FESTIVALS130,festival130:festival130,FESTIVAL_MISSIONS130:FESTIVAL_MISSIONS130,CHRISTMAS130:CHRISTMAS130,christmasEvent130:christmasEvent130,FIREWORKS130:FIREWORKS130,fireworks130:fireworks130,TRAFFIC_ROUTES:TRAFFIC_ROUTES,CityAudio131:CityAudio131,INTERIORS131:INTERIORS131,interior131:interior131,interiorsAudit131:interiorsAudit131,ZUG_CREW131:ZUG_CREW131,ZUG_PHASES131:ZUG_PHASES131,trainCycle131:trainCycle131,zugbegleiterDuty131:zugbegleiterDuty131,ZUG_MISSIONS131:ZUG_MISSIONS131,zugMission131:zugMission131,TRAFFIC132:TRAFFIC132,DRIVERS132:DRIVERS132,speedLimitAt132:speedLimitAt132,limitSpeed132:limitSpeed132,safeGap132:safeGap132,driverFor132:driverFor132,parkingBays132:parkingBays132,PARKING_BAYS132:PARKING_BAYS132,NO_PARK132:NO_PARK132,parkingFine132:parkingFine132,parkingCheck132:parkingCheck132,parkingOccupancy132:parkingOccupancy132,parkPlan132:parkPlan132,assignParking132:assignParking132,parkingStep132:parkingStep132,markings132:markings132,MARKINGS132:MARKINGS132,trafficAudit132:trafficAudit132,PEDESTRIAN132:PEDESTRIAN132,pedSignal132:pedSignal132,pedestrianDecision132:pedestrianDecision132,crossingStep132:crossingStep132,cityGraph132:cityGraph132,cityControl132:cityControl132,BIKE_PARKING132:BIKE_PARKING132,validateTraffic132:validateTraffic132,GOLDEN133:GOLDEN133,GOLDEN_CUSTOMERS133:GOLDEN_CUSTOMERS133,goldenAgeCheck133:goldenAgeCheck133,goldenConsent133:goldenConsent133,goldenRoom133:goldenRoom133,goldenSecurity133:goldenSecurity133,goldenAudit133:goldenAudit133,MAFIA_CRIME133:MAFIA_CRIME133,mafiaCrimeFor133:mafiaCrimeFor133,sekDecision133:sekDecision133,hostageStep133:hostageStep133,injuryOutcome133:injuryOutcome133,forensic133:forensic133,MAFIA_MISSIONS133:MAFIA_MISSIONS133,WEAPON_SHOP133:WEAPON_SHOP133,weaponShopBuy133:weaponShopBuy133,weaponSaleCheck133:weaponSaleCheck133,weaponShopRobbery133:weaponShopRobbery133,weaponShopIncome133:weaponShopIncome133,COMBAT133:COMBAT133,health133:health133,combatEvidence133:combatEvidence133,policeEms133:policeEms133,enterAnyCar133:enterAnyCar133,npcStealPlayerCar133:npcStealPlayerCar133,nearestCar133:nearestCar133,graphCounts133:graphCounts133,PARK_KIND133:PARK_KIND133,parkingLabels133:parkingLabels133,IMPOUND133:IMPOUND133,VEHICLE_OWNERS133:VEHICLE_OWNERS133,vehicleRecord133:vehicleRecord133,lockVehicle133:lockVehicle133,stealVehicle133:stealVehicle133,policeImpound133:policeImpound133,releaseVehicle133:releaseVehicle133,vehicleAudit133:vehicleAudit133,VEHICLE_PARTS133:VEHICLE_PARTS133,vehicleState133:vehicleState133,collisionDamage133:collisionDamage133,tireDamage133:tireDamage133,fireStep133:fireStep133,explosionDamage133:explosionDamage133,repairVehicle133:repairVehicle133,vehicleDamageAudit133:vehicleDamageAudit133,v134Audit:v134Audit,v133Audit:v134Audit,OFFICER_LICENCE134:OFFICER_LICENCE134,HELIPADS134:HELIPADS134,helipad134:helipad134,AIRCRAFT134:AIRCRAFT134,aircraft134:aircraft134,AIR_MISSIONS134:AIR_MISSIONS134,airMission134:airMission134,flightWeather134:flightWeather134,canBoard134:canBoard134,flightState134:flightState134,flightStep134:flightStep134,droneStep134:droneStep134,airMissionStep134:airMissionStep134,airAudit134:airAudit134,AIRPORT_CAMPUS134:AIRPORT_CAMPUS134,airportCampus134:airportCampus134,HARBOR135:HARBOR135,BOATS135:BOATS135,boat135:boat135,HARBOR_STAFF135:HARBOR_STAFF135,HARBOR_MISSIONS135:HARBOR_MISSIONS135,harborMission135:harborMission135,beachSafety135:beachSafety135,canBoardBoat135:canBoardBoat135,boatState135:boatState135,boatStep135:boatStep135,dockCheck135:dockCheck135,swimState135:swimState135,swimStep135:swimStep135,harborMissionStep135:harborMissionStep135,harborAudit135:harborAudit135,v135Audit:v135Audit,POLICE_HQ136:POLICE_HQ136,policeShift136:policeShift136,armoryIssue136:armoryIssue136,policeRecruit136:policeRecruit136,MILITARY136:MILITARY136,militaryShift136:militaryShift136,visitorCheck136:visitorCheck136,towerDuty136:towerDuty136,REFUGEE136:REFUGEE136,refugeeBus136:refugeeBus136,refugeeService136:refugeeService136,MAFIA_ESTATE136:MAFIA_ESTATE136,mafiaAccess136:mafiaAccess136,coverAudit136:coverAudit136,observation136:observation136,FAITH136:FAITH136,faithCeremony136:faithCeremony136,faithSchedule136:faithSchedule136,PREVENTION136:PREVENTION136,preventionRisk136:preventionRisk136,NGO136:NGO136,ngoAid136:ngoAid136,ngoVolunteer136:ngoVolunteer136,CAMPUS136:CAMPUS136,CAMPUS_MISSIONS136:CAMPUS_MISSIONS136,campusMission136:campusMission136,campusMissionStep136:campusMissionStep136,campusAudit136:campusAudit136,v136Audit:v136Audit,MAP_BOUNDS137:MAP_BOUNDS137,BICYCLE137:BICYCLE137,bicycleLane137:bicycleLane137,cyclistState137:cyclistState137,bicycleCheck137:bicycleCheck137,mapBounds137:mapBounds137,coreAudit137:coreAudit137,v137Audit:v137Audit};return;}
+TAX_RATE127:TAX_RATE127,citizenIncome127:citizenIncome127,incomeTax127:incomeTax127,citizenTax127:citizenTax127,workerTax127:workerTax127,cityTaxSummary127:cityTaxSummary127,CITY_EXPENSES127:CITY_EXPENSES127,cityMonthlyExpenses127:cityMonthlyExpenses127,cityBudgetDefault127:cityBudgetDefault127,sanitizeCityBudget127:sanitizeCityBudget127,advanceCityBudget127:advanceCityBudget127,cityBudgetSummary127:cityBudgetSummary127,BANK127:BANK127,citizenAccount127:citizenAccount127,workerAccount127:workerAccount127,bankSummary127:bankSummary127,MAYOR127:MAYOR127,ELECTION127:ELECTION127,electionSummary127:electionSummary127,PROSECUTOR127:PROSECUTOR127,LAWYER127:LAWYER127,JUDGE127:JUDGE127,POLICE_CHIEF127:POLICE_CHIEF127,COURT_PEOPLE127:COURT_PEOPLE127,courtPerson127:courtPerson127,HOSPITAL_STAFF127:HOSPITAL_STAFF127,FIRE_STATION127:FIRE_STATION127,FIRE_LOCATIONS127:FIRE_LOCATIONS127,fireEvent127:fireEvent127,AMUSEMENT127:AMUSEMENT127,HARBOR127:HARBOR127,SCHOOL127:SCHOOL127,UNIVERSITY127:UNIVERSITY127,MARKET127:MARKET127,AIRPORT127:AIRPORT127,planePosition127:planePosition127,ARMY127:ARMY127,REFUGEE_HOME127:REFUGEE_HOME127,refugeeSummary127:refugeeSummary127,TAXI127:TAXI127,taxiFare127:taxiFare127,RESTAURANT127:RESTAURANT127,CLEANING127:CLEANING127,cleaningTruckPosition127:cleaningTruckPosition127,STADIUM127:STADIUM127,stadiumSummary127:stadiumSummary127,MORALE_FACTORS127:MORALE_FACTORS127,CRIME_FACTORS127:CRIME_FACTORS127,citizenMorale127:citizenMorale127,moraleCrime127:moraleCrime127,MAFIA127:MAFIA127,mafiaSummary127:mafiaSummary127,MAFIA_DEST128:MAFIA_DEST128,hudBudgetLines128:hudBudgetLines128,CEMETERY127:CEMETERY127,cemeterySummary127:cemeterySummary127,MOSQUE127:MOSQUE127,CINEMA127:CINEMA127,DISCO127:DISCO127,EXTREMIST127:EXTREMIST127,extremistSummary127:extremistSummary127,JOBCENTER127:JOBCENTER127,CITIZENSHIP127:CITIZENSHIP127,citizenshipSummary127:citizenshipSummary127,LIBRARY127:LIBRARY127,MUSEUM127:MUSEUM127,POST127:POST127,MECHANIC127:MECHANIC127,CARSHOP127:CARSHOP127,BIKESHOP127:BIKESHOP127,ACCIDENT129:ACCIDENT129,vehicleProfile129:vehicleProfile129,vehiclePlate129:vehiclePlate129,obbOverlap129:obbOverlap129,impact129:impact129,severity129:severity129,damage129:damage129,occupantInjury129:occupantInjury129,pedestrianInjury129:pedestrianInjury129,brakingDistance129:brakingDistance129,honkDecision129:honkDecision129,fault129:fault129,insurance129:insurance129,dispatch129:dispatch129,accidentSteps129:accidentSteps129,accidentReport129:accidentReport129,sanitizeAccidents129:sanitizeAccidents129,distractedDriver129:distractedDriver129,LIFE129:LIFE129,sanitizeLife129:sanitizeLife129,needs129:needs129,useToilet129:useToilet129,useBathroom129:useBathroom129,sleep129:sleep129,strengthLevel129:strengthLevel129,gymTrain129:gymTrain129,combat129:combat129,arrestSearch129:arrestSearch129,DRIVING129:DRIVING129,speedFine129:speedFine129,redLightFine129:redLightFine129,trafficOffence129:trafficOffence129,sanitizeDriving129:sanitizeDriving129,drivingRecord129:drivingRecord129,WORLD_TIME130:WORLD_TIME130,SEASONS130:SEASONS130,season130:season130,weatherFor130:weatherFor130,worldTime130:worldTime130,syncOffset130:syncOffset130,interpolate130:interpolate130,LANES130:LANES130,laneFor130:laneFor130,routeLaneAudit130:routeLaneAudit130,APPEARANCE130:APPEARANCE130,uniformFor130:uniformFor130,civilianClothing130:civilianClothing130,INTERIOR_ROOMS130:INTERIOR_ROOMS130,interiorFor130:interiorFor130,interiorsAudit130:interiorsAudit130,HOSPITAL130:HOSPITAL130,hospitalDept130:hospitalDept130,hospitalAudit130:hospitalAudit130,hospitalGlbAudit130:hospitalGlbAudit130,officerHit130:officerHit130,carTheft130:carTheft130,INCIDENTS130:INCIDENTS130,INCIDENT_STEPS130:INCIDENT_STEPS130,incidentFor130:incidentFor130,incidentReward130:incidentReward130,AUDIT130:AUDIT130,auditPriorities130:auditPriorities130,WALK130:WALK130,walkable130:walkable130,FACTIONS130:FACTIONS130,FACTION_MISSIONS130:FACTION_MISSIONS130,factionWar130:factionWar130,AI_NEEDS130:AI_NEEDS130,AI_GOALS130:AI_GOALS130,citizenAi130:citizenAi130,relationship130:relationship130,ELECTION130:ELECTION130,election130:election130,PROTEST130:PROTEST130,FESTIVALS130:FESTIVALS130,festival130:festival130,FESTIVAL_MISSIONS130:FESTIVAL_MISSIONS130,CHRISTMAS130:CHRISTMAS130,christmasEvent130:christmasEvent130,FIREWORKS130:FIREWORKS130,fireworks130:fireworks130,TRAFFIC_ROUTES:TRAFFIC_ROUTES,CityAudio131:CityAudio131,INTERIORS131:INTERIORS131,interior131:interior131,interiorsAudit131:interiorsAudit131,ZUG_CREW131:ZUG_CREW131,ZUG_PHASES131:ZUG_PHASES131,trainCycle131:trainCycle131,zugbegleiterDuty131:zugbegleiterDuty131,ZUG_MISSIONS131:ZUG_MISSIONS131,zugMission131:zugMission131,TRAFFIC132:TRAFFIC132,DRIVERS132:DRIVERS132,speedLimitAt132:speedLimitAt132,limitSpeed132:limitSpeed132,safeGap132:safeGap132,driverFor132:driverFor132,parkingBays132:parkingBays132,PARKING_BAYS132:PARKING_BAYS132,NO_PARK132:NO_PARK132,parkingFine132:parkingFine132,parkingCheck132:parkingCheck132,parkingOccupancy132:parkingOccupancy132,parkPlan132:parkPlan132,assignParking132:assignParking132,parkingStep132:parkingStep132,markings132:markings132,MARKINGS132:MARKINGS132,trafficAudit132:trafficAudit132,PEDESTRIAN132:PEDESTRIAN132,pedSignal132:pedSignal132,pedestrianDecision132:pedestrianDecision132,crossingStep132:crossingStep132,cityGraph132:cityGraph132,cityControl132:cityControl132,BIKE_PARKING132:BIKE_PARKING132,validateTraffic132:validateTraffic132,GOLDEN133:GOLDEN133,GOLDEN_CUSTOMERS133:GOLDEN_CUSTOMERS133,goldenAgeCheck133:goldenAgeCheck133,goldenConsent133:goldenConsent133,goldenRoom133:goldenRoom133,goldenSecurity133:goldenSecurity133,goldenAudit133:goldenAudit133,MAFIA_CRIME133:MAFIA_CRIME133,mafiaCrimeFor133:mafiaCrimeFor133,sekDecision133:sekDecision133,hostageStep133:hostageStep133,injuryOutcome133:injuryOutcome133,forensic133:forensic133,MAFIA_MISSIONS133:MAFIA_MISSIONS133,WEAPON_SHOP133:WEAPON_SHOP133,weaponShopBuy133:weaponShopBuy133,weaponSaleCheck133:weaponSaleCheck133,weaponShopRobbery133:weaponShopRobbery133,weaponShopIncome133:weaponShopIncome133,COMBAT133:COMBAT133,health133:health133,combatEvidence133:combatEvidence133,policeEms133:policeEms133,enterAnyCar133:enterAnyCar133,npcStealPlayerCar133:npcStealPlayerCar133,nearestCar133:nearestCar133,graphCounts133:graphCounts133,PARK_KIND133:PARK_KIND133,parkingLabels133:parkingLabels133,IMPOUND133:IMPOUND133,VEHICLE_OWNERS133:VEHICLE_OWNERS133,vehicleRecord133:vehicleRecord133,lockVehicle133:lockVehicle133,stealVehicle133:stealVehicle133,policeImpound133:policeImpound133,releaseVehicle133:releaseVehicle133,vehicleAudit133:vehicleAudit133,VEHICLE_PARTS133:VEHICLE_PARTS133,vehicleState133:vehicleState133,collisionDamage133:collisionDamage133,tireDamage133:tireDamage133,fireStep133:fireStep133,explosionDamage133:explosionDamage133,repairVehicle133:repairVehicle133,vehicleDamageAudit133:vehicleDamageAudit133,v134Audit:v134Audit,v133Audit:v134Audit,OFFICER_LICENCE134:OFFICER_LICENCE134,HELIPADS134:HELIPADS134,helipad134:helipad134,AIRCRAFT134:AIRCRAFT134,aircraft134:aircraft134,AIR_MISSIONS134:AIR_MISSIONS134,airMission134:airMission134,flightWeather134:flightWeather134,canBoard134:canBoard134,flightState134:flightState134,flightStep134:flightStep134,droneStep134:droneStep134,airMissionStep134:airMissionStep134,airAudit134:airAudit134,AIRPORT_CAMPUS134:AIRPORT_CAMPUS134,airportCampus134:airportCampus134,HARBOR135:HARBOR135,BOATS135:BOATS135,boat135:boat135,HARBOR_STAFF135:HARBOR_STAFF135,HARBOR_MISSIONS135:HARBOR_MISSIONS135,harborMission135:harborMission135,beachSafety135:beachSafety135,canBoardBoat135:canBoardBoat135,boatState135:boatState135,boatStep135:boatStep135,dockCheck135:dockCheck135,swimState135:swimState135,swimStep135:swimStep135,harborMissionStep135:harborMissionStep135,harborAudit135:harborAudit135,v135Audit:v135Audit,POLICE_HQ136:POLICE_HQ136,policeShift136:policeShift136,armoryIssue136:armoryIssue136,policeRecruit136:policeRecruit136,MILITARY136:MILITARY136,militaryShift136:militaryShift136,visitorCheck136:visitorCheck136,towerDuty136:towerDuty136,REFUGEE136:REFUGEE136,refugeeBus136:refugeeBus136,refugeeService136:refugeeService136,MAFIA_ESTATE136:MAFIA_ESTATE136,mafiaAccess136:mafiaAccess136,coverAudit136:coverAudit136,observation136:observation136,FAITH136:FAITH136,faithCeremony136:faithCeremony136,faithSchedule136:faithSchedule136,PREVENTION136:PREVENTION136,preventionRisk136:preventionRisk136,NGO136:NGO136,ngoAid136:ngoAid136,ngoVolunteer136:ngoVolunteer136,CAMPUS136:CAMPUS136,CAMPUS_MISSIONS136:CAMPUS_MISSIONS136,campusMission136:campusMission136,campusMissionStep136:campusMissionStep136,campusAudit136:campusAudit136,v136Audit:v136Audit,MAP_BOUNDS137:MAP_BOUNDS137,BICYCLE137:BICYCLE137,bicycleLane137:bicycleLane137,cyclistState137:cyclistState137,bicycleCheck137:bicycleCheck137,mapBounds137:mapBounds137,coreAudit137:coreAudit137,v137Audit:v137Audit,roadAssignment138:roadAssignment138,parkingStatus138:parkingStatus138,bidiLabel138:bidiLabel138,graphLayout138:graphLayout138,cloudOverlayAudit138:cloudOverlayAudit138,v138Audit:v138Audit};return;}
 
 function sanitizeAvatar(av){av=Object.assign({},DEFAULT_AVATAR,av||{});
   /* v107: old blue/green childish colours and mohawk migrate to black tactical */
@@ -6945,7 +7023,8 @@ function toast(msg){if(!S)return;
   if(S.rewardOpen){S.toastQueue130=msg;return;} /* v134 reward first, toast after */
   var bub=S.ov&&S.ov.querySelector(".t3d-companion-bubble");
   if(bub)bub.classList.remove("show"); /* v121 toast replaces companion */
-  S.toastEl.textContent=bidiSafe117(msg);S.toastEl.classList.add("show");
+  S.toastEl.textContent=bidiSafe117(msg);S.toastEl.title=String(msg||"");
+  S.toastEl.classList.add("show"); /* v138 compact toast, never a green oval */
   clearTimeout(S.toastT);S.toastT=setTimeout(function(){S.toastEl.classList.remove("show");},3400);}
 /* v121 dedicated reward dialog: separate from toast/companion, close
    button, auto-close, balances from the single source. */
@@ -8027,7 +8106,7 @@ function openWardrobeEquipment(){
   var equippedNames=api.SLOTS.filter(function(slot){return st.equipped[slot.id];})
     .map(function(slot){return api.byId(st.equipped[slot.id]).fa;}).join(" · ")||"هنوز چیزی پوشیده نشده · Noch nichts angelegt";
   var scrollKeep=p.scrollTop||0; /* v115 re-render must not jump to top */
-  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v137</h3>"+
+  p.innerHTML="<div class='t3d-ward-head'><h3>👔 کمد لباس و تجهیزات · Kleiderschrank v138</h3>"+
    "<button type='button' class='t3d-chip t3d-ward-close' aria-label='بستن · Schließen'>✕</button></div>"+
    "<div class='t3d-ward-preview' role='img' aria-label='پیش‌نمایش افسر و همراه · Vorschau Offizier und Partnerin'>"+
    "<div class='t3d-ward-figures' aria-hidden='true'>"+
@@ -8075,14 +8154,14 @@ function open(){
   var av=loadAvatar(),st=hudStats();
   var ov=el('<div class="t3d-overlay" role="dialog" aria-label="IHK Security Life Sim 3D">'+
    '<div class="t3d-stage"></div>'+
-   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v137</b><span class="t3d-city-name126">'+CITY_NAME126.icon+' '+CITY_NAME126.labelFa+'</span><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
+   '<div class="t3d-hud"><b>🎮 IHK SECURITY LIFE SIM · v138</b><span class="t3d-city-name126">'+CITY_NAME126.icon+' '+CITY_NAME126.labelFa+'</span><span class="t3d-stats">XP '+st.xp+'/1000 · '+st.euro+' · ⚡'+st.energy+'%</span>'+
     '<span class="t3d-pop126"></span><span class="t3d-air134"></span><span class="t3d-harbor135"></span><span class="t3d-campus136"></span><span class="t3d-budget127"></span><span class="t3d-life129"></span><span class="t3d-accident129"></span><span class="t3d-zone">🏠 آپارتمان · Wohnung</span><span class="t3d-state">ایستاده · Idle</span><span class="t3d-mode119">🗺️ دوبعدی/سه‌بعدی · 2D/3D</span><span class="t3d-env"></span>'+
    '<button type="button" class="t3d-companion-chip" aria-label="صحبت با همراه افسر · Mit der Partnerin sprechen">'+
    '<img src="'+((typeof window!=="undefined"&&window.COUPLE_THUMB)||COUPLE_FALLBACK_IMG)+'" alt="افسر و همراه همیشه کنار هم" onerror=\'this.onerror=null;this.src=window.__COUPLE_FB\'><span><b>همیشه با هم · Zusammen</b>'+
    '<small class="t3d-companion-state">کنارت ایستاده · Steht neben dir</small></span></button></div>'+
    '<div class="t3d-companion-bubble" role="status"><img src="'+companionImgSrc()+'" alt=""><button type="button" class="t3d-bubble-close" aria-label="بستن گفت‌وگو · Dialog schließen">✕</button>'+
    '<div class="t3d-companion-text"></div></div>'+
-   '<div class="t3d-quickbar" role="group" aria-label="دسترسی سریع">'+'<button type="button" class="t3d-tablet-btn">📱 تبلت مأموریت<small>Tablet</small></button>'+'<button type="button" class="t3d-exit-city-btn">🚪 خروج به شهر طلا<small>Ausgang nach Goldstadt</small></button>'+'<button type="button" class="t3d-wardrobe-btn">👔 کمد و تجهیزات<small>Kleiderschrank</small></button><button type="button" class="t3d-accident-btn">🚑 حادثه و بیمه<small>Unfall</small></button><button type="button" class="t3d-life-btn">🏠 زندگی و باشگاه<small>Alltag & Gym</small></button><button type="button" class="t3d-incident-btn">🚨 حادثهٔ پویا<small>Notfall</small></button><button type="button" class="t3d-faction-btn">⚔️ گروه‌ها<small>Bandenkrieg</small></button><button type="button" class="t3d-world-btn">🌍 زمان و فصل<small>Weltzeit</small></button><button type="button" class="t3d-traffic-btn">🚦 ترافیک و پارکینگ<small>Verkehr &amp; Parken</small></button><button type="button" class="t3d-audio-btn">🔊 صدای شهر<small>Audio v137</small></button><button type="button" class="t3d-air-btn">🚁 پرواز هلی‌کوپتر<small>Hubschrauber</small></button><button type="button" class="t3d-harbor-btn">⚓ بندر و ساحل<small>Hafen & Strand</small></button><button type="button" class="t3d-campus-btn">🏙️ پلیس، پادگان، NGO<small>Campus v137</small></button></div>'+'<div class="t3d-radio-hud" role="status"><span class="t3d-radio-main"></span><span class="t3d-radio-sub"></span>'+'<span class="t3d-radio-actions"><button type="button" data-radio="position">📍 موقعیت</button>'+'<button type="button" data-radio="backup">🆘 پشتیبانی</button>'+'<button type="button" data-radio="report">✅ گزارش</button></span></div>'+   '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
+   '<div class="t3d-quickbar" role="group" aria-label="دسترسی سریع">'+'<button type="button" class="t3d-tablet-btn">📱 تبلت مأموریت<small>Tablet</small></button>'+'<button type="button" class="t3d-exit-city-btn">🚪 خروج به شهر طلا<small>Ausgang nach Goldstadt</small></button>'+'<button type="button" class="t3d-wardrobe-btn">👔 کمد و تجهیزات<small>Kleiderschrank</small></button><button type="button" class="t3d-accident-btn">🚑 حادثه و بیمه<small>Unfall</small></button><button type="button" class="t3d-life-btn">🏠 زندگی و باشگاه<small>Alltag & Gym</small></button><button type="button" class="t3d-incident-btn">🚨 حادثهٔ پویا<small>Notfall</small></button><button type="button" class="t3d-faction-btn">⚔️ گروه‌ها<small>Bandenkrieg</small></button><button type="button" class="t3d-world-btn">🌍 زمان و فصل<small>Weltzeit</small></button><button type="button" class="t3d-traffic-btn">🚦 ترافیک و پارکینگ<small>Verkehr &amp; Parken</small></button><button type="button" class="t3d-audio-btn">🔊 صدای شهر<small>Audio v138</small></button><button type="button" class="t3d-air-btn">🚁 پرواز هلی‌کوپتر<small>Hubschrauber</small></button><button type="button" class="t3d-harbor-btn">⚓ بندر و ساحل<small>Hafen & Strand</small></button><button type="button" class="t3d-campus-btn">🏙️ پلیس، پادگان، NGO<small>Campus v138</small></button></div>'+'<div class="t3d-radio-hud" role="status"><span class="t3d-radio-main"></span><span class="t3d-radio-sub"></span>'+'<span class="t3d-radio-actions"><button type="button" data-radio="position">📍 موقعیت</button>'+'<button type="button" data-radio="backup">🆘 پشتیبانی</button>'+'<button type="button" data-radio="report">✅ گزارش</button></span></div>'+   '<button type="button" class="t3d-close" aria-label="بستن · Schließen">✕ بستن · Zu</button>'+
    '<button type="button" class="t3d-custom-btn">👤 ظاهر · Aussehen</button>'+
    '<button type="button" class="t3d-face-btn">🙂 دیدن چهره · Gesicht</button>'+
      '<button type="button" class="t3d-citizens-btn">👥 آموزش با شهروندان · Bürger-Training</button>'+
@@ -9270,9 +9349,11 @@ function openCitizenScenario(id,step){
 
 /* ===== v118 panels: Hbf / train / police / court (Persian under German) ===== */
 function panel118(html){if(!S)return null;S.uiOpen=true;S.input.x=0;S.input.z=0;S.tapTarget=null;
+  if(S.ov)S.ov.classList.add("t3d-panel-open138"); /* v138 HUD controls never cover panel */
   var p=S.panel;p.hidden=false;p.innerHTML=html+
    "<button type='button' class='t3d-chip t3d-done118' style='display:block;width:100%;margin-top:10px'>بستن · Schließen</button>";
-  p.querySelector(".t3d-done118").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;refreshHudStats();});
+  p.querySelector(".t3d-done118").addEventListener("click",function(){p.hidden=true;S.uiOpen=false;
+   if(S.ov)S.ov.classList.remove("t3d-panel-open138");refreshHudStats();});
   p.scrollTop=0;return p;}
 
 /* v119: one-tap destination + labeled big city map with Hbf pin */
@@ -13212,7 +13293,7 @@ function openAir134(resultHtml){
    m.icon+" "+esc126(m.fa)+" · +"+m.xp+" XP · "+m.euro+" €"+
    (st.missions[m.id]?" ✅":"")+
    "<br><small dir='ltr'>"+esc126(m.de)+"</small></button>";}).join("");
- var p=panel118("<h3>🚁 پرواز هلی‌کوپتر شهر طلا · Goldstadt Hubschrauberflug v137</h3>"+
+ var p=panel118("<h3>🚁 پرواز هلی‌کوپتر شهر طلا · Goldstadt Hubschrauberflug v138</h3>"+
   "<p><b>🪪 "+esc126(OFFICER_LICENCE134.licenceFa)+"</b><br>"+
   esc126(OFFICER_LICENCE134.fa)+
   "<br><small dir='ltr'>"+esc126(OFFICER_LICENCE134.licenceDe)+" · "+
@@ -13558,7 +13639,7 @@ function openHarbor135(resultHtml){
    "' style='display:block;width:100%;text-align:start;margin:6px 0'>"+
    m.icon+" "+esc126(m.fa)+" · +"+m.xp+" XP · "+m.euro+" €"+
    (st.missions[m.id]?" ✅":"")+"<br><small dir='ltr'>"+esc126(m.de)+"</small></button>";}).join("");
- var p=panel118("<h3>⚓🏖️ بندر و ساحل شهر طلا · Hafen & Strand Goldstadt v137</h3>"+
+ var p=panel118("<h3>⚓🏖️ بندر و ساحل شهر طلا · Hafen & Strand Goldstadt v138</h3>"+
   "<p>"+(safety.swim?"✅":"⚠️")+" "+esc126(safety.fa)+
   "<br><small dir='ltr'>"+esc126(safety.de)+"</small></p>"+
   "<p>سفرهای قایقی تو: "+st.voyages+" · شناها: "+st.swims+
@@ -14042,7 +14123,7 @@ function syncCampus3D136(dt){
  if(S.campusMeshes136.beacon)
   S.campusMeshes136.beacon.visible=Math.floor(performance.now()/650)%2===0;}
 
-/* ===== v137 runtime: cyclists in 3D, core panel section ===== */
+/* ===== v138 runtime: cyclists in 3D, core panel section ===== */
 function buildCore3D137(){
  if(!S||!S.cityScene||!window.THREE||S.coreMeshes137)return;
  var T=window.THREE;
@@ -14089,7 +14170,7 @@ function syncCore3D137(dt){
   g.position.set(st.x,0,st.z);g.rotation.y=st.heading;});}
 function corePanel137(){
  var a=coreAudit137();
- return "<h3>🧭 تثبیت هسته شهر v137 · Stadt-Kern Stabilisierung</h3>"+
+ return "<h3>🧭 تثبیت هسته شهر v138 · Stadt-Kern Stabilisierung</h3>"+
   "<div class='t3d-grid127'>"+
   "<div class='t3d-card127'><b>📱🚗 راننده حواس‌پرت و توقف</b><p>"+
    "راننده حواس‌پرت دیرتر ترمز می‌کند ولی پشت چراغ قرمز و خط عابر می‌ایستد؛ سرعتش از حد مجاز بیشتر نمی‌شود."+
@@ -14130,7 +14211,7 @@ function openGoldenHouse133(resultHtml){
   ["coercion","🚨 اجبار، مزاحمت یا نشانه قاچاق","Zwang, Belästigung oder Menschenhandel-Zeichen"],
   ["full","🛏️ هر ۶ اتاق خصوصی پر است","Alle 6 Privatzimmer belegt"],
   ["filming","📱 مشتری فیلم‌برداری می‌کند","Gast filmt"]];
- var p=panel118("<h3>🔞✨ خانه طلایی · Golden House v137 · فقط بزرگسالان ۱۸+</h3>"+
+ var p=panel118("<h3>🔞✨ خانه طلایی · Golden House v138 · فقط بزرگسالان ۱۸+</h3>"+
   "<p>"+GOLDEN133.exteriorFa+"<br><small dir='ltr'>"+GOLDEN133.exteriorDe+"</small></p>"+
   "<p><b>قوانین:</b> "+GOLDEN133.rulesFa+"<br><small dir='ltr'>"+GOLDEN133.rulesDe+"</small></p>"+
   "<p>قیمت: ۵۰ یورو بازی · اتاق خصوصی آزاد: "+
@@ -14197,7 +14278,7 @@ function openMafiaCrime133(resultHtml){
    "' style='display:block;width:100%;text-align:start;margin:6px 0'>"+m.icon+" "+
    esc126(m.fa)+" · +"+m.xp+" XP · "+m.euro+" €<br><small dir='ltr'>"+
    esc126(m.de)+"</small></button>";}).join("");
- var p=panel118("<h3>🕵️🚨 جرم پویای مافیا · Dynamisches Mafia-Verbrechen v137</h3>"+
+ var p=panel118("<h3>🕵️🚨 جرم پویای مافیا · Dynamisches Mafia-Verbrechen v138</h3>"+
   "<p><b>حادثه امروز شهر:</b> "+crime.icon+" "+esc126(crime.fa)+" در "+
   esc126(crime.placeFa)+" · <span dir='ltr'>"+esc126(crime.law)+"</span>"+
   "<br><small dir='ltr'>Heutiger Vorfall: "+esc126(crime.de)+" · "+
@@ -14246,7 +14327,7 @@ function openWeaponShop133(resultHtml){
   ["nolicence","🪪 بزرگسال بدون مجوز","Erwachsener ohne Erlaubnis"],
   ["mafia","🕵️ عضو شبکه دون ویتو","Mitglied von Don Vitos Netzwerk"],
   ["robbery","🚨 سرقت مسلحانه: آلارم بی‌صدا","Bewaffneter Raub: stiller Alarm"]];
- var p=panel118("<h3>🔫🏪 مغازه اسلحه تمرینی و مالکیت · Waffengeschäft & Eigentum v137</h3>"+
+ var p=panel118("<h3>🔫🏪 مغازه اسلحه تمرینی و مالکیت · Waffengeschäft & Eigentum v138</h3>"+
   "<p>"+esc126(WEAPON_SHOP133.rulesFa)+"<br><small dir='ltr'>"+
   esc126(WEAPON_SHOP133.rulesDe)+"</small></p>"+
   "<p>"+(st.weaponOwned?
@@ -14336,7 +14417,7 @@ function openVehicle133(resultHtml){
    " · قفل: "+(c.locked133===false?"باز":"قفل")+
    "<br><small dir='ltr'>Besitzer: "+esc126(r.ownerDe)+" · "+
    (c.impounded133?"verwahrt":(c.stolen130?"gestohlen":"normal"))+"</small></p></div>";}).join("");
- var p=panel118("<h3>🚗🔑 مالکیت و قفل خودرو · Fahrzeug-Eigentum & Schloss v137</h3>"+
+ var p=panel118("<h3>🚗🔑 مالکیت و قفل خودرو · Fahrzeug-Eigentum & Schloss v138</h3>"+
   "<p>ماشین خودتان: پلاک <span dir='ltr'>GOLD-IMAN 1</span> · مالک افسر ایمان و همراه · قفل: "+
   (st.ownLocked?"🔒 قفل و آلارم فعال":"🔓 باز")+
   (st.ownImpounded?" · 🚔 توقیف پلیس":"")+
@@ -14434,49 +14515,63 @@ function openTraffic132(){
   return "<div class='t3d-card127'><b dir='ltr'>"+esc126(l.id)+"</b><p>"+
    esc126(l.fa)+"<br><small dir='ltr'>"+esc126(l.de)+"</small></p></div>";}).join("")+
   "<div class='t3d-card127'><b>🅿️ جمع پارکینگ · Parken gesamt</b><p>"+
-  parkLab133.free+" آزاد از "+parkLab133.total+" · "+parkLab133.occupied+" اشغال · "+
+  parkLab133.free+" جای آزاد عمومی · "+parkLab133.restrictedEmpty+
+  " جای خالی رزرو/ممنوع · "+parkLab133.occupied+" اشغال از "+parkLab133.total+" · "+
   Object.keys(parkLab133.byKind).map(function(k){
    var b=parkLab133.byKind[k];
-   return (PARK_KIND133[k]?PARK_KIND133[k].fa:k)+": "+b.free+"/"+b.total+" آزاد";}).join(" · ")+
-  "<br><small dir='ltr'>"+parkLab133.free+" frei von "+parkLab133.total+
-  " · "+parkLab133.occupied+" belegt</small></p></div>";
+   return (PARK_KIND133[k]?PARK_KIND133[k].fa:k)+": "+b.empty+"/"+b.total+" خالی";}).join(" · ")+
+  "<br><small dir='ltr'>"+parkLab133.free+" öffentlich frei · "+
+  parkLab133.restrictedEmpty+" leer reserviert/verboten · "+
+  parkLab133.occupied+" belegt von "+parkLab133.total+"</small></p></div>";
  var missions=TRAFFIC132.missions.map(function(m){
   return "<div class='t3d-card127'><b>"+m.icon+"</b><p>"+m.fa+
    "<br><small dir='ltr'>"+m.de+"</small></p></div>";}).join("");
  var audit=trafficAudit132();
  var ctrl=cityControl132(cars,(S.cityLife&&S.cityLife.citizens)||[]);
- var graphSvg=(function(){ /* v134 cloud graph: every counted node/edge drawn */
-  var g=cityGraph132(),gc=graphCounts133();
-  var xs=g.nodes.map(function(n){return n.x;}),zs=g.nodes.map(function(n){return n.z;});
-  var minX=Math.min.apply(null,xs)-4,maxX=Math.max.apply(null,xs)+4;
-  var minZ=Math.min.apply(null,zs)-4,maxZ=Math.max.apply(null,zs)+4;
-  function Y(z){return z-minZ;}
+ var graphSvg=(function(){ /* v138 cloud graph: fixed aspect, citizens/player, safe labels */
+  var citizens138=(S.cityLife&&S.cityLife.citizens)||[];
+  var gl=graphLayout138(cars,citizens138,S.p),g=gl.graph,gc=graphCounts133();
+  function Y(z){return z-gl.minZ;}
   var lines=g.edges.map(function(e){
     var a=e.axis==="x"?[e.from,e.at]:[e.at,e.from];
     var b=e.axis==="x"?[e.to,e.at]:[e.at,e.to];
     var road=e.id.indexOf("ix")!==0;
     return "<line x1='"+a[0]+"' y1='"+Y(a[1])+"' x2='"+b[0]+"' y2='"+Y(b[1])+
-     "' stroke='"+(road?"#5a6b82":"#8a94a6")+"' stroke-width='"+(road?2.2:1.2)+"'/>";}).join("");
+     "' stroke='"+(road?"#71839c":"#46536a")+"' stroke-width='"+(road?2.4:1.1)+
+     "'"+(road?"":" stroke-dasharray='2.2 1.6'")+" stroke-linecap='round'/>";}).join("");
+  var citizenDots=gl.citizens.map(function(c){
+   return "<circle cx='"+c.x+"' cy='"+Y(c.z)+"' r='0.72' fill='#35d0ba' "+
+    "stroke='#07332d' stroke-width='0.22'><title>"+esc126(c.fa||c.name||"شهروند")+
+    "</title></circle>";}).join("");
   var dots=g.nodes.map(function(n){
     var ix=n.kind==="intersection";
-    return "<circle cx='"+n.x+"' cy='"+Y(n.z)+"' r='"+(ix?1.7:1.05)+
-     "' fill='"+(ix?"#f2c14e":"#e8e2d4")+"'><title>"+esc126(n.fa)+" · "+
-     esc126(n.de)+"</title></circle>";}).join("");
-  var keyLabels=[["bus","Hbf"],["police","Polizei"],["golden-house","Golden House 18+"],
-   ["rathaus","Rathaus"],["hospital","Krankenhaus"]].map(function(k){
-    var n=g.nodes.filter(function(x){return x.id===k[0];})[0];if(!n)return "";
-    return "<text x='"+n.x+"' y='"+(Y(n.z)-2.2)+"' fill='#f5d76e' font-size='2.6' "+
-     "text-anchor='middle' font-weight='bold'>"+k[1]+"</text>";}).join("");
+    return "<circle cx='"+n.x+"' cy='"+Y(n.z)+"' r='"+(ix?1.65:1.05)+
+     "' fill='"+(ix?"#f2c14e":"#e8e2d4")+"' stroke='#10151d' stroke-width='0.28'><title>"+
+     esc126(bidiLabel138(n.fa,n.de))+"</title></circle>";}).join("");
+  var keyLabels=gl.labels.map(function(l){
+    return "<text class='t3d-graph-label138' x='"+l.x+"' y='"+l.y+
+     "' text-anchor='"+l.anchor+"'>"+esc126(l.text)+"</text>";}).join("");
   var carDots=cars.map(function(c){
-   return "<circle cx='"+c.x+"' cy='"+Y(c.z)+"' r='1.1' fill='"+
-    (c.impounded133?"#ff4d6d":(c.park132&&c.park132.phase==="parked"?"#2ecc71":"#4da3ff"))+"'/>";}).join("");
-  return "<svg viewBox='"+minX+" 0 "+(maxX-minX)+" "+(maxZ-minZ)+
-   "' style='width:100%;max-height:260px;background:#10151d;border-radius:12px' role='img' "+
+   return "<circle cx='"+c.x+"' cy='"+Y(c.z)+"' r='1.18' fill='"+
+    (c.impounded133?"#ff4d6d":(c.park132&&c.park132.phase==="parked"?"#2ecc71":"#4da3ff"))+
+    "' stroke='#eaf4ff' stroke-width='0.3'/>";}).join("");
+  var playerDot=gl.player?"<circle cx='"+gl.player.x+"' cy='"+Y(gl.player.z)+
+   "' r='2.15' fill='none' stroke='#ffd75e' stroke-width='0.75'/>"+
+   "<circle cx='"+gl.player.x+"' cy='"+Y(gl.player.z)+
+   "' r='0.85' fill='#ffd75e' stroke='#14100c' stroke-width='0.25'/>":"";
+  return "<svg class='t3d-city-graph138' dir='ltr' viewBox='"+gl.minX+" 0 "+
+   gl.width+" "+gl.height+"' preserveAspectRatio='xMidYMid meet' role='img' "+
    "aria-label='گراف نقشه شهر طلا · Stadtgraph Goldstadt'>"+
-   lines+dots+keyLabels+carDots+"</svg>"+
-   "<p><small>🟡 تقاطع · Kreuzung — ⚪ ساختمان · Gebäude — 🔵 ماشین در حرکت · fahrend — "+
-   "🟢 پارک قانونی · legal geparkt — 🔴 توقیف · verwahrt<br>"+esc126(gc.fa)+
-   "<br><span dir='ltr'>"+esc126(gc.de)+"</span></small></p>";})();
+   lines+citizenDots+dots+carDots+playerDot+keyLabels+"</svg>"+
+   "<div class='t3d-graph-legend138' dir='rtl'>"+
+   "<span>🟡 تقاطع <bdi dir='ltr'>Kreuzung</bdi></span>"+
+   "<span>⚪ ساختمان <bdi dir='ltr'>Gebäude</bdi></span>"+
+   "<span>🩵 شهروند <bdi dir='ltr'>Bürger</bdi></span>"+
+   "<span>🔵 ماشین <bdi dir='ltr'>Auto</bdi></span>"+
+   "<span>🟢 پارک قانونی <bdi dir='ltr'>legal geparkt</bdi></span>"+
+   "<span>🟡 حلقه: تو <bdi dir='ltr'>Du</bdi></span></div>"+
+   "<p class='t3d-bidi-line138'><span dir='rtl'>"+esc126(gc.fa)+"</span>"+
+   "<br><small dir='ltr'>"+esc126(gc.de)+"</small></p>";})();
  var roadCards=ctrl.roads.map(function(r){
   return "<div class='t3d-card127'><b dir='ltr'>"+esc126(r.id)+"</b><p>"+
    r.cars+" ماشین · "+r.fa+"<br><small dir='ltr'>"+r.cars+
@@ -14487,7 +14582,7 @@ function openTraffic132(){
    "<br><small dir='ltr'>"+e.actionDe+"</small></p></div>";}).join(""):
   "<div class='t3d-card127'><b>✅</b><p>پارک غیرمجازی نیست؛ همه در جای خط‌کشی‌شده‌اند."+
   "<br><small dir='ltr'>Keine Falschparker; alle in markierten Buchten.</small></p></div>";
- var p=panel118("<h3>🏙️ سیستم کنترل شهر طلا · Goldstadt City Control System v137</h3>"+
+ var p=panel118("<h3>🏙️ سیستم کنترل شهر طلا · Goldstadt City Control System v138</h3>"+
   "<p>"+ctrl.statusFa+"<br><small dir='ltr'>"+ctrl.statusDe+"</small></p>"+
   graphSvg+
   "<div class='t3d-grid127'>"+
@@ -14507,11 +14602,12 @@ function openTraffic132(){
    "<br><small dir='ltr'>"+ctrl.pedestrians.citizens+" Bürger · "+
    ctrl.pedestrians.crossing+" queren am Zebrastreifen</small></p></div>"+
   "<div class='t3d-card127'><b>🅿️ پارکینگ · Parken</b><p>"+
-   ctrl.parking.free+" جای آزاد از "+ctrl.parking.bays+" · "+
-   ctrl.parking.parkedLegal+" پارک قانونی · "+
+   ctrl.parking.free+" جای آزاد عمومی · "+ctrl.parking.restrictedEmpty+
+   " خالی رزرو/ممنوع · "+ctrl.parking.parkedLegal+" پارک قانونی · "+
    ctrl.parking.parkedIllegal+" غیرمجاز"+
-   "<br><small dir='ltr'>"+ctrl.parking.free+" frei von "+
-   ctrl.parking.bays+" · "+ctrl.parking.parkedLegal+" legal · "+
+   "<br><small dir='ltr'>"+ctrl.parking.free+" öffentlich frei · "+
+   ctrl.parking.restrictedEmpty+" leer reserviert/verboten · "+
+   ctrl.parking.parkedLegal+" legal · "+
    ctrl.parking.parkedIllegal+" falsch</small></p></div></div>"+
   "<h3>🛣️ وضعیت خیابان‌ها · Straßenlage</h3>"+
   "<div class='t3d-grid127'>"+roadCards+"</div>"+
@@ -14521,7 +14617,7 @@ function openTraffic132(){
   "🚗🔑 مالکیت، قفل، دزدی و توقیف خودرو · Fahrzeug-Eigentum, Schloss, Diebstahl, Verwahrung</button>"+
   "<button type='button' class='t3d-chip t3d-enforce132' style='width:100%'>"+
   "📋 کنترل پارکینگ و گزارش به پلیس · Parkkontrolle &amp; Meldung</button>"+
-  "<h3>🚦 ترافیک و پارکینگ شهر طلا · Verkehr &amp; Parken v137</h3>"+
+  "<h3>🚦 ترافیک و پارکینگ شهر طلا · Verkehr &amp; Parken v138</h3>"+
   "<p>ماشین‌ها طبق مقررات رانندگی و پارک می‌کنند: خط راست، سرعت مجاز و محدوده ۳۰، "+
   "چراغ و خط توقف، راهنما، فاصله ایمنی، حق تقدم عابر، راه آمبولانس و پارک فقط در جای خط‌کشی‌شده."+
   "<br><small dir='ltr'>Autos fahren und parken nach Regeln: Rechtsverkehr, Tempolimit und Tempo-30-Zonen, "+
@@ -16942,7 +17038,7 @@ function render2D(){
       NGO136.staff.forEach(function(w136){
         person127(w136.x,w136.z,"#"+w136.color.toString(16).padStart(6,"0"),
          w136.female,w136.name+" · "+w136.fa);});
-      /* v137 bicycle lanes + cyclists in bright 2D/cloud */
+      /* v138 bicycle lanes + cyclists in bright 2D/cloud */
       BICYCLE137.lanes.forEach(function(lane137){
         c.strokeStyle="#2e7d46";c.lineWidth=Math.max(3,scale*0.55);
         c.beginPath();c.moveTo(ox+lane137.from.x*scale,oy+lane137.from.z*scale);
@@ -18097,7 +18193,7 @@ function endRange(){
     " · Spielgeld +"+walletFmt(reward)+(rangeXp.xp?" · +"+rangeXp.xp+" XP (1×/Tag)":"")+"</span>");
 }
 function homeHtml(){
-  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v137 · شهر طلا · Goldstadt · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
+  return '<button class="act home-mission-main" onclick="openThree3D()">🎮 دنیای سه‌بعدی v138 · شهر طلا · Goldstadt · مرد و زن همیشه با هم · آموزش Fachkraft با شهروندان · پلیس RP و ستاره تعقیب · 3D-Welt · Third-Person</button>'+companionHtml();
 }
 window.Three3D={open:open,close:close,homeHtml:homeHtml,stepPhysics:stepPhysics,recoverPlayer:recoverPlayer,nearestInteract:nearestInteract,RANGE_GUNS:RANGE_GUNS,rangeHitPoints:rangeHitPoints,rangeReward:rangeReward,exactAim:exactAim,CINEMA_DURATION:CINEMA_DURATION,cinemaPhase:cinemaPhase,startCinema:startCinema,openArmory:openArmory,companionHtml:companionHtml,companionTalk:companionTalk,companionStep:companionStep,companionLine:companionLine,COMPANION_KEY:COMPANION_KEY};
 window.openThree3D=open;

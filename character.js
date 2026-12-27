@@ -42,7 +42,7 @@ function figureHtml(cls,labelFa,labelDe){
 function hubHtml(){
  const o=officer();
  return `<section class="char-hub" dir="rtl" aria-label="حرکت کاراکتر افسر">
- <h3>🚶 کاراکتر افسر v137 · <span dir="ltr">Offizier in Bewegung</span></h3>
+ <h3>🚶 کاراکتر افسر v138 · <span dir="ltr">Offizier in Bewegung</span></h3>
  <p>مرد و زن همیشه با هم راه می‌روند، خرید می‌کنند، رانندگی و تمرین می‌کنند. مقصد را انتخاب کن؛
  هر دو با یونیفرم مشکی حرفه‌ای (${esc(o.rankFa)} · <span dir="ltr">${esc(o.rank)}</span>) به آنجا می‌روند.</p>
  <p dir="ltr">Offizier und Partnerin gehen, kaufen, fahren und trainieren immer zusammen. Ziel wählen.</p>
@@ -66,7 +66,7 @@ function openHub(){
  if(!el){el=document.createElement("div");el.id="charHub";document.body.appendChild(el);}
  el.innerHTML=`<div class="gf-col-backdrop" role="dialog" aria-modal="true" aria-label="حرکت کاراکتر افسر">
  <div class="gf-col wallet-col" dir="rtl">
- <div class="gf-col-top"><b>🚶 کاراکتر افسر v137 · <span dir="ltr">Offizier in Bewegung</span></b>
+ <div class="gf-col-top"><b>🚶 کاراکتر افسر v138 · <span dir="ltr">Offizier in Bewegung</span></b>
  <button class="gf-col-x" onclick="CharacterActions.closeHub()" aria-label="بستن">✕</button></div>
  ${hubHtml()}
  <div class="gf-col-actions"><button onclick="CharacterActions.closeHub()">بستن</button></div>

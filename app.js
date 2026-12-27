@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s);
 const KEY="fachkraft-slide-academy-v1";
 let state=JSON.parse(localStorage.getItem(KEY)||"{}");
-state.lang=(state.lang==="de"||state.lang==="fa")?state.lang:"fa"; /* v137: invalid saved language falls back to Persian */ state.done=state.done||[]; state.max=state.max||{}; state.pos=state.pos||{}; state.kc=state.kc||{}; state.final=state.final||{}; state.written=state.written||{}; state.revealed=state.revealed||{}; state.rubric=state.rubric||{}; state.timers=state.timers||{};
+state.lang=(state.lang==="de"||state.lang==="fa")?state.lang:"fa"; /* v138: invalid saved language falls back to Persian */ state.done=state.done||[]; state.max=state.max||{}; state.pos=state.pos||{}; state.kc=state.kc||{}; state.final=state.final||{}; state.written=state.written||{}; state.revealed=state.revealed||{}; state.rubric=state.rubric||{}; state.timers=state.timers||{};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 const fa=()=>state.lang==="fa";
 const t=(a,b)=>fa()?a:b;
@@ -46,7 +46,7 @@ function moduleUnlocked(i){return true;} /* v112: all 5 modules open, no lock la
 function render(){
   document.documentElement.lang=fa()?"fa":"de"; document.documentElement.dir=fa()?"rtl":"ltr";
   $("#langFa").classList.toggle("on",fa()); $("#langDe").classList.toggle("on",!fa());
-  $("#langFa").setAttribute("aria-pressed",String(fa())); $("#langDe").setAttribute("aria-pressed",String(!fa())); /* v137: language toggle state is announced, not colour-only */
+  $("#langFa").setAttribute("aria-pressed",String(fa())); $("#langDe").setAttribute("aria-pressed",String(!fa())); /* v138: language toggle state is announced, not colour-only */
   if(view.name==="modules")return renderModules();
   if(view.name==="menu")return renderMenu();
   return renderSlide();
@@ -61,27 +61,27 @@ function renderModules(){
   <button class="act home-mission-main" onclick="openMission()">${t("⭐ MISSION 01 · Streifendienst","⭐ MISSION 01 · Streifendienst")}</button>
   <button class="act home-mission-main" onclick="openTechnik()">${t("🛠 TECHNIK · Kamera / Schranke / Alarm / Konzept","🛠 TECHNIK · Kamera / Schranke / Alarm / Konzept")}</button>
   <button class="act home-mission-main" onclick="openCatalog()">${t("📖 KATALOG · نیرو / دوربین / تجهیزات / قیمت","📖 KATALOG · Personal / Kameras / Technik / Preise")}</button>
-  <button class="act home-mission-main" onclick="openBiz()">${t("💼 MASTER BUSINESS v137 · Konzept / TOP / Kalkulation / 20 Fälle / Prüfung 90 Min.","💼 MASTER BUSINESS v137 · Konzept / TOP / Kalkulation / 20 Fälle / Prüfung 90 Min.")}</button>
+  <button class="act home-mission-main" onclick="openBiz()">${t("💼 MASTER BUSINESS v138 · Konzept / TOP / Kalkulation / 20 Fälle / Prüfung 90 Min.","💼 MASTER BUSINESS v138 · Konzept / TOP / Kalkulation / 20 Fälle / Prüfung 90 Min.")}</button>
   <button class="act home-mission-main" onclick="openLegal()">${t("⚖ LEGAL ACADEMY · StGB جدا · BGB جدا · Rechtfertigung · StPO","⚖ LEGAL ACADEMY · StGB · BGB · Rechtfertigung · StPO")}</button>
   <button class="act home-mission-main" onclick="openDozenten()">${t("🎓 DOZENTEN-AKADEMIE · استاد خصوصی · ۵ ماژول · مرور هوشمند · پاسخ‌نویس","🎓 DOZENTEN-AKADEMIE · Persönlicher IHK-Meisterlehrer · 5 Module")}</button>
-  <button class="act home-mission-main" onclick="openMicro()">${t("🧩 MICRO-CARDS v137 · سناریو ← کلمات ← آزمایشگاه ← پاسخ ← معیارها · L1/L2/L3","🧩 MICRO-CARDS v137 · Szenario → Wörter → Lab → Antwort → Rubrik · L1/L2/L3")}</button>
-  <button class="act home-mission-main" onclick="openLoop()">${t("🔁 LEARNING LOOP v137 · چرا ← تلاش ← تشخیص خطا ← درمان ← انتقال مستقل","🔁 LEARNING LOOP v137 · Warum → Versuch → Diagnose → Transfer")}</button>
-  <button class="act home-mission-main" onclick="openAtomic()">${t("🧠 ATOMIC SKILLS v137 · مهارت اتمی · تضاد · تصمیم سریع · ۵ سؤال اضافه","🧠 ATOMIC SKILLS v137 · Kontrast · Rapid Decision · Zusatzfragen")}</button>
-  <button class="act home-mission-main" onclick="openTraps()">${t("🪤 IHKTrapAnalyzer v137 · دام‌های امتحان · لمس عبارت · شرایط قانونی","🪤 IHKTrapAnalyzer v137 · Spans tippen · Rechtsbedingungen")}</button>
-  <button class="act home-mission-main" onclick="openGames()">${t("🎲 IHKPuzzleArcade v137 · تطبیق · تصمیم حقوقی · جای خالی · ترتیب · XP","🎲 IHKPuzzleArcade v137 · Match · Legal Swipe · Cloze · Sequence · XP")}</button>
-  <button class="act home-mission-main" onclick="openArcadeChoice()">${t("🎲 IHK ARCADE v137 · حکم یا نرد؟ · HOKM 🂡 / NARD 🎲 · صدا و موسیقی ایرانی","🎲 IHK ARCADE v137 · HOKM oder NARD? · Karten- oder Brettspiel")}</button>
-  <button class="act home-mission-main" onclick="openHokm()">${t("🂡 IHK HOKM v137 · حکم ایرانی · سریع ۷ / کلاسیک ۱۳ · تو+هم‌تیمی در برابر دو رقیب","🂡 IHK HOKM v137 · Das Sicherheitskartenspiel · Fast 7 / Klassik 13")}</button>
-  <button class="act home-mission-main" onclick="openNard()">${t("🎲 IHK NARD v137 · تخته‌نرد امنیتی · ۱۲ خانه · ۷ مهره سفید در برابر ۷ مهره سیاه · کاسه تاس","🎲 IHK NARD v137 · Das Einsatz-Brettspiel · 12 Punkte · 7 gegen 7")}</button>
-  <button class="act home-mission-main" onclick="GameWallet.open()">${t("بازار امنیتی v137 · تجهیزات · لباس · غذا · نوشیدنی · انرژی · خودرو · کلکسیون اختیاری AK · کیف پول","Sicherheitsmarkt v137 · Ausrüstung · Kleidung · Essen · Getränke · Energie · Autos · optionale AK-Sammlung · Geldbeutel")}</button>
-  <button class="act home-mission-main" onclick="openMiniGames()">${t("مینی‌گیم‌های اختیاری v137 · کمان/هدف و رانندگی · سرگرمی، نه پیشرفت اصلی","Optionale Mini-Spiele v137 · Bogen/Ziel und Fahren · Spaß, kein Kernfortschritt")}</button>
-  <button class="act home-mission-main" onclick="openHouse()">${t("ویلای افسر v137 · Officer Villa · اتاق‌ها · خرید وسایل خانه با XP و پول بازی · ارتقا · استراحت و انرژی","Officer Villa v137 · Räume · Möbel kaufen · Upgrade · Ruhe und Energie")}</button>
-  <button class="act home-mission-main" onclick="openVirtualLife()">${t("🏙️ زندگی مجازی v137 · زندگی مأمور امنیت · مأموریت امتحان فاخ‌کرفت · پول · مدال · رقابت","🏙️ Virtuelles Leben v137 · Fachkraft-Prüfungsmissionen · Geld · Medaillen · Wettbewerb")}</button>
-  <button class="act home-mission-main" onclick="openCharacter()">${t("🚶 کاراکتر افسر v137 · راه برو · خرید کن · تمرین کن · خانه/بازار/مراکز IHK/رانندگی","🚶 Offizier v137 · Gehen · Einkaufen · Trainieren · Haus/Markt/IHK-Zentren/Fahren")}</button>
-  <button class="act home-mission-main" onclick="openLifeSim()">${t("🏙️ IHK SECURITY LIFE SIM v137 · شهر طلا · شروع ۳ کلیکی · آپارتمان · گشت · مراکز IHK · کارت اتفاق","🏙️ IHK SECURITY LIFE SIM v137 · Goldstadt · 3-Klick-Start · Wohnung · Streife · IHK-Zentren · Ereigniskarten")}</button>
-  <button class="act home-mission-main" onclick="openThree3D()">${t("🎮 دنیای سه‌بعدی v137 · شهر طلا · کاراکتر سوم‌شخص · آپارتمان و شهر · اتاق اسلحه تمرینی و میدان تیر اختیاری","🎮 3D-Welt v137 · Goldstadt · Third-Person · Wohnung und Stadt · Trainings-Waffenkammer und optionaler Schießstand")}</button>
+  <button class="act home-mission-main" onclick="openMicro()">${t("🧩 MICRO-CARDS v138 · سناریو ← کلمات ← آزمایشگاه ← پاسخ ← معیارها · L1/L2/L3","🧩 MICRO-CARDS v138 · Szenario → Wörter → Lab → Antwort → Rubrik · L1/L2/L3")}</button>
+  <button class="act home-mission-main" onclick="openLoop()">${t("🔁 LEARNING LOOP v138 · چرا ← تلاش ← تشخیص خطا ← درمان ← انتقال مستقل","🔁 LEARNING LOOP v138 · Warum → Versuch → Diagnose → Transfer")}</button>
+  <button class="act home-mission-main" onclick="openAtomic()">${t("🧠 ATOMIC SKILLS v138 · مهارت اتمی · تضاد · تصمیم سریع · ۵ سؤال اضافه","🧠 ATOMIC SKILLS v138 · Kontrast · Rapid Decision · Zusatzfragen")}</button>
+  <button class="act home-mission-main" onclick="openTraps()">${t("🪤 IHKTrapAnalyzer v138 · دام‌های امتحان · لمس عبارت · شرایط قانونی","🪤 IHKTrapAnalyzer v138 · Spans tippen · Rechtsbedingungen")}</button>
+  <button class="act home-mission-main" onclick="openGames()">${t("🎲 IHKPuzzleArcade v138 · تطبیق · تصمیم حقوقی · جای خالی · ترتیب · XP","🎲 IHKPuzzleArcade v138 · Match · Legal Swipe · Cloze · Sequence · XP")}</button>
+  <button class="act home-mission-main" onclick="openArcadeChoice()">${t("🎲 IHK ARCADE v138 · حکم یا نرد؟ · HOKM 🂡 / NARD 🎲 · صدا و موسیقی ایرانی","🎲 IHK ARCADE v138 · HOKM oder NARD? · Karten- oder Brettspiel")}</button>
+  <button class="act home-mission-main" onclick="openHokm()">${t("🂡 IHK HOKM v138 · حکم ایرانی · سریع ۷ / کلاسیک ۱۳ · تو+هم‌تیمی در برابر دو رقیب","🂡 IHK HOKM v138 · Das Sicherheitskartenspiel · Fast 7 / Klassik 13")}</button>
+  <button class="act home-mission-main" onclick="openNard()">${t("🎲 IHK NARD v138 · تخته‌نرد امنیتی · ۱۲ خانه · ۷ مهره سفید در برابر ۷ مهره سیاه · کاسه تاس","🎲 IHK NARD v138 · Das Einsatz-Brettspiel · 12 Punkte · 7 gegen 7")}</button>
+  <button class="act home-mission-main" onclick="GameWallet.open()">${t("بازار امنیتی v138 · تجهیزات · لباس · غذا · نوشیدنی · انرژی · خودرو · کلکسیون اختیاری AK · کیف پول","Sicherheitsmarkt v138 · Ausrüstung · Kleidung · Essen · Getränke · Energie · Autos · optionale AK-Sammlung · Geldbeutel")}</button>
+  <button class="act home-mission-main" onclick="openMiniGames()">${t("مینی‌گیم‌های اختیاری v138 · کمان/هدف و رانندگی · سرگرمی، نه پیشرفت اصلی","Optionale Mini-Spiele v138 · Bogen/Ziel und Fahren · Spaß, kein Kernfortschritt")}</button>
+  <button class="act home-mission-main" onclick="openHouse()">${t("ویلای افسر v138 · Officer Villa · اتاق‌ها · خرید وسایل خانه با XP و پول بازی · ارتقا · استراحت و انرژی","Officer Villa v138 · Räume · Möbel kaufen · Upgrade · Ruhe und Energie")}</button>
+  <button class="act home-mission-main" onclick="openVirtualLife()">${t("🏙️ زندگی مجازی v138 · زندگی مأمور امنیت · مأموریت امتحان فاخ‌کرفت · پول · مدال · رقابت","🏙️ Virtuelles Leben v138 · Fachkraft-Prüfungsmissionen · Geld · Medaillen · Wettbewerb")}</button>
+  <button class="act home-mission-main" onclick="openCharacter()">${t("🚶 کاراکتر افسر v138 · راه برو · خرید کن · تمرین کن · خانه/بازار/مراکز IHK/رانندگی","🚶 Offizier v138 · Gehen · Einkaufen · Trainieren · Haus/Markt/IHK-Zentren/Fahren")}</button>
+  <button class="act home-mission-main" onclick="openLifeSim()">${t("🏙️ IHK SECURITY LIFE SIM v138 · شهر طلا · شروع ۳ کلیکی · آپارتمان · گشت · مراکز IHK · کارت اتفاق","🏙️ IHK SECURITY LIFE SIM v138 · Goldstadt · 3-Klick-Start · Wohnung · Streife · IHK-Zentren · Ereigniskarten")}</button>
+  <button class="act home-mission-main" onclick="openThree3D()">${t("🎮 دنیای سه‌بعدی v138 · شهر طلا · کاراکتر سوم‌شخص · آپارتمان و شهر · اتاق اسلحه تمرینی و میدان تیر اختیاری","🎮 3D-Welt v138 · Goldstadt · Third-Person · Wohnung und Stadt · Trainings-Waffenkammer und optionaler Schießstand")}</button>
   <button class="act home-mission-main" onclick="openMusterfragen()">${t("📝 MUSTERFRAGEN DER VORJAHRE / نمونه سؤالات سال‌های قبل · ✅ هر ۵۱ تکلیف · فهرست کامل + جست‌وجو + آزمون زمان‌دار","📝 MUSTERFRAGEN · Past papers · Timed exam")}</button>
-  <button class="act home-mission-main" onclick="openCrimeObservation()">${t("👀 مشاهده جرم و اجرای امنیت v137 · دزدی · سرقت مسلحانه · حمله · نقشه کامل شهر طلا · §127 · دستبند · گزارش · پلیس · XP","👀 Tat beobachten & handeln v137 · Diebstahl · bewaffneter Raub · Angriff · Goldstadt-Karte · §127 · Handschellen · Bericht · Polizei · XP")}</button>
-  <button class="act home-mission-main" onclick="openReport()">${t("🧾 ماکرونویسی و ثبت گزارش v137 · قالب‌ها · 5W · شرح واقعه · اقدامات · تحویل پلیس · XP","🧾 Makro-Schreiben & Ereignisbericht v137 · Vorlagen · 5W · Sachverhalt · Maßnahmen · Polizeiübergabe · XP")}</button>
+  <button class="act home-mission-main" onclick="openCrimeObservation()">${t("👀 مشاهده جرم و اجرای امنیت v138 · دزدی · سرقت مسلحانه · حمله · نقشه کامل شهر طلا · §127 · دستبند · گزارش · پلیس · XP","👀 Tat beobachten & handeln v138 · Diebstahl · bewaffneter Raub · Angriff · Goldstadt-Karte · §127 · Handschellen · Bericht · Polizei · XP")}</button>
+  <button class="act home-mission-main" onclick="openReport()">${t("🧾 ماکرونویسی و ثبت گزارش v138 · قالب‌ها · 5W · شرح واقعه · اقدامات · تحویل پلیس · XP","🧾 Makro-Schreiben & Ereignisbericht v138 · Vorlagen · 5W · Sachverhalt · Maßnahmen · Polizeiübergabe · XP")}</button>
   <button class="act home-mission-main" onclick="openVocab()">${t("🔤 WICHTIGE WÖRTER & SÄTZE / کلمات و جملات مهم · ۱۳۶ کلمه · فلش‌کارت SRS · تمرین نوشتن","🔤 WICHTIGE WÖRTER & SÄTZE · 136 Begriffe · SRS · Schreibtraining")}</button>
   <button class="act home-mission-main" onclick="openIHKForm()">${t("🧾 IHK-FORMULAR / فرم دقیق IHK · Kopfleiste · 2 Fälle · خط پاسخ · چاپ/PDF","🧾 IHK-FORMULAR · Kopfleiste · 2 Fälle · Antwortzeilen · Druck/PDF")}</button>
   <button class="act home-mission-main" onclick="openWiso()">${t("📚 WiSo DUAL · بسته + باز · آزمون ۶۰ دقیقه‌ای","📚 WiSo DUAL · Gebunden + Offen · 60-Minuten-Prüfung")}</button></div></div>

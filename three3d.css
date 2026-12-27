@@ -1035,3 +1035,99 @@
 /* v136 connected campuses HUD */
 .t3d-campus136{color:#ffe9a8;font-weight:700}
 .t3d-campus-btn{border-color:#c9a227}
+
+/* ===== v138 cloud green overlay / HUD panels / bidi labels / graph =====
+   Final cascade: transient messages stay compact and truly hidden when
+   inactive; an open panel owns the screen (game controls do not lie over
+   it); Persian/German/number runs are isolated; the city graph keeps a
+   fixed aspect ratio so cars/nodes never stretch into ovals. */
+.t3d-toast,.t3d-prompt,.t3d-companion-bubble{visibility:hidden}
+.t3d-toast.show,.t3d-prompt.show,.t3d-companion-bubble.show{visibility:visible}
+.t3d-toast:empty,.t3d-prompt:empty,.t3d-nav-label:empty{display:none!important}
+.t3d-toast{
+ left:56%!important;right:auto!important;transform:translateX(-50%) translateY(-4px)!important;
+ top:calc(env(safe-area-inset-top,0px) + 140px)!important;bottom:auto!important;
+ width:min(42vw,320px)!important;max-width:min(42vw,320px)!important;
+ max-height:58px!important;padding:6px 10px!important;border-radius:14px!important;
+ font-size:11.5px!important;line-height:1.35!important;font-weight:800!important;
+ white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+ direction:rtl!important;unicode-bidi:plaintext!important;pointer-events:none!important;z-index:19!important}
+.t3d-toast.show{transform:translateX(-50%)!important}
+.t3d-prompt,.t3d-nav-label,.t3d-wanted,.t3d-radio-hud{
+ max-height:64px!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+ direction:rtl!important;unicode-bidi:plaintext!important}
+.t3d-prompt,.t3d-nav-label{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.t3d-companion-bubble{max-height:112px!important;overflow:hidden!important}
+.t3d-companion-text{min-width:0;overflow:hidden}
+.t3d-companion-text span,.t3d-companion-text small{
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Panel owns the viewport; close stays reachable above it. The :has()
+   rule also covers panels opened directly, not only through panel118. */
+.t3d-overlay.t3d-panel-open138 .t3d-panel,
+.t3d-overlay:has(> .t3d-panel:not([hidden])) .t3d-panel{
+ left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+ top:calc(env(safe-area-inset-top,0px) + 52px)!important;
+ bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+ width:min(760px,calc(100vw - 16px))!important;
+ max-width:min(760px,calc(100vw - 16px))!important;
+ max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain;touch-action:pan-y!important;
+ -webkit-overflow-scrolling:touch;box-sizing:border-box!important;z-index:40!important}
+.t3d-overlay.t3d-panel-open138 :is(.t3d-hud,.t3d-quickbar,.t3d-minimap,
+ .t3d-dest-btn,.t3d-hbf-btn,.t3d-nav-label,.t3d-toast,.t3d-wanted,
+ .t3d-radio-hud,.t3d-prompt,.t3d-enter-btn,.t3d-companion-bubble,
+ .t3d-love-btn,.t3d-punch-btn,.t3d-kick-btn,.t3d-guard-btn,.t3d-weapon-btn,
+ .t3d-custom-btn,.t3d-face-btn,.t3d-citizens-btn,.t3d-city-btn,
+ .t3d-weather-btn,.t3d-time-btn,.t3d-career-btn,.t3d-steal-btn,
+ .t3d-car-controls,.t3d-air-controls,.t3d-boat-controls,.t3d-joy,.t3d-btns,.t3d-help),
+.t3d-overlay:has(> .t3d-panel:not([hidden])) :is(.t3d-hud,.t3d-quickbar,.t3d-minimap,
+ .t3d-dest-btn,.t3d-hbf-btn,.t3d-nav-label,.t3d-toast,.t3d-wanted,
+ .t3d-radio-hud,.t3d-prompt,.t3d-enter-btn,.t3d-companion-bubble,
+ .t3d-love-btn,.t3d-punch-btn,.t3d-kick-btn,.t3d-guard-btn,.t3d-weapon-btn,
+ .t3d-custom-btn,.t3d-face-btn,.t3d-citizens-btn,.t3d-city-btn,
+ .t3d-weather-btn,.t3d-time-btn,.t3d-career-btn,.t3d-steal-btn,
+ .t3d-car-controls,.t3d-air-controls,.t3d-boat-controls,.t3d-joy,.t3d-btns,.t3d-help){
+ display:none!important}
+.t3d-overlay.t3d-panel-open138 .t3d-close,
+.t3d-overlay:has(> .t3d-panel:not([hidden])) .t3d-close{z-index:45!important}
+.t3d-panel .t3d-done118{position:sticky;bottom:0;z-index:2;
+ box-shadow:0 -8px 18px rgba(0,0,0,.35)}
+
+/* Bidi: Persian block, German/numbers/plates isolated inside it. */
+.t3d-panel,.t3d-panel h3,.t3d-panel p,.t3d-panel b,.t3d-panel small,
+.t3d-card127,.t3d-bidi-line138{direction:rtl;text-align:start;unicode-bidi:plaintext}
+.t3d-panel [dir="ltr"],.t3d-panel bdi[dir="ltr"],.t3d-hud [dir="ltr"],
+.t3d-toast [dir="ltr"],.t3d-nav-label [dir="ltr"]{
+ direction:ltr!important;unicode-bidi:isolate!important}
+.t3d-panel [dir="rtl"],.t3d-panel bdi[dir="rtl"]{
+ direction:rtl!important;unicode-bidi:isolate!important}
+.t3d-panel h3,.t3d-card127 b,.t3d-card127 p{overflow-wrap:anywhere}
+.t3d-panel small{display:block;line-height:1.45}
+
+/* Graph: explicit box + meet = no stretched dots; halo labels. */
+.t3d-city-graph138{display:block;width:100%;height:min(46dvh,300px);
+ min-height:210px;background:#10151d;border:1px solid rgba(245,215,110,.35);
+ border-radius:12px;direction:ltr}
+.t3d-graph-label138{fill:#f5d76e;font-size:3.1px;font-weight:800;
+ paint-order:stroke;stroke:#10151d;stroke-width:.75px;stroke-linejoin:round}
+.t3d-graph-legend138{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 2px;
+ direction:rtl;text-align:start;font-size:12px;line-height:1.5}
+.t3d-graph-legend138 span{white-space:nowrap}
+.t3d-graph-legend138 bdi{direction:ltr;unicode-bidi:isolate}
+@media(max-width:520px){
+ .t3d-toast{width:44vw!important;max-width:44vw!important;font-size:10.5px!important;
+  top:calc(env(safe-area-inset-top,0px) + 132px)!important}
+ .t3d-city-graph138{height:min(42dvh,270px);min-height:200px}
+ .t3d-graph-legend138{font-size:11px;gap:3px 7px}
+ .t3d-overlay.t3d-panel-open138 .t3d-panel,
+ .t3d-overlay:has(> .t3d-panel:not([hidden])) .t3d-panel{
+  top:calc(env(safe-area-inset-top,0px) + 48px)!important;
+  width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;
+  padding:12px!important}
+}
+@media(max-height:560px){
+ .t3d-toast{max-height:48px!important}
+ .t3d-city-graph138{height:210px;min-height:180px}
+}
