@@ -1,0 +1,7 @@
+const assert=require("node:assert/strict");const P=require("../police-hq-v139.js");
+const layout=P.createLayout();assert.equal(layout.floors.length,7);assert.ok(layout.exterior.includes("patrol-parking"));
+const officer={id:"o1",role:"officer"};assert.equal(P.canAccess(officer,"patrol-office"),true);assert.equal(P.canAccess(officer,"armory-storage"),false);assert.equal(P.elevatorRequest(officer,"3").ok,false);assert.equal(P.elevatorRequest(officer,"1").ok,true);
+const roster=P.createShiftRoster();assert.equal(P.assignShift(roster,officer,"morning").ok,true);assert.equal(P.assignShift(roster,officer,"night").reason,"ALREADY_ASSIGNED");assert.equal(P.shiftSnapshot(roster,"morning").count,1);
+const ledger=P.createArmoryLedger();assert.equal(P.issueEquipment(ledger,officer,"radio",false).ok,false);assert.equal(P.issueEquipment(ledger,officer,"radio",true).ok,true);assert.equal(P.returnEquipment(ledger,"o1","radio").ok,true);
+const app=P.createApplication({id:"c1",name:"Applicant"});assert.equal(P.academyEnroll(app,"police-basic").reason,"INTERVIEW_REQUIRED");assert.equal(P.reviewInterview(app,{communication:4,judgement:4,teamwork:4}).status,"interview-passed");assert.equal(P.academyEnroll(app,"police-basic").ok,true);assert.equal(P.graduate(app,["law","deescalation"]).reason,"TRAINING_INCOMPLETE");P.completeAcademyModule(app,"law",true);P.completeAcademyModule(app,"deescalation",true);assert.equal(P.graduate(app,["law","deescalation"]).ok,true);
+console.log("v139 police HQ and academy tests PASS");
