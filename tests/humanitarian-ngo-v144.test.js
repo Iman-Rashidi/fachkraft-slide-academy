@@ -1,0 +1,33 @@
+"use strict";
+const assert=require("node:assert/strict");
+const NGO=require("../humanitarian-ngo-v144.js");
+assert.equal(NGO.version,"v144");
+assert.equal(NGO.ORGANIZATIONS.length,10);
+assert.equal(NGO.BUILDINGS.length,11);
+assert.equal(NGO.organization("drk").name,"Rotes Kreuz Goldstadt");
+assert.equal(NGO.organization("missing"),null);
+assert.equal(NGO.canEnter("private_casework","visitor"),false);
+assert.equal(NGO.canEnter("private_casework","assigned_caseworker"),true);
+const created=NGO.createVolunteer({id:"vol-1",displayName:"Alex"},["food"]);
+assert.equal(created.ok,true);
+let volunteer=created.volunteer;
+for(const id of ["safeguarding","privacy","role-boundaries"]){const r=NGO.completeOrientation(volunteer,id);assert.equal(r.ok,true);volunteer=r.volunteer;}
+assert.equal(volunteer.active,true);
+const noConsent=NGO.createAidRequest({id:"r1",service:"food-parcel",location:"community-centre"}).request;
+assert.equal(NGO.assignRequest(noConsent,"tafel",volunteer).reason,"SERVICE_USER_CONSENT_REQUIRED");
+const consent=NGO.createAidRequest({id:"r2",service:"food-parcel",location:"community-centre",consent:true}).request;
+const assigned=NGO.assignRequest(consent,"tafel",volunteer);
+assert.equal(assigned.ok,true);
+assert.equal(assigned.request.status,"assigned");
+assert.equal(NGO.assignRequest(assigned.request,"tafel",volunteer).reason,"REQUEST_NOT_ASSIGNABLE");
+let mission=NGO.createMissionState("food-parcel-run");
+assert.equal(NGO.advanceMission(mission,"deliver-with-consent").reason,"MISSION_STEP_OUT_OF_ORDER");
+for(const step of NGO.MISSIONS.find(x=>x.id==="food-parcel-run").steps){const r=NGO.advanceMission(mission,step);assert.equal(r.ok,true);mission=r.state;}
+assert.equal(mission.status,"completed");
+assert.equal(mission.reward,90);
+const outcome=NGO.recordServiceOutcome(assigned.request,{status:"completed",summary:"Delivery confirmed"});
+assert.equal(outcome.ok,true);
+assert.equal(outcome.request.status,"completed");
+assert.equal(outcome.request.notes[0].containsSensitiveDetails,false);
+assert.equal(NGO.createCampus().services.length,10);
+console.log("humanitarian-ngo-v144 tests passed");
